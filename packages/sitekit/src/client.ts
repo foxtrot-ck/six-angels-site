@@ -316,8 +316,8 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         const response = await request('houses', '/api/v1/directory/houses');
         return response.ok ? ((await response.json()) as DirectoryHouses) : null;
       } catch (e) {
-        // a refused realm was already said by `request`; its error has no message of its own
-        if ((e as Error).message) warn(`houses could not be read: ${(e as Error).message}`);
+        // a refused realm was already said by `request`; every other failure is said here, message or not
+        if (!(e instanceof RealmMismatch)) warn(`houses could not be read: ${(e as Error | null | undefined)?.message || 'unknown error'}`);
         return null;
       }
     },
