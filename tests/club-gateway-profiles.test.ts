@@ -26,6 +26,13 @@ describe('a club site’s profile source', () => {
     expect(p!.view.locale).toBe('de');
   });
 
+  it('labels a sandbox gateway’s (invented) women as examples, and nobody else', () => {
+    const id = '33333333-3333-4333-8333-333333333333';
+    expect(clubProfileFromGateway(granted(id, 'Vera'), 'en', { example: true })?.example).toBe(true);
+    expect(clubProfileFromGateway(granted(id, 'Vera'), 'en')?.example).toBeUndefined();
+    expect(clubProfilesFromGateway([granted(id, 'Vera')], 'en', { example: true }).map(p => p.example)).toEqual([true]);
+  });
+
   it('leaves out a profile with no name, and lists the rest by name', () => {
     expect(clubProfileFromGateway(granted('22222222-2222-4222-8222-222222222222', undefined), 'en')).toBeNull();
     expect(clubProfileFromGateway(granted('22222222-2222-4222-8222-222222222222', '  '), 'en')).toBeNull();

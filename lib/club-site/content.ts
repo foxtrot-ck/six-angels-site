@@ -270,7 +270,11 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
   // site on the gateway, in place of the content's own. Their photos are the gateway's; the club's own pictures (the
   // venue) stay the content's.
   if (fromGateway) {
-    site.profiles = clubProfilesFromGateway(await grantedProfiles(), locale);
+    // a sandbox gateway's women are all invented: they carry the example label, as a pitch's own examples do. A pitch
+    // never goes blank (docs/PITCH-PROFILES.md in the gateway repository): when the gateway does not answer or grants
+    // nobody, its own examples stay.
+    const granted = clubProfilesFromGateway(await grantedProfiles(), locale, { example: isSandbox() || Boolean(config.pitchMode) });
+    if (granted.length || !isSandbox()) site.profiles = granted;
     // a pitch on the sandbox gateway: the houses receive around the clock (owner, 2026-12-11), every woman in every day
     if (isSandbox()) {
       const roster = aroundTheClock(site.profiles.map(p => p.profileId), now, PITCH_TIMEZONE);

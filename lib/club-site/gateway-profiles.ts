@@ -22,18 +22,22 @@ export function clubProfileSource(env: Record<string, string | undefined> = proc
   return env.CLUB_PROFILE_SOURCE?.trim() === 'gateway' ? 'gateway' : 'content';
 }
 
-/** one granted profile for the club's pages, or null when it has no name to show */
-export function clubProfileFromGateway(profile: DirectoryProfile, locale: string): ClubProfile | null {
+/**
+ * one granted profile for the club's pages, or null when it has no name to show. `example`: the profile is an
+ * invented one (every profile of a sandbox gateway, docs/PITCH-PROFILES.md) and carries the "Example profile" label,
+ * as a pitch's own examples do.
+ */
+export function clubProfileFromGateway(profile: DirectoryProfile, locale: string, opts: { example?: boolean } = {}): ClubProfile | null {
   const view = toProfileView(profile.public, { locale });
   const identity = view.identity;
   if (!identity?.name?.trim()) return null;
-  return { profileId: profile.profileId, slug: profile.slug, name: identity.name.trim(), view: { ...view, identity }, rates: [] };
+  return { profileId: profile.profileId, slug: profile.slug, name: identity.name.trim(), view: { ...view, identity }, rates: [], ...(opts.example ? { example: true } : {}) };
 }
 
 /** the granted profiles for the club's pages, by name */
-export function clubProfilesFromGateway(profiles: DirectoryProfile[], locale: string): ClubProfile[] {
+export function clubProfilesFromGateway(profiles: DirectoryProfile[], locale: string, opts: { example?: boolean } = {}): ClubProfile[] {
   return profiles
-    .flatMap(p => clubProfileFromGateway(p, locale) ?? [])
+    .flatMap(p => clubProfileFromGateway(p, locale, opts) ?? [])
     .sort((a, b) => a.name.localeCompare(b.name, locale) || a.profileId.localeCompare(b.profileId));
 }
 
