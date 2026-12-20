@@ -3,6 +3,7 @@
 // as "coming soon" and never invent them. The address is never on the site (the concept's rule).
 // TODO(owner): per house: hours, transport and parking, the door in words, rooms; Zug is not on 6angels.ch yet.
 import type { ClubProfile } from '@/lib/club-site/profile-adapter';
+import type { ClubShift } from '@/lib/club-site/roster';
 import { exampleFor } from './examples';
 
 export interface House {
@@ -77,10 +78,22 @@ const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 /** where the women who are the club's own receive (their profile's `location.venues`, which the club adapter does not carry yet) */
 const RECEIVES_AT: Record<string, string> = { mia: 'waedenswil', pamela: 'staefa', kassy: 'zug' };
 
-/** which house each woman receives at: her own city when it is one of the houses, else (the invented examples, whose
- *  city is the test club's) a fixed spread over the houses so every page can be tried */
-export function houseAssignment(girls: { profile: ClubProfile }[], example: boolean): Map<string, House> {
+/**
+ * Which house each woman is at. From the gateway's rosters (`shifts` naming a house, docs/HOUSES.md in the gateway
+ * repository): the house of her shift that is on now, else her next one; that is where she is, and nothing is guessed
+ * for her. Only when no shift names a house (the site's own content) does the old way apply: her own city when it is
+ * one of the houses, else (the invented examples) a fixed spread so every page can be tried.
+ */
+export function houseAssignment(girls: { profile: ClubProfile }[], example: boolean, shifts: readonly ClubShift[] = [], now = new Date()): Map<string, House> {
   const out = new Map<string, House>();
+  const placed = shifts.filter(s => s.houseId && s.end > now).sort((a, b) => a.start.getTime() - b.start.getTime());
+  if (placed.length) {
+    for (const s of placed) {
+      const house = houseById(s.houseId!);
+      if (house && !out.has(s.profileId)) out.set(s.profileId, house);
+    }
+    return out;
+  }
   let k = 0;
   const spread = [0, 1, 2, 3, 4, 6];
   for (const { profile } of girls) {

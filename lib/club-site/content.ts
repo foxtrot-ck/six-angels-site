@@ -33,9 +33,11 @@ import { clampShiftsToOpeningHours, rosterShifts, rosterWindow, type ClubShift, 
 import { consentVersionFor } from './admin/consent-text';
 import { publicRaw, visibilityPolicy, type VisibilityPolicy } from './admin/visibility';
 import { EXAMPLE_PHOTO, exampleFor, examplePhoto, withExample } from '../../clubs/six-angels/examples';
-import { grantedProfiles } from './gateway';
+import { gatewayHouseRosters, grantedProfiles } from './gateway';
+import { houseShifts, matchHouses } from './gateway-houses';
+import { HOUSES } from '@/clubs/six-angels/houses';
 import { isSandbox } from '@/lib/realm';
-import { aroundTheClock, clubProfileSource, clubProfilesFromGateway } from './gateway-profiles';
+import { clubProfileSource, clubProfilesFromGateway } from './gateway-profiles';
 
 const PITCH_TIMEZONE = 'Europe/Zurich';
 
@@ -275,10 +277,12 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
     // nobody, its own examples stay.
     const granted = clubProfilesFromGateway(await grantedProfiles(), locale, { example: isSandbox() || Boolean(config.pitchMode) });
     if (granted.length || !isSandbox()) site.profiles = granted;
-    // a pitch on the sandbox gateway: the houses receive around the clock (owner, 2026-12-11), every woman in every day
-    if (isSandbox()) {
-      const roster = aroundTheClock(site.profiles.map(p => p.profileId), now, PITCH_TIMEZONE);
-      site.shifts = rosterShifts(roster, PITCH_TIMEZONE, ref => ref);
+    // where each woman is, from the houses' rosters: her day's shift says which house (docs/HOUSES.md in the gateway
+    // repository). The houses receive around the clock (owner, 2026-12-11): the sandbox's days at them are whole days.
+    // The content's own roster names the content's women, so with the gateway's women it is replaced, never mixed.
+    if (granted.length) {
+      const read = await gatewayHouseRosters(8, now);
+      site.shifts = read ? houseShifts(read.rosters, matchHouses(read.houses, HOUSES)) : [];
       site.roster = rosterWindow(site.shifts, now, PITCH_TIMEZONE);
     }
   }

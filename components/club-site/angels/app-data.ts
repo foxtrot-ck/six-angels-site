@@ -25,7 +25,7 @@ type Girl = ClubPageData['girls'][number];
 
 export function appGirls(data: ClubPageData, girls: Girl[]): AppGirl[] {
   // pitch sandbox: assignments come from the club, never guessed (houses.ts) — only confirmed ones show
-  const houses = houseAssignment(data.girls, !!data.site.config.exampleProfiles);
+  const houses = houseAssignment(data.girls, !!data.site.config.exampleProfiles, data.site.shifts, data.now);
   const w = angelsWords(data.locale).app;
   return girls.map(({ profile, line }) => {
     const photo = profile.view.media?.items.find(m => m.kind === 'photo');

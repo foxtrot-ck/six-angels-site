@@ -12,6 +12,8 @@ import { StageFooter } from '@/components/profile/stage-footer';
 import { StageProfile } from '@/components/profile/stage-profile';
 import { Button } from '@/components/ui/button';
 import { HOUSES, houseAssignment, housePhotoSrc, houseText, type House } from '@/clubs/six-angels/houses';
+import { housesToday } from '@/lib/club-site/gateway-houses';
+import { localDayRange, wallClock } from '@/lib/directory/roster-view';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { telHref } from '@/lib/club-site/contact';
@@ -24,14 +26,32 @@ import { AppHouses, houseStatus } from './app-houses';
 
 type Girl = ClubPageData['girls'][number];
 
-/** who receives at which house, and who of them is in today. In the pitch sandbox assignments are never guessed:
- *  only the club-confirmed ones show (houses.ts RECEIVES_AT), the rest stay unassigned ("to be confirmed") */
+/**
+ * Who receives at which house, and who of them is there today. With the gateway's rosters (docs/HOUSES.md in the
+ * gateway repository) a woman moves between houses: a house lists everyone with a day there in the window, and "today"
+ * only those whose shift today is at this house. Without them (the site's own content) each woman has one house.
+ */
 export function houseGroups(data: ClubPageData) {
-  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles);
+  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles, data.site.shifts, data.now);
   const todayIds = new Set(orderGirls(data.girls).today.map(g => g.profile.profileId));
   const ordered = [...orderGirls(data.girls).today, ...orderGirls(data.girls).rest];
   const byHouse = new Map<string, { all: Girl[]; today: Girl[] }>();
   for (const h of HOUSES) byHouse.set(h.id, { all: [], today: [] });
+  const named = data.site.shifts.filter(s => s.houseId && s.end > data.now);
+  if (named.length) {
+    const [, endOfDay] = localDayRange(wallClock(data.now, data.site.timezone).date, data.site.timezone);
+    const today = housesToday(named, data.now, endOfDay);
+    for (const g of ordered) {
+      const id = g.profile.profileId;
+      for (const houseId of new Set(named.filter(s => s.profileId === id).map(s => s.houseId!))) {
+        const e = byHouse.get(houseId);
+        if (!e) continue;
+        e.all.push(g);
+        if (todayIds.has(id) && today.get(id) === houseId) e.today.push(g);
+      }
+    }
+    return { assign, byHouse };
+  }
   for (const g of ordered) {
     const h = assign.get(g.profile.profileId);
     if (!h) continue;

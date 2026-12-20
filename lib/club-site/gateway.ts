@@ -15,7 +15,8 @@ import { realm } from '@/lib/realm';
 
 export const PROFILES_TAG = 'gateway-profiles';
 
-const MAX_AGE: Record<RequestKind, number> = { profiles: 300, 'shown-at': 300, profile: 60, clubs: 60, roster: 0, shifts: 0 };
+// rosters: as long as the gateway's own public cache (60 s), so a page of eight houses is not eight calls per view
+const MAX_AGE: Record<RequestKind, number> = { profiles: 300, 'shown-at': 300, profile: 60, clubs: 60, roster: 60, shifts: 0, houses: 300 };
 const state = createClientState();
 
 export const directoryId = (): string => process.env.DIRECTORY_ID?.trim() ?? '';
@@ -39,4 +40,18 @@ export function gatewayClient(): GatewayClient | null {
 /** the verified profiles granted to this site (empty when the gateway is not configured or unreachable) */
 export async function grantedProfiles(): Promise<DirectoryProfile[]> {
   return (await gatewayClient()?.profiles()) ?? [];
+}
+
+/**
+ * Who is at which of this site's houses (docs/HOUSES.md in the gateway repository): the houses its directory may roster
+ * at and each one's roster for the next `days`. null when the gateway is not configured, does not answer, or names no
+ * house: the site then places nobody by house.
+ */
+export async function gatewayHouseRosters(days = 8, now = new Date()) {
+  const client = gatewayClient();
+  const houses = await client?.houses();
+  if (!client || !houses?.houses.length) return null;
+  const range = { from: now, to: new Date(now.getTime() + days * 86_400_000) };
+  const rosters = await Promise.all(houses.houses.map(h => client.clubRoster(h.club_id, range, now)));
+  return { houses: houses.houses, rosters: rosters.filter((r): r is NonNullable<typeof r> => !!r) };
 }

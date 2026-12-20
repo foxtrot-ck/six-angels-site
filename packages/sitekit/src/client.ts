@@ -45,7 +45,7 @@ export function realmOf(headers: { get(name: string): string | null }): string {
 }
 
 /** what a request is for, so a site can attach its own caching to each kind (`requestInit`) */
-export type RequestKind = 'profiles' | 'profile' | 'shown-at' | 'clubs' | 'roster' | 'shifts';
+export type RequestKind = 'profiles' | 'profile' | 'shown-at' | 'clubs' | 'roster' | 'shifts' | 'houses';
 
 /** caches that outlive one client: verified signatures, and profiles the gateway said to purge */
 export interface GatewayClientState {
@@ -101,6 +101,10 @@ export interface ClubEnvelope { projection: ClubProjection; signature_meta: Sign
 
 export interface RosterRange { from: Date; to: Date }
 export interface ClubRoster { club_id: string; timezone: string; shifts: RosterShiftInput[]; in_now: string[] }
+/** a house this site may roster at (GET /api/v1/directory/houses): a venue's own public record, town level */
+export interface DirectoryHouse { club_id: string; name: string | null; city: string | null; district: string | null; region: string | null }
+/** the houses of this site's club or organisation; `name` only when the organisation published its houses */
+export interface DirectoryHouses { org_id: string | null; name: string | null; houses: DirectoryHouse[] }
 export interface ProfileShift extends RosterShiftInput { club_id: string; club_name: string | null; timezone: string }
 export interface ProfileShifts { profile_id: string; shifts: ProfileShift[] }
 
@@ -134,6 +138,8 @@ export interface GatewayClient {
   clubs(audience?: ClubAudience): Promise<ClubProjection[]>;
   /** a club's public roster for a range (clamped as the gateway serves it); null when it cannot be read */
   clubRoster(clubId: string, range: RosterRange, now?: Date): Promise<ClubRoster | null>;
+  /** the houses this site may roster at (docs/HOUSES.md in the gateway repository); null when it cannot be read */
+  houses(): Promise<DirectoryHouses | null>;
   /** a worker's public shifts at every club; empty when not granted to this site */
   profileShifts(profileId: string, range: RosterRange, now?: Date): Promise<ProfileShifts>;
   /** drop a profile now (a purge webhook, a 403 seen elsewhere) */
@@ -301,6 +307,16 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         return response.ok ? ((await response.json()) as ClubRoster) : null;
       } catch (e) {
         warn(`roster could not be read: ${(e as Error).message}`);
+        return null;
+      }
+    },
+
+    async houses() {
+      try {
+        const response = await request('houses', '/api/v1/directory/houses');
+        return response.ok ? ((await response.json()) as DirectoryHouses) : null;
+      } catch (e) {
+        warn(`houses could not be read: ${(e as Error).message}`);
         return null;
       }
     },

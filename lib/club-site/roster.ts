@@ -5,7 +5,13 @@ import { addDays, daysBetween, openingIntervals, rosterDayText, startOfWeek, wal
 import type { RosterFile } from './content-schema';
 import { clubStrings, fill } from './i18n';
 
-export interface ClubShift { profileId: string; start: Date; end: Date }
+export interface ClubShift {
+  profileId: string;
+  start: Date;
+  end: Date;
+  /** the site's own house (clubs/six-angels/houses.ts) the shift is at, when the gateway's roster names one (docs/HOUSES.md) */
+  houseId?: string;
+}
 
 const OFFSET = /(?:Z|[+-]\d{2}:\d{2})$/;
 
@@ -129,7 +135,7 @@ export function clampShiftsToOpeningHours(shifts: ClubShift[], hours: RosterHour
     for (const iv of intervals) {
       const start = shift.start > iv.start ? shift.start : iv.start;
       const end = shift.end < iv.end ? shift.end : iv.end;
-      if (end > start) out.push({ profileId: shift.profileId, start, end });
+      if (end > start) out.push({ profileId: shift.profileId, start, end, ...(shift.houseId ? { houseId: shift.houseId } : {}) });
     }
   }
   return out.sort((a, b) => a.start.getTime() - b.start.getTime());
