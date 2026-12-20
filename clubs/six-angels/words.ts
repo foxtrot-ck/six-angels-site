@@ -576,7 +576,7 @@ const de: AngelsWords = {
     adults: 'Nur für Erwachsene, 18+',
     language: 'Sprache',
     imprint: IMPRINT,
-    sandbox: 'Privates Pitch-Konzept — keine Live-Profile. Aktuelles öffentliches Roster, neu dargestellt. Jede Frau gibt jedes Wort frei, bevor operativ etwas entsteht. Pitch-Material kommt nie ins operative Verzeichnis.',
+    sandbox: 'Privates Pitch-Konzept — keine Live-Profile. Die Frauen hier sind erfunden, ihre Bilder generiert. Pitch-Material kommt nie ins operative Verzeichnis.',
 
     scheme: 'Darstellung',
     dark: 'Dunkel',
@@ -897,7 +897,7 @@ const en: AngelsWords = {
     adults: 'Adults only, 18+',
     language: 'Language',
     imprint: IMPRINT,
-    sandbox: 'Private pitch concept — not live profiles. Current public roster, re-presented. Each woman approves every word before anything operational exists. Pitch material never enters the operational directory.',
+    sandbox: 'Private pitch concept — not live profiles. The women here are invented and their pictures generated. Pitch material never enters the operational directory.',
 
     scheme: 'Appearance',
     dark: 'Dark',
@@ -1218,7 +1218,7 @@ const fr: AngelsWords = {
     adults: 'Réservé aux adultes, 18+',
     language: 'Langue',
     imprint: IMPRINT,
-    sandbox: 'Concept pitch privé — pas de profils en ligne. Roster public actuel, représenté. Chaque femme approuve chaque mot avant que quoi que ce soit d’opérationnel existe. Le matériel pitch n’entre jamais dans l’annuaire opérationnel.',
+    sandbox: 'Concept pitch privé — pas de profils en ligne. Les femmes présentées ici sont inventées et leurs images générées. Le matériel pitch n’entre jamais dans l’annuaire opérationnel.',
 
     scheme: 'Apparence',
     dark: 'Sombre',
@@ -1539,7 +1539,7 @@ const it: AngelsWords = {
     adults: 'Solo per adulti, 18+',
     language: 'Lingua',
     imprint: IMPRINT,
-    sandbox: 'Concept pitch privato — nessun profilo online. Roster pubblico attuale, ripresentato. Ogni donna approva ogni parola prima che esista qualsiasi cosa di operativo. Il materiale pitch non entra mai nell’annuario operativo.',
+    sandbox: 'Concept pitch privato — nessun profilo online. Le donne qui sono inventate e le loro immagini generate. Il materiale pitch non entra mai nell’annuario operativo.',
 
     scheme: 'Aspetto',
     dark: 'Scuro',

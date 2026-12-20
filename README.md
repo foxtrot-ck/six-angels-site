@@ -14,19 +14,13 @@ npm run dev                    # http://localhost:3000 (no password in developme
 npm run lint && npm run typecheck && npm test && CLUB_SITE=six-angels npm run build
 ```
 
-## The pitch roster (read this before changing anything)
+## The women
 
-`clubs/six-angels/pitch-roster.ts` (generated from `pitch-profiles.curated.json`) holds the women as shown on the
-club's own public pages, with generated swap photos. **None of them has consented to this site.** Their records say
-so (`adult: false`, `sandbox_only: true`, `worker_approved: false`), and they are shown only when all of these hold:
-
-- `CLUB_PITCH_SANDBOX=on` (`pitchSandboxOn` in `lib/club-site/content.ts`; default off),
-- `FCKCO_REALM=sandbox` (`lib/realm.ts`),
-- the site is behind the password gate.
-
-The footer then carries the pitch disclosure. Never copy these records into operational content, never show them in
-the live realm, and take them out once the club decides. Without the switch the site shows the invented example
-profiles (`clubs/six-angels/examples.ts`), labelled as examples, until a real woman with a signed consent is shown.
+Invented. Until this site reads its cast from the sandbox gateway (the directory repo's `docs/PITCH-PROFILES.md`), it
+shows the six invented example profiles of `clubs/six-angels/examples.ts` (Lea, Sanna, Mila, Vera, Noa, Ines, with
+generated photos), labelled as examples. The roster of the club's real public pages that this pitch once carried was
+removed on 20 Dec 2026: real women never appear on a pitch without their consent. A profile marked
+`consent.sandbox_only` is refused outright (`lib/club-site/profile-adapter.ts`).
 
 ## How it works
 

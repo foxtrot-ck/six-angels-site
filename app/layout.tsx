@@ -11,7 +11,7 @@ import { appLocale } from '@/lib/club-site/admin/app-locale';
 import { clubLocale } from '@/lib/club-site/locale';
 import { requireClubConfig } from '@/lib/club-site/mode';
 import { effectiveConfig } from '@/lib/club-site/settings';
-import { pitchSandboxOn } from '@/lib/club-site/content';
+import { isSandbox } from '@/lib/realm';
 import { activeTheme } from '@/themes';
 import './globals.css';
 
@@ -64,7 +64,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="flex min-h-dvh flex-col font-sans text-body">
         <ClubEntryBoot config={applied} />
         <ThemeProvider defaultTheme={applied.defaultScheme} forcedTheme={lockLight ? 'light' : undefined}>
-          <ClubChrome config={applied} schemeLocked={lockLight} disguise={applied.pitch.disguise} locale={locale} pitchSandbox={pitchSandboxOn(applied)} entry={<ClubEntry config={applied} locale={locale} />}>
+          <ClubChrome config={applied} schemeLocked={lockLight} disguise={applied.pitch.disguise} locale={locale} pitchSandbox={isSandbox()} entry={<ClubEntry config={applied} locale={locale} />}>
             {children}
           </ClubChrome>
         </ThemeProvider>

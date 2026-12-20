@@ -27,7 +27,7 @@ type Girl = ClubPageData['girls'][number];
 /** who receives at which house, and who of them is in today. In the pitch sandbox assignments are never guessed:
  *  only the club-confirmed ones show (houses.ts RECEIVES_AT), the rest stay unassigned ("to be confirmed") */
 export function houseGroups(data: ClubPageData) {
-  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles && !data.site.pitchSandbox);
+  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles);
   const todayIds = new Set(orderGirls(data.girls).today.map(g => g.profile.profileId));
   const ordered = [...orderGirls(data.girls).today, ...orderGirls(data.girls).rest];
   const byHouse = new Map<string, { all: Girl[]; today: Girl[] }>();
@@ -72,7 +72,7 @@ export function AngelsHouse({ data, house }: { data: ClubPageData; house: House 
   const own = (k: 'hours' | 'transit' | 'parking' | 'rooms') => houseText(house.facts?.[k], locale);
   const clubHours = site.view.hours?.summary?.map(x => ({ label: x.daysText, value: x.spansText })) ?? [];
   const chips = [...(house.girlshouse ? [h.girlshouse] : []), ...(status ? [status.text] : [])];
-  const once = Boolean(site.pitchSandbox) || Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
+  const once = Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
   const n = group.today.length;
   const soon = <p className="text-ui text-muted-foreground">{h.soon}</p>;
   const hours = own('hours');

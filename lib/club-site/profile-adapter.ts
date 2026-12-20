@@ -3,10 +3,8 @@
 //
 // Rules (README "Club sites"):
 //   - refused (null + a reason) when consent.adult is not true, consent was revoked, or the profile is archived;
-//   - a pitch sandbox profile (consent.sandbox_only) is admitted only inside the pitch sandbox
-//     (opts.pitchSandbox, CLUB_PITCH_SANDBOX=on) and only with the split semantics intact (adult false,
-//     worker_approved false, adult_consent not_recorded): anywhere else it is refused, so pitch roster content
-//     can never render as operational club content, and showing a pitch card records no worker consent;
+//   - a profile marked consent.sandbox_only is always refused: the scraped pitch roster this site once carried is
+//     gone (2026-12-20), and pitch women now come from the sandbox gateway's invented cast;
 //   - slug from the stage name (assignClubSlugs makes them unique within the club);
 //   - gallery: media with role "source", by `position`; or, for a club that shows generated portraits (config
 //     `gallery: "generated"`), the generated "portrait"s, upright ones first; base sheets are never shown;
@@ -268,19 +266,10 @@ const paragraphs = (text: string | undefined) => text?.split(/\n\s*\n/).map(p =>
 
 /* ------------------------------------------------------------------ the adapter ------------------------------------------------------------------ */
 
-/** why a profile is not shown, or null when it may be. `pitchSandbox`: this render is the pitch sandbox deployment
- *  (CLUB_PITCH_SANDBOX=on, lib/club-site/content.ts) — the only place a sandbox_only pitch profile may be shown. */
-export function refusal(file: ProfileFile, opts?: { pitchSandbox?: boolean }): string | null {
+/** why a profile is not shown, or null when it may be */
+export function refusal(file: ProfileFile): string | null {
   const c = file.consent;
-  if (c.sandbox_only) {
-    if (!opts?.pitchSandbox) return 'pitch sandbox profile outside the pitch sandbox';
-    if (c.adult === true) return 'pitch profile records adult consent (consent split broken)';
-    if (c.worker_approved) return 'pitch profile claims worker approval';
-    if (c.adult_consent !== 'not_recorded') return 'pitch profile adult_consent is not not_recorded';
-    if (c.revoked_at) return 'consent was revoked';
-    if (file.status === 'archived') return 'archived';
-    return null;
-  }
+  if (c.sandbox_only) return 'pitch roster profile (never shown)';
   if (c.adult !== true) return 'consent.adult is not true';
   if (c.revoked_at) return 'consent was revoked';
   if (file.status === 'archived') return 'archived';
@@ -303,8 +292,8 @@ function windowOf(window: string | null | undefined): { from?: string; to?: stri
   return { from: t(m[1]!, m[2]!), to: t(m[3]!, m[4]!) };
 }
 
-export function toClubProfile(file: ProfileFile, slug: string, locale: string, gallery: GallerySource = 'source', opts?: { pitchSandbox?: boolean }): ClubProfile | null {
-  if (refusal(file, opts)) return null;
+export function toClubProfile(file: ProfileFile, slug: string, locale: string, gallery: GallerySource = 'source'): ClubProfile | null {
+  if (refusal(file)) return null;
   const name = file.person.stage_name.trim();
   const copy = copyFor(file, locale);
   // the export's disclosure is written in English: a page in another language says it in its own (QA 2026-12-02, P3-17)
@@ -428,13 +417,7 @@ export function toClubProfile(file: ProfileFile, slug: string, locale: string, g
     slug,
     name,
     view,
-    // a pitch profile's disclosure is the pitch disclosure (not a live profile; she approves every word before
-    // operational use): it shows on her page in the pitch sandbox whether or not she has media — she has none
-    ...(file.consent.sandbox_only
-      ? { disclosure: file.disclosure?.label_text?.trim() || 'Private pitch concept — not a live profile. She approves every word before operational use.' }
-      : file.disclosure?.ai_generated_media && items.some(i => i.aiLabel)
-        ? { disclosure: file.disclosure.label_text?.trim() || aiLabel }
-        : {}),
+    ...(file.disclosure?.ai_generated_media && items.some(i => i.aiLabel) ? { disclosure: file.disclosure.label_text?.trim() || aiLabel } : {}),
     ...(usual ? { usual } : {}),
     ...(copy.translatedFrom && copy.bio ? { translatedFrom: copy.translatedFrom } : {}),
     rates: file.rates ?? [],

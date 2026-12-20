@@ -20,8 +20,7 @@ export function schemeLabels(locale: string) {
 }
 
 /** the shell's copy (`shell`) hides itself on a page that draws the footer in its own sheet ([data-own-foot]).
- *  `pitchSandbox`: the pitch deployment — the pitch disclosure (footer.sandbox) renders even though the pitch
- *  roster turned exampleProfiles off (lib/club-site/content.ts pitchDisclosureOn) */
+ *  `pitchSandbox`: a sandbox-realm deployment (lib/realm.ts) — the pitch disclosure (footer.sandbox) always renders */
 export function PhoneFooter({ config, locale, shell, inSheet, pitchSandbox }: { config: ClubSiteConfig; locale: string; shell?: boolean; inSheet?: boolean; pitchSandbox?: boolean }) {
   const w = angelsWords(locale);
   const p = platformWords(locale);

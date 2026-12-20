@@ -72,7 +72,7 @@ function AngelsStage({ data, girl }: { data: ClubPageData; girl: ClubPageData['g
   // her week's day names from the club's words where the roster view has no such language (Italian)
   const week = rosterLocale(locale) !== locale.slice(0, 2).toLowerCase() ? { today: w.app.today, tomorrow: w.app.tomorrow, locale } : undefined;
   const cover = girl.profile.view.media?.items.find(m => m.kind === 'photo');
-  const once = Boolean(site.pitchSandbox) || Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
+  const once = Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
   return (
     <DirectoryParts ownFooter>
       <ClubProfilePage

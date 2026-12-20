@@ -33,7 +33,6 @@ import { clampShiftsToOpeningHours, rosterShifts, rosterWindow, type ClubShift, 
 import { consentVersionFor } from './admin/consent-text';
 import { publicRaw, visibilityPolicy, type VisibilityPolicy } from './admin/visibility';
 import { EXAMPLE_PHOTO, exampleFor, examplePhoto, withExample } from '../../clubs/six-angels/examples';
-import { PITCH_PROFILES } from '../../clubs/six-angels/pitch-roster';
 import { grantedProfiles } from './gateway';
 import { isSandbox } from '@/lib/realm';
 import { aroundTheClock, clubProfileSource, clubProfilesFromGateway } from './gateway-profiles';
@@ -60,22 +59,7 @@ export interface ClubSite {
   mediaFiles: Map<string, { file: string; sha256: string }>;
   /** the pitch settings that are not config (lib/club-site/settings.ts); set by getClubSite */
   pitch?: AppliedConfig['pitch'];
-  /** this render is the pitch sandbox deployment (pitchSandboxOn): the pitch roster is shown, example profiles and
-   *  their photos are skipped, house assignments are never guessed, and the pitch disclosure renders in the footer */
-  pitchSandbox?: boolean;
 }
-
-/** the pitch sandbox switch, per deployment, default off: the Six Angels pitch roster (clubs/six-angels/
- *  pitch-roster.ts) is shown only when CLUB_PITCH_SANDBOX is explicitly "on" — a build without it can never show
- *  pitch profiles as operational club content (the adapter's refusal() enforces the same line per profile) */
-export const pitchSandboxOn = (config: ClubSiteConfig, env: Record<string, string | undefined> = process.env): boolean =>
-  config.id === 'six-angels' && env.CLUB_PITCH_SANDBOX === 'on';
-
-/** the footer pitch/example disclosure renders: in the pitch sandbox always (the pitch disclosure), else the
- *  example-profiles notice-once rule. siteFrom turns exampleProfiles off once real women show, which would hide
- *  the disclosure exactly when the pitch roster replaces the examples — hence the pitchSandbox arm. */
-export const pitchDisclosureOn = (site: ClubSite): boolean =>
-  Boolean(site.pitchSandbox) || Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
 
 export { contentDir } from './source';
 
@@ -144,26 +128,20 @@ async function readDatabase(clubId: string): Promise<RawContent> {
 export const isExampleProfile = (config: ClubSiteConfig, raw: unknown) =>
   Boolean(config.exampleProfiles) && /-example-\d+$/.test(String((raw as { profile_id?: unknown } | null)?.profile_id ?? ''));
 
-function validProfiles(raw: RawContent, policy: VisibilityPolicy, config: ClubSiteConfig, pitchSandbox = false): { file: ProfileFile; folder: string | null; example: boolean }[] {
+function validProfiles(raw: RawContent, policy: VisibilityPolicy, config: ClubSiteConfig): { file: ProfileFile; folder: string | null; example: boolean }[] {
   const out: { file: ProfileFile; folder: string | null; example: boolean }[] = [];
   for (const { where, json: stored, folder } of raw.profiles) {
     // what the console and her app decided (hidden, consent, each AI picture's review): lib/club-site/admin/visibility.ts.
     // An example profile has no woman to sign: it stays shown without a consent until a real woman is shown.
     const example = isExampleProfile(config, stored);
-    // the pitch sandbox shows the pitch roster only: invented example profiles (and their bundled photos) are skipped
-    if (pitchSandbox && example) continue;
-    // a pitch sandbox profile is shown under the venue's pitch permission in a private preview, never under a
-    // worker consent record: like an example it needs no signed consent to be visible here (and only here —
-    // refusal() below refuses it outside the sandbox)
-    const pitch = pitchSandbox && (stored as { consent?: { sandbox_only?: unknown } } | null)?.consent?.sandbox_only === true;
-    const json = publicRaw(stored, example || pitch ? { ...policy, unsignedVisible: true } : policy);
+    const json = publicRaw(stored, example ? { ...policy, unsignedVisible: true } : policy);
     if (json === null) continue;
     const parsed = ProfileFile.safeParse(json);
     if (!parsed.success) {
       warn(`${where} left out`, parsed.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).slice(0, 3).join('; '));
       continue;
     }
-    const why = refusal(parsed.data, { pitchSandbox });
+    const why = refusal(parsed.data);
     if (why) {
       warn(`${where} not shown`, why);
       continue;
@@ -197,11 +175,9 @@ function withExamplePhotos(profile: ClubProfile, ex: NonNullable<ReturnType<type
   return { ...profile, view, disclosure: profile.disclosure ?? aiLabel };
 }
 
-/** the parsed site from raw content (exported for tests). `opts.pitchSandbox`: render the pitch sandbox
- *  deployment (pitchSandboxOn) — pitch roster admitted, examples skipped, pitch disclosure on. Default off. */
-export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string, now: Date, policy: VisibilityPolicy = visibilityPolicy(consentVersionFor(config.id)), opts?: { pitchSandbox?: boolean }): ClubSite {
-  const pitchSandbox = Boolean(opts?.pitchSandbox);
-  let files = validProfiles(raw, policy, config, pitchSandbox);
+/** the parsed site from raw content (exported for tests) */
+export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string, now: Date, policy: VisibilityPolicy = visibilityPolicy(consentVersionFor(config.id))): ClubSite {
+  let files = validProfiles(raw, policy, config);
   // the "Example profile" labels go with the examples
   if (config.exampleProfiles && files.some(f => !f.example)) config = { ...config, exampleProfiles: false };
   const club = ClubFile.parse(raw.club);
@@ -211,9 +187,8 @@ export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string
   const timezone = view.hours?.timezone ?? 'Europe/Zurich';
 
   // 6 Angels' example profiles: the invented women of clubs/six-angels/examples.ts in place of the database's filler and
-  // placeholder plates (that club only, examples only; a real profile is never touched). Never in the pitch sandbox:
-  // pitch profiles keep their typographic monogram, no example photo is ever substituted for a pitch profile.
-  const invented = (f: { file: ProfileFile; example: boolean }) => (!pitchSandbox && config.id === 'six-angels' && config.exampleProfiles && f.example ? exampleFor(f.file.profile_id) : undefined);
+  // placeholder plates (that club only, examples only; a real profile is never touched).
+  const invented = (f: { file: ProfileFile; example: boolean }) => (config.id === 'six-angels' && config.exampleProfiles && f.example ? exampleFor(f.file.profile_id) : undefined);
   files = files.map(f => {
     const ex = invented(f);
     return ex ? { ...f, file: withExample(f.file, ex) } : f;
@@ -222,7 +197,7 @@ export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string
   const mediaFiles = new Map<string, { file: string; sha256: string }>();
   const profiles = files.flatMap((f, i) => {
     const { file, folder } = f;
-    const profile = toClubProfile(file, slugs[i]!, locale, config.gallery, { pitchSandbox });
+    const profile = toClubProfile(file, slugs[i]!, locale, config.gallery);
     if (!profile) return [];
     const ex = invented(f);
     if (ex) return [{ ...withExamplePhotos(profile, ex, locale, !!config.exampleNoticeOnce), example: true }];
@@ -280,7 +255,6 @@ export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string
     venuePhotos,
     mediaNames: new Set(mediaFiles.keys()),
     mediaFiles,
-    ...(pitchSandbox ? { pitchSandbox: true } : {}),
   };
 }
 
@@ -291,26 +265,14 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
   const now = new Date();
   const locale = await clubLocale();
   const fromGateway = clubProfileSource() === 'gateway';
-  // PITCH SANDBOX (2026-12-11): the Six Angels pitch deployment shows the current-roster pitch profiles
-  // (clubs/six-angels/pitch-roster.ts, isolated pitch store, typographic monograms, no likeness images) instead
-  // of the invented examples. Pitch content never enters operational records; remove this block and that file to
-  // end the pitch. Two locks, both required: the sandbox realm (lib/realm.ts — a live deployment never reads it)
-  // and the per-deployment switch (pitchSandboxOn: CLUB_PITCH_SANDBOX=on, default off). refusal() refuses
-  // sandbox_only profiles outside the pitch sandbox regardless, so pitch profiles can never render as operational
-  // club content. A pitch that reads its profiles from the sandbox gateway (below) does not read the roster file.
-  const pitchSandbox = pitchSandboxOn(config) && isSandbox();
-  if (pitchSandbox && !fromGateway) {
-    raw.profiles = PITCH_PROFILES.map(json => ({ where: `pitch ${json.profile_id}`, json, folder: null }));
-    // The houses receive around the clock (owner, 2026-12-11): every pitch profile is in, every day of this week.
-    raw.roster = aroundTheClock(PITCH_PROFILES.map(p => p.profile_id), now, PITCH_TIMEZONE);
-  }
-  const site = siteFrom(config, raw, locale, now, visibilityPolicy(consentVersionFor(config.id)), { pitchSandbox });
+  const site = siteFrom(config, raw, locale, now, visibilityPolicy(consentVersionFor(config.id)));
   // CLUB_PROFILE_SOURCE=gateway (lib/club-site/gateway-profiles.ts): the profiles are the ones granted to this club's
   // site on the gateway, in place of the content's own. Their photos are the gateway's; the club's own pictures (the
   // venue) stay the content's.
   if (fromGateway) {
     site.profiles = clubProfilesFromGateway(await grantedProfiles(), locale);
-    if (pitchSandbox) {
+    // a pitch on the sandbox gateway: the houses receive around the clock (owner, 2026-12-11), every woman in every day
+    if (isSandbox()) {
       const roster = aroundTheClock(site.profiles.map(p => p.profileId), now, PITCH_TIMEZONE);
       site.shifts = rosterShifts(roster, PITCH_TIMEZONE, ref => ref);
       site.roster = rosterWindow(site.shifts, now, PITCH_TIMEZONE);

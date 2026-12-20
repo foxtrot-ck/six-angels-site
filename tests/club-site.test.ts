@@ -59,6 +59,14 @@ describe('content format: profile.json (intake v1) → ProfileView', () => {
     expect(ProfileFile.safeParse({ ...fixture(), consent: undefined }).success).toBe(false);
   });
 
+  it('never shows a pitch-roster profile (consent.sandbox_only), whatever else its consent says', () => {
+    for (const consent of [{ adult: false, sandbox_only: true }, { adult: true, sandbox_only: true }]) {
+      const p = parse({ consent });
+      expect(refusal(p)).toMatch(/pitch roster/);
+      expect(toClubProfile(p, 'x', 'en')).toBeNull();
+    }
+  });
+
   it('rejects a media path that leaves the folder', () => {
     const bad = fixture();
     (bad.media as { file: string }[])[0]!.file = '../../etc/passwd.jpg';

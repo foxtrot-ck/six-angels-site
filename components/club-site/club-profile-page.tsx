@@ -83,8 +83,8 @@ export function ClubProfilePage({
   const photos = view.media?.items ?? [];
   // the example notice-once rule hides the per-profile line because the footer says it once; a pitch profile's
   // disclosure is hers to carry on her own page, so the pitch sandbox never hides it
-  const hideDisclosure = !site.pitchSandbox && site.config.exampleProfiles && site.config.exampleNoticeOnce;
-  const disclosureTestId = site.pitchSandbox ? 'pitch-disclosure' : 'ai-disclosure';
+  const hideDisclosure = site.config.exampleProfiles && site.config.exampleNoticeOnce;
+  const disclosureTestId = 'ai-disclosure';
   const sections = site.config.sections;
   const hasAbout = !!(identity.bio || view.about);
   const hasWeek = site.shifts.some(s => s.profileId === profile.profileId && s.end > now);
