@@ -1,0 +1,51 @@
+// A club site that shows profiles from a gateway (CLUB_PROFILE_SOURCE=gateway): the club's site is one of the gateway's
+// directories (DIRECTORY_ID, DIRECTORY_TOKEN, GATEWAY_URL), and shows the profiles the workers have granted to it, as
+// any directory does (lib/club-site/gateway.ts through @f-ck/sitekit: each one fetched, its signature checked, its grant confirmed). The
+// same profile can then be on the directory and on the club's site at once, each in its own dress, and the worker
+// withdraws it from either on her own.
+//
+// The realm goes with it (lib/realm.ts): a pitch site (sandbox) only takes a sandbox gateway's answers, a live club
+// site only a live gateway's.
+//
+// Pure: a granted profile as the club's pages want it. What a visitor of a club site sees is the public audience of
+// the projection: nobody is signed in there.
+import type { DirectoryProfile } from '@/lib/directory/types';
+import { toProfileView } from '@/lib/directory/profile-view';
+import { addDays, startOfWeek, wallClock } from '@/lib/directory/roster-view';
+import type { RosterFile } from './content-schema';
+import type { ClubProfile } from './profile-adapter';
+
+export type ClubProfileSource = 'content' | 'gateway';
+
+/** where this club deployment's profiles come from: its own content (the default) or a gateway */
+export function clubProfileSource(env: Record<string, string | undefined> = process.env): ClubProfileSource {
+  return env.CLUB_PROFILE_SOURCE?.trim() === 'gateway' ? 'gateway' : 'content';
+}
+
+/** one granted profile for the club's pages, or null when it has no name to show */
+export function clubProfileFromGateway(profile: DirectoryProfile, locale: string): ClubProfile | null {
+  const view = toProfileView(profile.public, { locale });
+  const identity = view.identity;
+  if (!identity?.name?.trim()) return null;
+  return { profileId: profile.profileId, slug: profile.slug, name: identity.name.trim(), view: { ...view, identity }, rates: [] };
+}
+
+/** the granted profiles for the club's pages, by name */
+export function clubProfilesFromGateway(profiles: DirectoryProfile[], locale: string): ClubProfile[] {
+  return profiles
+    .flatMap(p => clubProfileFromGateway(p, locale) ?? [])
+    .sort((a, b) => a.name.localeCompare(b.name, locale) || a.profileId.localeCompare(b.profileId));
+}
+
+/**
+ * A house that receives around the clock: everyone it shows is in, every day of the current week (6 Angels' pitch,
+ * the owner, 2026-12-11). A roster file like the club's own, so the pages read it the same way.
+ */
+export function aroundTheClock(profileIds: string[], now: Date, timezone: string): RosterFile {
+  const weekOf = startOfWeek(wallClock(now, timezone).date);
+  return {
+    timezone,
+    weekOf,
+    shifts: profileIds.flatMap(profile => Array.from({ length: 7 }, (_, d) => ({ profile, start: `${addDays(weekOf, d)}T00:00`, end: `${addDays(weekOf, d + 1)}T00:00` }))),
+  };
+}

@@ -1,0 +1,152 @@
+// 6 Angels' houses (docs/six-angels-houses-concept.md): the overview, on every screen size the app's screen
+// (app-houses.tsx; from 768px up the map beside the list), and one house in her page's stage layout
+// (components/profile/stage-profile.tsx: the room photo, the sheet with who is in today as the directory's cards, the
+// hours, getting there and parking, the rooms, and "write to this house"; from 1024px photo left, facts right). A
+// house's room photo is a PLACEHOLDER interior (public/club-art/six-angels/CREDITS.md; TODO(owner): real photo), never
+// the building. Facts the club has not given show as "coming soon", never invented; the address is never on the page.
+import { MessageCircle } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { Section } from '@/components/profile/section';
+import { StageFooter } from '@/components/profile/stage-footer';
+import { StageProfile } from '@/components/profile/stage-profile';
+import { Button } from '@/components/ui/button';
+import { HOUSES, houseAssignment, housePhotoSrc, houseText, type House } from '@/clubs/six-angels/houses';
+import { clubProfileLabels } from '@/lib/club-site/profile-labels';
+import { angelsWords } from '@/clubs/six-angels/words';
+import { telHref } from '@/lib/club-site/contact';
+import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
+import { ClubGrid } from '../club-cards';
+import { DirectoryParts } from '../directory-parts';
+import { MessageButton } from '../message-button';
+import { clubContactOf } from './app-data';
+import { AppHouses, houseStatus } from './app-houses';
+
+type Girl = ClubPageData['girls'][number];
+
+/** who receives at which house, and who of them is in today. In the pitch sandbox assignments are never guessed:
+ *  only the club-confirmed ones show (houses.ts RECEIVES_AT), the rest stay unassigned ("to be confirmed") */
+export function houseGroups(data: ClubPageData) {
+  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles && !data.site.pitchSandbox);
+  const todayIds = new Set(orderGirls(data.girls).today.map(g => g.profile.profileId));
+  const ordered = [...orderGirls(data.girls).today, ...orderGirls(data.girls).rest];
+  const byHouse = new Map<string, { all: Girl[]; today: Girl[] }>();
+  for (const h of HOUSES) byHouse.set(h.id, { all: [], today: [] });
+  for (const g of ordered) {
+    const h = assign.get(g.profile.profileId);
+    if (!h) continue;
+    const e = byHouse.get(h.id)!;
+    e.all.push(g);
+    if (todayIds.has(g.profile.profileId)) e.today.push(g);
+  }
+  return { assign, byHouse };
+}
+
+export function AngelsHouses({ data }: { data: ClubPageData }) {
+  return <AppHouses data={data} />;
+}
+
+/** label and value rows, as the directory's price summary */
+function Rows({ items }: { items: { label: string; value: string }[] }) {
+  return (
+    <dl className="grid">
+      {items.map(r => (
+        <div key={r.label} className="flex items-baseline justify-between gap-6 border-b border-rule py-3 text-ui">
+          <dt className="text-muted-foreground">{r.label}</dt>
+          <dd className="text-right font-medium">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const Para = ({ children }: { children: ReactNode }) => <p className="max-w-2xl text-body text-pretty">{children}</p>;
+
+export function AngelsHouse({ data, house }: { data: ClubPageData; house: House }) {
+  const { locale, site } = data;
+  const w = angelsWords(locale);
+  const h = w.houses;
+  const group = houseGroups(data).byHouse.get(house.id) ?? { all: [], today: [] };
+  const contact = clubContactOf(site.config);
+  const status = houseStatus(data, house);
+  const own = (k: 'hours' | 'transit' | 'parking' | 'rooms') => houseText(house.facts?.[k], locale);
+  const clubHours = site.view.hours?.summary?.map(x => ({ label: x.daysText, value: x.spansText })) ?? [];
+  const chips = [...(house.girlshouse ? [h.girlshouse] : []), ...(status ? [status.text] : [])];
+  const once = Boolean(site.pitchSandbox) || Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
+  const n = group.today.length;
+  const soon = <p className="text-ui text-muted-foreground">{h.soon}</p>;
+  const hours = own('hours');
+  const rooms = own('rooms');
+  return (
+    <DirectoryParts ownFooter>
+      <main className="page-width">
+        <StageProfile
+          photos={[{ id: `house-${house.id}`, kind: 'photo', url: housePhotoSrc(house), width: 1600, alt: '', cover: true, blurred: false, faceVisible: false, verified: false }]}
+          name={house.town}
+          line={
+            <p className="flex items-center gap-2">
+              <span aria-hidden className={n ? 'size-2 shrink-0 rounded-full bg-positive' : 'size-2 shrink-0 rounded-full bg-muted-foreground/50'} />
+              {n ? h.count(n) : h.none}
+            </p>
+          }
+          call={contact ? { href: telHref(contact.phone), label: w.app.call } : undefined}
+          back={{ href: '/houses', label: w.app.back }}
+          dock={
+            contact && (
+              <Button asChild size="lg" className="w-full">
+                {/* TODO(chat): the club's private chat opens here */}
+                <MessageButton locale={locale} to="club" phone={contact.phone} context={h.message(house.town)} data-testid="central-action">
+                  <MessageCircle aria-hidden />
+                  {h.msg}
+                </MessageButton>
+              </Button>
+            )
+          }
+          labels={{ ...clubProfileLabels(locale), raise: h.more, lower: w.app.less }}
+        >
+          {chips.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {chips.map(c => (
+                <span key={c} className="inline-flex h-8 items-center rounded-pill border px-3 text-small font-medium">
+                  {c}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="mt-8">
+            <Section id="today" title={h.inToday}>
+              {n ? <ClubGrid data={data} girls={group.today} eager={0} /> : <p className="text-ui text-muted-foreground">{h.nobody}</p>}
+            </Section>
+            {house.toConfirm && (
+              <Section id="confirm" title={h.soon}>
+                <Para>{h.toConfirm}</Para>
+              </Section>
+            )}
+            <Section id="hours" title={h.hoursTitle} intro={!hours && clubHours.length ? h.clubHours : undefined}>
+              {hours ? <Para>{hours}</Para> : clubHours.length ? <Rows items={clubHours} /> : soon}
+            </Section>
+            <Section id="arrive" title={h.gettingThere}>
+              <Rows
+                items={[
+                  { label: h.transit, value: own('transit') ?? h.soon },
+                  { label: h.parking, value: own('parking') ?? h.soon },
+                ]}
+              />
+              <p className="mt-5 max-w-2xl text-ui text-pretty text-muted-foreground">{h.addressText}</p>
+            </Section>
+            <Section id="rooms" title={h.roomsTitle}>
+              {rooms ? <Para>{rooms}</Para> : soon}
+            </Section>
+            <Section id="how" title={w.nav.how}>
+              <Para>{w.how.lead}</Para>
+              <Link href="/how-it-works" className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-ui font-semibold underline-offset-4 hover:underline">
+                {w.landing.howMore}
+              </Link>
+            </Section>
+          </div>
+          <StageFooter links={[{ href: '/legal', label: w.footer.legal }]} notes={[w.footer.adults, ...(once ? [w.footer.sandbox] : [])]} />
+        </StageProfile>
+      </main>
+    </DirectoryParts>
+  );
+}

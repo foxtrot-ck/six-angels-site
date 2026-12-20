@@ -1,0 +1,36 @@
+/* The f-ck.co credit's heart: inline SVG, a subtle pulse, still under reduced motion. */
+.heart {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin: 0 0.28em;
+  vertical-align: -0.12em;
+  fill: currentColor;
+  animation: fck-heart-pulse 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes fck-heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.18);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.12);
+  }
+  48% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heart {
+    animation: none;
+  }
+}

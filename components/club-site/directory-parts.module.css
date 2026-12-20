@@ -1,0 +1,22 @@
+/* the directory's parts inside a club's own shell (directory-parts.tsx): its margins and its top bar's height */
+.parts {
+  --gutter: 16px;
+  color: var(--foreground);
+}
+@media (min-width: 768px) {
+  .parts {
+    --header-height: 64px;
+    --gutter: 32px;
+  }
+}
+/* 768–1023: the shell's top bar is there while the stage layout is still the phone's; the stage sits under it */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .parts :global([data-stage-profile]) {
+    top: var(--header-height);
+  }
+}
+@media (min-width: 1200px) {
+  .parts {
+    --gutter: 48px;
+  }
+}

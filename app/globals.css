@@ -1,0 +1,352 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../themes/angels/theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The theme-agnostic part of the design system. Every colour, radius, shadow, duration, easing, typeface and type size
+ * is a token defined by the active theme (themes/<name>/theme.css, picked by DIRECTORY_THEME: docs/THEMING.md);
+ * this file maps the tokens to Tailwind utilities (bg-background, rounded-control, shadow-md, duration-2, ease-out,
+ * text-display, font-display, tracking-display …) and holds the utilities and keyframes every theme shares.
+ */
+:root {
+  /* layout */
+  --header-height: 4rem;
+  --gutter: 1rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2.5rem;
+    --header-height: 4.5rem;
+  }
+}
+
+@theme inline {
+  /* families */
+  --font-sans: var(--typeface-sans);
+  --font-display: var(--typeface-display);
+  --font-mono: var(--typeface-mono);
+
+  /* colour */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-border: var(--border);
+  --color-rule: var(--rule);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
+  --color-viewer: var(--viewer);
+  --color-surface-inverted: var(--surface-inverted);
+  --color-surface-inverted-foreground: var(--surface-inverted-foreground);
+
+  /* status */
+  --color-destructive: var(--destructive);
+  --color-destructive-contrast: var(--destructive-contrast);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-positive: var(--positive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+
+  /* the studio and operator surfaces */
+  --color-subtle: var(--subtle);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-pill: var(--pill);
+  --color-switch-on: var(--switch-on);
+  --color-switch-thumb: var(--switch-thumb);
+
+  /* shape */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: 1.5rem;
+  --radius-control: var(--radius-control);
+  --radius-field: var(--radius-field);
+  --radius-pill: var(--radius-pill);
+  --radius-card: var(--radius-card);
+  --radius-media: var(--radius-media);
+
+  /* depth */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-pill: var(--shadow-pill);
+
+  /* motion */
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-sheet: var(--ease-sheet);
+
+  /* type: tracking for display and heading sizes set in other sizes (tracking-display, tracking-heading) */
+  --tracking-display: var(--tracking-display);
+  --tracking-heading: var(--tracking-heading);
+
+  /* type: the scale, size / line height / tracking */
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--text-display--line-height);
+  --text-display--letter-spacing: var(--text-display--letter-spacing);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--text-title--line-height);
+  --text-title--letter-spacing: var(--text-title--letter-spacing);
+  --text-heading: var(--text-heading);
+  --text-heading--line-height: var(--text-heading--line-height);
+  --text-heading--letter-spacing: var(--text-heading--letter-spacing);
+  --text-lead: var(--text-lead);
+  --text-lead--line-height: var(--text-lead--line-height);
+  --text-body: var(--text-body);
+  --text-body--line-height: var(--text-body--line-height);
+  --text-ui: var(--text-ui);
+  --text-ui--line-height: var(--text-ui--line-height);
+  --text-small: var(--text-small);
+  --text-small--line-height: var(--text-small--line-height);
+  --text-micro: var(--text-micro);
+  --text-micro--line-height: var(--text-micro--line-height);
+  --text-micro--letter-spacing: var(--text-micro--letter-spacing);
+}
+
+/* small labels and eyebrows: micro size, with the theme's case, tracking and weight (uppercase in paper, sentence
+   case in swiss) */
+@utility label {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-transform);
+}
+
+/* durations as utilities: duration-1 … duration-4 */
+@utility duration-1 {
+  transition-duration: var(--duration-1);
+  --tw-duration: var(--duration-1);
+}
+@utility duration-2 {
+  transition-duration: var(--duration-2);
+  --tw-duration: var(--duration-2);
+}
+@utility duration-3 {
+  transition-duration: var(--duration-3);
+  --tw-duration: var(--duration-3);
+}
+@utility duration-4 {
+  transition-duration: var(--duration-4);
+  --tw-duration: var(--duration-4);
+}
+
+/* the content column every page shares */
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc(80rem + 2 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+
+/* scroll strips without a visible scrollbar (they have buttons or swipe) */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    /* the ground behind the page too: Safari's rubber band and its bars' tint read it (never white or black over a grey page) */
+    background-color: var(--background);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01" 0;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  /* the display face at the theme's weight (an explicit font-* weight utility still wins) */
+  .font-display {
+    font-weight: var(--font-display-weight);
+  }
+  /* icons: lucide at stroke 1.5 everywhere */
+  .lucide {
+    stroke-width: 1.5;
+  }
+  /* sections land below the sticky section bar */
+  [data-profile-section] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+/* photos fade in over their sunken well; set by components/directory/profile-photo.tsx */
+.photo-fade {
+  opacity: 0;
+  transition: opacity var(--duration-3) var(--ease-out);
+}
+.photo-fade[data-loaded="true"] {
+  opacity: 1;
+}
+
+/* a club site (<html data-club-site>, README "Club sites") shows a generated photo whole, on the page ground, never cropped */
+[data-club-site] img[data-generated] {
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--background);
+}
+
+/* cards rise in once, in a short stagger (index in --i) */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.rise-in {
+  animation: rise-in var(--duration-4) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 11) * 40ms);
+}
+
+/* skeleton shimmer */
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--muted) 30%, color-mix(in oklch, var(--muted), var(--background) 55%) 50%, var(--muted) 70%) 0 0 / 250% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* a thin progress line while a filter change is on its way */
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* sheets: slide up from the bottom */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* ---- view transitions (React <ViewTransition>, see components/site/page-transition.tsx) ---- */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-4);
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(2px);
+  }
+}
+::view-transition-old(.page) {
+  animation: var(--duration-1) var(--ease-out) both fade-out;
+}
+::view-transition-new(.page) {
+  animation: var(--duration-3) var(--ease-out) var(--duration-1) both fade-up;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* the flower-shop disguise (components/club-site/disguise): until the shop is drawn, a tab on the flowers shows
+   nothing of the club, only the shop's grey ground */
+html.disguised body {
+  background: #f6f6f6;
+}
+
+html.disguised body > :not([data-disguise-shop]) {
+  visibility: hidden;
+}

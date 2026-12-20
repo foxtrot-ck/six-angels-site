@@ -1,0 +1,474 @@
+/*
+ * 6 Angels on a phone (below 768px): the app shell and its tabs (app-shell.tsx), the collapsing large title
+ * (app-title.tsx), Today (app-home.tsx), the houses (app-houses.tsx) and the club tab. The girls list, her page and a
+ * house are the directory's own parts (components/club-site/directory-parts.tsx); the messages preview has its own
+ * file (messages.module.css). The angels theme's tokens: black
+ * ground, white type, hairlines at 12% white, the one blue for actions, Inter Tight, 24px cards, mono labels. Glass
+ * only on the floating bar (and the sheet and bubbles in the other files), never on a content card. From 768px up
+ * none of this shows: the desktop design is untouched.
+ */
+
+/* ---------------------------------------------------------------- which tree shows ---------------------------------------------------------------- */
+
+/* one tree on every size since the desktop came over to the app's design (desk.module.css); `.desk` marks what is left
+ * of the old desktop and never shows */
+.phone { display: block; }
+.desk { display: none !important; }
+@media (max-width: 767.98px) {
+  /* the room under the last row for the floating bar */
+  .mainPad { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  /* a page without its own phone layout sits under the slim solid bar */
+  :global(html):has(.top[data-plain]) .mainPad { padding-top: 24px; }
+}
+
+.app {
+  --spring: cubic-bezier(.3, 1.35, .5, 1);
+  --out: cubic-bezier(.2, .8, .2, 1);
+  --hair: var(--a-hair);
+  --dim: var(--a-dim);
+  --faint: var(--a-faint);
+  --surface: var(--a-card);
+  --surface-2: var(--a-card-2);
+  --ink: #110f0e;
+  --blue: var(--primary, #0063e1);
+  --edge: 16px;
+  color: var(--a-text);
+  font-family: var(--typeface-sans);
+  font-feature-settings: 'case' on;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+.app :where(a) { color: inherit; text-decoration: none; }
+.app :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+.app :where(ul, ol) { list-style: none; }
+.app :where(a, button):focus-visible { outline: 2px solid var(--accent, #2b8eff); outline-offset: 2px; }
+
+.mono { font-family: var(--typeface-mono); text-transform: uppercase; letter-spacing: .5px; font-size: 12px; line-height: 16px; font-weight: 400; }
+.dim { color: var(--dim); }
+
+/* a pressed thing gives under the thumb, and springs back */
+.press { transition: transform 420ms var(--spring), opacity 200ms ease; }
+.press:active { transform: scale(.96); transition-duration: 90ms; }
+
+/* ---------------------------------------------------------------- the floating tab bar ---------------------------------------------------------------- */
+
+.tabs {
+  position: fixed;
+  z-index: 55;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 16px max(10px, calc(env(safe-area-inset-bottom) - 6px));
+  display: none;
+  gap: 10px;
+  align-items: center;
+  pointer-events: none;
+  font-family: var(--typeface-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 767.98px) {
+  .tabs { display: flex; }
+}
+/* a soft dark floor so the glass never sits on a bright photo edge alone */
+.tabs::before { content: ''; position: absolute; inset: -28px 0 0; background: linear-gradient(180deg, transparent, var(--a-floor) 70%); pointer-events: none; z-index: -1; }
+.tabs[data-hidden] { display: none; }
+
+.glass {
+  background: var(--a-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--a-glass-ring), inset 0 1.5px 0 var(--a-glass-hi), 0 14px 30px -14px var(--a-shadow);
+}
+
+.tabPill {
+  --n: 4;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 62px;
+  border-radius: 31px;
+  padding: 4px;
+  display: flex;
+  pointer-events: auto;
+}
+.loz {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(4px + var(--i) * (100% - 8px) / var(--n));
+  right: calc(4px + (var(--n) - 1 - var(--i)) * (100% - 8px) / var(--n));
+  border-radius: 27px;
+  background: rgb(var(--a-rgb) / .1);
+  box-shadow: inset 0 1px 0 rgb(var(--a-rgb) / .06);
+}
+/* the front edge leaves first; the back follows and overshoots a little as it lands */
+.loz[data-dir='1'] { transition: right 260ms var(--out), left 520ms var(--spring) 70ms; }
+.loz[data-dir='-1'] { transition: left 260ms var(--out), right 520ms var(--spring) 70ms; }
+.loz[data-off] { opacity: 0; }
+
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  border-radius: 27px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  color: rgb(var(--a-rgb) / .62);
+  transition: color 260ms ease 60ms;
+}
+.tab[aria-current='page'] { color: var(--a-text); }
+.tab svg { display: block; transition: transform 460ms var(--spring); }
+.tab:active svg { transform: scale(.84); transition-duration: 90ms; }
+.tabLabel { font-size: 10.5px; line-height: 13px; font-weight: 500; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 2px; }
+.tabIcon { position: relative; }
+.unread { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--a-text); box-shadow: 0 0 0 2.5px var(--a-door); }
+
+.key {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--a-text);
+  pointer-events: auto;
+  transition: transform 420ms var(--spring);
+}
+.key:active { transform: scale(.88); transition-duration: 90ms; }
+.key svg { display: block; }
+
+/* ---------------------------------------------------------------- the slim top bar and the large title ---------------------------------------------------------------- */
+
+.top {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top) + 44px);
+  padding-top: env(safe-area-inset-top);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0);
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+  pointer-events: none;
+}
+@media (max-width: 767.98px) { .top { display: flex; } }
+.top[data-compact] { background: var(--a-bar); box-shadow: inset 0 -1px 0 var(--a-hair); pointer-events: auto; }
+.topTitle { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.3px; opacity: 0; transform: translateY(6px); transition: opacity 200ms ease, transform 320ms var(--out); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top[data-compact] .topTitle { opacity: 1; transform: none; }
+.topBack { position: absolute; left: 8px; bottom: 0; height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 2px; padding: 0 8px 0 4px; font-size: 17px; letter-spacing: -.3px; pointer-events: auto; }
+.topMark { font-weight: 700; font-size: 15px; letter-spacing: -.2px; display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; min-height: 44px; }
+.topMark span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--a-inv); color: var(--a-inv-fg); font-size: 13px; }
+/* a page without its own phone layout (houses, legal, …): the bar is always solid */
+.top[data-plain] { background: var(--a-bar); box-shadow: inset 0 -1px 0 var(--a-hair); pointer-events: auto; }
+
+.head {
+  padding: calc(env(safe-area-inset-top) + 52px) var(--edge) 0;
+}
+.kicker { display: flex; align-items: center; gap: 8px; color: var(--dim); min-height: 16px; }
+.live { width: 7px; height: 7px; border-radius: 50%; background: var(--positive, #18936f); box-shadow: 0 0 0 3px rgb(24 147 111 / .25); flex: none; }
+.off { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--a-rgb) / .3); flex: none; }
+.large { margin-top: 6px; font-size: 40px; line-height: 1; font-weight: 750; letter-spacing: -.05em; text-wrap: balance; }
+@media (max-width: 380px) { .large { font-size: 36px; } }
+.sub { margin-top: 8px; font-size: 15px; line-height: 20px; letter-spacing: -.15px; color: var(--dim); text-wrap: pretty; }
+
+/* ---------------------------------------------------------------- section heads ---------------------------------------------------------------- */
+
+.section { margin-top: 28px; }
+.sectionHead { padding: 0 var(--edge); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.h2 { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.045em; }
+.more { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: var(--dim); }
+
+/* ---------------------------------------------------------------- Today: the faces row ---------------------------------------------------------------- */
+
+.faces { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); padding: 4px var(--edge) 6px; margin-top: 18px; scrollbar-width: none; }
+.faces::-webkit-scrollbar { display: none; }
+.face {
+  flex: none;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 52px;
+  padding: 0 16px 0 5px;
+  border-radius: 26px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.faceImg { position: relative; width: 42px; height: 42px; flex: none; }
+.faceImg img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block; background: var(--a-sunk); }
+.faceImg .live { position: absolute; right: -1px; bottom: 1px; box-shadow: 0 0 0 2.5px var(--surface-2); }
+.faceText { display: grid; line-height: 1.1; }
+.faceName { font-size: 15px; font-weight: 650; letter-spacing: -.3px; white-space: nowrap; }
+.faceWhen { font-size: 12px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Today: the dated feed of big photo cards ---------------------------------------------------------------- */
+
+.day { margin-top: 30px; }
+.dayHead { padding: 0 var(--edge); margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; }
+.feed { display: grid; gap: 14px; padding: 0 var(--edge); }
+
+.card {
+  position: relative;
+  display: block;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #151515;
+  aspect-ratio: 4 / 5;
+  max-height: max(400px, 66svh);
+  width: 100%;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: #fff;
+}
+.cardPhoto { position: absolute; inset: 0; z-index: -2; }
+.cardPhoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 24%, rgb(0 0 0 / 0) 42%, rgb(0 0 0 / .82) 100%); }
+.cardTop { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgb(0 0 0 / .62); color: #fff; font-size: 13px; font-weight: 500; letter-spacing: -.1px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chipMono { font-family: var(--typeface-mono); text-transform: uppercase; letter-spacing: .5px; font-size: 11px; }
+.cardBody { position: absolute; left: 18px; right: 18px; bottom: 18px; display: grid; gap: 6px; }
+.cardName { font-size: 38px; line-height: .95; font-weight: 800; letter-spacing: -.055em; text-wrap: balance; }
+.cardName small { font-size: 22px; font-weight: 500; letter-spacing: -.04em; opacity: .7; margin-left: 6px; }
+.cardLine { font-size: 15px; line-height: 20px; color: rgb(255 255 255 / .78); letter-spacing: -.15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.white { margin-top: 10px; height: 52px; border-radius: 26px; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; letter-spacing: -.2px; }
+
+.allLink { margin: 22px var(--edge) 0; min-height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* a quiet line on a photo card (Today's faces) */
+.tallNote { font-size: 9.5px; line-height: 12px; letter-spacing: .4px; color: rgb(255 255 255 / .72); }
+
+/* ---------------------------------------------------------------- the club tab ---------------------------------------------------------------- */
+
+.strip { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); padding: 18px var(--edge) 2px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.venue { flex: none; width: 78%; aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; scroll-snap-align: center; background: #151515; box-shadow: inset 0 0 0 1px var(--hair); position: relative; }
+.venue img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.venue .chip { position: absolute; left: 12px; top: 12px; height: 24px; font-size: 11px; }
+
+.block { margin: 14px var(--edge) 0; padding: 18px; border-radius: 24px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); }
+.blockHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.blockTitle { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.04em; }
+.note { font-size: 14px; line-height: 20px; color: var(--dim); text-wrap: pretty; }
+
+.places { display: grid; }
+.place { display: flex; align-items: center; gap: 12px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair); }
+.place:last-child { box-shadow: none; }
+.placeNo { width: 22px; color: var(--faint); flex: none; }
+.placeText { flex: 1; min-width: 0; display: grid; }
+.placeTown { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.placeSub { font-size: 12.5px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+.route { flex: none; min-height: 36px; padding: 0 13px; border-radius: 18px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--a-text); box-shadow: inset 0 0 0 1px rgb(var(--a-rgb) / .22); position: relative; }
+.route::after { content: ''; position: absolute; inset: -4px -2px; }
+
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dayTile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 2px 11px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; }
+.dayTile[data-today] { background: var(--a-inv); color: var(--a-inv-fg); box-shadow: none; }
+.dayTile[data-closed] { opacity: .5; }
+.dayName { font-family: var(--typeface-mono); text-transform: uppercase; font-size: 10.5px; letter-spacing: .4px; opacity: .65; }
+.dayTime { display: grid; justify-items: center; font-size: 12px; line-height: 14px; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.dayTime i { font-style: normal; font-weight: 400; opacity: .55; font-size: 10px; line-height: 10px; }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dim); }
+
+.slots { display: grid; gap: 8px; }
+.slot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 6px 0 16px; border-radius: 26px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); }
+.slotLabel { font-size: 15px; font-weight: 500; letter-spacing: -.2px; }
+.slotPrice { min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgb(var(--a-rgb) / .07); display: inline-flex; align-items: center; font-size: 15px; font-weight: 650; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tag { min-height: 30px; padding: 0 12px; border-radius: 15px; display: inline-flex; align-items: center; font-size: 13px; color: rgb(var(--a-rgb) / .85); box-shadow: inset 0 0 0 1px var(--hair); }
+.subTitle { margin-top: 18px; margin-bottom: 8px; color: var(--dim); }
+
+.bonus { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.bonusList { margin-top: 14px; display: grid; gap: 10px; }
+.bonusList li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 15px; line-height: 21px; }
+.bonusList li::before { content: ''; width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: var(--a-text); }
+.bonusFigure { font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -.06em; }
+
+.steps { display: grid; gap: 14px; counter-reset: step; }
+.step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; }
+.stepNo { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: rgb(var(--a-rgb) / .08); }
+.stepTitle { font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -.25px; }
+
+.number { font-size: 28px; line-height: 32px; font-weight: 750; letter-spacing: -.05em; font-variant-numeric: tabular-nums; display: inline-block; padding: 6px 0; }
+.actions { display: flex; gap: 8px; margin-top: 14px; }
+.pillBlue, .pillLine { flex: 1; min-height: 50px; border-radius: 25px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15.5px; font-weight: 600; letter-spacing: -.2px; border: 0; cursor: pointer; }
+.pillBlue { background: var(--blue); color: #fff; }
+.pillLine { background: transparent; color: var(--a-text); box-shadow: inset 0 0 0 1px rgb(var(--a-rgb) / .2); }
+
+.faq { margin-top: 6px; }
+.faq details { box-shadow: inset 0 -1px 0 var(--hair); }
+.faq details:last-child { box-shadow: none; }
+.faq summary { list-style: none; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; line-height: 21px; font-weight: 550; letter-spacing: -.25px; cursor: pointer; padding: 8px 0; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; flex: none; width: 9px; height: 9px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: .5; transition: transform 300ms var(--out); }
+.faq details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.faq details p { padding: 0 0 14px; font-size: 15px; line-height: 21px; color: var(--dim); }
+
+.fine { margin: 28px var(--edge) 0; display: grid; gap: 10px; justify-items: start; color: var(--dim); font-size: 13px; line-height: 18px; }
+.fineLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.fineLinks a { min-height: 44px; display: inline-flex; align-items: center; color: var(--a-text); font-size: 15px; }
+.langs { display: inline-flex; gap: 4px; }
+.langs button { min-height: 44px; min-width: 44px; border: 0; border-radius: 22px; background: none; color: var(--dim); font-family: var(--typeface-mono); font-size: 12px; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
+.langOn { color: var(--a-text) !important; box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* ---------------------------------------------------------------- the houses ---------------------------------------------------------------- */
+
+.houseList { display: grid; gap: 12px; padding: 14px var(--edge) 0; }
+.houseCard {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  aspect-ratio: 16 / 11;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #151515;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.houseCard::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .3) 0%, rgb(0 0 0 / 0) 25%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .75) 100%); }
+.cardPrint { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 420ms ease; }
+.cardPrint[data-drawn] { opacity: 1; }
+.houseBody { position: absolute; left: 16px; right: 16px; bottom: 16px; display: grid; gap: 6px; }
+.houseTown { font-size: 28px; line-height: 1; font-weight: 700; letter-spacing: -.05em; text-wrap: balance; }
+.houseLine { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; line-height: 18px; color: rgb(255 255 255 / .85); font-variant-numeric: tabular-nums; }
+.houseNote { font-size: 12.5px; line-height: 16px; color: rgb(255 255 255 / .7); }
+.housePh { position: absolute; top: 18px; right: 14px; font-size: 9.5px; line-height: 12px; color: rgb(255 255 255 / .6); max-width: 40%; text-align: right; }
+.houseCard .cardTop { right: 40%; }
+
+/* ---------------------------------------------------------------- the "more" corner (top right) ---------------------------------------------------------------- */
+
+.moreKey {
+  position: fixed;
+  z-index: 56;
+  top: calc(env(safe-area-inset-top) + 4px);
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: none;
+  place-items: center;
+  color: var(--a-text);
+  cursor: pointer;
+  transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1);
+}
+.moreKey::after { content: ''; position: absolute; inset: -4px; }
+.moreKey:active { transform: scale(.88); transition-duration: 90ms; }
+.moreKey svg { display: block; }
+.morePanel {
+  --hair: var(--a-hair);
+  --dim: var(--a-dim);
+  position: fixed;
+  z-index: 57;
+  top: calc(env(safe-area-inset-top) + 46px);
+  right: 10px;
+  width: min(300px, calc(100vw - 20px));
+  padding: 14px 14px 6px;
+  border-radius: 22px;
+  display: grid;
+  gap: 8px;
+  color: var(--a-text);
+  font-family: var(--typeface-sans);
+  background: rgb(var(--a-sheet) / .94);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px var(--a-glass-ring), 0 24px 50px -20px var(--a-shadow);
+  transform-origin: top right;
+  animation: morePop 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.morePanel[hidden] { display: none; }
+.morePanel p { margin: 4px 2px 0; }
+@keyframes morePop { from { opacity: 0; transform: scale(.94) translateY(-6px); } }
+@media (max-width: 767.98px) { .moreKey { display: grid; } }
+@media (min-width: 768px) { .morePanel { display: none !important; } }
+
+/* a segmented control: the language and the scheme */
+.seg { display: flex; padding: 3px; border-radius: 16px; background: rgb(var(--a-rgb) / .07); box-shadow: inset 0 0 0 1px var(--a-hair); }
+.seg button {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--a-dim);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -.15px;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.seg button[lang] { font-family: var(--typeface-mono); font-size: 12.5px; letter-spacing: .5px; }
+.segOn { background: var(--a-card) !important; color: var(--a-text) !important; box-shadow: 0 1px 3px rgb(0 0 0 / .18), inset 0 0 0 1px var(--a-hair); }
+.moreLink { min-height: 48px; margin-top: 2px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 550; color: var(--a-text); box-shadow: inset 0 1px 0 var(--a-hair); text-decoration: none; }
+
+/* ---------------------------------------------------------------- the footer at the end of every scroll ---------------------------------------------------------------- */
+
+.foot { margin-top: 64px; padding: 24px var(--edge) 8px; box-shadow: inset 0 1px 0 var(--hair); display: grid; gap: 12px; font-size: 14px; line-height: 20px; }
+.footRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.footRow a { min-height: 40px; display: inline-flex; align-items: center; color: var(--a-text); }
+.footToggle { display: inline-flex; gap: 2px; margin-left: -6px; }
+.footToggle button { min-height: 40px; min-width: 36px; padding: 0 6px; border: 0; background: none; color: var(--dim); font: inherit; font-size: 14px; cursor: pointer; }
+.footToggle button[lang] { font-family: var(--typeface-mono); font-size: 12px; letter-spacing: .5px; }
+.footOn { color: var(--a-text) !important; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+/* a page that draws the footer itself (her page and a house: in the sheet) hides the shell's */
+:global(html):has([data-own-foot]) .shellFoot { display: none !important; }
+.footFine { color: var(--dim); font-size: 12px; line-height: 18px; }
+.footFine a { color: var(--dim); }
+/* the last row: the operator, and the platform the site runs on */
+.footEnd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; }
+.footEnd p { margin: 0; }
+.footPlatform { color: var(--a-text) !important; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .morePanel { animation: none; }
+  .app *, .tabs *, .top * { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
+  .loz { transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- from 768px up: the same screens, wide ---------------------------------------------------------------- */
+/* the directory's content column (at most 1280px, generous side margins), the phone's cards and words; the floating tab
+ * bar gives way to the top bar (desk.module.css). One idea per section, hairlines, no glows. */
+
+.houseSplit { display: block; }
+/* a phone shows the houses as the fold-stack; the photo cards are for 768px and up */
+.houseStack { display: block; }
+@media (max-width: 767.98px) { .houseList { display: none; } }
+.houseMap { padding: 22px var(--edge) 0; }
+@media (min-width: 768px) {
+  .app { --edge: 0px; max-width: calc(1280px + 2 * var(--desk-edge, 32px)); margin-inline: auto; padding-inline: var(--desk-edge, 32px); }
+  .head { padding-top: 40px; }
+  .large { font-size: 48px; }
+  .sub { font-size: 16px; line-height: 24px; max-width: 60ch; }
+
+  /* Häuser: the map left, sticky; the list right */
+  .houseSplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 32px; }
+  .houseMap { position: sticky; top: 88px; padding: 0; }
+  .houseStack { display: none; }
+  .houseList { padding-top: 0; gap: 16px; }
+
+  /* So läuft's: a narrow reading column */
+  .reading { max-width: calc(680px + 2 * var(--desk-edge, 32px)); }
+  .reading .block { margin-top: 16px; padding: 24px; }
+
+  .foot { margin-top: 96px; padding-bottom: 32px; grid-template-columns: 1fr auto; align-items: start; }
+  .foot > .footFine:last-child { grid-column: 1 / -1; }
+  /* her page and a house draw their footer in the sheet on a phone; wide, the shell's runs under both columns */
+  :global(html):has([data-own-foot]) .shellFoot { display: grid !important; }
+}
+@media (min-width: 1024px) { .large { font-size: 56px; } }
+@media (min-width: 1200px) { .app { --desk-edge: 48px; } .houseList { grid-template-columns: repeat(2, minmax(0, 1fr)); } .houseList .houseTown { font-size: 24px; } }
+@media (hover: hover) and (min-width: 768px) {
+  .houseCard:hover .cardPhoto img { transform: scale(1.03); }
+  .houseCard .cardPhoto img { transition: transform 600ms var(--out); }
+}
+
+/* the three steps as a pile (pile-up.tsx): the block fills this frame and scrolls inside it */
+.pile { height: 430px; margin: 4px var(--edge) 0; }

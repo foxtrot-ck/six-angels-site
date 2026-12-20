@@ -1,0 +1,1996 @@
+/* The guide (guide-page.tsx): loud on purpose. Flat floods of the theme's own colours (its ground, its ink, its white
+   and its one accent), giant condensed capitals (the display face at its narrowest), round stickers, running tapes,
+   rounded cards that turn over. Nothing here names a colour: every section sets a handful of variables from the
+   theme's tokens, so the page follows the theme and its dark scheme.
+   Motion: the tapes and stickers move by the clock; the giant words, the opening paragraph and the cards move with
+   the scroll where the browser has view timelines. With reduced motion nothing moves. No sideways scroll: the page
+   clips what the tilted tapes and the stickers push past the edge. */
+
+.page {
+  --edge: 1rem;
+  --arc: clamp(2.5rem, 9vw, 8rem);
+  --radius: 1.125rem;
+  --micro-size: 0.6875rem;
+  --bar-top: calc(var(--header-height, 4rem) - 0.5rem);
+  --cond: var(--typeface-display);
+  position: relative;
+  overflow-x: clip;
+  margin-top: calc(-1 * var(--header-height, 0px));
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--typeface-sans);
+}
+
+@media (min-width: 768px) {
+  .page {
+    --edge: 1.25rem;
+    --micro-size: 0.625rem;
+  }
+
+  /* a site whose header is a small panel in the corner (the club sites): the bar can sit at the very top, beside it */
+  .panelChrome {
+    --bar-top: 1.25rem;
+  }
+}
+
+/* the tones: what a section is painted with */
+.ground,
+.hero,
+.intro,
+.sources {
+  --bg: var(--background);
+  --ink: var(--foreground);
+  --soft: var(--muted-foreground);
+  --line: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --card-bg: var(--card);
+  --card-ink: var(--card-foreground);
+  --hot: var(--accent);
+  --hot-ink: var(--accent-foreground);
+}
+
+.paper {
+  --bg: var(--card);
+  --ink: var(--card-foreground);
+  --soft: var(--muted-foreground);
+  --line: color-mix(in srgb, var(--card-foreground) 18%, transparent);
+  --card-bg: var(--background);
+  --card-ink: var(--foreground);
+  --hot: var(--accent);
+  --hot-ink: var(--accent-foreground);
+}
+
+.ink {
+  --bg: var(--foreground);
+  --ink: var(--background);
+  --soft: color-mix(in srgb, var(--background) 66%, var(--foreground));
+  --line: color-mix(in srgb, var(--background) 30%, transparent);
+  --card-bg: var(--background);
+  --card-ink: var(--foreground);
+  --hot: var(--accent);
+  --hot-ink: var(--accent-foreground);
+}
+
+.accent {
+  --bg: var(--accent);
+  --ink: var(--accent-foreground);
+  --soft: color-mix(in srgb, var(--accent-foreground) 86%, var(--accent));
+  --line: color-mix(in srgb, var(--accent-foreground) 40%, transparent);
+  --card-bg: var(--accent-foreground);
+  --card-ink: var(--accent);
+  --hot: var(--accent-foreground);
+  --hot-ink: var(--accent);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ type ------------------------------------------------------------------ */
+
+/* small capitals in the wide face: every label */
+.micro,
+.cardLabel,
+.barLabel,
+.chip,
+.switchBtn,
+.tag,
+.draft,
+.stamp,
+.out {
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro-size);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* the giant words: the display face squeezed to its narrowest, as heavy as it goes */
+.giant {
+  margin: 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(4.5rem, 20vw, 20rem);
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.giantLine {
+  display: block;
+  overflow: clip;
+  /* room for umlauts and the question mark's tail inside the mask */
+  padding: 0.07em 0.06em 0.03em;
+  margin: -0.04em 0 0;
+}
+
+.giantLine > span {
+  display: block;
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 0.95rem + 0.55vw, 1.5rem);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ the opening ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  padding: calc(var(--header-height, 4rem) + 1rem) var(--edge) 1.5rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.heroLabel {
+  text-align: center;
+  color: var(--soft);
+}
+
+.heroWord {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 1.5rem 0;
+}
+
+.heroWord .giant {
+  font-size: clamp(5.5rem, 25vw, 26rem);
+}
+
+/* stickers: the page's own little objects, made of type and CSS */
+.sticker {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.stickerRound {
+  width: clamp(6.5rem, 17vw, 14rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--hot);
+  color: var(--hot-ink);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--hot-ink) 0%, transparent), 0.25rem 0.4rem 0 var(--ink);
+}
+
+.stickerSpin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: spin 22s linear infinite;
+}
+
+.stickerRing {
+  fill: currentColor;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stickerMiddle {
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(2rem, 6vw, 5rem);
+  line-height: 1;
+}
+
+.stickerPill {
+  padding: 0.55em 1.1em;
+  border-radius: 99rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(0.6875rem, 1.25vw, 1.0625rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0.2rem 0.3rem 0 var(--hot);
+}
+
+.stickerBurst {
+  width: clamp(4.25rem, 10vw, 8.5rem);
+  aspect-ratio: 1;
+  color: var(--ink);
+}
+
+.stickerBurst svg {
+  position: absolute;
+  inset: 0;
+  fill: var(--card);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  overflow: visible;
+  animation: spin 40s linear infinite reverse;
+}
+
+.stickerBurst span {
+  position: relative;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(1.75rem, 4.6vw, 3.75rem);
+  line-height: 1;
+}
+
+.stickerA {
+  top: 6%;
+  right: max(0%, 50% - 34rem);
+  rotate: 12deg;
+  animation: bob 6s ease-in-out infinite;
+}
+
+.stickerB {
+  bottom: 12%;
+  left: max(1%, 50% - 33rem);
+  rotate: -9deg;
+  animation: bob 7s ease-in-out -2s infinite;
+}
+
+.stickerC {
+  bottom: 4%;
+  right: max(6%, 50% - 24rem);
+  rotate: 8deg;
+  animation: bob 5s ease-in-out -1s infinite;
+}
+
+.contents {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 99rem;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.chip:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* the opening paragraph: big, read out word by word as it scrolls up */
+.intro {
+  padding: clamp(3rem, 12vh, 8rem) var(--edge) clamp(4rem, 14vh, 9rem);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.introText {
+  max-width: 21em;
+  margin: 0 auto;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1rem + 2.7vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+/* ------------------------------------------------------------------ tapes ------------------------------------------------------------------ */
+
+.tape {
+  position: relative;
+  z-index: 3;
+  overflow: clip;
+  padding: 0.55rem 0;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.tapeAccent {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.tapeLine {
+  background: var(--background);
+  color: var(--foreground);
+  border-block: 1.5px solid var(--foreground);
+}
+
+.tapeTilt {
+  width: 104vw;
+  margin: -1rem -2vw calc(var(--arc) + 1rem);
+  rotate: -2deg;
+}
+
+.tapeTilt.tapeLine {
+  margin-bottom: -1.25rem;
+  rotate: 1.5deg;
+}
+
+.tapeRun {
+  display: flex;
+  width: max-content;
+  animation: run 38s linear infinite;
+}
+
+.tapeHalf {
+  display: flex;
+  flex: none;
+}
+
+.tapeWord {
+  flex: none;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1.125rem);
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tapeWord::after {
+  content: '✳';
+  margin: 0 1.1em;
+}
+
+/* ------------------------------------------------------------------ a section ------------------------------------------------------------------ */
+
+.section {
+  position: relative;
+  padding: clamp(4rem, 14vh, 9rem) var(--edge) calc(clamp(4rem, 12vh, 8rem) + var(--arc));
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* the section rises into the one before it as a wide arc */
+.arc::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: var(--arc);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-bottom: clamp(2.5rem, 8vh, 5rem);
+}
+
+.head .micro {
+  color: var(--soft);
+}
+
+.head .lead {
+  margin-top: 0.5rem;
+}
+
+/* where you are: a small pill that stays at the top while its section is read */
+.bar {
+  position: sticky;
+  top: var(--bar-top);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.25rem;
+  margin: 0 0 1.5rem auto;
+  padding: 0.25rem 0.3rem 0.25rem 0.9rem;
+  border-radius: 99rem;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.barLabel {
+  padding-right: 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.switch {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.switchBtn {
+  min-width: 2.5rem;
+  min-height: 1.75rem;
+  padding: 0 0.6rem;
+  border: 1.5px solid transparent;
+  border-radius: 99rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.switchBtn:hover {
+  border-color: currentColor;
+}
+
+.switchBtn[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.body {
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+/* the country: the page holds every country's entries; only the chosen one shows */
+.page[data-country='ch'] [data-for]:not([data-for='ch']),
+.page[data-country='de'] [data-for]:not([data-for='de']),
+.page[data-country='at'] [data-for]:not([data-for='at']) {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ shared pieces ------------------------------------------------------------------ */
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.75rem;
+  font-family: var(--typeface-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--soft);
+}
+
+.noteDate {
+  white-space: nowrap;
+}
+
+.sourceLink {
+  color: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.sourceLink:hover {
+  color: var(--ink);
+}
+
+.tag,
+.draft {
+  display: inline-block;
+  margin-right: 0.6rem;
+  padding: 0.2em 0.6em;
+  border: 1.5px solid currentColor;
+  border-radius: 99rem;
+  vertical-align: 0.25em;
+  white-space: nowrap;
+}
+
+.draft {
+  border-style: dashed;
+  color: var(--ink);
+}
+
+.cardLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--soft);
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.25em 0.7em;
+  border-radius: 99rem;
+  rotate: -4deg;
+}
+
+.stamp:empty {
+  display: none;
+}
+
+.stampRight {
+  background: var(--card-ink, var(--ink));
+  color: var(--card-bg, var(--bg));
+}
+
+.stampWrong {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.why {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.aside {
+  max-width: 38rem;
+  margin: 2.5rem auto 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--soft);
+}
+
+/* ------------------------------------------------------------------ the quiz ------------------------------------------------------------------ */
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.card {
+  perspective: 1400px;
+}
+
+/* both faces share one cell, so the card is as tall as its taller side */
+.cardTurn {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.cardTurned .cardTurn {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: clamp(19rem, 46vh, 25rem);
+  padding: 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+}
+
+.front {
+  background: var(--bg);
+}
+
+.back {
+  transform: rotateY(180deg);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  --soft: color-mix(in srgb, var(--card-ink) 62%, var(--card-bg));
+  --ink: var(--card-ink);
+}
+
+.back:focus {
+  outline: none;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cardPrompt {
+  margin: auto 0;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.answer,
+.again,
+.flagNext,
+.flagBtn {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1.5px solid currentColor;
+  border-radius: 99rem;
+  background: none;
+  color: inherit;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    scale 0.15s;
+}
+
+.answer:hover,
+.flagNext:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.answer:active,
+.flagBtn:active,
+.flagNext:active {
+  scale: 0.96;
+}
+
+.page :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.accent :is(button, a, summary):focus-visible {
+  outline-color: var(--accent-foreground);
+}
+
+.verdict {
+  margin: 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(3rem, 2.2rem + 3vw, 4.75rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: auto 0 0;
+  color: var(--soft);
+}
+
+.again {
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  font-size: var(--micro-size);
+  color: var(--ink);
+}
+
+.again:hover {
+  background: var(--ink);
+  color: var(--card-bg, var(--bg));
+}
+
+/* the score: appears with the first answer and stays at the bottom of the screen while the quiz is on it */
+.score {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 10;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.5rem auto 0;
+  padding: 0.5rem 0.6rem 0.5rem 1.1rem;
+  border-radius: 99rem;
+  background: var(--hot);
+  color: var(--hot-ink);
+  --ink: var(--hot-ink);
+  --card-bg: var(--hot);
+}
+
+.scoreOn {
+  display: flex;
+}
+
+.scoreNum {
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 1.625rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.scoreText {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ the numbers ------------------------------------------------------------------ */
+
+.hotline {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-bottom: clamp(3rem, 9vh, 6rem);
+  text-align: center;
+}
+
+.hotline .note {
+  justify-content: center;
+  margin-top: 0;
+}
+
+.hotlinePill {
+  display: block;
+  width: 100%;
+  padding: 0.12em 0.3em 0.06em;
+  border-radius: 99rem;
+  background: var(--hot);
+  color: var(--hot-ink);
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(3.5rem, 17.5vw, 17rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: scale 0.25s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+
+.hotlinePill:hover {
+  scale: 1.015;
+}
+
+.hotlineText {
+  max-width: 30rem;
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.hotlineText span {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--typeface-sans);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  --soft: color-mix(in srgb, var(--bg) 66%, var(--ink));
+  text-align: center;
+}
+
+.number:nth-child(4n + 2) {
+  background: var(--hot);
+  color: var(--hot-ink);
+  --soft: color-mix(in srgb, var(--hot-ink) 86%, var(--hot));
+}
+
+.number:nth-child(4n + 3) {
+  background: var(--card-bg);
+  color: var(--card-ink);
+  --soft: var(--muted-foreground);
+}
+
+.number .note {
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.number .sourceLink:hover {
+  color: inherit;
+}
+
+.figure {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.08em;
+  margin: 0.5rem 0 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: calc(clamp(6.5rem, 5rem + 9vw, 12.5rem) * var(--k, 1));
+  line-height: 0.8;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-top: 0.14em;
+  font-size: 0.22em;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.numberText {
+  max-width: 24rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+@media (min-width: 640px) {
+  .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    padding-bottom: 7rem;
+  }
+
+  /* the columns hang at three heights */
+  .number:nth-child(3n + 2) {
+    translate: 0 3.5rem;
+  }
+
+  .number:nth-child(3n) {
+    translate: 0 7rem;
+  }
+}
+
+/* ------------------------------------------------------------------ facts in a list (the law, safer sex, the money …) ------------------------------------------------------------------ */
+
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fact;
+  border-top: 1.5px solid var(--ink);
+}
+
+.fact {
+  position: relative;
+  padding: 1.25rem 0 1.25rem 3rem;
+  border-bottom: 1.5px solid var(--ink);
+  counter-increment: fact;
+}
+
+.fact::before {
+  content: counter(fact, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1.2rem;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--hot);
+}
+
+.factText {
+  max-width: 54rem;
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: clamp(1.125rem, 1rem + 0.75vw, 1.75rem);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+
+.topic {
+  margin: 0 0 0.5rem;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro-size);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.factDraft .factText {
+  color: var(--soft);
+}
+
+@media (min-width: 768px) {
+  .fact {
+    padding: 1.75rem 0 1.75rem 6rem;
+  }
+
+  .fact::before {
+    top: 1.55rem;
+    font-size: 3.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ the sorter ------------------------------------------------------------------ */
+
+.sorter {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+.flagCount {
+  margin: 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.flagCard {
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  width: min(100%, 44rem);
+  min-height: clamp(17rem, 44vh, 23rem);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: calc(var(--radius) * 1.4);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  --ink: var(--card-ink);
+  --soft: color-mix(in srgb, var(--card-ink) 62%, var(--card-bg));
+  rotate: -1.2deg;
+  animation: deal 0.5s cubic-bezier(0.3, 1.3, 0.4, 1) both;
+  transition:
+    rotate 0.3s,
+    box-shadow 0.3s;
+}
+
+.flagGreen {
+  rotate: 0deg;
+  box-shadow: 0 0 0 0.5rem var(--card-bg), 0 0 0 0.65rem var(--bg), 0 0 0 0.8rem var(--card-bg);
+}
+
+.flagRed {
+  rotate: 0deg;
+  box-shadow: 0 0 0 0.6rem var(--accent);
+}
+
+.flagDone {
+  justify-items: center;
+  rotate: 0deg;
+  text-align: center;
+}
+
+.flagDone .flagCount {
+  font-size: clamp(2.5rem, 2rem + 4vw, 5rem);
+  line-height: 0.9;
+}
+
+.flagText {
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.flagAnswer {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.flagAnswer:empty {
+  display: none;
+}
+
+.flagAnswer .why {
+  max-width: 34rem;
+}
+
+.caveat {
+  max-width: 44rem;
+  margin: 1.5rem auto 0;
+  padding: 1.25rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.flagAnswer .sourceLink {
+  color: var(--soft);
+}
+
+.flagVerdict {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 2.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.flagButtons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.75rem;
+  width: min(100%, 32rem);
+}
+
+.flagBtn,
+.flagNext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  font-size: 0.8125rem;
+}
+
+.flagBtnGreen:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.flagBtnRed {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.flagBtnRed:hover {
+  background: none;
+  color: var(--ink);
+}
+
+/* green is drawn, not coloured: a ring; red is the accent's filled dot */
+.flagDot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.flagBtnRed .flagDot {
+  background: currentColor;
+}
+
+.flagList {
+  max-width: 62rem;
+  margin: 2.5rem auto 0;
+  border-top: 1.5px solid var(--line);
+}
+
+.flagList summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro-size);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.flagList summary::-webkit-details-marker {
+  display: none;
+}
+
+.flagCols {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .flagCols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.flagColTitle {
+  margin: 0 0 1rem;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 2.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.flagColRed {
+  color: var(--accent);
+}
+
+.flagItems {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flagItem {
+  margin: 0 0 0.3rem;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.15;
+}
+
+.flagWhy {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.flagItems .note {
+  margin-top: 0.35rem;
+}
+
+/* ------------------------------------------------------------------ manners ------------------------------------------------------------------ */
+
+.rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid var(--ink);
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  gap: 0.5rem 0.5rem;
+  padding: 1.25rem 0 1.4rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.ruleNum {
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 0.9;
+  color: var(--hot);
+}
+
+.ruleTitle {
+  margin: 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(2rem, 1.4rem + 3vw, 4rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.ruleText {
+  grid-column: 2;
+  max-width: 34rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 900px) {
+  .rule {
+    grid-template-columns: 5rem minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+    padding: 1.5rem 0 1.75rem;
+  }
+
+  .ruleNum {
+    font-size: 3.5rem;
+  }
+
+  .ruleText {
+    grid-column: 3;
+    padding-top: 0.4rem;
+  }
+}
+
+/* ------------------------------------------------------------------ myths ------------------------------------------------------------------ */
+
+.myths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.myth {
+  display: grid;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.mythSaid,
+.mythFact {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.25rem;
+}
+
+.mythSaid {
+  background: var(--ink);
+  color: var(--bg);
+  --soft: color-mix(in srgb, var(--bg) 66%, var(--ink));
+}
+
+.mythLine {
+  width: fit-content;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  /* struck through in the accent: a line drawn across each row of the quote */
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 58% / 100% 0.11em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  display: inline;
+}
+
+.mythFact {
+  background: var(--card-bg);
+  color: var(--card-ink);
+  --ink: var(--card-ink);
+  --soft: var(--muted-foreground);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.mythFact .note {
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .myth {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mythSaid,
+  .mythFact {
+    padding: 1.75rem;
+  }
+}
+
+/* ------------------------------------------------------------------ Europe, about ------------------------------------------------------------------ */
+
+.models {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .models {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.model {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 16rem;
+  padding: 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.modelName {
+  margin: 0;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.modelText {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.model .note {
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ who to call ------------------------------------------------------------------ */
+
+.resources {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .resources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .resources {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.resource {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.resourceHot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  --ink: var(--accent-foreground);
+  --soft: color-mix(in srgb, var(--accent-foreground) 86%, var(--accent));
+}
+
+.resourceHot :is(a):focus-visible {
+  outline-color: var(--accent-foreground);
+}
+
+.resourceName {
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.resourcePhone {
+  color: inherit;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(2.75rem, 2rem + 2.6vw, 4.25rem);
+  line-height: 0.9;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.resourcePhone:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.08em;
+}
+
+.resourceText {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.resourceMeta {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.resource .sourceLink {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--soft);
+}
+
+/* ------------------------------------------------------------------ the sources ------------------------------------------------------------------ */
+
+.sources {
+  position: relative;
+  padding: clamp(3rem, 10vh, 6rem) var(--edge) 4rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.sources::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: var(--arc);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--bg);
+}
+
+.sources > * {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+
+.sourcesLead {
+  margin-top: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-family: var(--cond);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.sourceList {
+  display: grid;
+  gap: 0.6rem 2rem;
+  padding: 0 0 0 1.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 768px) {
+  .sourceList {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sourceList li::marker {
+  color: var(--soft);
+}
+
+.sourceList a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.sourceList span {
+  display: block;
+  color: var(--soft);
+}
+
+.disclaimer {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+  margin-top: 2rem;
+}
+
+.out {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+}
+
+.out:hover {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ motion ------------------------------------------------------------------ */
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -0.6rem;
+  }
+}
+
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+    scale: 0.94;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes lit {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(3rem) rotate(var(--tilt, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the opening word arrives by the clock */
+  .heroWord .giantLine > span {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.1s + var(--l) * 0.14s);
+  }
+
+  @supports (animation-timeline: view()) {
+    /* a section's giant word rises out of its own line as it scrolls in */
+    .head .giantLine > span {
+      animation: rise cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--l) * 12%) entry calc(75% + var(--l) * 12%);
+    }
+
+    /* the opening paragraph lights up word by word */
+    .introText {
+      view-timeline: --intro block;
+    }
+
+    .introText > span {
+      animation: lit linear both;
+      animation-timeline: --intro;
+      animation-range: cover calc(18% + var(--i) / var(--n) * 34%) cover calc(22% + var(--i) / var(--n) * 34%);
+    }
+
+    /* cards come up one after the other */
+    .card,
+    .number,
+    .myth,
+    .model,
+    .resource {
+      animation: lift cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .card:nth-child(odd) {
+      --tilt: -2deg;
+    }
+
+    .card:nth-child(even) {
+      --tilt: 2deg;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stickerSpin,
+  .stickerBurst svg,
+  .sticker,
+  .tapeRun,
+  .flagCard {
+    animation: none;
+  }
+
+  /* the card does not spin: the other face simply shows */
+  .cardTurn,
+  .cardTurned .cardTurn {
+    transform: none;
+    transition: none;
+  }
+
+  .back {
+    transform: none;
+    visibility: hidden;
+  }
+
+  .cardTurned .back {
+    visibility: visible;
+  }
+
+  .cardTurned .front {
+    visibility: hidden;
+  }
+
+  .hotlinePill,
+  .answer,
+  .flagBtn,
+  .flagNext {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ the club sites with the panel chrome (Club Maxim) ------------------------------------------------------------------ */
+
+/* Maxim's design audit (docs/maxim-audit/AUDIT.md A1, A5, A6), for the club page only (`chrome="panel"`; the directory's
+   own guide is unchanged): seven sizes from the theme's tokens instead of thirty, reading text at 16px, labels at
+   13px on phones (11px from 768px up), a 44pt target round every control on touch screens, and nothing moving. */
+.panelChrome {
+  --micro-size: var(--mx-label, 0.8125rem);
+  --g-read: var(--mx-read, 1rem);
+  --g-sub: var(--mx-sub, 1.25rem);
+  --g-head: var(--mx-head, 1.75rem);
+  --g-big: 2.75rem;
+  --g-giant: clamp(4.5rem, 20vw, 16rem);
+}
+
+@media (min-width: 1024px) {
+  .panelChrome {
+    --g-big: 4rem;
+  }
+}
+
+.panelChrome :is(.tapeWord, .stickerPill, .stickerRing, .answer, .again, .flagNext, .flagBtn) {
+  font-size: var(--micro-size);
+}
+
+.panelChrome :is(.lead, .sourceLink, .why, .aside, .scoreText, .hotlineText, .hotlineText span, .numberText, .caveat, .flagWhy, .ruleText, .mythFact, .modelText, .resourceText, .resourceMeta, .sourceList, .disclaimer) {
+  font-size: var(--g-read);
+}
+
+.panelChrome :is(.cardPrompt, .factText, .mythLine, .flagItem, .resourceName, .unit) {
+  font-size: var(--g-sub);
+}
+
+.panelChrome :is(.introText, .flagText, .scoreNum, .flagCount) {
+  font-size: var(--g-head);
+}
+
+.panelChrome :is(.verdict, .flagVerdict, .flagColTitle, .ruleTitle, .ruleNum, .modelName, .resourcePhone, .sourcesLead, .stickerMiddle, .stickerBurst span, .flagDone .flagCount),
+.panelChrome .fact::before {
+  font-size: var(--g-big);
+}
+
+.panelChrome :is(.giant, .heroWord .giant, .hotlinePill, .figure) {
+  font-size: var(--g-giant);
+}
+
+/* no overshoot: the flag cards arrive and settle, they do not bounce */
+.panelChrome .flagCard {
+  animation-timing-function: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* 44pt targets on touch screens, 24px with a mouse, the look unchanged */
+.panelChrome :is(.chip, .switchBtn, .out, .answer, .again, .flagNext, .flagBtn, .sourceLink, .resourcePhone, .flagList summary) {
+  position: relative;
+}
+
+.panelChrome :is(.chip, .switchBtn, .out, .answer, .again, .flagNext, .flagBtn, .sourceLink, .resourcePhone, .flagList summary)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 1.5rem);
+  height: max(100%, 1.5rem);
+  translate: -50% -50%;
+}
+
+/* the plain links in the sources: inline padding makes the target taller without moving a line */
+@media (pointer: coarse) {
+  .panelChrome a:not([class]) {
+    padding: 0.75rem;
+    margin-inline: -0.75rem;
+  }
+}
+
+@media (pointer: fine) {
+  .panelChrome a:not([class]) {
+    padding-block: 0.25rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .panelChrome :is(.chip, .switchBtn, .out, .answer, .again, .flagNext, .flagBtn, .sourceLink, .resourcePhone, .flagList summary)::after {
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+  }
+}
+
+/* calm at every width (the owner's directory standard): nothing on this page moves by itself or by scrolling, and the
+   stickers and running tapes, which are decoration only (aria-hidden, no information), are taken out; the cards
+   stand straight. Every keyframe here is a "from", so without them everything simply stands in its final place. */
+.panelChrome *,
+.panelChrome *::before,
+.panelChrome *::after {
+  animation: none !important;
+}
+
+.panelChrome :is(.sticker, .tape) {
+  display: none;
+}
+
+.panelChrome .card {
+  --tilt: 0deg;
+  rotate: none;
+}
+
+/* Maxim's straight talk, held to the owner's directory standard (calm, plain, lots of space) in Maxim's own look: no
+   black or red floods and no arcs (the sections alternate the grey ground and white, split by a hairline), no pills
+   and no round corners, the wide capitals instead of the squeezed ones and smaller, five sizes (labels, reading, two
+   heading steps, the section word), black as the only action colour and red only as a dot. */
+.panelChrome {
+  --arc: 0px;
+  --radius: 0px;
+  --g-sub: var(--g-read);
+  --g-big: 1.75rem;
+  --g-giant: clamp(2.75rem, 8vw, 5.5rem);
+}
+
+@media (min-width: 1024px) {
+  .panelChrome {
+    --g-big: 2.25rem;
+  }
+}
+
+.panelChrome :is(.ground, .hero, .intro, .sources) {
+  --hot: var(--foreground);
+  --hot-ink: var(--background);
+}
+
+.panelChrome :is(.ink, .accent, .paper) {
+  --bg: var(--card);
+  --ink: var(--card-foreground);
+  --soft: var(--muted-foreground);
+  --line: color-mix(in srgb, var(--card-foreground) 18%, transparent);
+  --card-bg: var(--background);
+  --card-ink: var(--foreground);
+  --hot: var(--foreground);
+  --hot-ink: var(--background);
+}
+
+.panelChrome :is(.section, .sources) {
+  border-top: 1px solid var(--rule);
+}
+
+.panelChrome :is(.arc, .sources)::before {
+  display: none;
+}
+
+.panelChrome :is(.giant, .verdict, .scoreNum, .hotlinePill, .figure, .fact, .flagCount, .flagVerdict, .flagColTitle, .ruleNum, .ruleTitle, .modelName, .resourcePhone, .sourcesLead),
+.panelChrome .fact::before {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+.panelChrome .giant {
+  line-height: 0.95;
+}
+
+/* the hotline number: a plain large number, not a red pill */
+.panelChrome .hotlinePill {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--g-big);
+}
+
+.panelChrome .figure {
+  font-size: var(--g-big);
+}
+
+.panelChrome [class] {
+  border-radius: 0;
+}
+
+.panelChrome .flagDot {
+  border-radius: 50%;
+}
+
+.panelChrome .flagBtnRed {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.panelChrome .flagBtnRed .flagDot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.panelChrome .flagColRed {
+  color: inherit;
+}
+
+.panelChrome .mythLine {
+  background-image: linear-gradient(var(--foreground), var(--foreground));
+}
+
+.panelChrome :is(.resourceHot, .stampWrong) {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+  --ink: var(--background);
+  --soft: color-mix(in srgb, var(--background) 76%, var(--foreground));
+}
+
+.panelChrome :is(.stamp, .flagCard) {
+  rotate: none;
+  box-shadow: none;
+}
+
+/* the facts and the myths: white panels with a hairline, as every panel on Maxim, not black and red blocks */
+.panelChrome :is(.number, .number:nth-child(4n + 2), .number:nth-child(4n + 3), .mythSaid) {
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--card-foreground);
+  --soft: var(--muted-foreground);
+}
+
+/* the contents: plain words with an underline on hover, not a cloud of boxed chips */
+.panelChrome .chip {
+  padding: 0 0.5rem;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.35em;
+}
+
+.panelChrome .chip:hover {
+  background: none;
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+/* the section label scrolls with its section instead of floating over the cards */
+.panelChrome .bar {
+  position: relative;
+  top: auto;
+}

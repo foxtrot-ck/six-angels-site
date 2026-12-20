@@ -1,0 +1,403 @@
+/* The entry screen (club-intro.tsx): text only, in the home's own look (home/quiet.module.css): the theme's ground and
+   ink, the lines at the home's heading size, small capitals 11px on phones and 8px on wide screens, the home's black
+   button. Colours come from the theme's tokens, so light and dark both work. Only transforms and opacity move. */
+
+/* the cover from the boot script: a tab that will see the entry screen never sees the page first. If the script of
+   the page never arrives, it lets go by itself. */
+.wait {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  --micro: 0.6875rem;
+  --edge: 0.625rem;
+  background: var(--background);
+  animation: waitGo 0.4s 8s forwards;
+}
+
+:global(html.club-intro-wait) .wait {
+  display: block;
+}
+
+/* the cover's "Skip" (the lines are coming): visible from the first frame */
+.wait .waitSkip {
+  display: none;
+}
+
+:global(html.club-intro-lines) .wait .waitSkip {
+  display: inline-flex;
+}
+
+@keyframes waitGo {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.root {
+  --micro: 0.6875rem;
+  --edge: 0.625rem;
+  --ease: cubic-bezier(0.65, 0, 0.2, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --micro: 0.5rem;
+    --edge: 1.25rem;
+  }
+}
+
+/* during the lines the whole screen is the skip */
+.skippable {
+  cursor: pointer;
+}
+
+/* the sheet lifts off the page */
+.leaving {
+  transform: translateY(-101%);
+}
+
+/* ---------- the type ---------- */
+
+.micro {
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.faint {
+  color: var(--muted-foreground);
+}
+
+/* the middle of the screen: the current line, or the question and its answer */
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0 var(--edge);
+  outline: none;
+}
+
+/* the home's heading size (quiet.module.css .title) */
+.line {
+  max-width: 28ch;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.375rem, 1rem + 1.1vw, 1.875rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.sentence {
+  display: block;
+  overflow: hidden;
+  /* room for the accents and the commas inside the mask */
+  padding: 0.1em 0;
+  margin-bottom: -0.14em;
+}
+
+/* each sentence slides up out of its own line, the punchline a beat after, and both leave the same way */
+.sentence > span {
+  display: block;
+  animation:
+    rise 0.5s var(--ease) both,
+    leave 0.22s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  animation-delay: calc(var(--s) * 300ms), calc(var(--hold) - 220ms);
+}
+
+/* the last line of a visitor who has answered leaves with the sheet; the question stays */
+.last .sentence > span,
+h2.line .sentence > span {
+  animation: rise 0.6s var(--ease) both;
+  animation-delay: calc(var(--s) * 460ms);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateY(-115%);
+  }
+}
+
+/* ---------- the club's red ---------- */
+
+/* the punchline (a line's last sentence, or a line that is all punchline) speaks in the club's red: the only red on
+   the screen. The set-up stays in ink. */
+.punch {
+  color: var(--accent);
+}
+
+/* ---------- the poster (a club with campaign pictures, clubs/art.ts) ---------- */
+
+/* a black-and-white picture in the middle of the screen, one per line in turn: it fades in and settles while the
+   line plays. Never tinted, never red. */
+.pictures {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  /* the whole height on a wide screen, most of the width on a phone */
+  height: min(100svh, calc(72vw / var(--ratio)));
+  aspect-ratio: var(--ratio);
+  max-width: none;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.04);
+  opacity: 0;
+  transform: scale(1.06);
+  /* the old picture goes quickly, the new one comes in after it: no double exposure */
+  transition:
+    opacity 0.25s linear,
+    transform 6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .picture {
+    height: min(100svh, calc(60vw / var(--ratio)));
+  }
+}
+
+.pictureOn {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s linear 0.15s,
+    transform 6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* the lines become the poster's type: big wide capitals, the set-up at the top left, the punchline at the bottom
+   right, both standing in front of the picture */
+.poster .stage {
+  place-content: stretch;
+  justify-items: stretch;
+  padding: calc(var(--edge) + 3.5rem) var(--edge) calc(var(--edge) + 4.5rem);
+}
+
+.poster .line {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  max-width: none;
+  height: 100%;
+  font-size: clamp(1.625rem, 7.6vw, 6rem);
+  line-height: 0.94;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+
+@media (min-width: 768px) {
+  .poster .line {
+    font-size: clamp(2rem, 5vw, 6rem);
+  }
+}
+
+.poster .sentence {
+  position: relative;
+  max-width: 100%;
+  align-self: start;
+  justify-self: start;
+  /* the reveal mask cuts top and bottom only: a wide word may run past its box */
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+@media (min-width: 768px) {
+  .poster .sentence {
+    max-width: 62vw;
+  }
+}
+
+/* the set-up stays readable where it crosses the picture: white drawn as a difference reads as ink on the grey
+   ground and turns white over the dark of the photograph (the punchline stays red, never blended) */
+.poster .sentence:not(.punch) {
+  color: #ffffff;
+  mix-blend-mode: difference;
+}
+
+.poster .punch {
+  align-self: end;
+  justify-self: end;
+  text-align: right;
+}
+
+/* a line that is all punchline: in the lower half, on the right, like the others' punchlines */
+.poster .single {
+  grid-template-rows: 1fr;
+}
+
+/* the gate stays quiet: the question in ink, the rule, and the one red thing, "Enter" */
+.red .enter {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* ---------- the lines' one control ---------- */
+
+.skip {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .skip {
+    height: 2.75rem;
+    padding: 0 1rem;
+  }
+}
+
+.skip:hover {
+  color: var(--card-foreground);
+}
+
+/* ---------- the gate ---------- */
+
+.answer {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+  text-align: center;
+  animation: show 0.5s linear 0.35s both;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+.languages {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.language,
+.leave {
+  padding: 0.75rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.language:hover,
+.leave:hover {
+  color: var(--foreground);
+}
+
+.languageOn {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+}
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+/* the home's button (quiet.module.css .button) */
+.enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 11rem;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.enter:hover {
+  opacity: 0.85;
+}
+
+.enter:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.root :is(button):focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- less motion: the lines change in place, the screen fades ---------- */
+
+.still {
+  transition: opacity 0.3s linear;
+}
+
+.still.leaving {
+  transform: none;
+  opacity: 0;
+}
+
+.still :is(.sentence > span, .answer) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: opacity 0.3s linear;
+  }
+
+  .leaving {
+    transform: none;
+    opacity: 0;
+  }
+
+  .root * {
+    animation: none !important;
+  }
+}

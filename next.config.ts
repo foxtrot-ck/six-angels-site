@@ -1,0 +1,28 @@
+import type { NextConfig } from 'next';
+import { themeName } from './themes';
+
+// the club's theme (its config, or DIRECTORY_THEME): only its fonts are bundled and preloaded
+const theme = themeName();
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // the club's content JSON is read from disk at run time (CLUB_CONTENT_SOURCE=folder)
+  outputFileTracingIncludes: { '/**': ['./clubs/*/content/**/*.json'] },
+  serverExternalPackages: ['pg', 'sharp'],
+  turbopack: { resolveAlias: { '@directory/theme-fonts': `./themes/${theme}/fonts.ts` } },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

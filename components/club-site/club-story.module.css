@@ -1,0 +1,970 @@
+/* The club page as a story (club-story.tsx): a night at the club in chapters. Maxim's type (wide capitals, tiny small
+   capitals, the grey and black); full-screen photos with scrims where text sits on them, quiet chapters on the grey
+   between. Motion is scroll-driven CSS, only where supported and only without reduced motion. */
+
+.story {
+  --micro: var(--mx-label, 0.8125rem);
+  --edge: max(0.625rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --read: var(--mx-read, 1rem);
+  position: relative;
+  /* the photos go under the floating header */
+  margin-top: calc(var(--header-height, 6.25rem) * -1);
+  overflow-x: clip;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+}
+
+@media (min-width: 1024px) {
+  .story {
+    --micro: var(--mx-label, 0.6875rem);
+    --edge: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+
+.micro {
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro);
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.faint {
+  color: var(--muted-foreground);
+}
+
+.light {
+  color: #fff;
+}
+
+.light .faint {
+  color: rgb(255 255 255 / 0.65);
+}
+
+.kicker {
+  margin-bottom: 1.25rem;
+}
+
+.sub {
+  margin-bottom: 0.9rem;
+}
+
+.note {
+  margin-top: 0.9rem;
+}
+
+/* the big lines: wide capitals, as large as the screen allows */
+.big {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(2rem, 1rem + 4.6vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.mega {
+  margin: 0;
+  font-size: clamp(3.5rem, 0.5rem + 13.5vw, 15rem);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* reading text: Inter Tight at 16px (the type floor, AUDIT.md A1), ordinary case */
+.prose,
+.card,
+.revealText,
+.fullText,
+.pairText,
+.faq dd {
+  font-family: var(--typeface-sans);
+  font-stretch: normal;
+  font-size: var(--read);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.prose p,
+.card p,
+.revealText p,
+.fullText p,
+.pairText p {
+  margin: 0;
+}
+
+.prose {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  max-width: 34rem;
+}
+
+/* ------------------------------------------------------------------ photos ------------------------------------------------------------------ */
+
+.photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #111;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoEmpty {
+  background: var(--muted);
+}
+
+.ai {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.85);
+  color: #0a0a0a;
+  font-family: var(--typeface-sans);
+  font-stretch: normal;
+  font-size: var(--mx-foot, 0.75rem);
+  line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------ the opening ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: #111;
+}
+
+.heroPhoto {
+  position: absolute;
+  inset: 0;
+}
+
+/* a scrim from the foot, where the name stands */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.15) 55%, rgb(0 0 0 / 0.25));
+  pointer-events: none;
+}
+
+.heroText {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  color: #fff;
+}
+
+.heroPhoto .ai {
+  z-index: 2;
+  top: calc(var(--header-height, 6.25rem) + 0.5rem);
+  bottom: auto;
+  right: var(--edge);
+}
+
+.openNow::before {
+  content: '';
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-right: 0.35rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  vertical-align: 0.05em;
+}
+
+.toc {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.toc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.toc .faint {
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* hit areas (AUDIT.md A5): the small capitals keep their look, a pseudo-element makes each link a 44pt target on touch
+   screens (24px with a mouse); the chapter rows move apart so the targets do not overlap */
+.story a:not(.figure, .priceCard, .action) {
+  position: relative;
+}
+
+.story a:not(.figure, .priceCard, .action)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 1.5rem);
+  height: max(100%, 1.5rem);
+  translate: -50% -50%;
+}
+
+@media (pointer: coarse) {
+  .story a:not(.figure, .priceCard, .action)::after {
+    width: max(100% + 0.5rem, 2.75rem);
+    height: max(100%, 2.75rem);
+  }
+
+  .toc ol {
+    row-gap: 1.5rem;
+  }
+}
+
+.cue {
+  position: absolute;
+  z-index: 1;
+  right: var(--edge);
+  bottom: 1.5rem;
+}
+
+@media (max-width: 767px) {
+  .cue {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ chapters on the grey ------------------------------------------------------------------ */
+
+.interlude {
+  display: grid;
+  gap: 2.5rem;
+  padding: 6rem var(--edge) 6rem;
+  scroll-margin-top: var(--header-height, 6.25rem);
+}
+
+@media (min-width: 1024px) {
+  .interlude {
+    gap: 3.5rem;
+    padding: 10rem var(--edge) 10rem;
+  }
+}
+
+.cols {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .cols > :last-child {
+    max-width: 34rem;
+  }
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--micro);
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1024px) {
+  .facts > div {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+.facts dt {
+  color: var(--muted-foreground);
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts a {
+  color: inherit;
+}
+
+.isToday::before {
+  content: '';
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-right: 0.35rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  vertical-align: 0.05em;
+}
+
+.list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+}
+
+/* the price cards: Becane's white panels, the duration in small capitals, the price large in wide capitals */
+.priceCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.priceCard {
+  display: grid;
+  align-content: space-between;
+  gap: 2.5rem;
+  min-height: 9rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 3px;
+  background: var(--card);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.priceCard:hover {
+  background: var(--foreground);
+  color: var(--background);
+  transform: translateY(-2px);
+}
+
+.priceCard:hover .faint {
+  color: color-mix(in srgb, var(--background) 65%, transparent);
+}
+
+.price {
+  font-size: clamp(1.375rem, 1rem + 1vw, 2rem);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceCards + .note {
+  margin: 0.6rem 0 1.5rem;
+}
+
+/* the questions: the question in wide capitals, the answer small */
+.faq {
+  margin-top: 2rem;
+}
+
+.faq dl {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 1024px) {
+  .faq dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+}
+
+.faq dl > div {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.q {
+  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.375rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.faq dd {
+  margin: 0;
+  max-width: 40ch;
+}
+
+/* ------------------------------------------------------------------ 02 the bar: photo pinned, text passing ------------------------------------------------------------------ */
+
+.split {
+  scroll-margin-top: 0;
+}
+
+/* phones: the photo pins full screen and the text passes over it on a white card */
+.beat {
+  position: relative;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.pin .photo {
+  height: 100%;
+}
+
+.beatText {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: 130svh;
+  margin-top: -100svh;
+  padding: 30svh var(--edge) 20svh;
+}
+
+.card {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 30rem;
+  padding: 1.25rem;
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.card .big {
+  font-size: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+}
+
+.card .kicker {
+  margin-bottom: 0;
+}
+
+/* wide screens: photo on the right, pinned; the text on the grey on the left, passing it */
+@media (min-width: 1024px) {
+  .beat {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .pin {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .beatText {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 170vh;
+    margin: 0;
+    padding: 0 3rem 0 var(--edge);
+  }
+
+  .card {
+    padding: 0;
+    background: none;
+  }
+}
+
+/* ------------------------------------------------------------------ 04 the rooms: a frame that opens ------------------------------------------------------------------ */
+
+.reveal {
+  position: relative;
+  height: 220svh;
+  scroll-margin-top: 0;
+  view-timeline: --rooms block;
+}
+
+.revealStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.revealPhoto {
+  position: absolute;
+  inset: 0;
+}
+
+.revealPhoto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0) 60%);
+}
+
+.revealText {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 2rem;
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.revealText .kicker {
+  margin-bottom: 0;
+}
+
+/* two details side by side on the grey, and the shower and what is in the house */
+.pair {
+  display: grid;
+  gap: 2rem var(--edge);
+  padding: 6rem var(--edge);
+}
+
+@media (min-width: 768px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .pair {
+    padding: 8rem var(--edge);
+  }
+}
+
+.pairItem {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pairItem .photo {
+  aspect-ratio: 3 / 2;
+}
+
+.pairText {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 30rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pills li {
+  display: inline-flex;
+  align-items: center;
+  height: 1.625rem;
+  padding: 0 0.6rem;
+  border-radius: 3px;
+  background: var(--card);
+}
+
+/* ------------------------------------------------------------------ 05 the dark room ------------------------------------------------------------------ */
+
+.full {
+  position: relative;
+  height: 100svh;
+  min-height: 32rem;
+  scroll-margin-top: 0;
+}
+
+.fullPhoto {
+  position: absolute;
+  inset: 0;
+}
+
+.full::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0) 70%), linear-gradient(0deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 40%);
+  pointer-events: none;
+}
+
+.fullText {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 2.5rem;
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.fullText .kicker {
+  margin-bottom: 0;
+}
+
+/* the corners: a row of photos that moves sideways as the page scrolls down (scroll-driven, below); without that a
+   row that scrolls sideways by itself */
+.track {
+  padding: 4rem 0;
+}
+
+.trackStage {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.trackRow {
+  display: flex;
+  gap: var(--edge);
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--edge);
+  list-style: none;
+}
+
+.trackItem {
+  display: grid;
+  gap: 0.6rem;
+  width: 80vw;
+}
+
+@media (min-width: 1024px) {
+  .trackItem {
+    width: 45vw;
+  }
+}
+
+.trackItem .photo {
+  aspect-ratio: 3 / 2;
+}
+
+/* ------------------------------------------------------------------ the end ------------------------------------------------------------------ */
+
+.tonight {
+  display: grid;
+  gap: 2rem;
+  padding: 6rem var(--edge) 4rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: var(--header-height, 6.25rem);
+}
+
+.count {
+  margin-left: 0.5rem;
+  font-size: max(0.35em, var(--micro));
+  vertical-align: top;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+@media (min-width: 768px) {
+  .figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .figures {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.figures li {
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1rem 0.5rem 1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.25s;
+}
+
+.figure:hover {
+  background: var(--card);
+}
+
+.figure img {
+  height: clamp(12rem, 30vw, 20rem);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transform-origin: 50% 100%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:global(html:not(.dark)) .figure img {
+  mix-blend-mode: multiply;
+}
+
+.figure:hover img {
+  transform: scale(1.04);
+}
+
+.figName {
+  margin-top: 0.4rem;
+  font-size: clamp(1rem, 0.8rem + 0.6vw, 1.375rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.more {
+  justify-self: start;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.find {
+  display: grid;
+  gap: 2.5rem;
+  padding: 6rem var(--edge) 4rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: var(--header-height, 6.25rem);
+}
+
+.findLine {
+  /* the street's name on one line, as wide as the screen allows */
+  font-size: clamp(1.625rem, 7.4vw, 9rem);
+  overflow-wrap: break-word;
+}
+
+.findLine a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.findLine a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.08em;
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+/* the black bar, Becane's "Add to cart", and a white one under it */
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: 3px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.action:hover {
+  opacity: 0.88;
+}
+
+.actionLight {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.adults {
+  margin-top: 1rem;
+}
+
+/* ------------------------------------------------------------------ motion: scroll-driven, where supported ------------------------------------------------------------------ */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the opening drifts in and darkens as it leaves */
+    .heroPhoto img {
+      animation: hero-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .heroText {
+      animation: hero-lift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+
+    /* the big lines and blocks rise in as they enter */
+    .rise,
+    .card,
+    .figures li {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* the rooms: the photo opens from a small frame to the whole screen, then the words come */
+    .revealPhoto {
+      animation: open-up linear both;
+      animation-timeline: --rooms;
+      animation-range: contain 0% contain 55%;
+    }
+
+    .revealText {
+      animation: rise linear both;
+      animation-timeline: --rooms;
+      animation-range: contain 45% contain 75%;
+    }
+
+    /* the corners: the section is tall and its row, pinned, moves sideways as the page goes down */
+    .track {
+      height: 280svh;
+      padding: 0;
+      view-timeline: --dark block;
+    }
+
+    .trackStage {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      height: 100svh;
+      overflow: clip;
+    }
+
+    .trackRow {
+      animation: sideways linear both;
+      animation-timeline: --dark;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* the dark room's photo leans in as it passes */
+    .fullPhoto img {
+      animation: lean linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* phones: one entrance a screen (AUDIT.md A6): the opening drifts and the rooms open, the blocks no longer rise one by
+   one and the dark room's photo stays still */
+@media (max-width: 767px) {
+  .rise,
+  .card,
+  .figures li,
+  .revealText,
+  .fullPhoto img {
+    animation: none !important;
+  }
+}
+
+@keyframes hero-drift {
+  to {
+    transform: scale(1.12) translateY(6%);
+    filter: brightness(0.5);
+  }
+}
+
+@keyframes hero-lift {
+  to {
+    transform: translateY(-12vh);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@keyframes open-up {
+  from {
+    clip-path: inset(24% 32% 24% 32%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 767px) {
+  @keyframes open-up {
+    from {
+      clip-path: inset(30% 12% 30% 12%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+@keyframes sideways {
+  to {
+    transform: translateX(calc(-100% + 100vw));
+  }
+}
+
+@keyframes lean {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}

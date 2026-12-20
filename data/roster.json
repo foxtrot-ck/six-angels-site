@@ -1,0 +1,26 @@
+{
+  "$comment": "Invented placeholder roster for content mode (PROFILE_SOURCE=content). Weekly patterns, not dates: lib/directory/roster.ts turns them into confirmed shifts for whatever range is asked, relative to now, so a demo always has a current and a next week. Times are the clubs' wall clock in `timezone`; a `to` not later than `from` ends the next day. Profile ids are the placeholder profiles of data/projections/ shown at that club (data/clubs.json appearances); no worker is at two places at once.",
+  "timezone": "Europe/Zurich",
+  "clubs": {
+    "maxim": "5b0c1a7e-0000-4000-8000-00000000c101",
+    "erosworld": "5b0c1a7e-0000-4000-8000-00000000c102",
+    "studio-placeholder": "content-studio-placeholder"
+  },
+  "patterns": [
+    { "club": "maxim", "profile_id": "071bcf0b-db27-4aa8-a62b-b2786af943fe", "days": ["mon", "wed", "fri"], "from": "18:00", "to": "02:00" },
+    { "club": "maxim", "profile_id": "fd2a919f-cccb-45c3-a8c1-20b750ca35e9", "days": ["mon", "tue", "thu"], "from": "12:00", "to": "20:00" },
+    { "club": "maxim", "profile_id": "61225a46-3ef9-4732-a0a8-7588acb32599", "days": ["tue", "sat"], "from": "19:00", "to": "03:00" },
+    { "club": "maxim", "profile_id": "a0fe3c62-eba8-43bf-a01e-e3f8538af3ff", "days": ["wed", "thu", "sun"], "from": "14:00", "to": "22:00" },
+    { "club": "maxim", "profile_id": "6a15fde8-2c26-4550-ad2e-2d473a63e233", "days": ["fri", "sat"], "from": "12:00", "to": "19:00" },
+    { "club": "maxim", "profile_id": "7c8341e5-2a3c-4647-a083-6fd30120c9d6", "days": ["mon", "thu", "sat"], "from": "20:00", "to": "04:00" },
+    { "club": "maxim", "profile_id": "5d4c849e-6d15-4dcb-af32-da5b946ca01a", "days": ["tue", "wed", "fri", "sun"], "from": "12:00", "to": "18:00" },
+    { "club": "erosworld", "profile_id": "071bcf0b-db27-4aa8-a62b-b2786af943fe", "days": ["tue", "sat"], "from": "14:00", "to": "22:00" },
+    { "club": "erosworld", "profile_id": "fc63ffcd-9096-4111-a567-005c6234e771", "days": ["mon", "wed", "fri"], "from": "12:00", "to": "20:00" },
+    { "club": "erosworld", "profile_id": "1ef9ea74-ecdd-4262-ab8e-ab079660fd60", "days": ["mon", "tue", "thu", "sat"], "from": "19:00", "to": "02:00" },
+    { "club": "erosworld", "profile_id": "6a15fde8-2c26-4550-ad2e-2d473a63e233", "days": ["mon", "wed"], "from": "20:00", "to": "03:00" },
+    { "club": "erosworld", "profile_id": "aaff5062-937b-435f-a2f3-637a1c7f9afd", "days": ["thu", "fri", "sun"], "from": "13:00", "to": "21:00" },
+    { "club": "erosworld", "profile_id": "f9e2848f-19bc-4563-a9a6-c0d61cd90b53", "days": ["fri", "sat"], "from": "21:00", "to": "05:00" },
+    { "club": "studio-placeholder", "profile_id": "20a73a9b-284e-4c86-aaee-a0c5dbb01415", "days": ["tue", "thu"], "from": "10:00", "to": "18:00" },
+    { "club": "studio-placeholder", "profile_id": "77fd37b2-fd01-48a5-aa74-88935fdee0d5", "days": ["wed", "sat"], "from": "11:00", "to": "19:00" }
+  ]
+}

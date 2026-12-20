@@ -1,0 +1,13 @@
+/* "One visit, two sides" (two-sides.tsx): the guest/her toggle and the three guarantee cards,
+   in the angels app design (app.module.css tokens). */
+
+.toggle { display: flex; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: rgb(var(--a-rgb) / .08); }
+.toggle button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--a-dim); font: inherit; font-size: 15px; font-weight: 650; letter-spacing: -.2px; cursor: pointer; transition: background 240ms ease, color 240ms ease; }
+.toggle button.on { background: var(--a-text); color: var(--a-ground, #111); }
+.toggle button:focus-visible { outline: 2px solid var(--accent, #2b8eff); outline-offset: 2px; }
+
+.guarantees { display: grid; gap: 10px; margin-top: 20px; }
+@media (min-width: 640px) { .guarantees { grid-template-columns: repeat(3, 1fr); } }
+.guarantee { border-radius: 18px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--a-hair); background: rgb(var(--a-rgb) / .04); }
+.guarantee b { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 700; letter-spacing: -.25px; }
+.guarantee span { color: var(--a-dim); font-size: 13.5px; line-height: 19px; }

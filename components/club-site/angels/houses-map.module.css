@@ -1,0 +1,48 @@
+/* The houses map (houses-map.tsx): a real map in a rounded frame, the towns as areas with their names, between hairlines. */
+
+.map { margin: 0; padding: 16px 0; box-shadow: inset 0 1px 0 var(--a-hair), inset 0 -1px 0 var(--a-hair); color: var(--a-text); }
+.note { margin: 8px 0 0; font-family: var(--typeface-mono); text-transform: uppercase; letter-spacing: .5px; font-size: 10.5px; line-height: 14px; color: var(--a-dim); }
+
+/* the tap-a-town house sheet and the honesty note */
+.sheet { margin-top: 14px; border-radius: 18px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--a-hair); background: rgb(var(--a-rgb) / .04); font-size: 14px; line-height: 20px; color: var(--a-dim); }
+.sheet p { margin: 0; }
+.sheetHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.sheetHead b { color: var(--a-text); font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+.chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--a-hair); font-size: 12px; font-weight: 550; color: var(--a-text); }
+.sheetArea { margin-top: 4px !important; }
+.sheetLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; color: var(--a-text); text-decoration: underline; text-underline-offset: 4px; }
+.honesty { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--a-hair); font-size: 13.5px; line-height: 19px; color: var(--a-dim); }
+
+/* the real map (houses-real-map.tsx): a frame of its own; until the map has drawn it is a quiet block */
+.stage { position: relative; aspect-ratio: 360 / 300; border-radius: 18px; overflow: hidden; background: rgb(var(--a-rgb) / .05); box-shadow: inset 0 0 0 1px var(--a-hair); }
+.real { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 320ms ease; }
+.real[data-drawn] { opacity: 1; pointer-events: auto; }
+@media (min-width: 768px) { .stage { aspect-ratio: 360 / 320; } }
+.real :global(.maplibregl-canvas) { outline: none; }
+
+/* a town on the real map: an area ("around here"), a dot, its name; never a pin on a flat */
+/* (MapLibre positions the marker itself: no `position` here) */
+.pin { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--a-text); font: inherit; }
+.pinArea { position: absolute; inset: -6px; border-radius: 50%; background: rgb(0 99 225 / .16); box-shadow: inset 0 0 0 1px rgb(0 99 225 / .45); transition: inset 240ms ease, background-color 160ms ease; }
+.pin:hover .pinArea, .pin[data-active] .pinArea { background: rgb(0 99 225 / .28); }
+.pin[data-active] .pinArea { inset: -14px; }
+.pinDot { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--a-ground); box-shadow: 0 0 0 2px var(--a-text); }
+.pin[data-live] .pinDot { background: var(--positive, #18936f); box-shadow: 0 0 0 2px var(--a-ground); }
+.pin[data-active] .pinDot { box-shadow: 0 0 0 3px var(--accent, #2b8eff); }
+.pin:focus-visible { outline: none; }
+.pin:focus-visible .pinDot { box-shadow: 0 0 0 3px var(--accent, #2b8eff); }
+.pinLabel { position: absolute; left: 50%; top: calc(50% + 12px); transform: translateX(-50%); pointer-events: none; padding: 2px 8px; border-radius: 10px; background: var(--a-ground); box-shadow: inset 0 0 0 1px var(--a-hair); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; }
+
+/* the map's sources, under it rather than over it (the frame is small) */
+.credit { margin: 4px 0 0; font-size: 11px; line-height: 15px; color: var(--a-dim); }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* each name on its own side of the dot (clubs/six-angels/houses.ts `map.label`), so neighbours do not cover each other */
+.pin[data-label='left'] .pinLabel { left: auto; right: calc(50% + 12px); top: 50%; transform: translateY(-50%); }
+.pin[data-label='right'] .pinLabel { left: calc(50% + 12px); top: 50%; transform: translateY(-50%); }
+.pin[data-active] { z-index: 2; }
+
+/* the zoom keys in the site's own surface, in both schemes */
+.real :global(.maplibregl-ctrl-group) { background: var(--a-ground); box-shadow: inset 0 0 0 1px var(--a-hair); border-radius: 12px; overflow: hidden; }
+.real :global(.maplibregl-ctrl-group button) { width: 36px; height: 36px; }
+.real :global(.maplibregl-ctrl-group button + button) { border-top: 1px solid var(--a-hair); }
+:global(.dark) .real :global(.maplibregl-ctrl-group button .maplibregl-ctrl-icon) { filter: invert(1); }

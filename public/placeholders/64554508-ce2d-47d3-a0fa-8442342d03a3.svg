@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img" aria-label="Placeholder image">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ccd2d9"/><stop offset="1" stop-color="#a6b0bb"/></linearGradient>
+    <radialGradient id="r" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7a8590" stop-opacity="0.75"/><stop offset="1" stop-color="#7a8590" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#g)"/>
+  <circle cx="564" cy="585" r="504" fill="url(#r)"/>
+  <rect x="96" y="120" width="1008" height="1260" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="50%" y="50%" text-anchor="middle" font-family="system-ui, sans-serif" font-size="55" letter-spacing="8" fill="#ffffff" fill-opacity="0.9">PLACEHOLDER 14 · 3</text>
+  <text x="50%" y="825" text-anchor="middle" font-family="system-ui, sans-serif" font-size="27" fill="#ffffff" fill-opacity="0.75">not a photo of a person</text>
+</svg>

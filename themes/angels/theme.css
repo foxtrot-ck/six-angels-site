@@ -1,0 +1,321 @@
+/*
+ * angels: 6 Angels' theme, after rekki.com (the rebuild in ~/Documents/GitHub/rekki-rebuild): a black ground, white
+ * type, white cards with ink text, hairlines at 12% white, muted text at 52% white, REKKI's blue (#0063e1) as the one
+ * primary action in pills, round 24px cards, and uppercase mono labels. Inter Tight stands in for Diatype.
+ *
+ * Two schemes. Dark is the club's default (config defaultScheme); light is a warm white ground (#f7f5f2), near-black
+ * type, white cards, hairlines at 10% black and the same blue. The visitor switches in the footer or the phone's "more"
+ * corner (next-themes keeps the choice in localStorage, "system" follows the device). The base block below is light,
+ * `.dark` is dark. The 6 Angels components draw from the --a-* tokens; a photo with type on it is a dark island
+ * (`[data-dark]`, or the module's own photo classes): its text stays white on a scrim in both schemes.
+ */
+:root[data-theme="angels"] {
+  /* colour */
+  --background: #f7f5f2;
+  --foreground: #110f0e;
+  --card: #ffffff;
+  --card-foreground: #110f0e;
+  --popover: #ffffff;
+  --popover-foreground: #110f0e;
+  --primary: #0063e1;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe7e2;
+  --secondary-foreground: #110f0e;
+  --muted: #ebe7e2;
+  --muted-foreground: rgb(17 15 14 / 0.58);
+  --accent: #0063e1;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgb(0 99 225 / 0.12);
+  --border: rgb(0 0 0 / 0.1);
+  --rule: rgb(0 0 0 / 0.1);
+  --input: rgb(0 0 0 / 0.18);
+  --ring: #0063e1;
+  --scrim: rgb(0 0 0 / 0.55);
+  --viewer: #000000;
+  /* the footer: an ink panel on the warm white */
+  --surface-inverted: #110f0e;
+  --surface-inverted-foreground: #ffffff;
+
+  /* status: used small (badges, notes, dots), never as decoration */
+  --destructive: #ff6b5f;
+  --destructive-contrast: #0e0e0e;
+  --destructive-foreground: #ff9d94;
+  --destructive-soft: rgb(255 107 95 / 0.14);
+  --positive: #18936f;
+  --success: #18936f;
+  --success-foreground: #5fd3ac;
+  --success-soft: rgb(24 147 111 / 0.18);
+  --warning: #f35b05;
+  --warning-foreground: #ff9a5c;
+  --warning-soft: rgb(243 91 5 / 0.16);
+  --info: #2b8eff;
+  --info-foreground: #8cc0ff;
+  --info-soft: rgb(0 99 225 / 0.18);
+
+  /* the studio and operator surfaces (gateway/ui) */
+  --subtle: #efebe6;
+  --field: #ffffff;
+  --field-border: rgb(0 0 0 / 0.12);
+  --pill: #ebe7e2;
+  --switch-on: #0063e1;
+  --switch-thumb: #ffffff;
+
+  /* shape: square, like Becane; only the floating panels round off a little */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-control: 9999px;
+  --radius-field: 12px;
+  --radius-pill: 9999px;
+  --radius-card: 24px;
+  --radius-media: 16px;
+
+  /* depth: flat; hairline rings stand in for the resting shadows, real shadows only for popovers and sheets */
+  --shadow-sm: 0 0 0 1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px rgb(40 30 20 / 0.12);
+  --shadow-lg: 0 0 0 1px rgb(0 0 0 / 0.06), 0 28px 72px rgb(40 30 20 / 0.18);
+  --shadow-soft: 0 0 #0000;
+  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.06), 0 18px 48px -12px rgb(40 30 20 / 0.25);
+  --shadow-pill: 0 0 0 1px rgb(0 0 0 / 0.08);
+
+  /* motion: quick and decelerating, nothing bounces */
+  --duration-1: 120ms;
+  --duration-2: 200ms;
+  --duration-3: 280ms;
+  --duration-4: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* type: wide bold capitals for display (Archivo at 125%, themes/maxim/fonts.ts), Inter Tight for reading, the system
+     mono for codes; labels are small capitals */
+  --typeface-sans: var(--font-inter-tight), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --typeface-display: var(--font-inter-tight), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --typeface-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-display-weight: 500;
+  --tracking-display: -0.04em;
+  --tracking-heading: -0.02em;
+  --label-transform: uppercase;
+  --label-tracking: 0.04em;
+  --label-weight: 400;
+
+  /* type: the scale, size / line height / tracking; display, title and heading grow with the viewport */
+  --text-display: clamp(2.125rem, 1rem + 4vw, 4.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(1.75rem, 1rem + 2.4vw, 3.5rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.04em;
+  --text-heading: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.02em;
+  --text-lead: clamp(1.3125rem, 1.1rem + 0.5vw, 1.625rem);
+  --text-lead--line-height: 1.35;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.5rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.25rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-micro: 0.8125rem;
+  --text-micro--line-height: 1rem;
+  --text-micro--letter-spacing: 0.03em;
+}
+
+:root[data-theme="angels"].dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #151515;
+  --card-foreground: #ffffff;
+  --popover: #1f1f1f;
+  --popover-foreground: #ffffff;
+  --primary: #0063e1;
+  --primary-foreground: #ffffff;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #ffffff;
+  --muted: #151515;
+  --muted-foreground: #ffffff85;
+  --accent: #2b8eff;
+  --accent-foreground: #000000;
+  --accent-soft: rgb(0 99 225 / 0.2);
+  --border: #ffffff1f;
+  --rule: #ffffff1f;
+  --input: #ffffff33;
+  --ring: #2b8eff;
+  --scrim: rgb(0 0 0 / 0.7);
+  --surface-inverted: #ffffff;
+  --surface-inverted-foreground: #110f0e;
+
+  --destructive: #ff6b5f;
+  --destructive-contrast: #0e0e0e;
+  --destructive-foreground: #ff9d94;
+  --destructive-soft: rgb(255 107 95 / 0.14);
+  --positive: #18936f;
+  --success: #18936f;
+  --success-foreground: #5fd3ac;
+  --success-soft: rgb(24 147 111 / 0.18);
+  --warning: #f35b05;
+  --warning-foreground: #ff9a5c;
+  --warning-soft: rgb(243 91 5 / 0.16);
+  --info: #2b8eff;
+  --info-foreground: #8cc0ff;
+  --info-soft: rgb(0 99 225 / 0.18);
+
+  --subtle: #0b0b0b;
+  --field: #151515;
+  --field-border: #ffffff1f;
+  --pill: #1f1f1f;
+  --switch-on: #0063e1;
+  --switch-thumb: #ffffff;
+
+  --shadow-sm: 0 0 0 1px #ffffff1f;
+  --shadow-md: 0 0 0 1px rgb(255 255 255 / 0.07), 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.08), 0 28px 72px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.07), 0 18px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-pill: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* the 6 Angels components' own tokens (components/club-site/angels/*.module.css), light; kept out of the theme's
+ * token block (themes.test.ts: it holds the shared tokens only) */
+:root[data-theme="angels"]:not(.dark) {
+  --a-rgb: 17 15 14;
+  --a-ground: #f7f5f2;
+  --a-ground-rgb: 247 245 242;
+  --a-band: #efebe6;
+  --a-text: #110f0e;
+  --a-card: #ffffff;
+  --a-card-2: #ffffff;
+  --a-sunk: #ebe7e2;
+  --a-hair: rgb(0 0 0 / 0.1);
+  --a-dim: rgb(17 15 14 / 0.58);
+  --a-faint: rgb(17 15 14 / 0.36);
+  --a-inv: #110f0e;
+  --a-inv-fg: #ffffff;
+  --a-glass: rgb(255 255 255 / 0.7);
+  --a-glass-ring: rgb(0 0 0 / 0.08);
+  --a-glass-hi: rgb(255 255 255 / 0.8);
+  --a-shadow: rgb(40 30 20 / 0.22);
+  --a-bar: rgb(247 245 242 / 0.94);
+  --a-floor: rgb(247 245 242 / 0.75);
+  --a-door: #f4f2ef;
+  --a-sheet: 250 248 245;
+  --a-blue-soft: rgb(0 99 225 / 0.1);
+}
+
+/* the 6 Angels tokens, dark: the dark scheme, and a dark island in either (a photo with type on it, the hero) */
+:root[data-theme="angels"].dark,
+:root[data-theme="angels"] [data-dark] {
+  --a-rgb: 255 255 255;
+  --a-ground: #000000;
+  --a-ground-rgb: 0 0 0;
+  --a-band: #121212;
+  --a-text: #ffffff;
+  --a-card: #111111;
+  --a-card-2: #1b1b1b;
+  --a-sunk: #0b0b0b;
+  --a-hair: rgb(255 255 255 / 0.12);
+  --a-dim: rgb(255 255 255 / 0.52);
+  --a-faint: rgb(255 255 255 / 0.3);
+  --a-inv: #ffffff;
+  --a-inv-fg: #110f0e;
+  --a-glass: rgb(36 36 38 / 0.5);
+  --a-glass-ring: rgb(255 255 255 / 0.14);
+  --a-glass-hi: rgb(255 255 255 / 0.1);
+  --a-shadow: rgb(0 0 0 / 0.7);
+  --a-bar: rgb(0 0 0 / 0.94);
+  --a-floor: rgb(0 0 0 / 0.55);
+  --a-door: #1c1c1e;
+  --a-sheet: 16 16 18;
+  --a-blue-soft: rgb(0 99 225 / 0.2);
+}
+:root[data-theme="angels"] [data-dark] {
+  color: #ffffff;
+}
+
+
+/* the primary action's hover: REKKI's lighter blue */
+:root[data-theme="angels"] [data-slot="button"].bg-primary:hover {
+  background-color: #2b8eff;
+}
+
+/* the directory's own parts on 6 Angels' pages (the girls list, her page, a house; components/club-site/directory-parts.tsx
+ * marks them [data-parts="directory"]): the same grounds, typeface and hairlines as the club's shell around them, with
+ * the parts' own measure: ink pills as the one primary action, heavy and very tight names and titles, round 24px
+ * photos, status colours that read on the ground. Only inside the mark; the shell, the bars and every other page keep
+ * the tokens above. */
+:root[data-theme="angels"] [data-parts="directory"] {
+  --primary: #110f0e;
+  --muted-foreground: #625d59;
+  --destructive: #d93b2f;
+  --destructive-contrast: #ffffff;
+  --destructive-foreground: #b3261c;
+  --destructive-soft: rgb(217 59 47 / 0.1);
+  --success-foreground: #0f6e52;
+  --success-soft: rgb(24 147 111 / 0.12);
+  --warning-foreground: #a33c00;
+  --warning-soft: rgb(243 91 5 / 0.12);
+  --info: #0063e1;
+  --info-foreground: #0050b8;
+  --info-soft: rgb(0 99 225 / 0.1);
+  --pill: #ffffff;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-field: 14px;
+  --radius-media: 24px;
+  --font-display-weight: 750;
+  --tracking-display: -0.05em;
+  --tracking-heading: -0.03em;
+  --label-tracking: 0.06em;
+  --text-display: clamp(2.5rem, 1.2rem + 4.4vw, 5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.055em;
+  --text-title: clamp(2.25rem, 1.3rem + 3vw, 4rem);
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.055em;
+  --text-heading: clamp(1.375rem, 1.1rem + 0.7vw, 1.75rem);
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.04em;
+  --text-lead: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6rem;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.3rem;
+  --text-micro: 0.75rem;
+  --text-micro--letter-spacing: 0.04em;
+}
+:root[data-theme="angels"].dark [data-parts="directory"] {
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --muted-foreground: #a3a3a3;
+  --accent-soft: rgb(0 99 225 / 0.22);
+  --border: rgb(255 255 255 / 0.12);
+  --rule: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.2);
+  --surface-inverted: #111111;
+  --surface-inverted-foreground: #ffffff;
+  --destructive: #ff6b5f;
+  --destructive-contrast: #0e0e0e;
+  --destructive-foreground: #ff9d94;
+  --destructive-soft: rgb(255 107 95 / 0.14);
+  --success-foreground: #5fd3ac;
+  --success-soft: rgb(24 147 111 / 0.18);
+  --warning-foreground: #ff9a5c;
+  --warning-soft: rgb(243 91 5 / 0.16);
+  --info: #2b8eff;
+  --info-foreground: #8cc0ff;
+  --info-soft: rgb(0 99 225 / 0.18);
+  --field-border: rgb(255 255 255 / 0.12);
+  --pill: #1f1f1f;
+  --switch-on: #2b8eff;
+  --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+/* labels and eyebrows in the parts: small capitals in the system mono ("ROSTER FOR THE WEEK OF …") */
+:root[data-theme="angels"] [data-parts="directory"] .label {
+  font-family: var(--typeface-mono);
+}
+/* their primary action keeps its ink on hover (the club's blue hover above is for its own pages) */
+:root[data-theme="angels"] [data-parts="directory"] [data-slot="button"].bg-primary:hover {
+  background-color: color-mix(in srgb, var(--primary) 88%, transparent);
+}

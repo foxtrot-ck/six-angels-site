@@ -1,0 +1,882 @@
+{
+  "$comment": "Service lexicon for the schema service_id enum ($defs/service_id in european-independent-worker v2.4). ids = the schema enum, in its order. labels: neutral, factual, EN/DE/FR/IT. source=poc: from the owner's proof of concept; source=pilot: suggested by the pilot extraction (2026-11) and approved by the owner. needs_review=true: the meaning of the id is uncertain, the label is a best guess (see review_note). icon = lucide icon name (lucide.dev). directional=true: a services.menu item usually states a direction. deprecated: kept valid for v2.3 records, use replaced_by + direction.",
+  "schema_version": "2.4",
+  "locales": [
+    "en",
+    "de",
+    "fr",
+    "it"
+  ],
+  "attributes": {
+    "direction": {
+      "giving": {
+        "en": "Giving (active)",
+        "de": "Aktiv",
+        "fr": "Actif (donne)",
+        "it": "Attivo (dà)"
+      },
+      "receiving": {
+        "en": "Receiving (passive)",
+        "de": "Passiv",
+        "fr": "Passif (reçoit)",
+        "it": "Passivo (riceve)"
+      },
+      "both": {
+        "en": "Both",
+        "de": "Beides",
+        "fr": "Les deux",
+        "it": "Entrambi"
+      }
+    },
+    "touch": {
+      "touch": {
+        "en": "Touching allowed",
+        "de": "Berührbar",
+        "fr": "Contact autorisé",
+        "it": "Contatto consentito"
+      },
+      "no_touch": {
+        "en": "No touching",
+        "de": "Unberührbar",
+        "fr": "Sans contact",
+        "it": "Senza contatto"
+      }
+    }
+  },
+  "services": [
+    {
+      "id": "soft-kisses",
+      "icon": "heart",
+      "labels": {
+        "en": "Light kissing",
+        "de": "Leichtes Küssen",
+        "fr": "Bisous légers",
+        "it": "Baci leggeri"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "french-kisses",
+      "icon": "heart",
+      "labels": {
+        "en": "Deep kissing",
+        "de": "Zungenküsse",
+        "fr": "Baisers avec la langue",
+        "it": "Baci con la lingua"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "mutual-spark-only",
+      "icon": "heart-handshake",
+      "labels": {
+        "en": "Kissing if there is mutual rapport",
+        "de": "Küssen bei Sympathie",
+        "fr": "Bisous selon affinité",
+        "it": "Baci in base all'intesa"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "sweet-sensual-kisses",
+      "icon": "heart",
+      "labels": {
+        "en": "Sensual kissing",
+        "de": "Sinnliches Küssen",
+        "fr": "Baisers sensuels",
+        "it": "Baci sensuali"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "Not seen in the pilot; overlaps soft-kisses."
+    },
+    {
+      "id": "classic-oral",
+      "icon": "droplet",
+      "labels": {
+        "en": "Classic oral",
+        "de": "Klassischer Oralverkehr",
+        "fr": "Oral classique",
+        "it": "Orale classico"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "protected-oral",
+      "icon": "shield-check",
+      "labels": {
+        "en": "Protected oral",
+        "de": "Oral mit Schutz",
+        "fr": "Oral protégé",
+        "it": "Orale protetto"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "bare-oral",
+      "icon": "droplet",
+      "labels": {
+        "en": "Oral without protection",
+        "de": "Oralverkehr ohne Schutz",
+        "fr": "Oral sans protection",
+        "it": "Orale senza protezione"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "oral-no-finish",
+      "icon": "droplet",
+      "labels": {
+        "en": "Oral without finish",
+        "de": "Oralverkehr ohne Abschluss",
+        "fr": "Oral sans finition",
+        "it": "Orale senza conclusione"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "Not seen in the pilot: confirm the meaning."
+    },
+    {
+      "id": "oral-no-swallow",
+      "icon": "droplet",
+      "labels": {
+        "en": "Oral, no swallowing",
+        "de": "Oralverkehr ohne Schlucken",
+        "fr": "Oral sans avaler",
+        "it": "Orale senza ingoio"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "Not seen in the pilot: confirm the meaning."
+    },
+    {
+      "id": "oral-finish-mouth",
+      "icon": "droplets",
+      "labels": {
+        "en": "Oral with finish in the mouth",
+        "de": "Oralverkehr mit Abschluss im Mund",
+        "fr": "Oral avec finition en bouche",
+        "it": "Orale con conclusione in bocca"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "oral-swallow",
+      "icon": "droplets",
+      "labels": {
+        "en": "Oral with swallowing",
+        "de": "Oralverkehr mit Schlucken",
+        "fr": "Oral avec avalement",
+        "it": "Orale con ingoio"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "deep-oral",
+      "icon": "droplet",
+      "labels": {
+        "en": "Deep oral",
+        "de": "Deep Throat",
+        "fr": "Oral profond",
+        "it": "Orale profondo"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "sixty-nine",
+      "icon": "infinity",
+      "labels": {
+        "en": "69 position",
+        "de": "69er-Stellung",
+        "fr": "Position 69",
+        "it": "Posizione 69"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "hand-job",
+      "icon": "hand",
+      "labels": {
+        "en": "Manual stimulation",
+        "de": "Manuelle Stimulation",
+        "fr": "Stimulation manuelle",
+        "it": "Stimolazione manuale"
+      },
+      "source": "poc; FR/IT/EN/DE reworded to neutral terms (POC used slang), owner to confirm"
+    },
+    {
+      "id": "intermammary",
+      "icon": "circle-dot",
+      "labels": {
+        "en": "Intermammary intercourse",
+        "de": "Spanisch (zwischen den Brüsten)",
+        "fr": "Rapport entre les seins (espagnole)",
+        "it": "Spagnola (tra i seni)"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "finger-play",
+      "icon": "hand",
+      "labels": {
+        "en": "Finger play",
+        "de": "Fingerspiele",
+        "fr": "Jeux de doigts",
+        "it": "Giochi con le dita"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "teasing-strokes",
+      "icon": "feather",
+      "labels": {
+        "en": "Teasing touch",
+        "de": "Streicheln",
+        "fr": "Caresses",
+        "it": "Carezze"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "Meaning not clear from the id; best guess: caressing. Not seen in the pilot."
+    },
+    {
+      "id": "self-pleasure-show",
+      "icon": "eye",
+      "labels": {
+        "en": "Self-pleasure show",
+        "de": "Masturbation (Show)",
+        "fr": "Masturbation (show)",
+        "it": "Autoerotismo (show)"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "full-body-sensual",
+      "icon": "sparkles",
+      "labels": {
+        "en": "Full-body sensual massage",
+        "de": "Erotische Ganzkörpermassage",
+        "fr": "Massage sensuel du corps entier",
+        "it": "Massaggio sensuale total body"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "soft-gentle-massage",
+      "icon": "hand-heart",
+      "labels": {
+        "en": "Gentle massage",
+        "de": "Sanfte Massage",
+        "fr": "Massage doux",
+        "it": "Massaggio delicato"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "body-to-body",
+      "icon": "users",
+      "labels": {
+        "en": "Body-to-body",
+        "de": "Körper an Körper",
+        "fr": "Corps à corps",
+        "it": "Corpo a corpo"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "foamy-body-massage",
+      "icon": "waves",
+      "labels": {
+        "en": "Foam body massage",
+        "de": "Schaummassage",
+        "fr": "Massage à la mousse",
+        "it": "Massaggio con schiuma"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "thai-massage",
+      "icon": "flower-2",
+      "labels": {
+        "en": "Thai massage",
+        "de": "Thai-Massage",
+        "fr": "Massage thaï",
+        "it": "Massaggio thailandese"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "prostate-massage",
+      "icon": "hand",
+      "labels": {
+        "en": "Prostate massage",
+        "de": "Prostatamassage",
+        "fr": "Massage de la prostate",
+        "it": "Massaggio prostatico"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "intimate-massage",
+      "icon": "hand-heart",
+      "labels": {
+        "en": "Intimate massage",
+        "de": "Intimmassage",
+        "fr": "Massage intime",
+        "it": "Massaggio intimo"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "The pilot wording was 'Hodenmassage' (testicle massage): confirm the scope."
+    },
+    {
+      "id": "anal-massage",
+      "icon": "hand",
+      "labels": {
+        "en": "Anal massage",
+        "de": "Analmassage",
+        "fr": "Massage anal",
+        "it": "Massaggio anale"
+      },
+      "source": "pilot",
+      "since": "2.4",
+      "directional": true
+    },
+    {
+      "id": "anal-massage-giving",
+      "icon": "hand",
+      "labels": {
+        "en": "Anal massage (giving)",
+        "de": "Analmassage (aktiv)",
+        "fr": "Massage anal (donné)",
+        "it": "Massaggio anale (attivo)"
+      },
+      "source": "pilot",
+      "directional": true,
+      "deprecated": {
+        "since": "2.4",
+        "replaced_by": "anal-massage",
+        "direction": "giving"
+      }
+    },
+    {
+      "id": "anal-massage-receiving",
+      "icon": "hand",
+      "labels": {
+        "en": "Anal massage (receiving)",
+        "de": "Analmassage (passiv)",
+        "fr": "Massage anal (reçu)",
+        "it": "Massaggio anale (passivo)"
+      },
+      "source": "pilot",
+      "directional": true,
+      "deprecated": {
+        "since": "2.4",
+        "replaced_by": "anal-massage",
+        "direction": "receiving"
+      }
+    },
+    {
+      "id": "tongue-play-front",
+      "icon": "circle-dot",
+      "labels": {
+        "en": "Cunnilingus",
+        "de": "Lecken (Cunnilingus)",
+        "fr": "Cunnilingus",
+        "it": "Cunnilingus"
+      },
+      "source": "pilot",
+      "directional": true,
+      "needs_review": true,
+      "review_note": "Read as cunnilingus. Not seen in the pilot: confirm the meaning."
+    },
+    {
+      "id": "tongue-play-behind",
+      "icon": "circle-dot",
+      "labels": {
+        "en": "Anilingus",
+        "de": "Zungenanal",
+        "fr": "Anulingus",
+        "it": "Anilingus"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "testicle-licking",
+      "icon": "circle-dot",
+      "labels": {
+        "en": "Testicle licking",
+        "de": "Eierlecken",
+        "fr": "Léchage des testicules",
+        "it": "Leccata dei testicoli"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "facesitting",
+      "icon": "layers",
+      "labels": {
+        "en": "Facesitting",
+        "de": "Facesitting",
+        "fr": "Facesitting",
+        "it": "Facesitting"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "foot-worship",
+      "icon": "footprints",
+      "labels": {
+        "en": "Foot worship",
+        "de": "Fussfetisch",
+        "fr": "Adoration des pieds",
+        "it": "Adorazione dei piedi"
+      },
+      "source": "poc",
+      "directional": true
+    },
+    {
+      "id": "light-bondage",
+      "icon": "link",
+      "labels": {
+        "en": "Light bondage",
+        "de": "Leichtes Bondage",
+        "fr": "Bondage léger",
+        "it": "Bondage leggero"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "soft-domination",
+      "icon": "crown",
+      "labels": {
+        "en": "Soft domination",
+        "de": "Sanfte Dominanz",
+        "fr": "Domination douce",
+        "it": "Dominazione soft"
+      },
+      "source": "poc",
+      "directional": true
+    },
+    {
+      "id": "firm-domination",
+      "icon": "crown",
+      "labels": {
+        "en": "Strict domination",
+        "de": "Strenge Dominanz",
+        "fr": "Domination stricte",
+        "it": "Dominazione severa"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "bdsm-session",
+      "icon": "lock",
+      "labels": {
+        "en": "BDSM session",
+        "de": "BDSM-Session",
+        "fr": "Séance BDSM",
+        "it": "Sessione BDSM"
+      },
+      "source": "pilot",
+      "since": "2.4",
+      "directional": true,
+      "attributes": [
+        "touch"
+      ]
+    },
+    {
+      "id": "fetish-general",
+      "icon": "gem",
+      "labels": {
+        "en": "Fetish (to specify)",
+        "de": "Fetisch (nach Absprache)",
+        "fr": "Fétichisme (à préciser)",
+        "it": "Feticismo (da specificare)"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "latex-leather-outfit",
+      "icon": "shirt",
+      "labels": {
+        "en": "Leather / latex / PVC outfit",
+        "de": "Leder / Latex / PVC",
+        "fr": "Tenue cuir / latex / PVC",
+        "it": "Abbigliamento pelle / latex / PVC"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "playful-spanking",
+      "icon": "hand",
+      "labels": {
+        "en": "Spanking",
+        "de": "Spanking",
+        "fr": "Fessée",
+        "it": "Sculacciate"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "role-play",
+      "icon": "smile",
+      "labels": {
+        "en": "Role-play",
+        "de": "Rollenspiel",
+        "fr": "Jeux de rôle",
+        "it": "Giochi di ruolo"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "dirty-talk",
+      "icon": "message-circle",
+      "labels": {
+        "en": "Dirty talk",
+        "de": "Verbalerotik",
+        "fr": "Langage cru",
+        "it": "Linguaggio esplicito"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "toy-play",
+      "icon": "shapes",
+      "labels": {
+        "en": "Toys",
+        "de": "Spiele mit Toys",
+        "fr": "Jouets",
+        "it": "Sex toy"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "strap-on",
+      "icon": "shapes",
+      "labels": {
+        "en": "Strap-on",
+        "de": "Strap-on",
+        "fr": "Gode-ceinture",
+        "it": "Strap-on"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "double-pleasure",
+      "icon": "layers",
+      "labels": {
+        "en": "Double penetration",
+        "de": "Doppelte Penetration",
+        "fr": "Double pénétration",
+        "it": "Doppia penetrazione"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "The id is vague; the venue wording mapped to it is 'Double Penetration (DP)'."
+    },
+    {
+      "id": "anal-intercourse",
+      "icon": "circle-dot",
+      "labels": {
+        "en": "Anal intercourse",
+        "de": "Analverkehr",
+        "fr": "Rapport anal",
+        "it": "Rapporto anale"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "fisting",
+      "icon": "hand-grab",
+      "labels": {
+        "en": "Fisting",
+        "de": "Fisting",
+        "fr": "Fisting",
+        "it": "Fisting"
+      },
+      "source": "pilot",
+      "since": "2.4",
+      "directional": true
+    },
+    {
+      "id": "lingerie-show",
+      "icon": "shirt",
+      "labels": {
+        "en": "Lingerie",
+        "de": "Reizwäsche",
+        "fr": "Lingerie",
+        "it": "Lingerie"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "striptease-lap-dance",
+      "icon": "music",
+      "labels": {
+        "en": "Striptease / lap dance",
+        "de": "Striptease / Lapdance",
+        "fr": "Striptease / lap dance",
+        "it": "Striptease / lap dance"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "girlfriend-experience",
+      "icon": "heart",
+      "labels": {
+        "en": "Girlfriend Experience",
+        "de": "Girlfriend Experience",
+        "fr": "Girlfriend Experience",
+        "it": "Girlfriend Experience"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "porn-star-style",
+      "icon": "star",
+      "labels": {
+        "en": "Porn-star style",
+        "de": "Pornstar-Style",
+        "fr": "Style pornstar",
+        "it": "Stile pornostar"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "duo-threesome",
+      "icon": "users-round",
+      "labels": {
+        "en": "Duo / threesome",
+        "de": "Duo / Dreier",
+        "fr": "Duo / plan à trois",
+        "it": "Duo / threesome"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "girl-girl-play",
+      "icon": "users-round",
+      "labels": {
+        "en": "Girl-girl play (with a second worker)",
+        "de": "Lesbenspiele (mit einer zweiten Dienstleisterin)",
+        "fr": "Jeux entre femmes (avec une seconde prestataire)",
+        "it": "Giochi tra donne (con una seconda professionista)"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "group-play",
+      "icon": "users",
+      "labels": {
+        "en": "Group sex",
+        "de": "Gruppensex",
+        "fr": "Sexe en groupe",
+        "it": "Sesso di gruppo"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "party-vibe",
+      "icon": "party-popper",
+      "labels": {
+        "en": "Party vibe",
+        "de": "Party-Atmosphäre",
+        "fr": "Ambiance party",
+        "it": "Atmosfera party"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "intimate-shaving",
+      "icon": "scissors",
+      "labels": {
+        "en": "Intimate shaving",
+        "de": "Intimrasur",
+        "fr": "Rasage intime",
+        "it": "Rasatura intima"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "squirting-play",
+      "icon": "droplets",
+      "labels": {
+        "en": "Squirting",
+        "de": "Squirting",
+        "fr": "Squirting",
+        "it": "Squirting"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "multiple-finishes",
+      "icon": "repeat",
+      "labels": {
+        "en": "Multiple finishes",
+        "de": "Mehrfacher Abschluss",
+        "fr": "Plusieurs finitions",
+        "it": "Più conclusioni"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "cum-play",
+      "icon": "droplets",
+      "labels": {
+        "en": "Play with ejaculate",
+        "de": "Spiele mit Sperma",
+        "fr": "Jeux avec le sperme",
+        "it": "Giochi con lo sperma"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "The venue wording 'Spermaküsse' was mapped here as an approximation."
+    },
+    {
+      "id": "golden-shower",
+      "icon": "droplets",
+      "labels": {
+        "en": "Golden shower",
+        "de": "Natursekt",
+        "fr": "Uro",
+        "it": "Pioggia dorata"
+      },
+      "source": "pilot",
+      "directional": true
+    },
+    {
+      "id": "scat-play",
+      "icon": "circle-dashed",
+      "labels": {
+        "en": "Scat play",
+        "de": "Kaviar (KV)",
+        "fr": "Scatologie",
+        "it": "Giochi scatologici"
+      },
+      "source": "pilot",
+      "since": "2.4",
+      "directional": true
+    },
+    {
+      "id": "creampie-body-finish",
+      "icon": "droplets",
+      "labels": {
+        "en": "Finish on the body",
+        "de": "Abschluss auf dem Körper",
+        "fr": "Finition sur le corps",
+        "it": "Conclusione sul corpo"
+      },
+      "source": "pilot",
+      "needs_review": true,
+      "review_note": "The id says creampie; the venue wording mapped to it is 'Körperbesamung' (finish on the body). Confirm which one the id means."
+    },
+    {
+      "id": "facial-finish",
+      "icon": "droplets",
+      "labels": {
+        "en": "Finish on the face",
+        "de": "Abschluss im Gesicht",
+        "fr": "Finition sur le visage",
+        "it": "Conclusione sul viso"
+      },
+      "source": "pilot",
+      "since": "2.4"
+    },
+    {
+      "id": "shower-together",
+      "icon": "bath",
+      "labels": {
+        "en": "Shower together",
+        "de": "Gemeinsames Duschen",
+        "fr": "Douche à deux",
+        "it": "Doccia insieme"
+      },
+      "source": "poc"
+    },
+    {
+      "id": "jacuzzi-session",
+      "icon": "waves",
+      "labels": {
+        "en": "Jacuzzi",
+        "de": "Whirlpool",
+        "fr": "Jacuzzi",
+        "it": "Idromassaggio"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "outdoor-fun",
+      "icon": "trees",
+      "labels": {
+        "en": "Outdoor",
+        "de": "Sex im Freien",
+        "fr": "En extérieur",
+        "it": "All'aperto"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "medical-role-play",
+      "icon": "stethoscope",
+      "labels": {
+        "en": "Medical role-play",
+        "de": "Klinik-Rollenspiel",
+        "fr": "Jeu de rôle médical",
+        "it": "Gioco di ruolo medico"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "tantra-connection",
+      "icon": "flower",
+      "labels": {
+        "en": "Tantra",
+        "de": "Tantra",
+        "fr": "Tantra",
+        "it": "Tantra"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "kamasutra-positions",
+      "icon": "layout-grid",
+      "labels": {
+        "en": "Kamasutra positions",
+        "de": "Kamasutra-Stellungen",
+        "fr": "Positions du Kamasutra",
+        "it": "Posizioni del Kamasutra"
+      },
+      "source": "pilot"
+    },
+    {
+      "id": "every-position",
+      "icon": "layout-grid",
+      "labels": {
+        "en": "All positions",
+        "de": "Alle Stellungen",
+        "fr": "Toutes les positions",
+        "it": "Tutte le posizioni"
+      },
+      "source": "pilot"
+    }
+  ]
+}

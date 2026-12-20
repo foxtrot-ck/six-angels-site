@@ -1,0 +1,162 @@
+/* The manifesto (page.tsx): text only, in the look of the entry screen (components/club-site/intro): the theme's
+   ground and ink, the wide capitals, small-capital labels. A plain page at every width: every beat a paragraph, its
+   sentences one under the other, its number above it, lots of ground between beats. Nothing moves (the scroll-driven
+   rise and the red closing panel were taken out for calm, AUDIT.md A6 and the owner's directory standard). */
+
+.page {
+  --micro: var(--mx-label, 0.8125rem);
+  --edge: 1rem;
+  /* the wide capitals: about 0.8em a letter, so 15 letters fit a 375px screen and nothing has to break */
+  --size: clamp(1.375rem, 6.6vw, 4.5rem);
+  position: relative;
+  /* its own layer, so the balloons can sit behind the words and in front of the ground */
+  isolation: isolate;
+  overflow-x: clip;
+  color: var(--foreground);
+}
+
+@media (min-width: 768px) {
+  .page {
+    --micro: var(--mx-label, 0.6875rem);
+    --edge: 1.25rem;
+    --size: clamp(2.25rem, 4.6vw, 4.5rem);
+  }
+}
+
+/* the small capitals of the theme (club-intro.module.css .micro) */
+.kicker,
+.out {
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  padding: 2.5rem var(--edge) 0;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.beats {
+  display: grid;
+  gap: clamp(6rem, 22vh, 12rem);
+  padding: clamp(4rem, 14vh, 8rem) var(--edge);
+}
+
+.line {
+  max-width: 22ch;
+  margin: 0 auto;
+  text-align: center;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-weight: var(--font-display-weight, 800);
+  font-size: var(--size);
+  line-height: 1.02;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+  /* a word longer than the screen breaks rather than pushing the page sideways */
+  overflow-wrap: break-word;
+}
+
+.sentence {
+  display: block;
+}
+
+.sentence + .sentence {
+  margin-top: 0.42em;
+}
+
+.sentence > span {
+  display: block;
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2.5rem;
+  padding: 2rem var(--edge) 6rem;
+}
+
+.out {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+}
+
+.out:hover {
+  color: var(--foreground);
+}
+
+.out:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- the club's red, the numbers, the pictures ---------- */
+
+.line {
+  position: relative;
+}
+
+/* the beat's number, in the small capitals: Nº 03 / 18 */
+.no {
+  display: block;
+  margin-bottom: 1.25rem;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+/* the punchline: the same ink, set apart by the space above it (red stays a dot on Maxim) */
+.sentence.punch {
+  margin-top: 0.84em;
+}
+
+/* a black-and-white picture between beats (clubs/art.ts): never tinted, never red */
+.interlude {
+  position: relative;
+  margin: 0 auto;
+  max-width: 60rem;
+}
+
+.interlude img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 90svh;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.caption {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--edge);
+  margin: 0;
+  font-family: var(--typeface-display);
+  font-stretch: 125%;
+  font-size: var(--micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(0 0 0 / 0.55);
+}
+
+.wide .caption {
+  color: rgb(255 255 255 / 0.7);
+}

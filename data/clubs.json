@@ -1,0 +1,74 @@
+{
+  "$comment": "Placeholder clubs (directories) and the profiles shown at each. Written by scripts/generate-placeholders.mjs.",
+  "clubs": [
+    {
+      "slug": "maxim",
+      "name": "Maxim",
+      "directory_id": "dir_maxim",
+      "country": "CH",
+      "city": "Placeholder City North",
+      "description": "Placeholder description of a club directory. The profiles listed here are invented test data."
+    },
+    {
+      "slug": "erosworld",
+      "name": "Erosworld",
+      "directory_id": "dir_erosworld",
+      "country": "CH",
+      "city": "Placeholder City South",
+      "description": "Placeholder description of a second club directory. The profiles listed here are invented test data."
+    },
+    {
+      "slug": "studio-placeholder",
+      "name": "Studio Placeholder",
+      "directory_id": "dir_studio_placeholder",
+      "country": "DE",
+      "city": "Placeholder City East",
+      "description": "Placeholder description of a third club directory. The profiles listed here are invented test data."
+    }
+  ],
+  "appearances": {
+    "071bcf0b-db27-4aa8-a62b-b2786af943fe": [
+      "maxim",
+      "erosworld"
+    ],
+    "fd2a919f-cccb-45c3-a8c1-20b750ca35e9": [
+      "maxim"
+    ],
+    "fc63ffcd-9096-4111-a567-005c6234e771": [
+      "erosworld"
+    ],
+    "1ef9ea74-ecdd-4262-ab8e-ab079660fd60": [
+      "erosworld"
+    ],
+    "20a73a9b-284e-4c86-aaee-a0c5dbb01415": [
+      "studio-placeholder"
+    ],
+    "61225a46-3ef9-4732-a0a8-7588acb32599": [
+      "studio-placeholder",
+      "maxim"
+    ],
+    "a0fe3c62-eba8-43bf-a01e-e3f8538af3ff": [
+      "maxim"
+    ],
+    "6a15fde8-2c26-4550-ad2e-2d473a63e233": [
+      "maxim",
+      "erosworld"
+    ],
+    "77fd37b2-fd01-48a5-aa74-88935fdee0d5": [
+      "studio-placeholder"
+    ],
+    "aaff5062-937b-435f-a2f3-637a1c7f9afd": [
+      "erosworld"
+    ],
+    "7c8341e5-2a3c-4647-a083-6fd30120c9d6": [
+      "maxim"
+    ],
+    "5d4c849e-6d15-4dcb-af32-da5b946ca01a": [
+      "maxim"
+    ],
+    "f9e2848f-19bc-4563-a9a6-c0d61cd90b53": [
+      "erosworld",
+      "studio-placeholder"
+    ]
+  }
+}

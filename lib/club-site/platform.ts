@@ -1,0 +1,45 @@
+// What every club site says about the platform it runs on: f-ck.co's name and address, the footer's "Powered by"
+// line and the words around f-ck.co's guide (/guide). Pure: the footers, the guide page and the tests read it.
+import { COMPANY_LOCALES, type CompanyLocale } from '@/content/company/locales';
+
+export const PLATFORM_NAME = 'f-ck.co';
+export const PLATFORM_URL = 'https://f-ck.co';
+
+type Lang = 'en' | 'de' | 'fr' | 'it';
+
+interface PlatformWords {
+  /** the footer line; the name itself is the link */
+  poweredBy: string;
+  /** the link to the guide in a footer or a menu */
+  guide: string;
+  /** above the guide's opening: whose guide this is ("{club}" is the site's own name) */
+  guideByline: string;
+  /** the link in that line */
+  guideSource: string;
+}
+
+const WORDS: Record<Lang, PlatformWords> = {
+  en: { poweredBy: 'Powered by', guide: 'The f-ck.co guide', guideByline: 'This is the f-ck.co guide to sex work, shown here by {club}.', guideSource: 'Read it on f-ck.co' },
+  de: { poweredBy: 'Läuft mit', guide: 'Der f-ck.co-Guide', guideByline: 'Das ist der f-ck.co-Guide zur Sexarbeit, hier gezeigt von {club}.', guideSource: 'Auf f-ck.co lesen' },
+  fr: { poweredBy: 'Propulsé par', guide: 'Le guide f-ck.co', guideByline: 'Ceci est le guide f-ck.co du travail du sexe, présenté ici par {club}.', guideSource: 'Le lire sur f-ck.co' },
+  it: { poweredBy: 'Realizzato con', guide: 'La guida f-ck.co', guideByline: 'Questa è la guida f-ck.co al lavoro sessuale, presentata qui da {club}.', guideSource: 'Leggila su f-ck.co' },
+};
+
+export function platformWords(locale: string): PlatformWords {
+  return WORDS[locale.slice(0, 2).toLowerCase() as Lang] ?? WORDS.en;
+}
+
+/** the language of f-ck.co's own pages for a club page's language (English when f-ck.co has none) */
+export function platformLocale(locale: string): CompanyLocale {
+  const l = locale.slice(0, 2).toLowerCase();
+  return (COMPANY_LOCALES as readonly string[]).includes(l) ? (l as CompanyLocale) : 'en';
+}
+
+/**
+ * A link of f-ck.co's own pages as an address on f-ck.co: its pages live under /company in this codebase and at the
+ * root on f-ck.co ("/company/de/why" → "https://f-ck.co/de/why"). Anything else is returned as it is.
+ */
+export function platformHref(href: string): string {
+  if (href === '/company') return PLATFORM_URL;
+  return href.startsWith('/company/') ? PLATFORM_URL + href.slice('/company'.length) : href;
+}
