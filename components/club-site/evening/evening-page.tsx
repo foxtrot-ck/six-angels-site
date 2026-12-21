@@ -22,7 +22,8 @@
 import Link from 'next/link';
 import { EveningStage } from './evening-stage';
 import { Highlights, Offers, Questions, type EveningPhoto } from './evening-parts';
-import type { LookId } from './silhouettes';
+import type { StageLook } from './evening-stage';
+import type { EveningWords } from './words';
 import s from './evening.module.css';
 
 export interface EveningProfile {
@@ -43,39 +44,41 @@ export interface EveningProfile {
   limits: { condom: boolean; not: string[] };
   photos: EveningPhoto[];
   picks: number[];
-  looks: { id: LookId; name: string }[];
+  /** her looks, top first: her own layered pictures, or placeholder silhouettes until she has them */
+  looks: StageLook[];
   rooms: EveningPhoto[];
-  week: string;
-  others: { name: string; href: string; photo?: EveningPhoto; status: string }[];
+  /** her next days (day, hours); empty: to be confirmed */
+  week: { day: string; time: string }[];
+  others: { name: string; href: string; photo?: EveningPhoto; status: string | null }[];
   write?: string | null;
   call?: string | null;
   questions: { title: string; body: string }[];
   /** what this page is (a prototype note, the example notice) */
-  notice: string;
+  notice?: string;
 }
 
-function Actions({ p, large = false }: { p: EveningProfile; large?: boolean }) {
+function Actions({ p, w, large = false }: { p: EveningProfile; w: EveningWords; large?: boolean }) {
   return (
     <div className={s.actions} data-large={large ? '' : undefined}>
       {p.write && (
         <a href={p.write} className={s.primary}>
-          Write to {p.name}
+          {w.write(p.name)}
         </a>
       )}
       {p.call && (
         <a href={p.call} className={s.secondary}>
-          Call
+          {w.call}
         </a>
       )}
     </div>
   );
 }
 
-export function EveningPage({ p }: { p: EveningProfile }) {
-  const label = 'Placeholder figure';
+export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: EveningWords; back?: string }) {
+  const label = p.looks.some(l => l.src) ? '' : w.figure;
   return (
     <main className={s.page}>
-      <p className={s.notice}>{p.notice}</p>
+      {p.notice && <p className={s.notice}>{p.notice}</p>}
       <div className={s.story}>
         {/* her figure, pinned in the middle column for blocks 1–7 (900px and up) */}
         <div className={s.pinLayer} aria-hidden>
@@ -89,8 +92,8 @@ export function EveningPage({ p }: { p: EveningProfile }) {
         {/* 1 · opening */}
         <section className={`${s.block} ${s.opening}`} data-look-desk="0" aria-label={p.name}>
           <div className={s.left}>
-            <Link href="/women" className={s.back}>
-              ← All the women
+            <Link href={back} className={s.back}>
+              {w.back}
             </Link>
             <div className={s.intro}>
               {p.intro.map(t => (
@@ -114,15 +117,15 @@ export function EveningPage({ p }: { p: EveningProfile }) {
             </p>
             {p.house && (
               <Link href={p.house.href} className={s.chip}>
-                House {p.house.town}
+                {w.house(p.house.town)}
               </Link>
             )}
-            <Actions p={p} />
+            <Actions p={p} w={w} />
           </div>
         </section>
 
         {/* 2 · her name, behind her */}
-        <section className={s.band} aria-hidden>
+        <section className={s.band} aria-hidden style={{ ['--chars' as string]: Math.max(4, p.name.length + (p.age ? 1.2 : 0)) }}>
           <p>
             {p.name}
             {p.age ? <span>{p.age}</span> : null}
@@ -145,10 +148,10 @@ export function EveningPage({ p }: { p: EveningProfile }) {
                 </div>
               ))}
             </dl>
-            <Offers picked={p.offers.picked} all={p.offers.all} labels={{ title: 'What she offers', lead: 'Her whole list, as she set it. Everything is agreed with her before the visit.', show: 'All {n} she offers', hide: 'Fewer' }} />
+            <Offers picked={p.offers.picked} all={p.offers.all} labels={w.offers} />
           </div>
           <div className={s.right}>
-            <Highlights photos={p.photos} picks={p.picks} labels={{ open: 'open the gallery', all: 'All {n} photos', close: 'Close', prev: 'Previous photo', next: 'Next photo', gallery: `Photos of ${p.name}` }} />
+            <Highlights photos={p.photos} picks={p.picks} labels={{ ...w.photos, gallery: w.photos.gallery(p.name) }} />
           </div>
         </section>
 
@@ -160,18 +163,18 @@ export function EveningPage({ p }: { p: EveningProfile }) {
                 <p>“{p.quote}”</p>
               </blockquote>
             </figure>
-            <p className={`${s.right} ${s.quoteWho}`}>{p.name}, in her own words</p>
+            <p className={`${s.right} ${s.quoteWho}`}>{w.ownWords(p.name)}</p>
           </section>
         )}
 
         {/* 5 · her limits, never folded · the questions, folded */}
         <section className={`${s.block} ${s.limits}`} data-look-desk="1">
           <div className={s.left}>
-            <p className={s.kicker}>Her boundaries · set by her, not up for negotiation</p>
+            <p className={s.kicker}>{w.limits.title}</p>
             <ul className={s.limitList}>
-              {p.limits.condom && <li>Always with a condom</li>}
+              {p.limits.condom && <li>{w.limits.condom}</li>}
               {p.limits.not.map(l => (
-                <li key={l}>Not: {l}</li>
+                <li key={l}>{w.limits.not(l)}</li>
               ))}
             </ul>
           </div>
@@ -183,14 +186,26 @@ export function EveningPage({ p }: { p: EveningProfile }) {
         {/* 6 · where and when · the rooms */}
         <section className={`${s.block} ${s.house}`} data-look-desk="2">
           <div className={s.left}>
-            {p.house && <p className={s.kicker}>House {p.house.town}</p>}
-            <p className={s.houseText}>She receives in a private flat. The address comes with her confirmation, never online.</p>
-            <p className={s.week}>
-              <strong>This week</strong> {p.week}
-            </p>
+            {p.house && <p className={s.kicker}>{w.house(p.house.town)}</p>}
+            <p className={s.houseText}>{w.houseText}</p>
+            <div className={s.week}>
+              <strong>{w.week}</strong>
+              {p.week.length ? (
+                <ul>
+                  {p.week.map(d => (
+                    <li key={d.day}>
+                      <span>{d.day}</span>
+                      <span>{d.time}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span> {w.noWeek}</span>
+              )}
+            </div>
             {p.house && (
               <Link href={p.house.href} className={s.textButton}>
-                The house →
+                {w.houseLink}
               </Link>
             )}
           </div>
@@ -205,10 +220,10 @@ export function EveningPage({ p }: { p: EveningProfile }) {
         </section>
 
         {/* 7 · the door closes in front of her */}
-        <section className={`${s.block} ${s.ending}`} data-door-desk="" aria-label={`Reach ${p.name}`}>
+        <section className={`${s.block} ${s.ending}`} data-door-desk="" aria-label={w.reach(p.name)}>
           <div className={s.endActions}>
             <p className={s.endLine}>{p.endLine}</p>
-            <Actions p={p} large />
+            <Actions p={p} w={w} large />
           </div>
         </section>
       </div>
@@ -220,13 +235,13 @@ export function EveningPage({ p }: { p: EveningProfile }) {
         </div>
         <div className={s.endActions}>
           <p className={s.endLine}>{p.endLine}</p>
-          <Actions p={p} large />
+          <Actions p={p} w={w} large />
         </div>
       </section>
 
       {/* 8 · two other women in today */}
       {p.others.length > 0 && (
-        <section className={s.others} aria-label="Also in today">
+        <section className={s.others} aria-label={w.others}>
           {p.others.map(o => (
             <Link key={o.href} href={o.href} className={s.card}>
               {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
@@ -234,7 +249,7 @@ export function EveningPage({ p }: { p: EveningProfile }) {
               {o.photo?.aiLabel && <span className={s.ai}>{o.photo.aiLabel}</span>}
               <span className={s.cardLabel}>
                 <span className={s.cardName}>{o.name}</span>
-                <span className={s.cardChip}>{o.status}</span>
+                {o.status && <span className={s.cardChip}>{o.status}</span>}
               </span>
             </Link>
           ))}

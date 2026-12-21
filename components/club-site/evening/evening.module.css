@@ -39,6 +39,7 @@
 .figure { position: absolute; inset: 40px 6% 0; }
 .look { position: absolute; inset: 0; opacity: 0; }
 .look svg { display: block; width: 100%; height: 100%; }
+.lookImg { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 /* only the top layer fades: going down the next look is there at once, under it; going up the returning look fades in
    over the one under it, which waits for the fade before it goes */
 .look[data-state='on'] { opacity: 1; transition: opacity var(--fade) ease; }
@@ -146,7 +147,8 @@
   margin: 0;
   text-align: center;
   white-space: nowrap;
-  font-size: clamp(76px, 21vw, 360px);
+  /* the name fills the width: one letter is about 0.62em wide in Inter Tight 800 caps */
+  font-size: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)));
   font-weight: 800;
   line-height: .78;
   letter-spacing: -.055em;
@@ -242,6 +244,8 @@
 /* 6 · the house */
 .houseText { margin: 0 0 20px; max-width: 30ch; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.25; }
 .week { margin: 0; padding: 10px 0; border-block: 1px solid var(--a-hair); font-size: 15px; }
+.week ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.week li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .week strong { margin-right: 12px; font: 500 11px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
 .rooms { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); align-content: start; }
 .rooms li { aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid var(--a-hair); }
@@ -271,3 +275,4 @@
 .details { padding-top: 64px; }
 .limits { align-items: start; }
 .house { align-items: start; }
+.rooms li:only-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }

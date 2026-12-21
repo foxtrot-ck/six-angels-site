@@ -1,0 +1,136 @@
+// Her real profile (the gateway's ClubProfile, lib/club-site/page-data.ts) laid out for the evening page
+// (evening-page.tsx). Everything shown is hers: her words, her facts, her offers in her own order, her limits, her photos,
+// her days. Nothing is invented; a part she has not filled is left out.
+//
+// Her pinned figure: the layered looks she chose (not in the profile schema yet), else her one cut-out (media role
+// "cutout", ClubProfile.figure) as a single look, else the placeholder silhouettes, labelled as placeholders. Showing
+// her on this page for real needs her layered pictures; the placeholders are for the pitch.
+import { appGirls } from '@/components/club-site/angels/app-data';
+import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
+import { EXAMPLE_LOOKS, lookSrc } from '@/clubs/six-angels/looks';
+import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
+import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
+import { clubProfileLabels } from '@/lib/club-site/profile-labels';
+import { rosterLineText } from '@/lib/club-site/roster';
+import type { EveningProfile } from './evening-page';
+import type { StageLook } from './evening-stage';
+import type { EveningWords } from './words';
+
+type Girl = ClubPageData['girls'][number];
+
+/** the placeholder looks, top first: coat over dress over robe, all dressed */
+export const placeholderLooks = (w: EveningWords): StageLook[] => [
+  { id: 'coat', name: w.looks.coat, silhouette: 'coat' },
+  { id: 'dress', name: w.looks.dress, silhouette: 'dress' },
+  { id: 'robe', name: w.looks.robe, silhouette: 'robe' },
+];
+
+/** an invented example woman's generated looks (clubs/six-angels/looks.ts), when she has them */
+export function exampleLooks(name: string, w: EveningWords, aiLabel: string): StageLook[] | null {
+  const list = EXAMPLE_LOOKS[name.toLowerCase()];
+  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), aiLabel })) : null;
+}
+
+const aiLabelOf = (profile: Girl['profile']) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
+
+function sentences(text: string): string[] {
+  return text.match(/[^.!?]+[.!?]+["”’]?/g)?.map(t => t.trim()) ?? [text];
+}
+
+/** her next shifts, at most four, as day and hours */
+function nextDays(data: ClubPageData, profileId: string) {
+  const { site, locale, now } = data;
+  const day = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: site.timezone });
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: site.timezone });
+  return site.shifts
+    .filter(x => x.profileId === profileId && x.end > now)
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+    .slice(0, 4)
+    .map(x => ({ day: day.format(x.start), time: `${time.format(x.start)}–${time.format(x.end)}` }));
+}
+
+export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords): EveningProfile {
+  const { site, locale } = data;
+  const { profile, line } = girl;
+  const { view } = profile;
+  const id = view.identity;
+  const labels = clubProfileLabels(locale);
+  const sections = site.config.sections;
+
+  // her words: the bio up top; her tagline is the quote, else her last sentence when she wrote more than one
+  const bio = [...(id.bio ?? []), ...(view.about?.text ?? [])];
+  let intro = bio;
+  let quote = profile.tagline && !profile.tagline.draft ? profile.tagline.text : undefined;
+  if (!quote && bio.length) {
+    const said = sentences(bio[bio.length - 1] ?? '');
+    // a short last line only: a whole paragraph is not a quote
+    if ((said.length > 1 || bio.length > 1) && (said.at(-1)?.length ?? 0) <= 160) {
+      quote = said.at(-1);
+      intro = [...bio.slice(0, -1), said.slice(0, -1).join(' ')].filter(Boolean);
+    }
+  }
+
+  // five facts: languages, where from, how she looks, her build, her age
+  const attr = (k: string) => view.attributes?.find(a => a.key === k)?.text;
+  const looksLine = [attr('height'), attr('hair_color') && [attr('hair_length'), attr('hair_color')].filter(Boolean).join(' '), attr('eye_color')].filter(Boolean).join(', ');
+  const facts = [
+    view.languages?.length ? { k: labels.languages, v: view.languages.map(l => (l.level ? `${l.name} (${l.level.label.toLowerCase()})` : l.name)).join(', ') } : null,
+    id.nationality ? { k: labels.nationality, v: id.nationality.name } : null,
+    looksLine ? { k: w.factLooks, v: looksLine } : null,
+    attr('body_type') ? { k: labels.attrs.body_type, v: attr('body_type')! } : null,
+    id.age ? { k: labels.age, v: id.age } : null,
+  ].filter((x): x is { k: string; v: string } => !!x);
+
+  // her offers in her own order; the first three of what she includes are shown first
+  const groups = sections.services ? (view.services?.groups ?? []) : [];
+  const all = groups.flatMap(g => g.items.map(i => ({ label: i.label, note: i.status === 'included' ? undefined : i.extraPrice ? `+ ${i.extraPrice.text ?? ''}`.trim() : g.status.label })));
+  const included = groups.find(g => g.status.value === 'included')?.items ?? [];
+  const picked = (included.length ? included : groups.flatMap(g => g.items)).slice(0, 3).map(i => all.find(a => a.label === i.label) ?? { label: i.label });
+
+  const bounds = sections.boundaries ? view.boundaries : undefined;
+  const not = [...(bounds?.hardLimits?.map(l => l.label) ?? []), ...(bounds?.declinedServices?.map(d => d.label) ?? [])];
+
+  const photos = (view.media?.items ?? [])
+    .filter(m => m.kind === 'photo' && !m.blurred)
+    .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel }));
+
+  const looks: StageLook[] = (profile.example && exampleLooks(profile.name, w, aiLabelOf(profile))) || (profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w));
+
+  const house = appGirls(data, [girl])[0]?.house;
+  const when = rosterLineText(line, locale, 'long');
+  const contact = site.config.contact.template === 'central' || site.config.contact.template === 'mixed' ? site.config.contact : null;
+  const message = contactMessage(profile.name, line, locale);
+
+  const { today, rest } = orderGirls(data.girls.filter(g => g.profile.profileId !== profile.profileId));
+  const others = [...today, ...rest].slice(0, 2).map(g => {
+    const ph = g.profile.view.media?.items.find(m => m.kind === 'photo' && !m.blurred);
+    return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: rosterLineText(g.line, locale), photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
+  });
+
+  return {
+    name: profile.name,
+    age: id.age ? Number(id.age) || undefined : undefined,
+    intro,
+    lead: id.headline,
+    quote,
+    control: w.control(profile.name),
+    status: when ?? w.noWeek,
+    endLine: w.endLine(profile.name, line?.kind === 'now' || line?.kind === 'later' ? when : null),
+    house: house ? { town: house.town, href: `/houses/${house.id}` } : undefined,
+    facts,
+    offers: { picked, all },
+    limits: { condom: !!bounds?.condomRequired, not },
+    photos,
+    picks: [0, 1, 2],
+    looks,
+    rooms: (() => {
+      const h = house ? houseById(house.id) : undefined;
+      return h ? [{ src: housePhotoSrc(h, 800), alt: w.house(h.town) }] : [];
+    })(),
+    week: sections.roster ? nextDays(data, profile.profileId) : [],
+    others,
+    write: contact ? whatsappHref(contact.whatsapp ?? contact.phone, message) : null,
+    call: contact ? telHref(contact.phone) : null,
+    questions: w.questions.map(q => ({ title: q.title, body: q.body(profile.name) })),
+  };
+}

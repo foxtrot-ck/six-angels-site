@@ -16,8 +16,18 @@ import s from './evening.module.css';
 
 const FADE_MS = 700;
 
+/** one look: her own transparent full-length picture, or a placeholder silhouette until she has one */
+export interface StageLook {
+  id: string;
+  name: string;
+  src?: string;
+  /** the visible label of a generated picture */
+  aiLabel?: string;
+  silhouette?: LookId;
+}
+
 export function EveningStage({ looks, markers, door, label, startLook = 0, maxLook }: {
-  looks: { id: LookId; name: string }[];
+  looks: StageLook[];
   /** the marker attribute's name after `data-` (look-desk, look-mob); none: the look stays at startLook */
   markers?: string;
   /** the door block's attribute after `data-` (door-desk, door-mob); none: no door */
@@ -86,7 +96,12 @@ export function EveningStage({ looks, markers, door, label, startLook = 0, maxLo
         {looks.map((l, i) =>
           i > top ? null : (
             <div key={l.id} className={s.look} style={{ zIndex: looks.length - i }} data-state={i === state.look ? 'on' : i < state.look ? 'above' : 'below'}>
-              <Silhouette look={l.id} />
+              {l.src ? (
+                // eslint-disable-next-line @next/next/no-img-element -- her picture comes from the gated media route, as her photos
+                <img src={l.src} alt="" className={s.lookImg} draggable={false} />
+              ) : (
+                <Silhouette look={l.silhouette ?? 'dress'} />
+              )}
             </div>
           ),
         )}
@@ -96,15 +111,19 @@ export function EveningStage({ looks, markers, door, label, startLook = 0, maxLo
           <span className={s.doorHandle} />
         </div>
       )}
-      <p className={s.stageLabel}>
-        {label} · {looks[state.look]?.name}
-        {looks.length > 1 && (
-          <span>
-            {' '}
-            ({state.look + 1}/{Math.min(looks.length, top + 1)})
-          </span>
-        )}
-      </p>
+      {label ? (
+        <p className={s.stageLabel}>
+          {label} · {looks[state.look]?.name}
+          {looks.length > 1 && (
+            <span>
+              {' '}
+              ({state.look + 1}/{Math.min(looks.length, top + 1)})
+            </span>
+          )}
+        </p>
+      ) : (
+        looks[state.look]?.aiLabel && <p className={s.stageLabel}>{looks[state.look]?.aiLabel}</p>
+      )}
     </div>
   );
 }
