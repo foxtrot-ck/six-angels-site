@@ -30,6 +30,19 @@
 //
 // Everything that moves is set straight on the elements from one animation frame loop (no React render per frame).
 // Reduced motion (or Still): the wheel and keys still move scene by scene, but scenes swap without sliding or zooming.
+//
+// One clock for all of it (Matthew's motion brief, 21 Dec): a move from one scene to another is a timed move of the
+// playhead that lands exactly on its scene and stops, never a chase that crawls in at the end. The timings are the
+// stage's motion tokens (scrub.module.css: --stage-travel, --stage-out, --stage-in, and the site's --ease-in-out and
+// --ease-out), read once:
+//   - a rail click, a key or one flick of the wheel moves one scene in --stage-travel (520 ms) on --ease-in-out; every
+//     extra scene in a jump adds 80 ms, up to 800 ms. A new target mid-move starts from where the playhead is on screen
+//   - the wheel moves one scene per gesture (Matthew's choice); dragging the rail line follows the pointer directly and,
+//     120 ms after it stops, settles on the nearest scene in 300 ms on --ease-out
+//   - the words of the scene being left go in --stage-out (150 ms) from the start of the move; the next scene's come
+//     in --stage-in (250 ms) from its midpoint. A jump over several scenes shows only the two ends
+//   - her look crossfades in 280 ms around the middle of the move, ending a little before it lands; a jump crossfades
+//     straight from the first look to the last, and through the curtain it fades through white instead of dropping
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Silhouette } from './silhouettes';
 import { Backdrop } from './backdrop';
@@ -56,20 +69,58 @@ export interface ScrubStep {
   over?: ReactNode;
 }
 
-/** wheel pixels for one scene */
-const PX_PER_STEP = 860;
 /** where the visitor's Still / Moving choice is kept */
 const MOTION_KEY = 'evening-motion';
-/** quiet time before the playhead settles on a scene */
-const SETTLE_MS = 240;
-/** the playhead's spring: stiffness, and damping just under critical (2·√k) */
-const SPRING_K = 52;
-const SPRING_C = 2 * 0.94 * Math.sqrt(SPRING_K);
+/** quiet time after a drag on the rail before the playhead settles on a scene */
+const SETTLE_AFTER_MS = 120;
+/** the settle itself */
+const SETTLE_MS = 300;
+/** a jump over several scenes: this much more per extra scene, and never longer than the cap */
+const JUMP_EXTRA_MS = 80;
+const JUMP_MAX_MS = 800;
+/** her look's crossfade, and how long before the move lands it ends */
+const LOOK_MS = 280;
+const LOOK_END_BEFORE_MS = 50;
+/** a wheel gesture ends after this much quiet: one scene per gesture */
+const GESTURE_GAP_MS = 160;
 /** how hard the grain's edge is: higher, crisper specks */
 const GRAIN_SLOPE = 9;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+/** a CSS cubic-bezier as a function of time (0..1) to progress (0..1) */
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    for (let n = 0; n < 24; n++) {
+      const mid = (lo + hi) / 2;
+      if (at(x1, x2, mid) < x) lo = mid;
+      else hi = mid;
+    }
+    return at(y1, y2, (lo + hi) / 2);
+  };
+}
+/** a curve token's value (cubic-bezier(a, b, c, d)) as a function; the fallback when it can't be read */
+function curveOf(value: string, fallback: [number, number, number, number]) {
+  const n = value.match(/-?[\d.]+/g)?.map(Number);
+  const [a, b, c, d] = n && n.length === 4 ? n : fallback;
+  return bezier(a!, b!, c!, d!);
+}
+/** a duration token (150ms or .15s) in ms */
+function msOf(value: string, fallback: number) {
+  const v = parseFloat(value);
+  if (!Number.isFinite(v)) return fallback;
+  return value.trim().endsWith('ms') ? v : v * 1000;
+}
+
+/** the stage's clock, read from its tokens once it is on the page */
+type Clock = { travel: number; out: number; in: number; inOut: (x: number) => number; out_: (x: number) => number };
+const DEFAULT_CLOCK: Clock = { travel: 520, out: 150, in: 250, inOut: bezier(0.65, 0, 0.35, 1), out_: bezier(0.22, 1, 0.36, 1) };
 
 export function EveningScrub({ steps, looks, label, name, age, dock, mark, after, backdrop }: {
   steps: ScrubStep[];
@@ -91,7 +142,13 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const close = steps.length - 1;
   const last = after ? close + 1 : close;
   const root = useRef<HTMLDivElement>(null);
-  const play = useRef({ t: 0, v: 0, target: 0, raf: 0, last: 0, settle: 0, end: false, reduce: false });
+  // the playhead: t on screen, the move under way (from, target, its start and length, on which curve), and the two
+  // scenes at its ends (a move over several scenes shows only those)
+  const play = useRef({
+    t: 0, target: 0, from: 0, start: 0, dur: 0, raf: 0, settle: 0, end: false, reduce: false,
+    moving: false, curve: DEFAULT_CLOCK.inOut, leave: 0, reach: 0, jump: false, shown: new Map<HTMLElement, number>(),
+  });
+  const clock = useRef<Clock>(DEFAULT_CLOCK);
   const [at, setAt] = useState(0);
   const [still, setStill] = useState(false);
   const atRef = useRef(0);
@@ -159,17 +216,23 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       // the panels of each scene build up in their place and dissolve away in it, through a soft grain (after
       // garcy.studio/approach: nothing travels up the screen); her line, once read, shrinks up into her strip and stays
       const m = measure();
+      const st = play.current;
+      const ck = clock.current;
+      const elapsed = st.moving ? performance.now() - st.start : 0;
       el.querySelectorAll<HTMLElement>('[data-scene]').forEach(p => {
-        // the right side follows the left a beat later, coming and going, so a scene assembles rather than flips
-        // (the lag is gone again when the playhead rests on the scene, so a settled panel is whole and its grain is off)
-        const lag = p.dataset.side === 'c' || p.dataset.side === 'd' ? 0.07 : 0;
-        const d0 = t - Number(p.dataset.scene);
-        const d = d0 > 0 ? Math.max(0, d0 - lag) : d0 - Math.min(-d0, lag);
+        const scene = Number(p.dataset.scene);
+        const d = t - scene;
         const a = Math.abs(d);
         const keep = m.quote && p.contains(m.quote.el) && d > 0;
-        const o = keep ? 1 - ease(clamp(d * 1.45)) : 1 - ease(clamp(a * 1.45));
+        let o: number;
+        if (keep) o = 1 - ease(clamp(d * 1.45));
+        else if (!st.moving) o = 1 - ease(clamp(a * 2)); // at rest, or following a drag
+        else if (scene === st.reach) o = ck.out_(clamp((elapsed - st.dur / 2) / ck.in)); // arrives second
+        else o = (st.shown.get(p) ?? 0) * (1 - ck.out_(clamp(elapsed / ck.out))); // leaves at once, from where it was
+        if (!keep && !st.moving) st.shown.delete(p);
         p.style.opacity = keep ? o.toFixed(3) : '1';
         p.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+        p.dataset.o = o.toFixed(3);
         p.inert = a > 0.4;
         if (keep && !reduce && m.quote) {
           const q = 1 - o;
@@ -188,10 +251,18 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       }
 
       // her looks: the next look is there solid underneath, the one before fades off over it, so she never shows through
+      // On a move it runs on the move's clock: from the look of the scene left to the look of the scene reached, in
+      // LOOK_MS ending LOOK_END_BEFORE_MS before the move lands. Following a drag it runs on the playhead.
       const k = Math.min(Math.floor(t), close);
-      const A = steps[k]?.look ?? 0;
-      const B = steps[Math.min(k + 1, close)]?.look ?? A;
-      const f = reduce ? Math.round(t - k) : ease(clamp((t - k - 0.15) / 0.7));
+      let A = steps[k]?.look ?? 0;
+      let B = steps[Math.min(k + 1, close)]?.look ?? A;
+      let f = reduce ? Math.round(t - k) : ease(clamp((t - k - 0.24) / 0.52));
+      if (st.moving && !reduce) {
+        A = steps[Math.min(st.leave, close)]?.look ?? 0;
+        B = steps[Math.min(st.reach, close)]?.look ?? A;
+        const end = Math.max(LOOK_MS, st.dur - LOOK_END_BEFORE_MS);
+        f = ck.inOut(clamp((elapsed - (end - LOOK_MS)) / LOOK_MS));
+      }
       el.querySelectorAll<HTMLElement>('[data-look]').forEach(l => {
         const i = Number(l.dataset.look);
         const top = i === A && A !== B;
@@ -245,23 +316,26 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       const cu = el.querySelector<HTMLElement>('[data-curtain]');
       if (cu && after) {
         const c = clamp(t - close);
-        const drop = reduce ? (c > 0 ? 1 : 0) : ease(clamp(c / 0.5));
-        const part = reduce ? (c >= 1 ? 1 : 0) : ease(clamp((c - 0.5) / 0.5));
-        cu.style.visibility = c <= 0 || part >= 1 ? 'hidden' : 'visible';
+        // a jump through it: no drop and part, the closed curtain fades in and out (white) while the page changes
+        const fade = st.jump && !reduce;
+        cu.style.opacity = fade ? (1 - Math.abs(c - 0.5) / 0.5).toFixed(3) : '';
+        const drop = fade ? 1 : reduce ? (c > 0 ? 1 : 0) : clock.current.out_(clamp(c / 0.45));
+        const part = fade ? 0 : reduce ? (c >= 1 ? 1 : 0) : clock.current.inOut(clamp((c - 0.55) / 0.45));
+        cu.style.visibility = c <= 0 || c >= 1 || part >= 1 ? 'hidden' : 'visible';
         // as it lands it sways a little, less and less (tied to the playhead, so scrolling back plays it backwards); as it
         // parts, the hem trails behind the top and catches up at the end
         const raw = clamp(c / 0.5);
-        const sway = reduce ? 0 : Math.sin(raw * 46) * (1 - raw) * 4 * (raw > 0.45 ? 1 : 0);
-        const pr = clamp((c - 0.5) / 0.5);
+        const sway = reduce || fade ? 0 : Math.sin(raw * 46) * (1 - raw) * 4 * (raw > 0.45 ? 1 : 0);
+        const pr = clamp((c - 0.55) / 0.45);
         cu.querySelectorAll<HTMLElement>('[data-half]').forEach(h => {
           const dir = h.dataset.half === 'left' ? -1 : 1;
-          const trail = reduce ? 0 : -dir * Math.sin(pr * Math.PI) * 4;
+          const trail = reduce || fade ? 0 : -dir * Math.sin(pr * Math.PI) * 4;
           h.style.transform = `translate(${(dir * part * 104 + 0).toFixed(2)}%, ${((drop - 1) * 104).toFixed(2)}%) translateX(${sway.toFixed(2)}px) skewX(${(sway * 0.25 + trail).toFixed(3)}deg)`;
         });
         const mk = cu.querySelector<HTMLElement>('[data-mark]');
-        if (mk) mk.style.opacity = clamp(1 - Math.abs(c - 0.5) / 0.22).toFixed(3);
+        if (mk) mk.style.opacity = fade ? '0' : clamp(1 - Math.abs(c - 0.5) / 0.22).toFixed(3);
         const veil = cu.querySelector<HTMLElement>('[data-veil]');
-        if (veil) veil.style.opacity = (c < 0.5 ? 0 : 1 - part).toFixed(3);
+        if (veil) veil.style.opacity = fade ? '0' : (c < 0.5 ? 0 : 1 - part).toFixed(3);
         // behind the closed curtain the page goes to its end (the women and the footer), or back to the stage
         const end = c >= 0.5;
         if (end !== play.current.end) {
@@ -274,43 +348,70 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   );
 
   /* ------------------------------------------------------------ the playhead ------------------------------------------------------------ */
+  // a timed move of the playhead from where it is on screen to target, landing exactly and stopping
   const go = useCallback(
-    (target: number, instant = false) => {
+    (target: number, opts: { instant?: boolean; settle?: boolean } = {}) => {
       const st = play.current;
+      const ck = clock.current;
       st.target = clamp(target, 0, last);
-      if (instant || st.reduce) {
+      cancelAnimationFrame(st.raf);
+      st.raf = 0;
+      if (opts.instant || st.reduce || Math.abs(st.target - st.t) < 1e-4) {
         st.t = st.target;
-        st.v = 0;
+        st.moving = false;
+        st.jump = false;
+        draw(st.t);
+        return;
       }
-      if (instant || st.reduce) draw(st.t);
-      if (st.raf || st.t === st.target) return;
-      st.last = performance.now();
-      // a spring pulls the playhead to its target: it gathers speed, glides and lands softly, and a new push carries
-      // on from the speed it already has instead of starting over (the old chase started at full speed, which read as
-      // a jerk). Slightly under critical damping, so it settles without a visible bounce.
+      const dist = Math.abs(st.target - st.t);
+      const scenes = Math.max(1, Math.ceil(dist - 1e-3));
+      // what each panel shows as the move begins: the ones leaving fade from there
+      st.shown.clear();
+      root.current?.querySelectorAll<HTMLElement>('[data-scene]').forEach(p => {
+        const o = Number(p.dataset.o ?? 0);
+        if (o > 0.001) st.shown.set(p, o);
+      });
+      st.from = st.t;
+      st.leave = Math.round(st.t);
+      st.reach = Math.round(st.target);
+      st.jump = !opts.settle && scenes > 1;
+      st.dur = opts.settle ? SETTLE_MS : Math.min(JUMP_MAX_MS, ck.travel + JUMP_EXTRA_MS * (scenes - 1));
+      st.curve = opts.settle ? ck.out_ : ck.inOut;
+      st.start = performance.now();
+      st.moving = true;
       const tick = (now: number) => {
-        const dt = Math.min(64, now - st.last) / 1000;
-        st.last = now;
-        for (let n = 0, h = dt / 4; n < 4; n++) {
-          st.v += (SPRING_K * (st.target - st.t) - SPRING_C * st.v) * h;
-          st.t += st.v * h;
+        const k = clamp((now - st.start) / st.dur);
+        st.t = k >= 1 ? st.target : st.from + (st.target - st.from) * st.curve(k);
+        if (k >= 1) {
+          st.moving = false;
+          st.jump = false;
+          st.shown.clear();
         }
-        if (Math.abs(st.target - st.t) < 0.0006 && Math.abs(st.v) < 0.004) {
-          st.t = st.target;
-          st.v = 0;
-        }
-        draw(clamp(st.t, 0, last));
-        st.raf = st.t === st.target ? 0 : requestAnimationFrame(tick);
+        draw(st.t);
+        st.raf = k >= 1 ? 0 : requestAnimationFrame(tick);
       };
       st.raf = requestAnimationFrame(tick);
     },
     [draw, last],
   );
 
+  // the playhead follows a drag on the rail directly; once the pointer rests, it settles on the nearest scene
+  const follow = useCallback(
+    (to: number) => {
+      const st = play.current;
+      cancelAnimationFrame(st.raf);
+      st.raf = 0;
+      st.moving = false;
+      st.jump = false;
+      st.t = st.target = clamp(to, 0, last);
+      draw(st.t);
+    },
+    [draw, last],
+  );
   const settle = useCallback(() => {
     const st = play.current;
     window.clearTimeout(st.settle);
-    st.settle = window.setTimeout(() => go(Math.round(st.target)), SETTLE_MS);
+    st.settle = window.setTimeout(() => go(Math.round(st.t), { settle: true }), SETTLE_AFTER_MS);
   }, [go]);
 
   // the scene the playhead is on, for the rail and the address
@@ -345,6 +446,14 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       setStill(st.reduce);
     };
     pick();
+    const css = getComputedStyle(el);
+    clock.current = {
+      travel: msOf(css.getPropertyValue('--stage-travel'), DEFAULT_CLOCK.travel),
+      out: msOf(css.getPropertyValue('--stage-out'), DEFAULT_CLOCK.out),
+      in: msOf(css.getPropertyValue('--stage-in'), DEFAULT_CLOCK.in),
+      inOut: curveOf(css.getPropertyValue('--ease-in-out'), [0.65, 0, 0.35, 1]),
+      out_: curveOf(css.getPropertyValue('--ease-out'), [0.22, 1, 0.36, 1]),
+    };
     const onReduce = () => {
       pick();
       draw(st.t);
@@ -356,7 +465,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
     const from = h === 'next' ? last : steps.findIndex(x => x.id === h);
     st.end = false;
     window.scrollTo({ top: 0, behavior: 'instant' });
-    go(Math.max(0, from), true);
+    go(Math.max(0, from), { instant: true });
 
     const busy = () => !!document.querySelector('dialog[open]');
     let gesture = 0;
@@ -374,15 +483,10 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         turn(dy);
         return;
       }
-      if (st.reduce) {
-        // one scene per gesture
-        const now = performance.now();
-        if (now - gesture > 450 && Math.abs(dy) > 4) go(Math.round(st.target) + Math.sign(dy));
-        gesture = now;
-        return;
-      }
-      go(st.target + dy / PX_PER_STEP);
-      settle();
+      // one scene per gesture (a flick, with its momentum, is one gesture), in Moving and in Still
+      const now = performance.now();
+      if (now - gesture > GESTURE_GAP_MS && Math.abs(dy) > 4) go(Math.round(st.target) + Math.sign(dy));
+      gesture = now;
     };
     const onKey = (e: KeyboardEvent) => {
       if (busy() || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -439,7 +543,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       window.clearTimeout(st.settle);
       cancelAnimationFrame(ring.raf);
     };
-  }, [after, draw, go, last, settle, steps]);
+  }, [after, draw, go, last, steps]);
 
   const toggleStill = () => {
     const st = play.current;
@@ -451,6 +555,8 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
     // land on the scene, then draw it in the new way
     cancelAnimationFrame(st.raf);
     st.raf = 0;
+    st.moving = false;
+    st.jump = false;
     st.t = st.target = Math.round(st.target);
     draw(st.t);
   };
@@ -459,7 +565,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const track = useRef<HTMLDivElement>(null);
   const scrubTo = (y: number) => {
     const r = track.current?.getBoundingClientRect();
-    if (r) go(((y - r.top) / r.height) * last);
+    if (r) follow(((y - r.top) / r.height) * last);
   };
   const num = (n: number) => String(n + 1).padStart(2, '0');
   const chapterAt = chapters.reduce((c, x) => (x.i <= at ? x.i : c), 0);
@@ -573,7 +679,11 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
             e.currentTarget.setPointerCapture(e.pointerId);
             scrubTo(e.clientY);
           }}
-          onPointerMove={e => e.currentTarget.hasPointerCapture(e.pointerId) && scrubTo(e.clientY)}
+          onPointerMove={e => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            scrubTo(e.clientY);
+            settle();
+          }}
           onPointerUp={settle}
           onPointerCancel={settle}
         >

@@ -14,7 +14,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Silhouette, type LookId } from './silhouettes';
 import s from './evening.module.css';
 
-const FADE_MS = 700;
+// her look crossfade on the scrolling page: 280 ms, as on the stage (the motion brief)
+const FADE_MS = 280;
 
 /** one look: her own transparent full-length picture, or a placeholder silhouette until she has one */
 export interface StageLook {

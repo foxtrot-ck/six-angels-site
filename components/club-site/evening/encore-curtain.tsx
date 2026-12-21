@@ -4,14 +4,16 @@
 // behind it the page settles on them (with the footer below). The names fade, a thin slit opens in the middle and
 // the two halves draw apart, slow at first and last, while the page behind comes up out of a dim veil (after the
 // loading curtain on the Glimpse portfolio Matthew sent). The cloth is Matthew's white curtain photo; it drops with a small
-// decaying sway and its hem trails as it parts (after his curtain demo). About two seconds in all; once per pass (it re-arms when
+// decaying sway and its hem trails as it parts (after his curtain demo). About 0.6 s in all; once per pass (it re-arms when
 // you scroll back up above the section). Reduced motion: no curtain, the section is simply there.
 import { useEffect, useRef, useState } from 'react';
 import s from './evening.module.css';
 import { ClothCurtain } from './cloth-curtain';
 
 type Phase = 'idle' | 'down' | 'hold' | 'open';
-const MS = { photo: { down: 560, hold: 480, open: 1100 }, cloth: { down: 1000, hold: 700, open: 1500 } };
+// the photo curtain: drop 250 ms, hold 100 ms, part 250 ms (the motion brief, as in evening.module.css); the cloth is a
+// simulation that needs longer to fall, kept for comparison only
+const MS = { photo: { down: 250, hold: 100, open: 250 }, cloth: { down: 1000, hold: 700, open: 1500 } };
 
 // cloth: the simulated cloth (cloth-curtain.tsx) in place of the photo halves, to compare; falls back to the photo without WebGL
 export function EncoreCurtain({ target, top, mark, cloth }: { target: string; top: string; mark?: string; cloth?: boolean }) {
@@ -43,9 +45,9 @@ export function EncoreCurtain({ target, top, mark, cloth }: { target: string; to
           const bar = parseFloat(getComputedStyle(el).getPropertyValue(top)) || 0;
           window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar, behavior: 'instant' });
           setPhase('hold');
-        }, DOWN_MS + 40),
-        window.setTimeout(() => setPhase('open'), DOWN_MS + 40 + HOLD_MS),
-        window.setTimeout(() => setPhase('idle'), DOWN_MS + 40 + HOLD_MS + OPEN_MS + 40),
+        }, DOWN_MS),
+        window.setTimeout(() => setPhase('open'), DOWN_MS + HOLD_MS),
+        window.setTimeout(() => setPhase('idle'), DOWN_MS + HOLD_MS + OPEN_MS + 20),
       );
     };
     window.addEventListener('scroll', onScroll, { passive: true });
