@@ -1,29 +1,38 @@
-// What the console and her app add to a stored profile.json, and how the public reader honours it. Pure.
+// How the public reader honours what a stored profile.json carries about her consent and her pictures. Pure.
 //
-// The additions sit beside the intake fields and are dropped by ProfileFile's parse (unknown keys), so the reader
-// applies them to the raw document first (lib/club-site/content.ts → publicRaw):
+// These fields were written by the club-site console and her app, retired on 2026-12-21 for the gateway's club
+// console (docs/club-admin-map.md §9). Profiles stored with them keep them, and the rules below keep applying, so
+// retiring the console never shows anyone it hid. They sit beside the intake fields and are dropped by ProfileFile's
+// parse (unknown keys), so the reader applies them to the raw document first (lib/club-site/content.ts → publicRaw):
 //
-//   club_admin.visibility        'hidden' takes the profile off the site at once (she or the club)
+//   club_admin.visibility        'hidden' takes the profile off the site at once
 //   club_admin.consent           her latest signed consent record, in short: text version, the answer per use
 //                                ('yes' | 'preview' | 'no'), when; withdrawn_at once she withdrew
 //   media[].review               { state: 'pending' | 'approved' | 'rejected', at, by: 'self' } on an AI picture
-//   media[].hidden               "hide on the site" (the club's photo editing)
+//   media[].hidden               "hide on the site"
 //
 // The rules, in order:
 //   1. hidden, withdrawn, or her answer for the profile is "no" (or "preview" while the site is public): not shown.
-//   2. a signed consent of an older text version: not shown until she signs the current one ("nothing is published
-//      under an unsigned version"). No signed consent at all (the profiles prepared before the console): shown only
-//      while `unsignedVisible` (CLUB_UNSIGNED_VISIBLE, default on for the pitch: the owner and a lawyer decide), and
-//      only in the sandbox realm (lib/realm.ts): a live deployment never shows an unsigned profile.
+//   2. a signed consent of an older text version: not shown ("nothing is published under an unsigned version"). No
+//      signed consent at all: shown only while `unsignedVisible` (CLUB_UNSIGNED_VISIBLE, default on for the pitch),
+//      and only in the sandbox realm (lib/realm.ts): a live deployment never shows an unsigned profile.
 //   3. AI pictures: none when her AI answer is "no" (or "preview" on a public site); a rejected one never; a pending
-//      one only while `pendingVisible` (CLUB_REVIEW_PENDING_VISIBLE, default on, because the owner has not answered
-//      whether each woman saw each picture before it was used: docs/maxim-admin-spec-critique.md, owner question 1).
-//      A figure or clip made from a picture (`from`) follows that picture.
+//      one only while `pendingVisible` (CLUB_REVIEW_PENDING_VISIBLE, default on). A figure or clip made from a
+//      picture (`from`) follows that picture.
 //   4. a photo marked hidden: never. Her own photos: none when her photos answer (6 Angels' text) is "no".
 //   5. example profiles (config `exampleProfiles`, profile id "…-example-N") are exempt from 2., and leave the site
 //      as soon as one real woman is shown (lib/club-site/content.ts).
+//
+// The consent texts themselves went with the console (their last version is in git history, lib/club-site/admin/
+// consent-text.ts before the retirement); a stored consent record keeps the text she saw. Only their versions stay.
 import { z } from 'zod';
 import { isSandbox } from '@/lib/realm';
+
+/** the consent text version in force for each club (rule 2); any other club: Maxim's */
+export const CONSENT_VERSION = '2026-12-02.1';
+export const ANGELS_CONSENT_VERSION = 'six-angels-2026-12-02.1';
+const CONSENT_VERSIONS: Record<string, string> = { maxim: CONSENT_VERSION, 'six-angels': ANGELS_CONSENT_VERSION };
+export const consentVersionFor = (clubId: string) => CONSENT_VERSIONS[clubId] ?? CONSENT_VERSION;
 
 export const REVIEW_STATES = ['pending', 'approved', 'rejected'] as const;
 export type ReviewState = (typeof REVIEW_STATES)[number];
@@ -55,7 +64,7 @@ export interface VisibilityPolicy {
   unsignedVisible: boolean;
   /** the site is a private preview (behind the shared password, or not in production) */
   privatePreview: boolean;
-  /** the consent text version in force (lib/club-site/admin/consent-text.ts) */
+  /** the consent text version in force (consentVersionFor) */
   consentVersion: string;
 }
 

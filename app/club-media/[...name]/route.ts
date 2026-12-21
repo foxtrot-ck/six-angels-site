@@ -1,5 +1,5 @@
 // GET /club-media/{p/<profile_id>|v}/<sha256>.<ext> — a private picture of a club deployment (lib/club-site/media.ts):
-// only in club mode, only to a signed-in visitor (or an account of the club's apps, lib/club-site/admin) (proxy.ts already answers 401 without the cookie; checked again
+// only in club mode, only to a signed-in visitor (proxy.ts already answers 401 without the cookie; checked again
 // here), only a name a page of this club shows right now (a profile left out for consent is not served), never
 // through /_next/image, kept only in the visitor's own browser cache. Anything else is 404. `?w=` gives it at one of
 // the set widths (lib/club-site/sizes.ts) as a WebP. Byte ranges are answered (206), as Safari asks for them to play

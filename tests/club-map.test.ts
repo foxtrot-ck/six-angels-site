@@ -39,7 +39,7 @@ describe('the map proxy', () => {
 
   it('is part of the club site, behind its password', () => {
     expect(clubRoute(`${MAP_PREFIX}/styles/dark`)).toEqual({ kind: 'pass' });
-    const gate = (signedIn: boolean) => clubGate({ pathname: `${MAP_PREFIX}/styles/dark`, search: '', method: 'GET', signedIn, passwordSet: true, secretSet: true, production: true, adminOn: false });
+    const gate = (signedIn: boolean) => clubGate({ pathname: `${MAP_PREFIX}/styles/dark`, search: '', method: 'GET', signedIn, passwordSet: true, secretSet: true, production: true });
     expect(gate(false)).toEqual({ kind: 'deny' });
     expect(gate(true)).toEqual({ kind: 'pass' });
   });

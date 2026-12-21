@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { visibilityPolicy } from '@/lib/club-site/admin/visibility';
+import { visibilityPolicy } from '@/lib/club-site/visibility';
 import { REALM_HEADER, isSandbox, realm, realmRefusal, sameRealm } from '@/lib/realm';
 import { pitchData, realmProblem } from '../scripts/check-realm.mjs';
 

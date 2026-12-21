@@ -33,7 +33,7 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **Content**: from Postgres (`CLUB_CONTENT_SOURCE=database`, table `club_content`, `CLUB_DATABASE_URL`), or a folder
   in the intake export layout (`CLUB_CONTENT_SOURCE=folder`, `CLUB_CONTENT_DIR`). There is no content folder in this
   repository: real club content is never committed.
-- **Consent**: a profile is shown only under the rules in `lib/club-site/admin/visibility.ts` (hidden, withdrawn, or
+- **Consent**: a profile is shown only under the rules in `lib/club-site/visibility.ts` (hidden, withdrawn, or
   a consent of an older text version: not shown; no signed consent at all: shown only in the sandbox realm).
 - **From the gateway**: with `CLUB_PROFILE_SOURCE=gateway` the profiles are the ones workers granted this site
   (`lib/club-site/gateway.ts`): signatures checked by the kit, cached at most five minutes, dropped at once by the
@@ -47,6 +47,7 @@ published.
 
 ## Left behind on purpose
 
-The club's own console and the women's app (`CLUB_ADMIN`, `/console`, `/me`) and the consent texts stayed in the
-gateway repository: on the f-ck/id plan, accounts and consent belong to the gateway. Only the consent version in
-force is kept here (`lib/club-site/admin/consent-text.ts`). So did the other clubs and their themes.
+The club's own console and the women's app (`CLUB_ADMIN`, `/console`, `/me`) were retired on 2026-12-21: the club runs
+its site from `/club` on the gateway, where accounts and consent belong. Only the consent version in force is kept
+here (`lib/club-site/visibility.ts`), so a profile the console hid stays hidden. The other clubs and their themes
+stayed in the gateway repository.

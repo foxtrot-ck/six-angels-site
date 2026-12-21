@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { headers } from 'next/headers';
 import Script from 'next/script';
 import { ClubChrome } from '@/components/club-site/club-chrome';
 import { ClubEntry, ClubEntryBoot } from '@/components/club-site/intro/club-entry';
 import { ThemeProvider } from '@/components/theme-provider';
 import { themeFonts } from '@directory/theme-fonts';
-import { APP_HEADER } from '@/lib/club-site/admin/flag';
-import { appLocale } from '@/lib/club-site/admin/app-locale';
 import { clubLocale } from '@/lib/club-site/locale';
 import { requireClubConfig } from '@/lib/club-site/mode';
 import { effectiveConfig } from '@/lib/club-site/settings';
@@ -30,31 +27,17 @@ export const metadata: Metadata = {
 const theme = activeTheme();
 
 // the browser's bars: the page's ground in each scheme; one light colour where the page is light only (pitch settings
-// that lock the scheme to light, and the club's own apps)
+// that lock the scheme to light)
 export async function generateViewport(): Promise<Viewport> {
   const both: Viewport['themeColor'] = [
     { media: '(prefers-color-scheme: light)', color: theme.themeColor.light },
     { media: '(prefers-color-scheme: dark)', color: theme.themeColor.dark },
   ];
-  const app = (await headers()).get(APP_HEADER);
-  const light = app === 'console' || app === 'me' || (await effectiveConfig().catch(() => null))?.pitch.scheme === 'light';
+  const light = (await effectiveConfig().catch(() => null))?.pitch.scheme === 'light';
   return light ? { viewportFit: 'cover', themeColor: theme.themeColor.light, colorScheme: 'light' } : { viewportFit: 'cover', themeColor: both };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // the club's own apps (/console, /me; lib/club-site/admin): their own shell, light only, no public chrome or entry
-  const app = (await headers()).get(APP_HEADER);
-  if (app === 'console' || app === 'me') {
-    return (
-      <html lang={await appLocale()} data-theme={theme.name} data-club-site={club.id} data-club-app={app} className={themeFonts.variables} suppressHydrationWarning>
-        <body className="min-h-dvh font-sans text-body">
-          <ThemeProvider defaultTheme="light" forcedTheme="light">
-            {children}
-          </ThemeProvider>
-        </body>
-      </html>
-    );
-  }
   // the pitch settings (lib/club-site/settings.ts) can switch the chrome and lock the scheme to light
   const applied = await effectiveConfig();
   const lockLight = applied.pitch.scheme === 'light';

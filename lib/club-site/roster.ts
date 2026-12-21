@@ -30,7 +30,7 @@ export function rosterShifts(file: RosterFile, timeZone: string, idOf: (ref: str
   return file.shifts
     .flatMap(s => {
       const profileId = idOf(s.profile);
-      // marked "not in" in the console (lib/club-site/admin/roster-edit.ts): not shown anywhere on the site
+      // marked "not in" (stored by the retired club-site console): not shown anywhere on the site
       if (!profileId || s.absent) return [];
       const start = rosterTime(s.start, timeZone), end = rosterTime(s.end, timeZone);
       return Number.isFinite(start.getTime()) && end > start ? [{ profileId, start, end }] : [];

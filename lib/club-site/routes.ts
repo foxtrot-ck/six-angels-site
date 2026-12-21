@@ -26,10 +26,7 @@
 //   /club-map/…        the real map's style and tiles, fetched by this server (app/club-map, signed in only): as they are
 //   /disguise/flowers/…  the flower shop's photos (components/club-site/disguise), signed in only: as they are
 //   /club-balloons/…     the balloons' models (components/club-site/balloons), signed in only: as they are
-//   with CLUB_ADMIN=on (lib/club-site/admin/flag.ts), the club's two apps, outside the site password:
-//   /console/…        → /club-site/console/…      the operator console (owner and managers)
-//   /me/…             → /club-site/me/…           her app (the woman's own profile)
-//   /admin-media/…    as it is (app/admin-media: pictures for the apps, checked by the account session)
+//   /console, /me: 404 (the club-site console was retired for the gateway's club console, 2026-12-21)
 export const CLUB_SITE_PREFIX = '/club-site';
 
 export type ClubRoute = { kind: 'rewrite'; to: string } | { kind: 'redirect'; to: string } | { kind: 'pass' } | { kind: 'notFound'; api: boolean };
@@ -56,16 +53,8 @@ const HOUSE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const THREAD = /^\/messages\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/houses': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/settings': '/settings', '/prototype': '/prototype' };
 
-/** an address inside one of the apps: path segments of letters, digits, `-` and `_` (an invite token is base64url) */
-const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
-
-export function clubRoute(pathname: string, adminOn = false): ClubRoute {
+export function clubRoute(pathname: string): ClubRoute {
   if (ALWAYS_PUBLIC.test(pathname) || /^\/club-media\/[^?#]+$/.test(pathname) || /^\/club-map\/[^?#]+$/.test(pathname) || DISGUISE_PHOTO.test(pathname) || BALLOON_MODEL.test(pathname) || CLUB_ART.test(pathname) || MAP_WORKER_FILE.test(pathname)) return { kind: 'pass' };
-  if (adminOn) {
-    if (/^\/admin-media\/[^?#]+$/.test(pathname)) return { kind: 'pass' };
-    const app = APP.exec(pathname);
-    if (app) return { kind: 'rewrite', to: `${CLUB_SITE_PREFIX}/${app[1]}${app[2] ?? ''}` };
-  }
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   if (clean === '/girls') return { kind: 'redirect', to: '/women' };
   const oldSlug = OLD_SLUG.exec(pathname);

@@ -11,7 +11,7 @@
 //              kind 'club' and 'roster' (key ''), 'profile' (key = profile_id). The default in production.
 //
 // The reader selects the three kinds it shows, so the apps' own rows (the copies kept for Undo) never load on a public
-// request; and it applies what the apps decided (lib/club-site/admin/visibility.ts) before parsing a profile.
+// request; and it applies her consent and pictures' state (lib/club-site/visibility.ts) before parsing a profile.
 // CLUB_CONTENT_SOURCE=folder|database overrides the default. Read per request (small; a re-upload before a meeting
 // shows at once). An entry that does not parse is left out with a warning naming it, never its content. Server-only.
 import 'server-only';
@@ -30,8 +30,7 @@ import { contentDir, contentSource } from './source';
 import { clubLocale } from './locale';
 import { assignClubSlugs, figureOf, galleryOf, profileMediaName, refusal, toClubProfile, turntableOf, venueMediaName, type ClubProfile } from './profile-adapter';
 import { clampShiftsToOpeningHours, rosterShifts, rosterWindow, type ClubShift, type RosterWindow } from './roster';
-import { consentVersionFor } from './admin/consent-text';
-import { publicRaw, visibilityPolicy, type VisibilityPolicy } from './admin/visibility';
+import { consentVersionFor, publicRaw, visibilityPolicy, type VisibilityPolicy } from './visibility';
 import { EXAMPLE_PHOTO, exampleFor, examplePhoto, withExample } from '../../clubs/six-angels/examples';
 import { gatewayHouseRosters, grantedProfiles } from './gateway';
 import { houseShifts, matchHouses } from './gateway-houses';
@@ -133,7 +132,7 @@ export const isExampleProfile = (config: ClubSiteConfig, raw: unknown) =>
 function validProfiles(raw: RawContent, policy: VisibilityPolicy, config: ClubSiteConfig): { file: ProfileFile; folder: string | null; example: boolean }[] {
   const out: { file: ProfileFile; folder: string | null; example: boolean }[] = [];
   for (const { where, json: stored, folder } of raw.profiles) {
-    // what the console and her app decided (hidden, consent, each AI picture's review): lib/club-site/admin/visibility.ts.
+    // hidden, consent, each AI picture's review, as stored with the profile: lib/club-site/visibility.ts.
     // An example profile has no woman to sign: it stays shown without a consent until a real woman is shown.
     const example = isExampleProfile(config, stored);
     const json = publicRaw(stored, example ? { ...policy, unsignedVisible: true } : policy);
