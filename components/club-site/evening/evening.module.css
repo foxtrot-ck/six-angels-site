@@ -47,20 +47,28 @@
 .look[data-state='above'] { opacity: 0; transition: opacity var(--fade) ease; }
 .look[data-state='below'] { opacity: 0; transition: opacity 0s linear var(--fade); }
 
+/* the ending: a curtain falls in front of her as the closing block comes up (same scroll-driven --door, 0 → 1).
+   Velvet folds are two gradients: the pleats, and light falling off towards the sides; a fringe along the hem. */
 .door {
   position: absolute;
-  inset: 24px 4% 0;
-  background:
-    linear-gradient(var(--a-hair), var(--a-hair)) 50% 12% / 70% 1px no-repeat,
-    linear-gradient(var(--a-hair), var(--a-hair)) 50% 52% / 70% 1px no-repeat,
-    var(--a-door);
-  border: 1px solid var(--a-hair);
-  box-shadow: 0 0 0 1px var(--a-glass-ring), 0 24px 60px -24px var(--a-shadow);
+  inset: 0 -2% 0;
   z-index: 4;
-  transform: translateX(calc((var(--door, 0) - 1) * 112%));
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .55), transparent 18%, transparent 82%, rgb(0 0 0 / .55)),
+    linear-gradient(180deg, rgb(0 0 0 / .35), transparent 30%),
+    repeating-linear-gradient(90deg, #2a040b 0, #5e0b1a 2.2%, #8a1428 3.4%, #5e0b1a 4.6%, #2a040b 6.8%);
+  box-shadow: 0 30px 60px -10px rgb(0 0 0 / .7);
+  transform: translateY(calc((var(--door, 0) - 1) * 104%));
   will-change: transform;
 }
-.doorHandle { position: absolute; right: 9%; top: 34%; width: 10px; height: 40px; border-radius: 5px; background: var(--a-dim); }
+.door::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -10px;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, #b8913a 0 2px, transparent 2px 5px), linear-gradient(#c9a24a, #c9a24a) 0 0 / 100% 3px no-repeat;
+}
+.doorHandle { display: none; }
 
 .stageLabel {
   position: absolute;
@@ -356,3 +364,47 @@
 @keyframes from-right { from { opacity: 0; transform: translateX(32px); } }
 @keyframes pull-out { from { transform: scale(1.18); } }
 @keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.96); } }
+
+/* her card that never moves: a strip pinned under the top bar. It fades in as the opening (with the same buttons)
+   leaves and fades out as the door's own buttons arrive; it never slides. Shown only where view timelines work, so
+   nobody gets the buttons twice. (Later, if she walks on and off, this is where it steps aside for her.) */
+.dock { display: none; }
+@supports (animation-timeline: view()) {
+  .page { timeline-scope: --opening, --ending, --m-ending; }
+  .opening { view-timeline: --opening; }
+  .ending { view-timeline: --ending; }
+  .mEnding { view-timeline: --m-ending; }
+  .dock {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: fixed;
+    z-index: 20;
+    inset: var(--dock-top, var(--top)) 0 auto;
+    min-height: 60px;
+    padding: 8px var(--gap) 8px 20px;
+    background: color-mix(in srgb, var(--a-ground, #000) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--a-hair);
+    animation: dock-in linear both, dock-out linear forwards;
+    animation-timeline: --opening, --ending;
+    animation-range: exit 35% exit 85%, entry 0% entry 50%;
+  }
+}
+.dockName { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.dockName span { margin-left: 6px; font-size: 14px; font-weight: 600; color: var(--a-dim); vertical-align: top; }
+.dockFacts { margin: 0; flex: 1; min-width: 0; font: 500 11px/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock .actions { flex-wrap: nowrap; }
+.dock .primary, .dock .secondary { height: 40px; padding: 0 16px; font-size: 14px; }
+@media (max-width: 767px) {
+  .dock { --dock-top: var(--m-head, 56px); flex-wrap: wrap; gap: 4px 12px; padding: 8px 12px; }
+  .dockName { font-size: 18px; }
+  .dockFacts { order: 3; flex-basis: 100%; }
+  .dock .actions { margin-left: auto; }
+  .dock .primary, .dock .secondary { height: 34px; padding: 0 12px; font-size: 13px; }
+}
+@keyframes dock-in { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+@keyframes dock-out { to { opacity: 0; visibility: hidden; } }
+
+@supports (animation-timeline: view()) { @media (max-width: 899px) { .dock { animation-timeline: --opening, --m-ending; } } }

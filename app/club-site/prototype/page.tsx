@@ -64,6 +64,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     status: 'In today · hours to be confirmed',
     endLine: `${ex.name} is in today. Write or call to arrange a visit.`,
     house: house ? { town: house.town, href: `/houses/${house.id}` } : undefined,
+    brief: { from: country(ex.nationality), languages: ex.languages.map(l => lang(l.code)).join(' · ') },
     facts: [
       { k: 'Languages', v: ex.languages.map(l => `${lang(l.code)} (${LEVEL[l.level]})`).join(', ') },
       { k: 'From', v: country(ex.nationality) },

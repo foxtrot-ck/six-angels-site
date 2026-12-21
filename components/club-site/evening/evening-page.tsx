@@ -40,6 +40,8 @@ export interface EveningProfile {
   endLine: string;
   house?: { town: string; href: string };
   facts: { k: string; v: string }[];
+  /** the strip that stays on screen: where she's from, her languages (names only) */
+  brief?: { from?: string; languages?: string };
   offers: { picked: { label: string; note?: string }[]; all: { label: string; note?: string }[] };
   limits: { condom: boolean; not: string[] };
   photos: EveningPhoto[];
@@ -74,11 +76,27 @@ function Actions({ p, w, large = false }: { p: EveningProfile; w: EveningWords; 
   );
 }
 
+/** her card that never moves: pinned under the top bar from the end of the opening to the door */
+function Dock({ p, w }: { p: EveningProfile; w: EveningWords }) {
+  const bits = [p.brief?.from, p.house ? w.house(p.house.town) : null, p.brief?.languages].filter(Boolean);
+  return (
+    <aside className={s.dock} aria-label={p.name}>
+      <p className={s.dockName}>
+        {p.name}
+        {p.age ? <span>{p.age}</span> : null}
+      </p>
+      {bits.length > 0 && <p className={s.dockFacts}>{bits.join('  ·  ')}</p>}
+      <Actions p={p} w={w} />
+    </aside>
+  );
+}
+
 export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: EveningWords; back?: string }) {
   const label = p.looks.some(l => l.src) ? '' : w.figure;
   return (
     <main className={s.page}>
       {p.notice && <p className={s.notice}>{p.notice}</p>}
+      <Dock p={p} w={w} />
       <div className={s.story}>
         {/* her figure, pinned in the middle column for blocks 1–7 (900px and up) */}
         <div className={s.pinLayer} aria-hidden>
