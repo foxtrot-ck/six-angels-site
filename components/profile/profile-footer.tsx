@@ -16,9 +16,9 @@ interface ProfileFooterProps {
 export function ProfileFooter({ profileId, name, reportHref, helpHref = '/help', labels }: ProfileFooterProps) {
   return (
     <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule pt-6 text-ui text-muted-foreground" data-testid="profile-footer">
-      <Link href={reportHref ?? reportUrl('', profileId)} rel="nofollow" className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground" data-testid="profile-report">
+      <Link href={reportHref ?? reportUrl('', profileId)} rel="nofollow noopener" aria-label={`${labels?.report ?? 'Report this profile'}: ${name}`} className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground" data-testid="profile-report">
         <Flag className="size-4" aria-hidden />
-        {labels?.report ?? 'Report this profile'}<span className="sr-only">: {name}</span>
+        {labels?.report ?? 'Report this profile'}
       </Link>
       <Link href={helpHref} className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground">
         <LifeBuoy className="size-4" aria-hidden />

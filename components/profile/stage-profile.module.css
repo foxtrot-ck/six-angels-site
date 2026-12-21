@@ -97,6 +97,8 @@
   overscroll-behavior: contain;
   touch-action: none;
   scroll-padding-top: calc(var(--header-height) + 0.5rem);
+  /* an anchored section never lands under the message dock */
+  scroll-padding-bottom: calc(120px + env(safe-area-inset-bottom));
   padding: 0 var(--gutter) calc(120px + env(safe-area-inset-bottom));
 }
 /* raised, the sheet still reaches under the dock: the end of the scroll stays clear of it */

@@ -20,7 +20,7 @@ export function WeekRoster({ view, people, className, emptyDay }: { view: Roster
                   {entries.map(e => (
                     <li key={e.id} className="flex min-w-0 items-baseline gap-3">
                       <span className="text-muted-foreground w-[6.5rem] shrink-0 text-uiall tabular-nums">
-                        {e.timeText}
+                        {e.fullDay ? view.labels.hoursTbc : e.timeText}
                         {e.endsNextDay && <span className="sr-only"> ({view.labels.nextDay})</span>}
                         {e.endsNextDay && <sup aria-hidden className="ml-0.5">+1</sup>}
                       </span>

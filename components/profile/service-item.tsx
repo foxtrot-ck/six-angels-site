@@ -1,5 +1,5 @@
 import type { ProfileService } from '@/lib/directory/profile-view';
-import { ServiceIcon } from './service-icon';
+import { SERVICE_ICONS, ServiceIcon } from './service-icon';
 
 interface ServiceItemProps {
   service: ProfileService;
@@ -14,9 +14,11 @@ export function ServiceItem({ service, status, showNote = false }: ServiceItemPr
   const details = [service.direction?.label, service.touch?.label, status, service.extraPrice && `+ ${service.extraPrice.text}`].filter(Boolean);
   return (
     <div className="flex items-start gap-3.5">
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-sm bg-muted">
-        <ServiceIcon name={service.icon} className="size-[18px]" />
-      </span>
+      {service.icon && SERVICE_ICONS[service.icon] && (
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-sm bg-muted">
+          <ServiceIcon name={service.icon} className="size-[18px]" />
+        </span>
+      )}
       <div className="min-w-0 pt-0.5">
         <p className="text-ui leading-5 font-semibold">{service.label}</p>
         {details.length > 0 && <p className="mt-0.5 text-small text-muted-foreground">{details.join(' · ')}</p>}

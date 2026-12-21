@@ -14,7 +14,7 @@ interface SectionProps {
 /** one part of the listing page: a display heading, an optional line under it, a hairline above */
 export function Section({ id, title, intro, children, className }: SectionProps) {
   return (
-    <section id={id} data-profile-section aria-labelledby={`${id}-heading`} className={cn('border-t border-rule py-10 md:py-14', className)}>
+    <section id={id} data-profile-section aria-labelledby={`${id}-heading`} className={cn('scroll-mb-32 border-t border-rule py-10 md:py-14', className)}>
       <h2 id={`${id}-heading`} className="font-display text-heading">
         {title}
       </h2>

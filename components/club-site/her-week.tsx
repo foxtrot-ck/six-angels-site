@@ -3,6 +3,7 @@ import { Section } from '@/components/profile/section';
 import type { ClubShift } from '@/lib/club-site/roster';
 import { asRosterInput } from '@/lib/club-site/roster';
 import { addDays, toRosterView, wallClock } from '@/lib/directory/roster-view';
+import { clubStrings } from '@/lib/club-site/i18n';
 import { cn } from '@/lib/utils';
 
 /** `days`: the day names in a language the roster view does not have (Italian): today, tomorrow, and the locale the
@@ -45,8 +46,9 @@ export function HerWeek({
             <span className="tabular-nums">
               {day.entries.map(e => (
                 <span key={e.id} className="block text-right">
-                  {e.timeText}
-                  {e.endsNextDay && <sup aria-hidden className="ml-0.5">+1</sup>}
+                  {/* a full-day placeholder shift: the hours are not known yet, never "00:00 – 24:00" */}
+                  {e.fullDay ? clubStrings(locale).hoursTbc : e.timeText}
+                  {e.endsNextDay && !e.fullDay && <sup aria-hidden className="ml-0.5">+1</sup>}
                 </span>
               ))}
             </span>

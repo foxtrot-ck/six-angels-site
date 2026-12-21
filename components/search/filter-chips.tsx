@@ -42,7 +42,15 @@ export interface FilterChipItem {
  */
 export function FilterChips({ label, items, selected, onSelect, wrap = false }: { label: string; items: FilterChipItem[]; selected: string; onSelect: (id: string) => void; wrap?: boolean }) {
   return (
-    <ul aria-label={label} className={cn('flex gap-2', wrap ? 'flex-wrap' : 'scrollbar-none -mx-(--gutter) overflow-x-auto px-(--gutter) md:mx-0 md:flex-wrap md:px-0')}>
+    <ul
+      aria-label={label}
+      className={cn(
+        'flex gap-2',
+        // sideways on phones: the row fades at both edges so a half-hidden chip reads as "more this way",
+        // and the scroll padding keeps the first/last chip clear of the fade
+        wrap ? 'flex-wrap' : 'scrollbar-none -mx-(--gutter) overflow-x-auto px-(--gutter) [mask-image:linear-gradient(90deg,transparent,black_28px,black_calc(100%-28px),transparent)] [scroll-padding-inline:var(--gutter)] md:mx-0 md:flex-wrap md:px-0 md:[mask-image:none]',
+      )}
+    >
       {items.map(item => (
         <li key={item.id} className="shrink-0">
           <FilterChip selected={selected === item.id} count={item.count} dot={item.dot} onClick={() => onSelect(item.id)}>

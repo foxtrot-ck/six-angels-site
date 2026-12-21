@@ -73,7 +73,9 @@ export function ProfileCard({ card, eager = false, index = 0, sizes = GRID_SIZES
       {variant === 'under' && (
         <div className="mt-4 space-y-1">
           <h3 className="text-body font-semibold">
-            <Link href={href} className="rounded-sm decoration-foreground/30 underline-offset-4 hover:underline">
+            {/* the whole card is the link (the stretched pseudo-element): the facts and meta under the photo
+                are not dead ground; the carousel arrows and the save heart sit above it (z-10) */}
+            <Link href={href} className="rounded-sm decoration-foreground/30 underline-offset-4 after:absolute after:inset-0 hover:underline">
               {card.name}
             </Link>
           </h3>

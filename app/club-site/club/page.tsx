@@ -136,9 +136,9 @@ export default async function ClubPage() {
               </p>
               <p className="text-small text-muted-foreground">{t.centralNote}</p>
               <div className="flex flex-wrap gap-2.5">
-                {/* TODO(chat): the club's private chat opens here */}
+                {/* WhatsApp while the club's private chat is not built (MessageButton) */}
                 <Button asChild>
-                  <MessageButton locale={locale} to="club" phone={contact.phone}>
+                  <MessageButton locale={locale} to="club" phone={contact.phone} whatsapp={contact.whatsapp}>
                     <MessageCircle aria-hidden />
                   </MessageButton>
                 </Button>

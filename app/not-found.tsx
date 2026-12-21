@@ -20,7 +20,7 @@ async function ClubNotFound() {
         <Button asChild size="lg">
           <Link href="/girls">{t.navGirls}</Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
+        <Button asChild size="lg" variant="outline" className="border-foreground/45 text-foreground">
           <Link href="/club">{t.navClub}</Link>
         </Button>
       </div>

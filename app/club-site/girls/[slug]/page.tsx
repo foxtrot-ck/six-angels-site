@@ -7,7 +7,7 @@
 // her face on the message button, no address and no "go there" card.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { faceSrc, appGirls } from '@/components/club-site/angels/app-data';
 import { ClubGrid } from '@/components/club-site/club-cards';
 import { ClubProfilePage } from '@/components/club-site/club-profile-page';
@@ -40,7 +40,12 @@ export default async function GirlPage({ params }: Props) {
   const { slug } = await params;
   const data = await clubPageData();
   const girl = data.girls.find(g => g.profile.slug === slug);
-  if (!girl) notFound();
+  if (!girl) {
+    // her gateway address (amara-geneve): the club slug is neutral, the old address redirects to it
+    const legacy = data.girls.find(g => g.profile.legacySlug === slug);
+    if (legacy) permanentRedirect(`/women/${legacy.profile.slug}`);
+    notFound();
+  }
   const page = data.site.config.profilePage;
   return (
     <PageTransition>
@@ -64,9 +69,14 @@ function AngelsStage({ data, girl }: { data: ClubPageData; girl: ClubPageData['g
   const others = [...today, ...rest].slice(0, 4);
   // her house, linking to the house's page
   const house = appGirls(data, [girl])[0]?.house;
-  const tags = house && (
+  const tags = house ? (
     <Link href={`/houses/${house.id}`} className="inline-flex h-8 items-center rounded-pill border px-3 text-small font-medium transition-colors duration-1 hover:bg-muted">
       {w.houses.house(house.town)}
+    </Link>
+  ) : (
+    // unconfirmed assignments say so on her page too, not only in the houses footer
+    <Link href="/houses" className="inline-flex h-8 items-center rounded-pill border border-dashed px-3 text-small font-medium text-muted-foreground transition-colors duration-1 hover:bg-muted">
+      {w.houses.notAssigned}
     </Link>
   );
   // her week's day names from the club's words where the roster view has no such language (Italian)

@@ -17,6 +17,8 @@ export interface ClubGirl {
   live: boolean;
   today: boolean;
   house?: { id: string; town: string };
+  /** "House to be confirmed" while the club has not confirmed hers (shown on the card, not only in a footer) */
+  houseTbc?: string;
 }
 
 /** her roster line on the photo: a green dot when she is in today */
@@ -76,10 +78,11 @@ export function ClubGirlsList({ girls, base, labels, open = 'today' }: { girls: 
               href: `${base}/${card.slug}`,
               save: false,
               meta:
-                g?.when || badge ? (
+                g?.when || badge || g?.houseTbc ? (
                   <div className="grid gap-1">
                     {badge}
                     {g?.when ? <GirlWhen when={g.when} today={g.today} /> : null}
+                    {g?.houseTbc ? <p className="text-small text-white/70">{g.houseTbc}</p> : null}
                   </div>
                 ) : null,
               ...(labels.card ? { labels: labels.card } : {}),

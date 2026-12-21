@@ -20,7 +20,7 @@ import { isPitchSite, showExampleProfileLabels, showPlaceholderPrices } from '@/
 import { centralAction, demoSafeTelHref } from '@/lib/club-site/contact';
 import { clubStrings, dateText, fill } from '@/lib/club-site/i18n';
 import type { ClubPageData } from '@/lib/club-site/page-data';
-import { monogramOf, type ClubProfile } from '@/lib/club-site/profile-adapter';
+import { clubPhotos, monogramOf, type ClubProfile } from '@/lib/club-site/profile-adapter';
 import type { RosterLine } from '@/lib/club-site/roster';
 import { PROFILE_LABELS, type ProfileLabels } from '@/lib/directory/profile-labels';
 import { reportUrl } from '@/lib/directory/profile-view';
@@ -29,7 +29,8 @@ import { GirlGrid } from './girl-card';
 import { GoThereBar, GoThereCard } from './go-there';
 import { MessageButton } from './message-button';
 import { HerWeek } from './her-week';
-import { PriceSummary, shortPrices } from './price-summary';
+import { pitchPrices } from '@/lib/club-site/pitch-prices';
+import { PriceSummary, ProfileExamplePrices, shortPrices } from './price-summary';
 import { ReportDemoButton } from './report-demo';
 import { RosterChip } from './roster-chip';
 
@@ -80,7 +81,7 @@ export function ClubProfilePage({
   const { view } = profile;
   const { identity } = view;
   const t = clubStrings(locale);
-  const photos = view.media?.items ?? [];
+  const photos = clubPhotos(profile);
   // the example notice-once rule hides the per-profile line because the footer says it once; a pitch profile's
   // disclosure is hers to carry on her own page, so the pitch sandbox never hides it
   const hideDisclosure = site.config.exampleProfiles && site.config.exampleNoticeOnce;
@@ -88,7 +89,10 @@ export function ClubProfilePage({
   const sections = site.config.sections;
   const hasAbout = !!(identity.bio || view.about);
   const hasWeek = site.shifts.some(s => s.profileId === profile.profileId && s.end > now);
-  const hasPrices = sections.prices && (shortPrices(site.view.prices).length > 0 || (site.view.prices?.guestFees?.length ?? 0) > 0 || Boolean(site.view.prices?.setByEachWorker));
+  const clubPrices = shortPrices(site.view.prices).length > 0 || (site.view.prices?.guestFees?.length ?? 0) > 0 || Boolean(site.view.prices?.setByEachWorker);
+  // no club price table (the pitch): her own stated rates stand as labelled examples instead of an empty section
+  const ownPrices = clubPrices ? null : pitchPrices([profile], locale);
+  const hasPrices = sections.prices && (clubPrices || Boolean(ownPrices && (ownPrices.rows.length || ownPrices.extras.length)));
   const action = centralAction(site.config.contact, identity.name, line, locale);
   const exampleLabel = Boolean(profile.example && showExampleProfileLabels(site.config));
   const nav: SectionLink[] = [
@@ -125,6 +129,11 @@ export function ClubProfilePage({
             {fill(t.machineTranslation, { language: new Intl.DisplayNames([locale], { type: 'language' }).of(profile.translatedFrom) ?? profile.translatedFrom })}
           </p>
         )}
+        {!profile.translatedFrom && profile.copyLocale && (
+          <p className="mt-2 max-w-prose text-small text-muted-foreground" data-testid="copy-language">
+            {fill(t.copyInLanguage, { language: new Intl.DisplayNames([locale], { type: 'language' }).of(profile.copyLocale) ?? profile.copyLocale })}
+          </p>
+        )}
       </div>
       {sections.services && view.services && <ServicesGrid name={identity.name} services={view.services} labels={labels} />}
       {sections.boundaries &&
@@ -145,7 +154,12 @@ export function ClubProfilePage({
           note={site.roster ? fill(t.rosterRange, { from: dateText(site.roster.from, locale), to: dateText(site.roster.to, locale) }) : undefined}
         />
       )}
-      {hasPrices && <PriceSummary id="prices" prices={site.view.prices} locale={locale} placeholder={showPlaceholderPrices(site.config)} />}
+      {hasPrices &&
+        (clubPrices ? (
+          <PriceSummary id="prices" prices={site.view.prices} locale={locale} placeholder={showPlaceholderPrices(site.config)} />
+        ) : (
+          ownPrices && <ProfileExamplePrices id="prices" prices={ownPrices} locale={locale} />
+        ))}
       {after}
     </>
   );
@@ -193,8 +207,8 @@ export function ClubProfilePage({
           dock={
             action && (
               <Button asChild size="lg" className="w-full">
-                {/* TODO(chat): the club's private chat opens here */}
-                <MessageButton locale={locale} phone={action.number} context={action.text} demo={action.demo} data-testid="central-action">
+                {/* WhatsApp while the club's private chat is not built (MessageButton) */}
+                <MessageButton locale={locale} phone={action.number} whatsapp={action.whatsapp} context={action.text} demo={action.demo} data-testid="central-action">
                   {/* eslint-disable-next-line @next/next/no-img-element -- a small copy of her cover */}
                   {face ? <img src={face} alt="" className="-my-1 -ml-4 size-9 shrink-0 rounded-full object-cover" /> : <MessageCircle aria-hidden />}
                   {message ?? w.message}

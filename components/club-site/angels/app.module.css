@@ -16,7 +16,7 @@
 .desk { display: none !important; }
 @media (max-width: 767.98px) {
   /* the room under the last row for the floating bar */
-  .mainPad { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .mainPad { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
   /* a page without its own phone layout sits under the slim solid bar */
   :global(html):has(.top[data-plain]) .mainPad { padding-top: 24px; }
 }
@@ -55,7 +55,7 @@
 
 .tabs {
   position: fixed;
-  z-index: 55;
+  z-index: 100;
   left: 0;
   right: 0;
   bottom: 0;
@@ -71,7 +71,7 @@
   .tabs { display: flex; }
 }
 /* a soft dark floor so the glass never sits on a bright photo edge alone */
-.tabs::before { content: ''; position: absolute; inset: -28px 0 0; background: linear-gradient(180deg, transparent, var(--a-floor) 70%); pointer-events: none; z-index: -1; }
+.tabs::before { content: ''; position: absolute; inset: -44px 0 0; background: linear-gradient(180deg, transparent, var(--a-floor) 55%); pointer-events: none; z-index: -1; }
 .tabs[data-hidden] { display: none; }
 
 .glass {
@@ -118,7 +118,7 @@
   place-items: center;
   align-content: center;
   gap: 2px;
-  color: rgb(var(--a-rgb) / .62);
+  color: rgb(var(--a-rgb) / .78);
   transition: color 260ms ease 60ms;
 }
 .tab[aria-current='page'] { color: var(--a-text); }
@@ -146,7 +146,7 @@
 
 .top {
   position: fixed;
-  z-index: 50;
+  z-index: 100;
   inset: 0 0 auto;
   height: calc(env(safe-area-inset-top) + 44px);
   padding-top: env(safe-area-inset-top);
@@ -201,7 +201,7 @@
   box-shadow: inset 0 0 0 1px var(--hair);
 }
 .faceImg { position: relative; width: 42px; height: 42px; flex: none; }
-.faceImg img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block; background: var(--a-sunk); }
+.faceImg img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; display: block; background: var(--a-sunk); }
 .faceImg .live { position: absolute; right: -1px; bottom: 1px; box-shadow: 0 0 0 2.5px var(--surface-2); }
 .faceText { display: grid; line-height: 1.1; }
 .faceName { font-size: 15px; font-weight: 650; letter-spacing: -.3px; white-space: nowrap; }
@@ -218,7 +218,7 @@
   display: block;
   border-radius: 28px;
   overflow: hidden;
-  background: #151515;
+  background: linear-gradient(160deg, #35302c, #1b1917 60%, #141312);
   aspect-ratio: 4 / 5;
   max-height: max(400px, 66svh);
   width: 100%;
@@ -227,7 +227,7 @@
   color: #fff;
 }
 .cardPhoto { position: absolute; inset: 0; z-index: -2; }
-.cardPhoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cardPhoto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
 .card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 24%, rgb(0 0 0 / 0) 42%, rgb(0 0 0 / .82) 100%); }
 .cardTop { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgb(0 0 0 / .62); color: #fff; font-size: 13px; font-weight: 500; letter-spacing: -.1px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -247,7 +247,7 @@
 
 .strip { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); padding: 18px var(--edge) 2px; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
-.venue { flex: none; width: 78%; aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; scroll-snap-align: center; background: #151515; box-shadow: inset 0 0 0 1px var(--hair); position: relative; }
+.venue { flex: none; width: 78%; aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; scroll-snap-align: center; background: linear-gradient(160deg, #35302c, #1b1917 60%, #141312); box-shadow: inset 0 0 0 1px var(--hair); position: relative; }
 .venue img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .venue .chip { position: absolute; left: 12px; top: 12px; height: 24px; font-size: 11px; }
 
@@ -326,7 +326,7 @@
   aspect-ratio: 16 / 11;
   border-radius: 24px;
   overflow: hidden;
-  background: #151515;
+  background: linear-gradient(160deg, #35302c, #1b1917 60%, #141312);
   color: #fff;
   box-shadow: inset 0 0 0 1px var(--hair);
 }
@@ -344,7 +344,7 @@
 
 .moreKey {
   position: fixed;
-  z-index: 56;
+  z-index: 101;
   top: calc(env(safe-area-inset-top) + 4px);
   right: 10px;
   width: 36px;
@@ -365,7 +365,7 @@
   --hair: var(--a-hair);
   --dim: var(--a-dim);
   position: fixed;
-  z-index: 57;
+  z-index: 102;
   top: calc(env(safe-area-inset-top) + 46px);
   right: 10px;
   width: min(300px, calc(100vw - 20px));
@@ -450,7 +450,7 @@
 
   /* Häuser: the map left, sticky; the list right */
   .houseSplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 32px; }
-  .houseMap { position: sticky; top: 88px; padding: 0; }
+  .houseMap { position: sticky; top: calc(64px + 24px); z-index: 1; padding: 0; }
   .houseStack { display: none; }
   .houseList { padding-top: 0; gap: 16px; }
 

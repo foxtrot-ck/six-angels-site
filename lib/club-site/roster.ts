@@ -44,9 +44,19 @@ export const asRosterInput = (shifts: ClubShift[]): RosterShiftInput[] =>
 
 export type RosterLine =
   | { kind: 'now'; until: string }
+  /** in today, but the shift is a full-day placeholder (00:00–00:00): the hours are not known yet and must
+   *  never render as "until 00:00" — the line says the hours are to be confirmed (ship-tonight fix pack) */
+  | { kind: 'today' }
   | { kind: 'later'; from: string; until: string }
   | { kind: 'next'; date: string; weekday: Weekday; /** days from today (1 = tomorrow) */ inDays: number }
   | { kind: 'usual'; weekdays: Weekday[]; from?: string; to?: string };
+
+/** a shift that covers one whole local day (00:00 to the next 00:00): a placeholder for "in that day", not real hours */
+export function isFullDayShift(shift: ClubShift, timeZone: string): boolean {
+  const start = wallClock(shift.start, timeZone);
+  const end = wallClock(shift.end, timeZone);
+  return start.time === '00:00' && end.time === '00:00' && daysBetween(start.date, end.date) === 1;
+}
 
 /**
  * Where she stands at `now`: in (a shift running, also one that began yesterday), later today (a shift starting on
@@ -57,9 +67,11 @@ export function rosterLine(shifts: ClubShift[], profileId: string, now: Date, ti
   const today = wallClock(now, timeZone).date;
   const first = mine[0];
   if (first) {
+    const start = wallClock(first.start, timeZone);
+    // a full-day placeholder shift: in today (running, or starting today at 00:00), hours to be confirmed
+    if (isFullDayShift(first, timeZone) && start.date <= today) return { kind: 'today' };
     const end = wallClock(first.end, timeZone).time;
     if (first.start <= now) return { kind: 'now', until: end };
-    const start = wallClock(first.start, timeZone);
     if (start.date === today) return { kind: 'later', from: start.time, until: end };
     return { kind: 'next', date: start.date, weekday: start.weekday, inDays: daysBetween(today, start.date) };
   }
@@ -98,6 +110,8 @@ export function rosterLineText(line: RosterLine | null, locale: string, style: '
   switch (line.kind) {
     case 'now':
       return fill(t.inTodayUntil, { until: line.until });
+    case 'today':
+      return t.inTodayTbc;
     case 'later':
       return fill(t.inTodayFromUntil, { from: line.from, until: line.until });
     case 'next':
@@ -109,8 +123,8 @@ export function rosterLineText(line: RosterLine | null, locale: string, style: '
   }
 }
 
-/** in today (now or later): the girls page lists these first */
-export const isInToday = (line: RosterLine | null) => line?.kind === 'now' || line?.kind === 'later';
+/** in today (now, later, or a full-day placeholder): the girls page lists these first */
+export const isInToday = (line: RosterLine | null) => line?.kind === 'now' || line?.kind === 'later' || line?.kind === 'today';
 
 /* ------------------------------------------------------------------ one roster, clamped to the house ------------------------------------------------------------------ */
 

@@ -23,9 +23,13 @@ export interface AppGirl {
 
 type Girl = ClubPageData['girls'][number];
 
+/** the invented-example spread applies only while invented examples are actually shown — never to gateway or
+ *  pitch profiles, whatever the config flags say (their assignments are the club's to confirm, houses.ts) */
+export const exampleSpread = (data: ClubPageData): boolean => !data.site.pitchSandbox && data.girls.some(g => g.profile.example);
+
 export function appGirls(data: ClubPageData, girls: Girl[]): AppGirl[] {
   // pitch sandbox: assignments come from the club, never guessed (houses.ts) — only confirmed ones show
-  const houses = houseAssignment(data.girls, !!data.site.config.exampleProfiles, data.site.shifts, data.now);
+  const houses = houseAssignment(data.girls, exampleSpread(data), data.site.shifts, data.now);
   const w = angelsWords(data.locale).app;
   return girls.map(({ profile, line }) => {
     const photo = profile.view.media?.items.find(m => m.kind === 'photo');
@@ -37,8 +41,8 @@ export function appGirls(data: ClubPageData, girls: Girl[]): AppGirl[] {
       age: profile.view.identity.age ?? undefined,
       headline: profile.tagline?.text ?? profile.view.identity.headline ?? undefined,
       photo: photo ? { url: photo.url, width: photo.width ?? undefined, alt: photo.alt, ai: !!photo.aiLabel } : undefined,
-      when: line?.kind === 'now' ? w.now(line.until) : line?.kind === 'later' ? w.later(line.from, line.until) : rosterLineText(line, data.locale),
-      live: line?.kind === 'now',
+      when: line?.kind === 'now' ? w.now(line.until) : line?.kind === 'today' ? w.nowTbc : line?.kind === 'later' ? w.later(line.from, line.until) : rosterLineText(line, data.locale),
+      live: line?.kind === 'now' || line?.kind === 'today',
       today: isInToday(line),
       next: line?.kind === 'next' ? { date: line.date, inDays: line.inDays } : undefined,
       house: house ? { id: house.id, town: house.town } : undefined,

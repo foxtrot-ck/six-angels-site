@@ -32,6 +32,14 @@ export interface GateRequest {
 
 export const LOGIN_PATH = '/login';
 
+/** the login page's own path (with or without the trailing slash) */
+export const isLoginPath = (pathname: string): boolean => pathname === LOGIN_PATH || pathname === `${LOGIN_PATH}/`;
+
+/** request header proxy.ts sets on the login rewrite (always stripped from what the browser sent): the root layout
+ *  renders the bare gate — the club's name and the password field only, no nav, footer, language or theme controls,
+ *  no contact details — until the visitor is signed in (ship-tonight fix pack: the gate leaked the full chrome) */
+export const BARE_HEADER = 'x-club-bare';
+
 export function clubGate(r: GateRequest): GateDecision {
   const { pathname: p, search = '' } = r;
   const method = (r.method ?? 'GET').toUpperCase();
@@ -39,7 +47,7 @@ export function clubGate(r: GateRequest): GateDecision {
   if (r.adminOn && APP_PATH.test(p)) return r.production && !r.secretSet ? { kind: 'closed' } : { kind: 'pass' };
   if (!r.passwordSet) return r.production ? { kind: 'closed' } : { kind: 'pass' };
   if (r.production && !r.secretSet) return { kind: 'closed' };
-  if (p === LOGIN_PATH || p === `${LOGIN_PATH}/`) return { kind: 'pass' };
+  if (isLoginPath(p)) return { kind: 'pass' };
   if (r.signedIn) return { kind: 'pass' };
   if (/^\/(?:api|club-media|club-map)(?:\/|$)/.test(p) || (method !== 'GET' && method !== 'HEAD')) return { kind: 'deny' };
   return { kind: 'login', to: p === '/' ? LOGIN_PATH : `${LOGIN_PATH}?next=${encodeURIComponent(p + search)}` };

@@ -449,7 +449,14 @@ export function GuidePage({ guide: g, locale, links = [], first = 'ch', chrome =
                 {src.name}
               </a>
               <span>
-                {[src.date && put(w.dated, { date: dateText(src.date, locale) }), src.checked ? put(w.checked, { date: dateText(src.checked, locale) }) : w.draft].filter(Boolean).join(' · ')}
+                {[
+                  // a source dated after it was checked (or after today) is a rule taking effect then, not a
+                  // publication from the future: say so ("in force from 1 January 2027 · checked 2 December 2026")
+                  src.date && put(src.date > (src.checked ?? new Date().toISOString().slice(0, 10)) ? w.effective : w.dated, { date: dateText(src.date, locale) }),
+                  src.checked ? put(w.checked, { date: dateText(src.checked, locale) }) : w.draft,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </li>
           ))}

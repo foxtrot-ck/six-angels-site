@@ -26,8 +26,8 @@ export interface GoThereProps {
 function ActionButton({ action, locale, className, size }: { action: CentralAction; locale: string; className?: string; size?: 'lg' | 'default' }) {
   return (
     <Button asChild size={size} className={className}>
-      {/* TODO(chat): the club's private chat opens here */}
-      <MessageButton locale={locale} phone={action.number} context={action.text} demo={action.demo} data-testid="central-action">
+      {/* WhatsApp while the club's private chat is not built (MessageButton) */}
+      <MessageButton locale={locale} phone={action.number} whatsapp={action.whatsapp} context={action.text} demo={action.demo} data-testid="central-action">
         <MessageCircle aria-hidden />
         {messageWords(locale).message}
       </MessageButton>

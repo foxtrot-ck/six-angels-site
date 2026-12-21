@@ -32,6 +32,12 @@ export interface ClubProfile {
   rates: NonNullable<ProfileFile['rates']>;
   /** her About is a machine translation from this language (a BCP 47 code): the page says so */
   translatedFrom?: string;
+  /** the language her shown headline/bio are actually in, when it is not the page language (a gateway
+   *  profile without a translation yet): the page says her words are in that language */
+  copyLocale?: string;
+  /** her address on the gateway when the club site neutralised it (amara-geneve → amara): the old address
+   *  redirects to the club slug */
+  legacySlug?: string;
   /** her one line in the page language (taglineFor); `draft` until she has approved the wording */
   tagline?: { text: string; draft: boolean };
   /** a pitch sample profile: an invented example (config `exampleProfiles`), or any profile a pitchMode preview
@@ -60,13 +66,13 @@ const SERVICES: Record<string, { en: string; de: string; fr: string; it: string;
   four_hands: { en: 'Four hands', de: 'Vierhändig', fr: 'À quatre mains', it: 'A quattro mani', icon: 'hand-grab' },
   duo: { en: 'Duo with another woman', de: 'Duo mit einer Kollegin', fr: 'Duo avec une collègue', it: 'Duo con una collega', icon: 'users' },
   kissing: { en: 'Kissing', de: 'Küssen', fr: 'Baisers', it: 'Baci', icon: 'heart' },
-  oral_received: { en: 'Oral, received', de: 'Oral, passiv', fr: 'Oral, reçu', it: 'Orale, passivo', icon: 'circle-dot' },
-  oral_unprotected: { en: 'Oral without condom', de: 'Oral ohne Kondom', fr: 'Oral sans préservatif', it: 'Orale senza preservativo', icon: 'circle-dot' },
-  oral_given: { en: 'Oral, given', de: 'Oral, aktiv', fr: 'Oral, donné', it: 'Orale, attivo', icon: 'circle-dot' },
+  oral_received: { en: 'Oral, received', de: 'Oral, passiv', fr: 'Oral, reçu', it: 'Orale, passivo', icon: 'circle-arrow-down' },
+  oral_unprotected: { en: 'Oral without condom', de: 'Oral ohne Kondom', fr: 'Oral sans préservatif', it: 'Orale senza preservativo', icon: 'shield-off' },
+  oral_given: { en: 'Oral, given', de: 'Oral, aktiv', fr: 'Oral, donné', it: 'Orale, attivo', icon: 'circle-arrow-up' },
   intercourse: { en: 'Intercourse', de: 'Geschlechtsverkehr', fr: 'Rapport', it: 'Rapporto', icon: 'heart' },
   anal: { en: 'Anal', de: 'Anal', fr: 'Anal', it: 'Anale', icon: 'circle-dashed' },
   protected_only: { en: 'Protected only', de: 'Nur mit Schutz', fr: 'Uniquement protégé', it: 'Solo protetto', icon: 'shield-check' },
-  bareback: { en: 'Unprotected', de: 'Ohne Schutz', fr: 'Sans protection', it: 'Senza protezione', icon: 'circle-dashed' },
+  bareback: { en: 'Unprotected', de: 'Ohne Schutz', fr: 'Sans protection', it: 'Senza protezione', icon: 'shield-off' },
   cum_in_mouth: { en: 'Finish in mouth', de: 'Aufnahme in den Mund', fr: 'Finir dans la bouche', it: 'Finale in bocca', icon: 'droplet' },
   cum_on_body: { en: 'Finish on body', de: 'Aufnahme auf den Körper', fr: 'Finir sur le corps', it: 'Finale sul corpo', icon: 'droplet' },
   toy_play: { en: 'Toy play', de: 'Spielzeug', fr: 'Jouets', it: 'Giochi con sex toy', icon: 'shapes' },
@@ -278,6 +284,12 @@ export function refusal(file: ProfileFile): string | null {
 
 /** her typographic monogram (the pitch image treatment, and the fallback wherever a profile has no photo): the
  *  initials of her stage name's first two words, a parenthesised qualifier left out ("Sklavin Lana (Anfängerin)" → "SL") */
+/** her photos, one derivation for the card, the stage and the gallery: stills only, so the count on the
+ *  card is the count on her page (videos never counted as photos) */
+export function clubPhotos(profile: ClubProfile) {
+  return (profile.view.media?.items ?? []).filter(m => m.kind === 'photo');
+}
+
 export function monogramOf(name: string): string {
   const words = name.replace(/\([^)]*\)/g, ' ').trim().split(/\s+/).filter(Boolean);
   const letters = words.slice(0, 2).map(w => w.replace(/[^\p{L}\p{N}]/gu, '').charAt(0)).filter(Boolean);

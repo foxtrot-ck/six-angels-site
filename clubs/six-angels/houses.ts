@@ -65,8 +65,9 @@ export const HOUSES: House[] = [
 /** the room photo at a width (800 or 1600 px) */
 export const housePhotoSrc = (h: House, w: 800 | 1600 = 1600) => `/club-art/six-angels/${h.photo.name}-${w}.webp`;
 export const housePhotoSrcSet = (h: House) => `${housePhotoSrc(h, 800)} 800w, ${housePhotoSrc(h, 1600)} 1600w`;
-/** the landing's hero: a PLACEHOLDER interior (CREDITS.md). TODO(owner): real photo */
-export const HERO_PHOTO = { src: '/club-art/six-angels/hero-1600.webp', srcSet: '/club-art/six-angels/hero-800.webp 800w, /club-art/six-angels/hero-1600.webp 1600w', placeholder: true as const };
+/** the landing's hero: a house's room photo (room-a, Stäfa's placeholder — CREDITS.md), not the old tropical
+ *  stock shot. TODO(owner): real photo */
+export const HERO_PHOTO = { src: '/club-art/six-angels/room-a-1600.webp', srcSet: '/club-art/six-angels/room-a-800.webp 800w, /club-art/six-angels/room-a-1600.webp 1600w', placeholder: true as const };
 
 /** a house fact in the page language (German, then English, as written) */
 export const houseText = (t: HouseText | undefined, locale: string) => (t ? (t[locale.slice(0, 2) as keyof HouseText] ?? t.de ?? t.en) : undefined);
@@ -75,18 +76,36 @@ export const houseById = (id: string) => HOUSES.find(h => h.id === id);
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-/** where the women who are the club's own receive (their profile's `location.venues`, which the club adapter does not carry yet) */
+/** where the women who are the club's own receive, keyed by the first segment of her slug (the gateway's
+ *  "mia-bern" is Mia): the club-confirmed assignments (Matthew, 2026-12-10). Kassy's house is Zug, which the
+ *  owner has still to confirm — while Zug is `toConfirm` she stays unassigned like everyone unconfirmed. */
 const RECEIVES_AT: Record<string, string> = { mia: 'waedenswil', pamela: 'staefa', kassy: 'zug' };
 
+/** the houses that may receive anyone: a house still to confirm (Zug) gets no receivers, confirmed or spread */
+export const OPEN_HOUSES: House[] = HOUSES.filter(h => !h.toConfirm);
+
+const baseSlug = (slug: string) => slug.split('-')[0] ?? slug;
+
+/** the club-confirmed house for a slug, or undefined while unconfirmed (or while her house is still to confirm) */
+export function confirmedHouse(slug: string): House | undefined {
+  const house = houseById(RECEIVES_AT[baseSlug(slug)] ?? '');
+  return house && !house.toConfirm ? house : undefined;
+}
+
 /**
- * Which house each woman is at. From the gateway's rosters (`shifts` naming a house, docs/HOUSES.md in the gateway
- * repository): the house of her shift that is on now, else her next one; that is where she is, and nothing is guessed
- * for her. Only when no shift names a house (the site's own content) does the old way apply: her own city when it is
- * one of the houses, else (the invented examples) a fixed spread so every page can be tried.
+ * Which house each woman is at — one derivation for every surface and every language (ship-tonight fix pack:
+ * assignments flipped with the page language and unopened Zug listed receivers). First the gateway's rosters
+ * (`shifts` naming a house, docs/HOUSES.md in the gateway repository): the house of her shift that is on now,
+ * else her next one; that is where she is, and nothing is guessed for her — a house still to confirm receives
+ * nobody even there. Only when no shift names an open house (the site's own content) does the pitch way apply,
+ * deterministically in profile-id order, never in a locale-sorted display order: the club-confirmed assignments
+ * (confirmedHouse), an example's named house or a spread over the open houses so every page can be tried, and a
+ * real profile whose own city is one of the open houses. Everyone else stays unassigned and the surfaces label
+ * her so.
  */
 export function houseAssignment(girls: { profile: ClubProfile }[], example: boolean, shifts: readonly ClubShift[] = [], now = new Date()): Map<string, House> {
   const out = new Map<string, House>();
-  const placed = shifts.filter(s => s.houseId && s.end > now).sort((a, b) => a.start.getTime() - b.start.getTime());
+  const placed = shifts.filter(s => { const h = s.houseId ? houseById(s.houseId) : undefined; return Boolean(h && !h.toConfirm) && s.end > now; }).sort((a, b) => a.start.getTime() - b.start.getTime() || a.profileId.localeCompare(b.profileId));
   if (placed.length) {
     for (const s of placed) {
       const house = houseById(s.houseId!);
@@ -95,18 +114,21 @@ export function houseAssignment(girls: { profile: ClubProfile }[], example: bool
     return out;
   }
   let k = 0;
-  const spread = [0, 1, 2, 3, 4, 6];
-  for (const { profile } of girls) {
-    // an invented example names her house (clubs/six-angels/examples.ts)
-    const known = houseById((example ? exampleFor(profile.profileId)?.house : undefined) ?? RECEIVES_AT[profile.slug] ?? '');
+  const ordered = [...girls].sort((a, b) => a.profile.profileId.localeCompare(b.profile.profileId));
+  for (const { profile } of ordered) {
+    const named = example ? houseById(exampleFor(profile.profileId)?.house ?? '') : undefined;
+    const known = (named && !named.toConfirm ? named : undefined) ?? confirmedHouse(profile.slug);
     if (known) {
       out.set(profile.profileId, known);
       continue;
     }
+    if (example && exampleFor(profile.profileId)) {
+      out.set(profile.profileId, OPEN_HOUSES[k++ % OPEN_HOUSES.length]!);
+      continue;
+    }
     const city = profile.view.location?.city ? fold(profile.view.location.city) : '';
-    const own = city ? HOUSES.find(h => fold(h.town).startsWith(city) || city.startsWith(fold(h.town).split(' ')[0] ?? '#')) : undefined;
+    const own = city ? OPEN_HOUSES.find(h => fold(h.town).startsWith(city) || city.startsWith(fold(h.town).split(' ')[0] ?? '#')) : undefined;
     if (own) out.set(profile.profileId, own);
-    else if (example) out.set(profile.profileId, HOUSES[spread[k++ % spread.length]!]!);
   }
   return out;
 }

@@ -14,7 +14,7 @@ import { angels as s } from './kit';
 import { SchemeColor } from './scheme-switch';
 import app from './app.module.css';
 
-export function AngelsChrome({ config, locale, children, entry, layer, pitchSandbox }: { config: ClubSiteConfig; locale: string; children: ReactNode; entry?: ReactNode; layer?: ReactNode; pitchSandbox?: boolean }) {
+export function AngelsChrome({ config, locale, children, entry, layer, pitchSandbox, pricesLink = true }: { config: ClubSiteConfig; locale: string; children: ReactNode; entry?: ReactNode; layer?: ReactNode; pitchSandbox?: boolean; /** false: no price data anywhere, the Prices nav item and tab go */ pricesLink?: boolean }) {
   const w = angelsWords(locale);
   const t = clubStrings(locale);
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
@@ -34,9 +34,10 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
           { href: '/girls', label: w.app.tabs.girls },
           { href: '/houses', label: w.app.tabs.houses },
           { href: '/how-it-works', label: w.nav.how },
-          { href: '/prices', label: w.club.pricesTitle },
+          ...(pricesLink ? [{ href: '/prices', label: w.club.pricesTitle }] : []),
         ]}
         phone={contact?.phone ?? null}
+        whatsapp={contact?.whatsapp ?? null}
         call={contact ? telHref(contact.phone) : null}
         labels={{ sections: w.app.sections, language: w.footer.language, write: w.cta.label, call: w.app.call, dark: w.footer.dark, light: w.footer.light, scheme: w.footer.scheme }}
       />
@@ -45,6 +46,7 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
         <PhoneFooter config={config} locale={locale} shell pitchSandbox={pitchSandbox} />
       </div>
       <AppTabs
+        showPrices={pricesLink}
         name={config.name}
         call={contact ? telHref(contact.phone) : null}
         labels={{ today: w.app.tabs.today, girls: w.app.tabs.girls, houses: w.app.tabs.houses, prices: w.club.pricesTitle, sections: w.app.sections, call: `${w.app.call} ${contact ? phoneText(contact.phone) : ''}`.trim(), back: w.app.back }}

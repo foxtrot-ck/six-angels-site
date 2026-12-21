@@ -18,6 +18,8 @@ export interface HousesMapWords {
   title: string;
   note: string;
   tap: string;
+  /** shown on the skeleton while the map draws */
+  loading: string;
   area: string;
   reference: string;
   /** the honesty note, already filled in; null when every profile is assigned */
@@ -56,6 +58,14 @@ export function HousesMap({
       {state !== 'off' && (
         <div className={m.stage} data-real={state === 'ready' ? '' : undefined}>
           <HousesRealMap counts={counts} selectedId={selectedId} onSelect={id => setSelectedId(now => (now === id ? null : id))} onReady={ok => setState(ok ? 'ready' : 'off')} label={words.title} />
+          {state === 'loading' && (
+            <div className={m.skeleton} role="status" aria-label={words.loading}>
+              <span className={m.skeletonPin} aria-hidden />
+              <span className={m.skeletonPin} aria-hidden />
+              <span className={m.skeletonPin} aria-hidden />
+              <p>{words.loading}</p>
+            </div>
+          )}
         </div>
       )}
       {state !== 'off' && <figcaption className={m.note}>{words.note}</figcaption>}
@@ -77,7 +87,18 @@ export function HousesMap({
             </Link>
           </>
         ) : (
-          <p>{words.tap}</p>
+          <>
+            <p className={m.tapLabel}>{words.tap}</p>
+            {/* the towns as plain buttons too: choosing one never depends on hitting a map pin */}
+            <div className={m.towns} role="group" aria-label={words.tap}>
+              {HOUSES.map(h => (
+                <button key={h.id} type="button" className={m.town} onClick={() => setSelectedId(h.id)}>
+                  {(counts[h.id] ?? 0) > 0 && <span className={m.townLive} aria-hidden />}
+                  {h.town}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </div>
       {words.honesty && <p className={m.honesty}>{words.honesty}</p>}

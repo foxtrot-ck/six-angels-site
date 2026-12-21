@@ -15,14 +15,14 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: max(560px, 88svh);
+  min-height: max(520px, 80svh);
   display: flex;
   align-items: flex-end;
   padding: 96px var(--edge) 32px;
-  background: #0b0a09;
+  background: linear-gradient(160deg, #2b2724, #141210 60%, #0b0a09);
   color: #fff;
 }
-@media (min-width: 768px) { .hero { min-height: min(860px, 90vh); padding: 128px var(--edge) 64px; } }
+@media (min-width: 768px) { .hero { min-height: min(720px, 82vh); padding: 128px var(--edge) 64px; } }
 .heroPhoto { position: absolute; inset: 0; z-index: -2; }
 .heroPhoto img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 60% 40%; animation: drift 40s ease-in-out infinite alternate; }
 @keyframes drift {
@@ -34,6 +34,12 @@
 .name { margin: 0; font-size: clamp(56px, 15vw, 128px); line-height: .9; font-weight: 700; letter-spacing: -.055em; }
 .line { margin: 0; max-width: 20ch; font-size: clamp(20px, 5vw, 32px); line-height: 1.2; font-weight: 400; letter-spacing: -.03em; color: rgb(255 255 255 / .86); text-wrap: balance; }
 .heroCtas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.stats { margin: 0; font-size: 15px; font-weight: 550; letter-spacing: -.1px; color: rgb(255 255 255 / .82); font-variant-numeric: tabular-nums; }
+.heroFaces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.heroFace { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 4px; border-radius: 22px; background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -.2px; text-decoration: none; }
+.heroFace img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; display: block; background: rgb(255 255 255 / .2); }
+.owners { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 600; color: rgb(255 255 255 / .9); text-decoration: underline; text-underline-offset: 4px; }
+.heroPh { position: absolute; right: var(--edge); bottom: 14px; font-size: 9.5px; line-height: 12px; color: rgb(255 255 255 / .55); }
 
 .btnWhite, .btnGlass, .btnBlue, .btnLine {
   min-height: 48px;
@@ -59,6 +65,8 @@
 /* ------------------------------------------------------------ the sections */
 
 .section { padding-top: var(--gap); }
+/* nobody in and nobody coming: the section is one line, not a screen of air */
+.sectionCompact { padding-top: 48px; }
 .head { max-width: var(--wide); margin: 0 auto; padding: 0 var(--edge); display: grid; gap: 8px; }
 .h2 { margin: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -.045em; }
 .lead { margin: 0; max-width: 44ch; font-size: 16px; line-height: 24px; color: var(--a-dim); text-wrap: pretty; }
@@ -77,8 +85,8 @@
 /* wide: all eight at once, an even grid of 4 (2 on a tablet) */
 @media (min-width: 768px) { .houses { max-width: var(--wide); margin-inline: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; overflow: visible; } .houses li { width: auto; } .house { aspect-ratio: 4 / 3; } .houseTown { font-size: 24px; } }
 @media (min-width: 1024px) { .houses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.house { position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: #151515; color: #fff; text-decoration: none; }
-.house img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.house { position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: linear-gradient(160deg, #35302c, #1b1917 60%, #141312); color: #fff; text-decoration: none; }
+.housePhoto { z-index: -2; }
 .house::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / .75)); }
 .houseBody { position: absolute; left: 16px; right: 16px; bottom: 16px; display: grid; gap: 8px; }
 .houseTown { font-size: 28px; line-height: 1; font-weight: 700; letter-spacing: -.045em; text-wrap: balance; }

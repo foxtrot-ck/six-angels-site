@@ -1,10 +1,12 @@
 'use client';
-// The club's "Message" button: one place for it, on every club site. The private chat is not built yet, so the button
-// opens a small sheet saying so, with the club's number as the way to reach it meanwhile. When the chat exists, this
-// component opens it instead (same props), and no call site changes.
+// The club's "Message" button: one place for it, on every club site. Where the club has a WhatsApp number the
+// button is a WhatsApp link with the first message prefilled (the way the club is actually reached today);
+// without one it opens a small sheet saying the private chat is not built yet, with the club's number as the
+// way to reach it meanwhile. When the chat exists, this component opens it instead (same props), and no call
+// site changes.
 // TODO(chat): replace the sheet with the club's own private messaging; `context` is the prefilled first message.
 import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { demoSafeTelHref, phoneText } from '@/lib/club-site/contact';
+import { demoSafeTelHref, phoneText, whatsappHref } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { messageWords } from '@/lib/club-site/message-words';
 
@@ -13,18 +15,30 @@ export interface MessageButtonProps extends Omit<ComponentPropsWithoutRef<'butto
   locale: string;
   /** the club's number, for the call fallback; without it the sheet only explains */
   phone?: string | null;
+  /** the club's WhatsApp number: with one, the button links to WhatsApp (first message prefilled) instead of
+   *  opening the not-yet-built-chat sheet; a placeholder number never links (whatsappHref refuses it) */
+  whatsapp?: string | null;
   /** the first message the chat will be prefilled with (names her and the day); unused until the chat exists */
   context?: string;
   /** 'club' reads "Message the club" */
   to?: 'club' | 'her';
   /** placeholder contact data (a pitch preview): the sheet says so and offers no call (fix pack §3) */
   demo?: boolean;
+  'data-testid'?: string;
   children?: ReactNode;
 }
 
-export function MessageButton({ locale, phone, context, to = 'her', demo = false, children, className, onClick, ...rest }: MessageButtonProps) {
+export function MessageButton({ locale, phone, whatsapp, context, to = 'her', demo = false, children, className, onClick, 'data-testid': testId, ...rest }: MessageButtonProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const w = messageWords(locale);
+  const wa = !demo ? whatsappHref(whatsapp ?? undefined, context) : null;
+  if (wa) {
+    return (
+      <a href={wa} target="_blank" rel="noopener noreferrer" className={className} data-message-context={context} data-message-button="" data-testid={testId} style={{ cursor: 'pointer', textDecoration: 'none', ...rest.style }} onClick={onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined}>
+        {children ?? (to === 'club' ? w.club : w.message)}
+      </a>
+    );
+  }
   return (
     <>
       {/* a button takes the browser's font; a club's own classes still win over this (:where has no weight), and so do
@@ -34,6 +48,7 @@ export function MessageButton({ locale, phone, context, to = 'her', demo = false
       <button
         type="button"
         {...rest}
+        data-testid={testId}
         className={className}
         data-message-context={context}
         data-message-button=""

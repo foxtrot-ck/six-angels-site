@@ -9,10 +9,13 @@ import { themeFonts } from '@directory/theme-fonts';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
 import { appLocale } from '@/lib/club-site/admin/app-locale';
 import { clubLocale } from '@/lib/club-site/locale';
+import { getClubSite } from '@/lib/club-site/content';
 import { requireClubConfig } from '@/lib/club-site/mode';
+import { pitchPrices } from '@/lib/club-site/pitch-prices';
 import { effectiveConfig } from '@/lib/club-site/settings';
 import { isSandbox } from '@/lib/realm';
 import { activeTheme } from '@/themes';
+import { BARE_HEADER } from '@/lib/club-site/gate';
 import './globals.css';
 
 // this deployment is one club's site (CLUB_SITE): its own chrome, never indexed
@@ -55,16 +58,46 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </html>
     );
   }
+  // the bare gate (/login pre-auth; proxy.ts sets BARE_HEADER): the club's name and the password field only —
+  // no nav, footer, language or theme controls, no contact details, no entry screen, no analytics (ship-tonight
+  // fix pack: the gate leaked the operator's phone and company address). Redirects, `next` and noindex are the
+  // proxy's and stay as they are.
+  if ((await headers()).get(BARE_HEADER) === '1') {
+    return (
+      <html lang={await clubLocale()} data-theme={theme.name} data-club-site={club.id} className={themeFonts.variables} suppressHydrationWarning>
+        <body className="flex min-h-dvh flex-col font-sans text-body">
+          <ThemeProvider defaultTheme={club.defaultScheme}>
+            <div className="page-width flex flex-1 flex-col">
+              <p className="pt-10 font-display text-[1.375rem] leading-none font-semibold tracking-heading" aria-hidden>
+                {club.name}
+              </p>
+              <div className="flex flex-1 flex-col justify-center">{children}</div>
+            </div>
+          </ThemeProvider>
+        </body>
+      </html>
+    );
+  }
   // the pitch settings (lib/club-site/settings.ts) can switch the chrome and lock the scheme to light
   const applied = await effectiveConfig();
   const lockLight = applied.pitch.scheme === 'light';
   const locale = await clubLocale();
+  // 6 Angels' Prices nav item exists only when there are prices to show: the club record's table, or the shown
+  // profiles' own rates as pitch examples (lib/club-site/pitch-prices.ts) — never a link to an empty page
+  let pricesLink = true;
+  if (applied.chrome === 'angels') {
+    const site = await getClubSite().catch(() => null);
+    if (site) {
+      const p = site.view.prices;
+      pricesLink = Boolean((p?.rateCard?.settings ?? []).some(s => s.rows.length) || p?.guestFees?.length || p?.setByEachWorker || pitchPrices(site.profiles, locale).rows.length);
+    }
+  }
   return (
     <html lang={locale} data-theme={theme.name} data-club-site={club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col font-sans text-body">
         <ClubEntryBoot config={applied} />
         <ThemeProvider defaultTheme={applied.defaultScheme} forcedTheme={lockLight ? 'light' : undefined}>
-          <ClubChrome config={applied} schemeLocked={lockLight} disguise={applied.pitch.disguise} locale={locale} pitchSandbox={isSandbox()} entry={<ClubEntry config={applied} locale={locale} />}>
+          <ClubChrome config={applied} schemeLocked={lockLight} disguise={applied.pitch.disguise} locale={locale} pricesLink={pricesLink} pitchSandbox={isSandbox()} entry={<ClubEntry config={applied} locale={locale} />}>
             {children}
           </ClubChrome>
         </ThemeProvider>

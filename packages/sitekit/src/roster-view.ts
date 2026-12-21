@@ -63,6 +63,9 @@ export interface RosterEntryView {
   endsNextDay: boolean;
   /** "20:00 – 02:00" */
   timeText: string;
+  /** covers one whole local day (00:00–00:00): a placeholder for "in that day" — renderers show the
+   *  hours-to-be-confirmed label instead of timeText, never "00:00 – 24:00" */
+  fullDay?: boolean;
   durationMinutes: number;
   /** relative to `now`: running, later today, a later day, over */
   state: RosterEntryState;
@@ -105,15 +108,15 @@ export type Weekday = (typeof WEEKDAYS)[number];
 const LABELS = {
   en: {
     inNow: 'In now', laterToday: 'Later today', inToday: 'In today', thisWeek: 'This week', today: 'Today', tomorrow: 'Tomorrow',
-    nobody: 'No one on the roster yet', nobodyDay: 'No one yet', rosterToFollow: 'Roster to follow — not bookable yet', until: 'until {time}', from: 'from {time}', nextAt: 'Next at {club}', nextDay: 'next day',
+    nobody: 'No one on the roster yet', nobodyDay: 'No one yet', rosterToFollow: 'Roster to follow — not bookable yet', until: 'until {time}', from: 'from {time}', nextAt: 'Next at {club}', nextDay: 'next day', hoursTbc: 'Hours to be confirmed',
   },
   de: {
     inNow: 'Jetzt da', laterToday: 'Später heute', inToday: 'Heute da', thisWeek: 'Diese Woche', today: 'Heute', tomorrow: 'Morgen',
-    nobody: 'Noch niemand eingetragen', nobodyDay: 'Noch niemand', rosterToFollow: 'Dienstplan folgt — noch nicht buchbar', until: 'bis {time}', from: 'ab {time}', nextAt: 'Nächstes Mal bei {club}', nextDay: 'Folgetag',
+    nobody: 'Noch niemand eingetragen', nobodyDay: 'Noch niemand', rosterToFollow: 'Dienstplan folgt — noch nicht buchbar', until: 'bis {time}', from: 'ab {time}', nextAt: 'Nächstes Mal bei {club}', nextDay: 'Folgetag', hoursTbc: 'Zeiten folgen',
   },
   fr: {
     inNow: 'Présentes maintenant', laterToday: 'Plus tard aujourd’hui', inToday: 'Aujourd’hui', thisWeek: 'Cette semaine', today: 'Aujourd’hui', tomorrow: 'Demain',
-    nobody: 'Personne au planning pour l’instant', nobodyDay: 'Personne pour l’instant', rosterToFollow: 'Planning à venir — pas encore réservable', until: 'jusqu’à {time}', from: 'dès {time}', nextAt: 'Prochainement chez {club}', nextDay: 'lendemain',
+    nobody: 'Personne au planning pour l’instant', nobodyDay: 'Personne pour l’instant', rosterToFollow: 'Planning à venir — pas encore réservable', until: 'jusqu’à {time}', from: 'dès {time}', nextAt: 'Prochainement chez {club}', nextDay: 'lendemain', hoursTbc: 'Horaires à confirmer',
   },
 } as const;
 export type RosterLabels = { [K in keyof (typeof LABELS)['en']]: string };
@@ -295,6 +298,8 @@ export function toRosterEntry(s: RosterShiftInput, timeZone: string, now: Date):
     id: s.id, profileId: s.profile_id, startsAt: start.toISOString(), endsAt: end.toISOString(),
     date: a.date, startTime: a.time, endTime, endsNextDay: b.date > a.date && !atMidnight,
     timeText: `${a.time} – ${endTime}`, durationMinutes: Math.round((end.getTime() - start.getTime()) / MINUTE), state,
+    // one whole local day (00:00 to the next 00:00): a placeholder, rendered as hours to be confirmed
+    ...(a.time === '00:00' && atMidnight ? { fullDay: true as const } : {}),
   };
   if (s.club_id) entry.clubId = s.club_id;
   if (s.club_name) entry.clubName = s.club_name;

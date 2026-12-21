@@ -35,6 +35,12 @@ export interface AngelsWords {
     closingSub: string;
     placeholder: string;
     scroll: string;
+    /** the hero's stats strip: "{n} women · {n} houses · from CHF X" (the price only when data states one) */
+    statsWomen: (n: number) => string;
+    statsHouses: (n: number) => string;
+    statsFrom: (price: string) => string;
+    /** the owners' way in, above the fold */
+    owners: string;
   };
   /** "So läuft's" (/how-it-works): what the club page held */
   how: {
@@ -153,6 +159,10 @@ export interface AngelsWords {
     mapReference: string;
     mapHonesty: (n: number) => string;
     mapUnassigned: string;
+    /** her card's short chip while the club has not confirmed her house */
+    notAssigned: string;
+    /** the map's loading state */
+    mapLoading: string;
     gettingThere: string;
     transit: string;
     parking: string;
@@ -208,6 +218,8 @@ export interface AngelsWords {
     contactTitle: string;
     /** a card's short roster line: in now, later today */
     now: (until: string) => string;
+    /** in today, hours not confirmed yet (a full-day placeholder shift) */
+    nowTbc: string;
     later: (from: string, until: string) => string;
     messages: {
       title: string;
@@ -315,6 +327,10 @@ const de: AngelsWords = {
     closingSub: 'Eine Nummer für alle Frauen und alle Häuser. Sag uns, wen du sehen möchtest und wann.',
     placeholder: 'Platzhalterbild',
     scroll: 'Weiter',
+    statsWomen: n => `${n} Frauen`,
+    statsHouses: n => `${n} Häuser`,
+    statsFrom: price => `ab ${price}`,
+    owners: 'Für Gastgeber: So läuft’s',
   },
   how: {
     title: 'So läuft’s',
@@ -469,11 +485,13 @@ const de: AngelsWords = {
     message: town => `Hallo, Haus ${town}, …`,
     mapTitle: 'Karte der Häuser',
     mapNote: 'Ungefähre Lage der Orte, keine Adressen.',
-    mapTap: 'Tippe auf einen Ort',
+    mapTap: 'Wähle einen Ort',
     mapArea: 'Ungefähre Lage — die Adresse kommt mit der Bestätigung.',
     mapReference: 'Zürich · Orientierung',
     mapHonesty: n => `${n} Profile sind noch keinem Haus zugeordnet. Die Zuordnung kommt vom Club — sie wird nie geraten.`,
     mapUnassigned: 'Wer hier empfängt, bestätigt der Club noch.',
+    notAssigned: 'Haus folgt',
+    mapLoading: 'Karte lädt …',
     gettingThere: 'Anreise und Parkieren',
     transit: 'Öffentlicher Verkehr',
     parking: 'Parkieren',
@@ -508,6 +526,7 @@ const de: AngelsWords = {
     hoursTitle: 'Öffnungszeiten',
     contactTitle: 'Kontakt',
     now: until => `Jetzt · bis ${until}`,
+    nowTbc: 'Heute da · Zeiten folgen',
     later: (from, until) => `Heute ${from}–${until}`,
     messages: {
       title: 'Nachrichten',
@@ -636,6 +655,10 @@ const en: AngelsWords = {
     closingSub: 'One number for every woman and every house. Tell us who you would like to see, and when.',
     placeholder: 'Placeholder photo',
     scroll: 'More',
+    statsWomen: n => `${n} women`,
+    statsHouses: n => `${n} houses`,
+    statsFrom: price => `from ${price}`,
+    owners: 'For hosts: how it works',
   },
   how: {
     title: 'How it works',
@@ -790,11 +813,13 @@ const en: AngelsWords = {
     message: town => `Hi, House ${town}, …`,
     mapTitle: 'Map of the houses',
     mapNote: 'Approximate places, no addresses.',
-    mapTap: 'Tap a town',
+    mapTap: 'Choose a town',
     mapArea: 'Approximate area — the address comes with the confirmation.',
     mapReference: 'Zurich · reference',
     mapHonesty: n => `${n} profiles are not assigned to a house yet. Assignments come from the club — never guessed.`,
     mapUnassigned: 'Who receives here is still to be confirmed by the club.',
+    notAssigned: 'House to be confirmed',
+    mapLoading: 'Loading the map …',
     gettingThere: 'Getting there and parking',
     transit: 'Public transport',
     parking: 'Parking',
@@ -829,6 +854,7 @@ const en: AngelsWords = {
     hoursTitle: 'Opening hours',
     contactTitle: 'Contact',
     now: until => `Now · until ${until}`,
+    nowTbc: 'In today · hours to be confirmed',
     later: (from, until) => `Today ${from}–${until}`,
     messages: {
       title: 'Messages',
@@ -957,6 +983,10 @@ const fr: AngelsWords = {
     closingSub: 'Un seul numéro pour toutes les femmes et toutes les maisons. Dis-nous qui tu aimerais voir, et quand.',
     placeholder: 'Photo provisoire',
     scroll: 'Suite',
+    statsWomen: n => `${n} femmes`,
+    statsHouses: n => `${n} maisons`,
+    statsFrom: price => `dès ${price}`,
+    owners: 'Pour les hôtes : comment ça marche',
   },
   how: {
     title: 'Comment ça marche',
@@ -1111,11 +1141,13 @@ const fr: AngelsWords = {
     message: town => `Bonjour, maison ${town}, …`,
     mapTitle: 'Carte des maisons',
     mapNote: 'Lieux approximatifs, sans adresses.',
-    mapTap: 'Touche un lieu',
+    mapTap: 'Choisis un lieu',
     mapArea: 'Lieu approximatif — l’adresse arrive avec la confirmation.',
     mapReference: 'Zurich · repère',
     mapHonesty: n => `${n} profils ne sont pas encore attribués à une maison. L’attribution vient du club — jamais devinée.`,
     mapUnassigned: 'Qui reçoit ici reste à confirmer par le club.',
+    notAssigned: 'Maison à confirmer',
+    mapLoading: 'La carte charge …',
     gettingThere: 'Venir et se garer',
     transit: 'Transports publics',
     parking: 'Stationnement',
@@ -1150,6 +1182,7 @@ const fr: AngelsWords = {
     hoursTitle: 'Horaires',
     contactTitle: 'Contact',
     now: until => `Maintenant · jusqu’à ${until}`,
+    nowTbc: 'Là aujourd’hui · horaires à confirmer',
     later: (from, until) => `Aujourd’hui ${from}–${until}`,
     messages: {
       title: 'Messages',
@@ -1278,6 +1311,10 @@ const it: AngelsWords = {
     closingSub: 'Un solo numero per tutte le donne e tutte le case. Dicci chi vorresti vedere, e quando.',
     placeholder: 'Foto provvisoria',
     scroll: 'Avanti',
+    statsWomen: n => `${n} donne`,
+    statsHouses: n => `${n} case`,
+    statsFrom: price => `da ${price}`,
+    owners: 'Per chi ospita: come funziona',
   },
   how: {
     title: 'Come funziona',
@@ -1432,11 +1469,13 @@ const it: AngelsWords = {
     message: town => `Ciao, casa ${town}, …`,
     mapTitle: 'Mappa delle case',
     mapNote: 'Luoghi approssimativi, nessun indirizzo.',
-    mapTap: 'Tocca un luogo',
+    mapTap: 'Scegli un luogo',
     mapArea: 'Luogo approssimativo — l’indirizzo arriva con la conferma.',
     mapReference: 'Zurigo · riferimento',
     mapHonesty: n => `${n} profili non sono ancora assegnati a una casa. L’assegnazione viene dal club — mai indovinata.`,
     mapUnassigned: 'Chi riceve qui deve ancora essere confermato dal club.',
+    notAssigned: 'Casa da confermare',
+    mapLoading: 'La mappa si carica …',
     gettingThere: 'Arrivo e parcheggio',
     transit: 'Trasporti pubblici',
     parking: 'Parcheggio',
@@ -1471,6 +1510,7 @@ const it: AngelsWords = {
     hoursTitle: 'Orari',
     contactTitle: 'Contatto',
     now: until => `Ora · fino alle ${until}`,
+    nowTbc: 'Oggi qui · orari da confermare',
     later: (from, until) => `Oggi ${from}–${until}`,
     messages: {
       title: 'Messaggi',

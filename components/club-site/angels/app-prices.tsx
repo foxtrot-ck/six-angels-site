@@ -3,7 +3,9 @@
 // club's record and words; a part without data is left out. No booking and no payment here.
 import Link from 'next/link';
 import { angelsWords } from '@/clubs/six-angels/words';
+import { clubStrings, fill } from '@/lib/club-site/i18n';
 import type { ClubPageData } from '@/lib/club-site/page-data';
+import { pitchPrices } from '@/lib/club-site/pitch-prices';
 import { cn } from '@/lib/utils';
 import { clubNote } from './app-data';
 import { ChevronIcon } from './app-icons';
@@ -18,6 +20,11 @@ export function AppPrices({ data }: { data: ClubPageData }) {
   const status = view.hours?.status;
   const prices = config.sections.prices && view.prices ? { ...view.prices, note: clubNote(data, view.prices.note) } : undefined;
   const rows = prices && !prices.setByEachWorker ? (prices.rateCard?.settings ?? []).flatMap(s => s.rows.map(r => ({ key: `${s.setting.value}-${r.key}`, label: (prices.rateCard?.settings.length ?? 0) > 1 ? `${r.label.label} · ${s.setting.label}` : r.label.label, price: r.price }))) : [];
+  // no club price table yet (the pitch): example prices from the shown profiles' own rate data, labelled as
+  // pitch examples — never invented, and the page is no longer a dead end
+  const t = clubStrings(data.locale);
+  const examples = rows.length ? null : pitchPrices(data.girls.map(g => g.profile), data.locale);
+  const showExamples = Boolean(examples && (examples.rows.length || examples.extras.length));
 
   return (
     <div className={cn(a.app, a.reading)}>
@@ -83,6 +90,45 @@ export function AppPrices({ data }: { data: ClubPageData }) {
               </ul>
             </>
           ) : null}
+        </section>
+      )}
+
+      {showExamples && examples && (
+        <section className={a.block} aria-labelledby="app-prices-examples">
+          <div className={a.blockHead}>
+            <h2 id="app-prices-examples" className={a.blockTitle}>
+              {c.pricesTitle}
+            </h2>
+          </div>
+          <p className={a.note} data-testid="placeholder-prices">
+            {t.placeholderPrices}
+          </p>
+          {examples.rows.length > 0 && (
+            <ul className={a.slots} style={{ marginTop: 12 }}>
+              {examples.rows.map(r => (
+                <li key={r.key} className={a.slot}>
+                  <span className={a.slotLabel}>{r.label}</span>
+                  <span className={a.slotPrice}>{fill(t.pricesFrom, { price: r.price })}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {examples.extras.length > 0 && (
+            <>
+              <p className={cn(a.mono, a.subTitle)}>{t.extras}</p>
+              <ul className={a.slots}>
+                {examples.extras.map(x => (
+                  <li key={x.key} className={a.slot}>
+                    <span className={a.slotLabel}>{x.label}</span>
+                    <span className={a.slotPrice}>{x.price}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className={a.note} style={{ marginTop: 12 }}>
+            {t.pricesShort}
+          </p>
         </section>
       )}
 

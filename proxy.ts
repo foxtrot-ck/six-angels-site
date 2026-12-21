@@ -3,7 +3,7 @@
 // Never indexed: every answer carries X-Robots-Tag noindex, and HTML is private, no-store.
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
-import { clubGate } from '@/lib/club-site/gate';
+import { BARE_HEADER, clubGate, isLoginPath } from '@/lib/club-site/gate';
 import { CLUB_NOT_FOUND, clubIconFile, clubRoute } from '@/lib/club-site/routes';
 import { CLUB_SESSION_COOKIE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
 import { realmRefusal } from '@/lib/realm';
@@ -37,6 +37,10 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
   // nobody outside may claim to be one of the club's apps (the root layout reads this header)
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(APP_HEADER);
+  // the bare gate: only this proxy says a request is for the login, so the root layout can drop every chrome
+  // (nav, footer, language, theme, contacts) pre-auth; the browser's own value never counts
+  requestHeaders.delete(BARE_HEADER);
+  if (isLoginPath(pathname)) requestHeaders.set(BARE_HEADER, '1');
   // the club's own home-screen icon and favicon in place of the directory's
   const icon = route.kind === 'pass' ? clubIconFile(process.env.CLUB_SITE?.trim(), pathname) : null;
   if (icon) {

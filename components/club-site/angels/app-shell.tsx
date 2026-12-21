@@ -54,6 +54,9 @@ const TABS = [
 
 export interface AppTabsProps {
   labels: { today: string; girls: string; houses: string; prices: string; sections: string; call: string; back: string };
+  /** false when neither the club record nor the shown profiles carry any price: the Prices tab goes, so it
+   *  never leads to an empty page (ship-tonight fix pack) */
+  showPrices?: boolean;
   /** tel: of the club's central number; without it, no round key */
   call: string | null;
   name: string;
@@ -112,9 +115,10 @@ function AppMore({ languages, locale, labels }: AppTabsProps['more']) {
   );
 }
 
-export function AppTabs({ labels, call, name, more }: AppTabsProps) {
+export function AppTabs({ labels, call, name, more, showPrices = true }: AppTabsProps) {
   const path = usePathname() ?? '/';
-  const fromPath = tabOf(path);
+  const tabs = showPrices ? TABS : TABS.filter(t => t.key !== 'prices');
+  const fromPath = tabs.findIndex(t => TABS.indexOf(t) === tabOf(path));
   // the tapped tab moves at once; once the address has changed, the address decides again
   const [pending, setPending] = useState<{ from: string; to: number; dir: 1 | -1 } | null>(null);
   const live = pending && pending.from === path ? pending : null;
@@ -139,9 +143,9 @@ export function AppTabs({ labels, call, name, more }: AppTabsProps) {
         </div>
       )}
       <nav className={a.tabs} aria-label={labels.sections} data-hidden={hidden || undefined}>
-        <div className={cn(a.tabPill, a.glass)}>
+        <div className={cn(a.tabPill, a.glass)} style={{ ['--n' as string]: tabs.length }}>
           <span className={a.loz} data-dir={dir} data-off={active < 0 || undefined} style={{ ['--i' as string]: Math.max(0, active) }} aria-hidden />
-          {TABS.map(({ href, key, Icon }, i) => {
+          {tabs.map(({ href, key, Icon }, i) => {
             const on = i === active;
             return (
               <Link

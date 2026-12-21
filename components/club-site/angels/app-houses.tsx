@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { HOUSES, housePhotoSrc, housePhotoSrcSet, houseText, type House } from '@/clubs/six-angels/houses';
 import { angelsWords } from '@/clubs/six-angels/words';
 import type { ClubPageData } from '@/lib/club-site/page-data';
+import { isInToday } from '@/lib/club-site/roster';
 import { cn } from '@/lib/utils';
 import { houseGroups } from './angels-houses';
 import { ChevronIcon } from './app-icons';
@@ -33,7 +34,9 @@ export function AppHouses({ data }: { data: ClubPageData }) {
   const w = angelsWords(data.locale);
   const h = w.houses;
   const counts = houseCounts(data);
-  const inToday = Object.values(counts).reduce((s, n) => s + n, 0);
+  // everyone in today (the roster's count), not only those already assigned to a house: the kicker must agree
+  // with Home and Women even while assignments are outstanding
+  const inToday = data.girls.filter(g => isInToday(g.line)).length;
   // who receives at each house, only where confirmed (pitch: Mia/Wädenswil, Pamela/Stäfa, Kassy/Zug);
   // the rest are honestly unassigned, never spread over the houses to look full
   const { byHouse } = houseGroups(data);
@@ -71,6 +74,7 @@ export function AppHouses({ data }: { data: ClubPageData }) {
             title: h.mapTitle,
             note: h.mapNote,
             tap: h.mapTap,
+            loading: h.mapLoading,
             area: h.mapArea,
             reference: h.mapReference,
             honesty: unassigned > 0 ? h.mapHonesty(unassigned) : null,

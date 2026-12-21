@@ -10,10 +10,9 @@ export function ReportDemoButton({ locale, name, className }: { locale: string; 
   const t = clubStrings(locale);
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className={className} data-testid="profile-report-demo">
+      <button type="button" onClick={() => ref.current?.showModal()} className={className} data-testid="profile-report-demo" aria-label={name ? `${t.report}: ${name}` : t.report}>
         <Flag className="size-4" aria-hidden />
         {t.report}
-        {name && <span className="sr-only">: {name}</span>}
       </button>
       <dialog
         ref={ref}

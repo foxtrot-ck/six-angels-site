@@ -10,7 +10,7 @@ page, which names the photographer, is `https://unsplash.com/photos/<id>` for th
 
 | File | Unsplash photo id | Image URL | Used for |
 |---|---|---|---|
-| hero-{800,1600}.webp | 1611892440504-42a792e24d32 | https://images.unsplash.com/photo-1611892440504-42a792e24d32 | the landing hero |
+| hero-{800,1600}.webp | 1611892440504-42a792e24d32 | https://images.unsplash.com/photo-1611892440504-42a792e24d32 | retired 2026-12-21 (read as tropical stock; the hero now uses room-a) |
 | room-a-{800,1600}.webp | 1566665797739-1674de7a421a | https://images.unsplash.com/photo-1566665797739-1674de7a421a | Stäfa |
 | room-b-{800,1600}.webp | 1590490360182-c33d57733427 | https://images.unsplash.com/photo-1590490360182-c33d57733427 | Wädenswil |
 | room-c-{800,1600}.webp | 1616594039964-ae9021a400a0 | https://images.unsplash.com/photo-1616594039964-ae9021a400a0 | Zug |

@@ -26,7 +26,7 @@ export async function clubPageData(now = new Date()): Promise<ClubPageData> {
 
 /** who is in today, in order: in now first, then by start; the rest by their next shift, then by name */
 export function orderGirls(girls: ClubPageData['girls']): { today: ClubPageData['girls']; rest: ClubPageData['girls'] } {
-  const rank = (l: RosterLine | null) => (l?.kind === 'now' ? 0 : l?.kind === 'later' ? 1 : l?.kind === 'next' ? 2 : 3);
+  const rank = (l: RosterLine | null) => (l?.kind === 'now' || l?.kind === 'today' ? 0 : l?.kind === 'later' ? 1 : l?.kind === 'next' ? 2 : 3);
   const key = (l: RosterLine | null) => (l?.kind === 'later' ? l.from : l?.kind === 'next' ? l.date : '');
   const sorted = [...girls].sort((a, b) => rank(a.line) - rank(b.line) || key(a.line).localeCompare(key(b.line)) || a.profile.name.localeCompare(b.profile.name));
   return { today: sorted.filter(g => isInToday(g.line)), rest: sorted.filter(g => !isInToday(g.line)) };

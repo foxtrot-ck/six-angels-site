@@ -3,12 +3,14 @@
 // where the directory shows the clubs. The name on the photo; with houses (6 Angels) the house as the tag and the facts
 // line is her house's town; a club with one house (Club Maxim) has neither.
 import { ProfileGrid } from '@/components/directory/profile-grid';
+import { angelsWords } from '@/clubs/six-angels/words';
 import { appGirls } from '@/components/club-site/angels/app-data';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { isInToday, rosterLineText } from '@/lib/club-site/roster';
 import type { ProfileCard } from '@/lib/directory/listing';
 import { showExampleProfileLabels } from '@/lib/club-site/config';
 import { clubStrings } from '@/lib/club-site/i18n';
+import { clubPhotos } from '@/lib/club-site/profile-adapter';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
 import { GirlWhen, type ClubGirl } from './club-girls-list';
 
@@ -16,7 +18,7 @@ type Girl = ClubPageData['girls'][number];
 
 function toCard({ profile }: Girl, town: string | undefined): ProfileCard {
   const v = profile.view;
-  const photos = (v.media?.items ?? []).filter(m => m.kind === 'photo');
+  const photos = clubPhotos(profile);
   return {
     slug: profile.slug,
     profileId: profile.profileId,
@@ -40,12 +42,13 @@ function toCard({ profile }: Girl, town: string | undefined): ProfileCard {
  *  the club with the angels chrome; any other club has none) */
 export function clubGirls(data: ClubPageData, girls: Girl[]): ClubGirl[] {
   if (data.site.config.chrome !== 'angels') {
-    return girls.map(g => ({ card: toCard(g, undefined), when: rosterLineText(g.line, data.locale), live: g.line?.kind === 'now', today: isInToday(g.line), example: Boolean(g.profile.example) }));
+    return girls.map(g => ({ card: toCard(g, undefined), when: rosterLineText(g.line, data.locale), live: g.line?.kind === 'now' || g.line?.kind === 'today', today: isInToday(g.line), example: Boolean(g.profile.example) }));
   }
   const app = new Map(appGirls(data, girls).map(a => [a.id, a]));
+  const houseTbc = angelsWords(data.locale).houses.notAssigned;
   return girls.map(g => {
     const a = app.get(g.profile.profileId);
-    return { card: toCard(g, a?.house?.town), when: a?.when ?? null, live: !!a?.live, today: !!a?.today, house: a?.house, example: Boolean(g.profile.example) };
+    return { card: toCard(g, a?.house?.town), when: a?.when ?? null, live: !!a?.live, today: !!a?.today, house: a?.house, ...(a?.house ? {} : { houseTbc }), example: Boolean(g.profile.example) };
   });
 }
 
@@ -72,10 +75,11 @@ export function ClubGrid({ data, girls, eager = 4 }: { data: ClubPageData; girls
           href: `/women/${card.slug}`,
           save: false,
           meta:
-            g?.when || badge ? (
+            g?.when || badge || g?.houseTbc ? (
               <div className="grid gap-1">
                 {badge}
                 {g?.when ? <GirlWhen when={g.when} today={g.today} /> : null}
+                {g?.houseTbc ? <p className="text-small text-white/70">{g.houseTbc}</p> : null}
               </div>
             ) : null,
           labels,

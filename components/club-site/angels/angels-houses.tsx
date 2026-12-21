@@ -21,7 +21,7 @@ import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
 import { ClubGrid } from '../club-cards';
 import { DirectoryParts } from '../directory-parts';
 import { MessageButton } from '../message-button';
-import { clubContactOf } from './app-data';
+import { clubContactOf, exampleSpread } from './app-data';
 import { AppHouses, houseStatus } from './app-houses';
 
 type Girl = ClubPageData['girls'][number];
@@ -32,7 +32,7 @@ type Girl = ClubPageData['girls'][number];
  * only those whose shift today is at this house. Without them (the site's own content) each woman has one house.
  */
 export function houseGroups(data: ClubPageData) {
-  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles, data.site.shifts, data.now);
+  const assign = houseAssignment(data.girls, exampleSpread(data), data.site.shifts, data.now);
   const todayIds = new Set(orderGirls(data.girls).today.map(g => g.profile.profileId));
   const ordered = [...orderGirls(data.girls).today, ...orderGirls(data.girls).rest];
   const byHouse = new Map<string, { all: Girl[]; today: Girl[] }>();
@@ -114,8 +114,8 @@ export function AngelsHouse({ data, house }: { data: ClubPageData; house: House 
           dock={
             contact && (
               <Button asChild size="lg" className="w-full">
-                {/* TODO(chat): the club's private chat opens here */}
-                <MessageButton locale={locale} to="club" phone={contact.phone} context={h.message(house.town)} data-testid="central-action">
+                {/* WhatsApp while the club's private chat is not built (MessageButton) */}
+                <MessageButton locale={locale} to="club" phone={contact.phone} whatsapp={contact.whatsapp} context={h.message(house.town)} data-testid="central-action">
                   <MessageCircle aria-hidden />
                   {h.msg}
                 </MessageButton>

@@ -18,6 +18,7 @@ export interface DeskBarProps {
   languages: string[];
   links: { href: string; label: string }[];
   phone: string | null;
+  whatsapp?: string | null;
   call: string | null;
   labels: { sections: string; language: string; write: string; call: string; dark: string; light: string; scheme: string };
 }
@@ -26,7 +27,7 @@ const subscribe = () => () => {};
 
 const isOn = (href: string, path: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 
-export function DeskBar({ name, locale, languages, links, phone, call, labels }: DeskBarProps) {
+export function DeskBar({ name, locale, languages, links, phone, whatsapp, call, labels }: DeskBarProps) {
   const path = usePathname() ?? '/';
   const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
@@ -63,7 +64,7 @@ export function DeskBar({ name, locale, languages, links, phone, call, labels }:
           )}
           {phone && (
             // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-            <MessageButton locale={locale} to="club" phone={phone} className={cn(d.write)}>
+            <MessageButton locale={locale} to="club" phone={phone} whatsapp={whatsapp} className={cn(d.write)}>
               {labels.write}
             </MessageButton>
           )}

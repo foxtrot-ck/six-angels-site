@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { RosterFile } from '@/lib/club-site/content-schema';
 import { aroundTheClock, clubProfileFromGateway, clubProfileSource, clubProfilesFromGateway } from '@/lib/club-site/gateway-profiles';
-import { isInToday, rosterLine, rosterShifts } from '@/lib/club-site/roster';
+import { isFullDayShift, isInToday, rosterLine, rosterLineText, rosterShifts, rosterWindow } from '@/lib/club-site/roster';
 import type { DirectoryProfile } from '@/lib/directory/types';
 
 const granted = (id: string, name: string | undefined, slug = name?.toLowerCase() ?? id): DirectoryProfile => {
@@ -39,6 +39,31 @@ describe('a club site’s profile source', () => {
     const list = clubProfilesFromGateway([granted('c', 'Zoé'), granted('b', undefined), granted('a', 'Amara')], 'en');
     expect(list.map(p => p.name)).toEqual(['Amara', 'Zoé']);
   });
+
+  it('neutralises a gateway address that names another city, keeping it as the redirect source', () => {
+    const list = clubProfilesFromGateway([granted('a', 'Amara', 'amara-geneve'), granted('b', 'Mia', 'mia-bern'), granted('c', 'Mia', 'mia-zurich')], 'en');
+    const byId = new Map(list.map(p => [p.profileId, p]));
+    expect(byId.get('a')).toMatchObject({ slug: 'amara', legacySlug: 'amara-geneve' });
+    // two Mias: the first by profile id keeps the plain address, the second is numbered — in every language
+    expect(byId.get('b')).toMatchObject({ slug: 'mia', legacySlug: 'mia-bern' });
+    expect(byId.get('c')).toMatchObject({ slug: 'mia-2', legacySlug: 'mia-zurich' });
+    const de = clubProfilesFromGateway([granted('c', 'Mia', 'mia-zurich'), granted('b', 'Mia', 'mia-bern'), granted('a', 'Amara', 'amara-geneve')], 'de');
+    expect(new Map(de.map(p => [p.profileId, p.slug]))).toEqual(new Map(list.map(p => [p.profileId, p.slug])));
+  });
+
+  it('derives her facts from one source: age and height read the same in every language', () => {
+    const base = granted('a', 'Amara', 'amara-geneve');
+    const projection = {
+      ...(base.public as object),
+      identity: { public: { working_name: 'Amara', slug: 'amara-geneve', public_age: { mode: 'range', displayed_value: '30-35' }, attributes: { height_cm: 179 } } },
+    };
+    const profile = { ...base, directory: projection, public: projection } as DirectoryProfile;
+    for (const locale of ['en', 'de', 'fr', 'it']) {
+      const view = clubProfileFromGateway(profile, locale)!.view;
+      expect(view.identity.age).toBe('30–35');
+      expect(view.attributes?.find(a => a.key === 'height')?.value).toBe(179);
+    }
+  });
 });
 
 describe('a house that receives around the clock', () => {
@@ -48,10 +73,34 @@ describe('a house that receives around the clock', () => {
       const now = new Date(iso);
       const roster = aroundTheClock(ids, now, 'Europe/Zurich');
       expect(RosterFile.safeParse(roster).success).toBe(true);
-      expect(roster.shifts).toHaveLength(ids.length * 7);
+      expect(roster.shifts).toHaveLength(ids.length * 21);
       const shifts = rosterShifts(roster, 'Europe/Zurich', ref => ref);
       for (const id of ids) expect(isInToday(rosterLine(shifts, id, now, 'Europe/Zurich'))).toBe(true);
     }
     expect(aroundTheClock([], new Date(), 'Europe/Zurich').shifts).toEqual([]);
+  });
+
+  it('reads as "in today · hours to be confirmed", never "until 00:00", in every language', () => {
+    const now = new Date('2026-12-21T00:11:00Z'); // Monday 01:11 in Zurich, just after the week rolled over
+    const shifts = rosterShifts(aroundTheClock(['a'], now, 'Europe/Zurich'), 'Europe/Zurich', ref => ref);
+    expect(shifts.every(s => isFullDayShift(s, 'Europe/Zurich'))).toBe(true);
+    const line = rosterLine(shifts, 'a', now, 'Europe/Zurich');
+    expect(line).toEqual({ kind: 'today' });
+    expect(rosterLineText(line, 'en')).toBe('In today · hours to be confirmed');
+    expect(rosterLineText(line, 'de')).toBe('Heute da · Zeiten folgen');
+    expect(rosterLineText(line, 'fr')).toBe('Là aujourd’hui · horaires à confirmer');
+    expect(rosterLineText(line, 'it')).toBe('Oggi qui · orari da confermare');
+  });
+
+  it('keeps the coming weekend inside the roster window (26/27 Dec from Mon 21 Dec)', () => {
+    const now = new Date('2026-12-21T00:11:00Z');
+    const shifts = rosterShifts(aroundTheClock(['a'], now, 'Europe/Zurich'), 'Europe/Zurich', ref => ref);
+    const window = rosterWindow(shifts, now, 'Europe/Zurich');
+    expect(window.from <= '2026-12-21').toBe(true);
+    expect(window.to >= '2026-12-27').toBe(true);
+    // and she is still in on those days, not only in the window's label
+    for (const iso of ['2026-12-26T12:00:00Z', '2026-12-27T12:00:00Z']) {
+      expect(isInToday(rosterLine(shifts, 'a', new Date(iso), 'Europe/Zurich'))).toBe(true);
+    }
   });
 });

@@ -50,7 +50,9 @@ describe('6 Angels: where she is', () => {
       { profileId: 'b', start: new Date('2026-12-23T00:00:00Z'), end: new Date('2026-12-24T00:00:00Z'), houseId: 'schlieren' },
     ];
     const m = houseAssignment([girl('a'), girl('b'), girl('c')], true, shifts, now);
-    expect(m.get('a')?.id).toBe('zug');
+    // a's shift on now is at Zug, still to confirm: it receives nobody (ship-tonight fix pack), so her house is
+    // her next shift's, Stäfa
+    expect(m.get('a')?.id).toBe('staefa');
     expect(m.get('b')?.id).toBe('schlieren');
     // c lives in Stäfa but has no shift: not placed anywhere
     expect(m.has('c')).toBe(false);

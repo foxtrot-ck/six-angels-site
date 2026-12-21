@@ -26,7 +26,7 @@ function Wordmark({ name, large = false }: { name: string; large?: boolean }) {
 
 /** `schemeLocked`: light only (pitch setting), no scheme switch; `disguise`: the flower-shop button and its layer;
  *  `locale`: the visitor's language (lib/club-site/locale.ts); `entry`: the entry screen (intro lines, age gate) */
-export function ClubChrome({ config, children, schemeLocked = false, disguise = false, locale = config.languages[0], entry, pitchSandbox }: { config: ClubSiteConfig; children: ReactNode; schemeLocked?: boolean; disguise?: boolean; locale?: string; entry?: ReactNode; pitchSandbox?: boolean }) {
+export function ClubChrome({ config, children, schemeLocked = false, disguise = false, locale = config.languages[0], entry, pitchSandbox, pricesLink }: { config: ClubSiteConfig; children: ReactNode; schemeLocked?: boolean; disguise?: boolean; locale?: string; entry?: ReactNode; pitchSandbox?: boolean; pricesLink?: boolean }) {
   const t = clubStrings(locale);
   const flowers = disguise ? <DisguiseButton label={t.flowers} className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground" /> : null;
   const layer = disguise ? (
@@ -44,7 +44,7 @@ export function ClubChrome({ config, children, schemeLocked = false, disguise = 
   const frame = isPitchSite(config) ? <PitchFrame club={config.name} locale={locale} /> : null;
   if (config.chrome === 'angels') {
     return (
-      <AngelsChrome config={config} locale={locale} entry={entry} layer={layer} pitchSandbox={pitchSandbox}>
+      <AngelsChrome config={config} locale={locale} entry={entry} layer={layer} pitchSandbox={pitchSandbox} pricesLink={pricesLink}>
         {children}
       </AngelsChrome>
     );

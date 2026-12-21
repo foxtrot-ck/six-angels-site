@@ -15,10 +15,14 @@ import { angelsWords } from '@/clubs/six-angels/words';
 import type { ClubHomeProps } from '@/components/club-site/placeholder-home';
 import { phoneText, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { orderGirls } from '@/lib/club-site/page-data';
+import { pitchPrices } from '@/lib/club-site/pitch-prices';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
 import { appGirls, clubContactOf } from './app-data';
 import { FeedCard, TodayFaces } from './app-home';
+import { faceSrc } from './app-data';
+import { FadeImg } from './fade-img';
+import { houseGroups } from './angels-houses';
 import { houseCounts } from './app-houses';
 import { ChevronIcon } from './app-icons';
 import { LandingBar } from './landing-bar';
@@ -38,9 +42,20 @@ export function AngelsLanding({ data }: ClubHomeProps) {
   const cards = (inToday.length ? inToday : coming).slice(0, 3);
   const example = site.config.exampleProfiles && !site.config.exampleNoticeOnce ? w.tonight.example : null;
   const counts = houseCounts(data);
+  // the hero's faces and stats: who is in (else who is next), the counts, and a "from" price only when the
+  // shown profiles' own rate data states one (pitch-prices.ts) — never an invented figure
+  const heroFaces = faces.filter(g => g.photo).slice(0, 3);
+  const fromPrice = pitchPrices(site.profiles, locale).from;
+  const stats = [L.statsWomen(data.girls.length), L.statsHouses(HOUSES.length), fromPrice && L.statsFrom(fromPrice.text)].filter(Boolean).join(' · ');
+  const todayEmpty = faces.length === 0 && cards.length === 0;
+  // the same house line as the houses page: in today, else who receives here, else still to confirm —
+  // never "nobody listed" under a roster that has women in today
+  const assigned = Object.fromEntries(HOUSES.map(house => [house.id, (houseGroups(data).byHouse.get(house.id)?.all ?? []).map(g => g.profile.name)]));
 
   return (
     <div className={cn(a.app, l.landing)}>
+      {/* the hero picture is the page's largest paint: fetch it before anything discovers it */}
+      <link rel="preload" as="image" href={HERO_PHOTO.src} imageSrcSet={HERO_PHOTO.srcSet} imageSizes="100vw" fetchPriority="high" />
       <LandingBar title={w.app.today} watch="landing-name" />
 
       <header className={l.hero} data-dark="">
@@ -58,16 +73,34 @@ export function AngelsLanding({ data }: ClubHomeProps) {
               {L.whoToday}
             </a>
             {contact && (
-              // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-              <MessageButton locale={locale} to="club" phone={contact.phone} className={cn(l.btnGlass, a.press)}>
+              <MessageButton locale={locale} to="club" phone={contact.phone} whatsapp={contact.whatsapp} className={cn(l.btnGlass, a.press)}>
                 {L.write}
               </MessageButton>
             )}
           </div>
+          <p className={l.stats}>{stats}</p>
+          {heroFaces.length > 0 && (
+            <ul className={l.heroFaces} aria-label={inToday.length ? w.app.inTonight : w.stage.later}>
+              {heroFaces.map(g => (
+                <li key={g.id}>
+                  <Link href={`/girls/${g.slug}`} className={cn(l.heroFace, a.press)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- club pictures never go through /_next/image (README "Photos") */}
+                    <img src={faceSrc(g.photo!.url)} alt="" loading="eager" decoding="async" />
+                    <span>{g.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/how-it-works" className={cn(l.owners, a.press)}>
+            {L.owners}
+            <ChevronIcon size={16} />
+          </Link>
         </div>
+        {HERO_PHOTO.placeholder && <span className={cn(a.mono, l.heroPh)}>{L.placeholder}</span>}
       </header>
 
-      <section id="today" className={l.section} aria-labelledby="landing-today">
+      <section id="today" className={cn(l.section, todayEmpty && l.sectionCompact)} aria-labelledby="landing-today">
         <div className={l.head}>
           <h2 id="landing-today" className={l.h2}>
             {inToday.length ? L.todayTitle : w.stage.later}
@@ -78,7 +111,7 @@ export function AngelsLanding({ data }: ClubHomeProps) {
         {cards.length > 0 && (
           <div className={l.cards}>
             {cards.map((g, i) => (
-              <FeedCard key={g.id} g={g} eager={i === 0} openLabel={w.app.open} exampleLabel={example} aiLabel={w.tonight.ai} sizes="(min-width: 768px) 32vw, 100vw" />
+              <FeedCard key={g.id} g={g} eager={i === 0} openLabel={w.app.open} exampleLabel={example} aiLabel={w.tonight.ai} houseTbcLabel={w.houses.notAssigned} sizes="(min-width: 768px) 32vw, 100vw" />
             ))}
           </div>
         )}
@@ -101,13 +134,12 @@ export function AngelsLanding({ data }: ClubHomeProps) {
             return (
               <li key={h.id}>
                 <Link href={`/houses/${h.id}`} className={cn(l.house, a.press)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a PLACEHOLDER room photo (TODO(owner): real photo) */}
-                  <img src={housePhotoSrc(h, 800)} alt="" loading="lazy" decoding="async" />
+                  <FadeImg src={housePhotoSrc(h, 800)} frameClassName={l.housePhoto} />
                   <span className={l.houseBody}>
                     <span className={l.houseTown}>{h.town}</span>
                     <span className={l.houseCount}>
                       <span className={n ? a.live : a.off} aria-hidden />
-                      {n ? w.houses.count(n) : w.houses.none}
+                      {n ? w.houses.count(n) : assigned[h.id]?.length ? `${w.houses.here}: ${assigned[h.id]!.join(', ')}` : w.houses.mapUnassigned}
                     </span>
                   </span>
                 </Link>
@@ -178,7 +210,7 @@ export function AngelsLanding({ data }: ClubHomeProps) {
                   {L.whatsapp}
                 </a>
               ) : (
-                <MessageButton locale={locale} to="club" phone={contact.phone} className={cn(l.btnBlue, a.press)}>
+                <MessageButton locale={locale} to="club" phone={contact.phone} whatsapp={contact.whatsapp} className={cn(l.btnBlue, a.press)}>
                   {L.write}
                 </MessageButton>
               )}

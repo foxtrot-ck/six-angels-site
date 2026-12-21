@@ -43,7 +43,7 @@ export const demoSafeTelHref = (number: string | undefined | null): string | nul
 /** "Hi, I'd like to see Mia today around …" in the page language, by where she stands on the roster */
 export function contactMessage(name: string, line: RosterLine | null, locale: string): string {
   const t = clubStrings(locale);
-  if (line?.kind === 'now' || line?.kind === 'later') return fill(t.waToday, { name });
+  if (line?.kind === 'now' || line?.kind === 'later' || line?.kind === 'today') return fill(t.waToday, { name });
   if (line?.kind === 'next') return fill(t.waDay, { name, day: nextDayText(line, locale, 'long') });
   return fill(t.waAny, { name });
 }
@@ -51,14 +51,16 @@ export function contactMessage(name: string, line: RosterLine | null, locale: st
 export const telHref = (number: string) => `tel:+${phoneDigits(number)}`;
 
 /** `href` is the call fallback (tel:), `text` the first message the club's chat will be prefilled with;
+ *  `whatsapp` the club's WhatsApp number when it has a real one (the message button links there);
  *  `demo` marks placeholder data: the button explains the demo and offers no call */
-export interface CentralAction { kind: 'message'; href: string; number: string; text: string; demo: boolean }
+export interface CentralAction { kind: 'message'; href: string; number: string; text: string; demo: boolean; whatsapp: string | null }
 
 /** the second action of the sticky bar: a message to the club (with a call as the fallback); null for templates not built yet */
 export function centralAction(contact: ClubContact, name: string, line: RosterLine | null, locale: string): CentralAction | null {
   if (contact.template !== 'central' && contact.template !== 'mixed') return null;
   const demo = isPlaceholderPhone(contact.phone);
-  return { kind: 'message', href: demo ? '#' : telHref(contact.phone), number: contact.phone, text: contactMessage(name, line, locale), demo };
+  const text = contactMessage(name, line, locale);
+  return { kind: 'message', href: demo ? '#' : telHref(contact.phone), number: contact.phone, text, demo, whatsapp: !demo && contact.whatsapp && !isPlaceholderPhone(contact.whatsapp) ? contact.whatsapp : null };
 }
 
 /** a maps link that opens directions to the club: by coordinates when the record has real ones, else by a real

@@ -3,11 +3,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { centralAction, contactMessage, directionsHref, phoneText, telHref } from '@/lib/club-site/contact';
 import { ProfileFile, RosterFile } from '@/lib/club-site/content-schema';
-import { afterLogin, clubGate, type GateRequest } from '@/lib/club-site/gate';
+import { afterLogin, clubGate, isLoginPath, type GateRequest } from '@/lib/club-site/gate';
 import { assignClubSlugs, copyFor, figureOf, galleryOf, refusal, slugOf, toClubProfile, turntableOf } from '@/lib/club-site/profile-adapter';
 import { CLUB_NOT_FOUND, clubRoute } from '@/lib/club-site/routes';
 import { daysText, rosterLine, rosterLineText, rosterShifts, rosterTime, type ClubShift } from '@/lib/club-site/roster';
 import { checkPassword, makeSessionCookie, verifySessionCookie } from '@/lib/club-site/session';
+import { confirmedHouse, houseAssignment } from '@/clubs/six-angels/houses';
+import type { ClubProfile } from '@/lib/club-site/profile-adapter';
 
 
 const sha = (c: string) => c.repeat(64);
@@ -275,6 +277,30 @@ describe('roster lines', () => {
   });
 });
 
+describe('6 Angels house assignments (one derivation, every language)', () => {
+  const girl = (profileId: string, slug: string, city?: string) =>
+    ({ profile: { profileId, slug, name: slug, view: { identity: { name: slug }, location: city ? { city } : undefined }, rates: [] } as unknown as ClubProfile });
+
+  it('confirmed assignments match the gateway slugs; Zug (still to confirm) receives nobody', () => {
+    expect(confirmedHouse('mia-bern')?.id).toBe('waedenswil');
+    expect(confirmedHouse('pamela')?.id).toBe('staefa');
+    expect(confirmedHouse('kassy')?.id).toBeUndefined(); // her house is Zug, unopened
+    expect(confirmedHouse('amara-geneve')).toBeUndefined();
+  });
+
+  it('is deterministic: input order (a locale-sorted display order) never changes an assignment', () => {
+    const girls = [girl('p-amara', 'amara-geneve', 'Genève'), girl('p-mia', 'mia-bern', 'Bern'), girl('p-kassy', 'kassy'), girl('p-zoe', 'zoe', 'Stäfa')];
+    const forward = houseAssignment(girls, false);
+    const reversed = houseAssignment([...girls].reverse(), false);
+    expect(Object.fromEntries([...forward].map(([k, v]) => [k, v.id]))).toEqual(Object.fromEntries([...reversed].map(([k, v]) => [k, v.id])));
+    expect(forward.get('p-mia')?.id).toBe('waedenswil');
+    expect(forward.get('p-zoe')?.id).toBe('staefa'); // her own city is an open house
+    expect(forward.has('p-amara')).toBe(false); // unconfirmed stays unassigned in the pitch
+    expect(forward.has('p-kassy')).toBe(false);
+    expect([...forward.values()].some(h => h.id === 'zug')).toBe(false);
+  });
+});
+
 describe('the password gate', () => {
   const base: GateRequest = { pathname: '/girls', signedIn: false, passwordSet: true, secretSet: true, production: true };
   const gate = (over: Partial<GateRequest>) => clubGate({ ...base, ...over });
@@ -301,6 +327,12 @@ describe('the password gate', () => {
     expect(gate({ passwordSet: false, pathname: '/_next/static/x.css' })).toEqual({ kind: 'pass' });
     expect(gate({ passwordSet: false, production: false })).toEqual({ kind: 'pass' });
     expect(gate({ secretSet: false, production: false })).toEqual({ kind: 'login', to: '/login?next=%2Fgirls' });
+  });
+
+  it('the bare gate: only the login path itself is bare (proxy sets the header from this)', () => {
+    expect(isLoginPath('/login')).toBe(true);
+    expect(isLoginPath('/login/')).toBe(true);
+    for (const p of ['/', '/girls', '/loginx', '/club-site/login', '/console/login']) expect(isLoginPath(p), p).toBe(false);
   });
 
   it('after the login: same-site paths only', () => {
@@ -391,11 +423,12 @@ describe('central contact', () => {
 
   it('a message to the club with the prefilled first message and a call fallback; nothing for templates not built yet', () => {
     const m = centralAction({ ...contact, phone: '+41 44 123 45 67' }, 'Mia', { kind: 'now', until: '02:00' }, 'en')!;
-    expect(m).toEqual({ kind: 'message', href: 'tel:+41441234567', number: '+41 44 123 45 67', text: "Hi, I'd like to see Mia today around …", demo: false });
+    expect(m).toEqual({ kind: 'message', href: 'tel:+41441234567', number: '+41 44 123 45 67', text: "Hi, I'd like to see Mia today around …", demo: false, whatsapp: '+41000000001' });
     // a placeholder number is demo data: the action explains the demo and offers no call (fix pack §3)
     const demo = centralAction(contact, 'Mia', { kind: 'now', until: '02:00' }, 'en')!;
-    expect(demo).toEqual({ kind: 'message', href: '#', number: '+41 00 000 00 00', text: "Hi, I'd like to see Mia today around …", demo: true });
-    expect(JSON.stringify(m)).not.toMatch(/wa\.me|whatsapp/i);
+    expect(demo).toEqual({ kind: 'message', href: '#', number: '+41 00 000 00 00', text: "Hi, I'd like to see Mia today around …", demo: true, whatsapp: null });
+    // the action carries the number, never a wa.me URL: the button builds the link (and refuses placeholders)
+    expect(JSON.stringify(m)).not.toMatch(/wa\.me/i);
     expect(centralAction({ template: 'request' }, 'Mia', null, 'en')).toBeNull();
     expect(telHref('+41 (0)00 000')).toBe('tel:+41000000');
     expect(phoneText('+41000000000')).toBe('+41 00 000 00 00');

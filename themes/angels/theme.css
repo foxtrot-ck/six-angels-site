@@ -192,7 +192,7 @@
   --a-faint: rgb(17 15 14 / 0.36);
   --a-inv: #110f0e;
   --a-inv-fg: #ffffff;
-  --a-glass: rgb(255 255 255 / 0.7);
+  --a-glass: rgb(255 255 255 / 0.88);
   --a-glass-ring: rgb(0 0 0 / 0.08);
   --a-glass-hi: rgb(255 255 255 / 0.8);
   --a-shadow: rgb(40 30 20 / 0.22);
@@ -219,7 +219,7 @@
   --a-faint: rgb(255 255 255 / 0.3);
   --a-inv: #ffffff;
   --a-inv-fg: #110f0e;
-  --a-glass: rgb(36 36 38 / 0.5);
+  --a-glass: rgb(36 36 38 / 0.84);
   --a-glass-ring: rgb(255 255 255 / 0.14);
   --a-glass-hi: rgb(255 255 255 / 0.1);
   --a-shadow: rgb(0 0 0 / 0.7);

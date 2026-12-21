@@ -1,0 +1,6 @@
+/* the blur-up frame (fade-img.tsx): the wrapper fills its card, the blurred copy sits under the real picture */
+.wrap { position: absolute; inset: 0; display: block; overflow: hidden; }
+.blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: blur(24px) saturate(1.1); transform: scale(1.12); }
+.img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 480ms ease; }
+.img[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .img { transition: none; } }

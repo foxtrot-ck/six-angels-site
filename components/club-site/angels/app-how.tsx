@@ -161,7 +161,7 @@ export function AppHow({ data }: { data: ClubPageData }) {
               </a>
             ) : (
               // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-              <MessageButton locale={locale} to="club" phone={contact.phone} className={cn(a.pillBlue, a.press)}>
+              <MessageButton locale={locale} to="club" phone={contact.phone} whatsapp={contact.whatsapp} className={cn(a.pillBlue, a.press)}>
                 {w.nav.write}
               </MessageButton>
             )}

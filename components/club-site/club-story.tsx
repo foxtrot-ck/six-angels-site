@@ -489,7 +489,7 @@ export function ClubStory({ data }: { data: ClubPageData }) {
             )}
             {reach && (
               // TODO(chat): the club's private chat opens here
-              <MessageButton locale={locale} to="club" phone={reach.number} context={reach.text} demo={reach.demo} className={cn(s.action, s.actionLight)}>
+              <MessageButton locale={locale} to="club" phone={reach.number} whatsapp={reach.whatsapp} context={reach.text} demo={reach.demo} className={cn(s.action, s.actionLight)}>
                 <span>{messageWords(locale).club}</span>
                 <span aria-hidden>→</span>
               </MessageButton>
