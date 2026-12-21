@@ -3,14 +3,15 @@
 // white curtain of wide soft pleats drops over the whole screen with the names of the women behind it in the middle;
 // behind it the page settles on them (with the footer below). The names fade, a thin slit opens in the middle and
 // the two halves draw apart, slow at first and last, while the page behind comes up out of a dim veil (after the
-// loading curtain on the Glimpse portfolio Matthew sent). About two seconds in all; once per pass (it re-arms when
+// loading curtain on the Glimpse portfolio Matthew sent). The cloth is Matthew's white curtain photo; it drops with a small
+// decaying sway and its hem trails as it parts (after his curtain demo). About two seconds in all; once per pass (it re-arms when
 // you scroll back up above the section). Reduced motion: no curtain, the section is simply there.
 import { useEffect, useRef, useState } from 'react';
 import s from './evening.module.css';
 
 type Phase = 'idle' | 'down' | 'hold' | 'open';
-const DOWN_MS = 420;
-const HOLD_MS = 420;
+const DOWN_MS = 560;
+const HOLD_MS = 480;
 const OPEN_MS = 1100;
 
 export function EncoreCurtain({ target, top, mark }: { target: string; top: string; mark?: string }) {

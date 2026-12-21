@@ -147,14 +147,13 @@
 .curtain span {
   position: relative;
   flex: 1;
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / .05), transparent 22%, transparent 80%, rgb(0 0 0 / .05)),
-    repeating-linear-gradient(90deg, #e6e1d6 0, #f3f0e9 1.6%, #fdfcf9 3.2%, #f1ede5 5%, #e6e1d6 7.2%);
-  transform: translateY(-101%);
+  height: calc(100% + 7vh);
+  background: url(/club-art/six-angels/curtain/white.webp) repeat-x 0 0 / auto 100%;
+  transform: translateY(-104%);
+  transform-origin: 50% 0;
   will-change: transform;
 }
-.curtain span[data-half='left'] { box-shadow: inset -22px 0 26px -18px rgb(0 0 0 / .22); }
-.curtain span[data-half='right'] { box-shadow: inset 22px 0 26px -18px rgb(0 0 0 / .22); }
+.curtain span[data-half='right'] { background-position: 100% 0; }
 .curtain b {
   position: absolute; inset: 0; display: grid; place-items: center;
   font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .14em; text-transform: uppercase;
