@@ -1,16 +1,19 @@
 'use client';
 // The white curtain at the end of her page (evening-page.tsx, block 8). Scrolling down into the last section, one
-// white curtain drops over the whole screen; behind it the page settles on the women before and after her (with the
-// footer below), and the curtain parts again, quickly, on them. Time-based, about a second in all; once per pass
-// (it re-arms when you scroll back up above the section). Reduced motion: no curtain, the section is simply there.
+// white curtain of wide soft pleats drops over the whole screen with the names of the women behind it in the middle;
+// behind it the page settles on them (with the footer below). The names fade, a thin slit opens in the middle and
+// the two halves draw apart, slow at first and last, while the page behind comes up out of a dim veil (after the
+// loading curtain on the Glimpse portfolio Matthew sent). About two seconds in all; once per pass (it re-arms when
+// you scroll back up above the section). Reduced motion: no curtain, the section is simply there.
 import { useEffect, useRef, useState } from 'react';
 import s from './evening.module.css';
 
-type Phase = 'idle' | 'down' | 'open';
-const DOWN_MS = 380;
-const OPEN_MS = 560;
+type Phase = 'idle' | 'down' | 'hold' | 'open';
+const DOWN_MS = 420;
+const HOLD_MS = 420;
+const OPEN_MS = 1100;
 
-export function EncoreCurtain({ target, top }: { target: string; top: string }) {
+export function EncoreCurtain({ target, top, mark }: { target: string; top: string; mark?: string }) {
   const [phase, setPhase] = useState<Phase>('idle');
   const armed = useRef(true);
 
@@ -33,9 +36,10 @@ export function EncoreCurtain({ target, top }: { target: string; top: string }) 
           // behind the curtain: settle on the section, the top bar's height above it
           const bar = parseFloat(getComputedStyle(el).getPropertyValue(top)) || 0;
           window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar, behavior: 'instant' });
-          setPhase('open');
-        }, DOWN_MS + 60),
-        window.setTimeout(() => setPhase('idle'), DOWN_MS + 60 + OPEN_MS),
+          setPhase('hold');
+        }, DOWN_MS + 40),
+        window.setTimeout(() => setPhase('open'), DOWN_MS + 40 + HOLD_MS),
+        window.setTimeout(() => setPhase('idle'), DOWN_MS + 40 + HOLD_MS + OPEN_MS + 40),
       );
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -47,8 +51,10 @@ export function EncoreCurtain({ target, top }: { target: string; top: string }) 
 
   return (
     <div className={s.white} data-phase={phase} aria-hidden>
+      <i data-veil="" />
       <span data-half="left" />
       <span data-half="right" />
+      {mark && <b>{mark}</b>}
     </div>
   );
 }

@@ -280,7 +280,7 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
           ))}
         </section>
       )}
-      {p.others.length > 0 && <EncoreCurtain target="encore" top="--top" />}
+      {p.others.length > 0 && <EncoreCurtain target="encore" top="--top" mark={p.others.map(o => o.name).join('  ·  ')} />}
     </main>
   );
 }
