@@ -1,0 +1,240 @@
+// Her page as a stage (desktop, from 900px): she stands in the middle and four whole pages are set around her, one at a
+// time, with a row of tabs under her feet (her-stage.tsx). Below 900px it is the scrolling page as before
+// (evening-page.tsx), untouched.
+//
+//   Vera (her cover)   her name huge behind her · left: her line in her own words · right: in today, Write / Call   coat
+//   Photos             a tall print on each side of her, the rest small, any of them opens the gallery            dress
+//   About              left: her line and her facts · right: what she offers and her boundaries                   dress
+//   Visit              left: where she receives, her days, the rooms · right: Write / Call and the questions      robe
+//   More women         the white curtain falls and parts on the women before and after her, with the footer
+//
+// Two faces do the talking: everything SHE says is set in the serif italic, everything the house says in the grotesk,
+// and the small capitals only ever label. Her words therefore read as hers on every page without a caption.
+/* eslint-disable @next/next/no-img-element -- club art behind the password, as the houses pages */
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/instrument-serif/latin-ext-400.css';
+import '@fontsource/instrument-serif/latin-ext-400-italic.css';
+import Link from 'next/link';
+import { Actions, EveningPage, type EveningProfile } from './evening-page';
+import { HerStage, type StagePage } from './her-stage';
+import { Answers, OfferList, PhotoSide } from './her-stage-parts';
+import type { EveningWords } from './words';
+import s from './evening.module.css';
+import sc from './scrub.module.css';
+import c from './her-stage.module.css';
+
+export function HerStagePage({ p, w, back = '/women' }: { p: EveningProfile; w: EveningWords; back?: string }) {
+  const label = p.looks.some(l => l.src) ? '' : w.figure;
+  const last = p.looks.length - 1;
+  const dress = Math.min(1, last);
+  const robe = Math.min(2, last);
+  const bits = [p.brief?.from, p.brief?.languages].filter(Boolean);
+  const gallery = { ...w.photos, gallery: w.photos.gallery(p.name) };
+  const first = p.picks[0] ?? 0;
+  const second = p.picks[1] ?? 1;
+  // the two tall prints first, so the small ones are "every other photo"
+  const photos = [p.photos[first], p.photos[second], ...p.photos.filter((_, i) => i !== first && i !== second)].filter((x): x is NonNullable<typeof x> => !!x);
+
+  const status = (
+    <p className={c.status}>
+      <span className={s.live} aria-hidden />
+      {p.status}
+    </p>
+  );
+
+  const pages: StagePage[] = [
+    {
+      id: 'her',
+      tab: p.name,
+      look: 0,
+      left: (
+        <>
+          {p.lead && <p className={c.said}>{p.lead}</p>}
+          <div className={c.text}>
+            {p.intro.map(t => (
+              <p key={t}>{t}</p>
+            ))}
+          </div>
+        </>
+      ),
+      right: (
+        <>
+          {status}
+          <Actions p={p} w={w} large />
+          {(bits.length > 0 || p.house) && (
+            <p className={c.bits}>
+              {p.house && <Link href={p.house.href}>{w.house(p.house.town)}</Link>}
+              {p.house && bits.length > 0 ? '  ·  ' : ''}
+              {bits.join('  ·  ')}
+            </p>
+          )}
+        </>
+      ),
+    },
+    ...(photos.length
+      ? [
+          {
+            id: 'photos',
+            tab: w.stage.photos,
+            look: dress,
+            left: <PhotoSide photos={photos} show={0} labels={gallery} />,
+            right: photos.length > 1 ? <PhotoSide photos={photos} show={1} rest labels={gallery} /> : undefined,
+          } satisfies StagePage,
+        ]
+      : []),
+    {
+      id: 'about',
+      tab: w.stage.about,
+      look: dress,
+      left: (
+        <>
+          {p.quote && (
+            <figure className={c.quote}>
+              <blockquote className={c.said}>“{p.quote}”</blockquote>
+              <figcaption className={c.kicker}>{w.ownWords(p.name)}</figcaption>
+            </figure>
+          )}
+          <dl className={c.facts}>
+            {p.facts.map(f => (
+              <div key={f.k}>
+                <dt>{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ),
+      right: (
+        <>
+          <OfferList picked={p.offers.picked} all={p.offers.all} labels={w.offers} />
+          {(p.limits.condom || p.limits.not.length > 0) && (
+            <div className={c.limits}>
+              <p className={c.kicker}>{w.limits.title}</p>
+              <ul>
+                {p.limits.condom && <li>{w.limits.condom}</li>}
+                {p.limits.not.map(l => (
+                  <li key={l}>{w.limits.not(l)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'visit',
+      tab: w.stage.visit,
+      look: robe,
+      left: (
+        <>
+          {p.house && <p className={c.kicker}>{w.house(p.house.town)}</p>}
+          <p className={c.statement}>{w.houseText}</p>
+          {p.rooms.length > 0 && (
+            <ul className={c.rooms}>
+              {p.rooms.map(r => (
+                <li key={r.src}>
+                  <img src={r.src} alt={r.alt} loading="lazy" decoding="async" className={s.cover} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <dl className={c.facts}>
+            <div>
+              <dt>{w.week}</dt>
+              <dd>
+                {p.week.length ? (
+                  <ul className={c.days}>
+                    {p.week.map(d => (
+                      <li key={d.day}>
+                        <span>{d.day}</span>
+                        <span>{d.time}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  w.noWeek
+                )}
+              </dd>
+            </div>
+          </dl>
+          {p.house && (
+            <Link href={p.house.href} className={c.textLink}>
+              {w.houseLink}
+            </Link>
+          )}
+          <p className={c.note}>{p.control}</p>
+        </>
+      ),
+      right: (
+        <>
+          <p className={c.statement}>{p.endLine}</p>
+          <Actions p={p} w={w} large />
+          <Answers items={p.questions.map(q => ({ title: q.title, body: <p>{q.body}</p> }))} />
+        </>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      {/* phones: the scrolling page, as before (first in the page, so its curtain finds its own section) */}
+      <div className={sc.phoneOnly}>
+        <EveningPage p={p} w={w} back={back} />
+      </div>
+      <main className={`${s.page} ${sc.deskOnly} ${c.main}`} data-backdrop={p.backdrop ? '' : undefined}>
+        {p.notice && <p className={s.notice}>{p.notice}</p>}
+        <h1 className="sr-only">
+          {p.name}
+          {p.age ? `, ${p.age}` : ''}
+        </h1>
+        <HerStage
+          pages={pages}
+          looks={p.looks}
+          label={label}
+          name={p.name}
+          age={p.age}
+          backdrop={p.backdrop}
+          mark={p.others.map(o => o.name).join('  ·  ')}
+          afterTab={w.stage.more}
+          backTo={w.stage.backTo(p.name)}
+          words={{ tabs: w.stage.nav, next: w.stage.next, moving: w.stage.moving, still: w.stage.still }}
+          top={
+            <Link href={back} className={s.back}>
+              {w.back}
+            </Link>
+          }
+          dock={
+            <>
+              <p className={c.dockName}>
+                {p.name}
+                {p.age ? <span>{p.age}</span> : null}
+              </p>
+              {status}
+              <Actions p={p} w={w} />
+            </>
+          }
+          after={
+            p.others.length > 0 ? (
+              <section className={c.others} aria-label={w.others}>
+                {p.others.map((o, i) => (
+                  <Link key={o.href} href={o.href} className={c.other} data-side={i === 0 ? 'prev' : 'next'} style={o.ground ? { background: o.ground } : undefined}>
+                    {o.photo && <img src={o.photo.src} alt={o.photo.alt} loading="lazy" decoding="async" className={s.cover} />}
+                    <span className={c.otherText}>
+                      <small>{[o.status, o.photo?.aiLabel].filter(Boolean).join('  ·  ')}</small>
+                      <strong>
+                        {i === 0 ? '← ' : ''}
+                        {o.name}
+                        {i === 1 ? ' →' : ''}
+                      </strong>
+                    </span>
+                  </Link>
+                ))}
+              </section>
+            ) : undefined
+          }
+        />
+      </main>
+    </>
+  );
+}
