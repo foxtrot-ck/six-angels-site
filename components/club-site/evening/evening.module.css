@@ -488,27 +488,48 @@
 .white span {
   position: relative;
   flex: 1;
-  /* wide soft folds, about fourteen across the screen: light on the crown of each, shade in the trough */
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / .05), transparent 22%, transparent 80%, rgb(0 0 0 / .05)),
-    repeating-linear-gradient(90deg, #e6e1d6 0, #f3f0e9 1.6%, #fdfcf9 3.2%, #f1ede5 5%, #e6e1d6 7.2%);
-  transform: translateY(-101%);
+  /* Matthew's white curtain photo (real folds and light, a wavy hem), repeated across each half; a touch taller than the
+     screen, so the hem only shows while she drops and parts */
+  height: calc(100% + 7vh);
+  background: url(/club-art/six-angels/curtain/white.webp) repeat-x 0 0 / auto 100%;
+  transform: translateY(-104%);
+  transform-origin: 50% 0;
+  will-change: transform;
 }
-.white span[data-half='left'] { box-shadow: inset -22px 0 26px -18px rgb(0 0 0 / .22); }
-.white span[data-half='right'] { box-shadow: inset 22px 0 26px -18px rgb(0 0 0 / .22); }
-/* the names of the women behind it, quiet in the middle of the cloth */
+.white .clothCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the cloth takes longer to fall and part, so the names and the veil follow it */
+.white[data-cloth][data-phase='down'] b { transition: opacity 300ms 650ms; }
+.white span[data-half='right'] { background-position: 100% 0; }
 .white b {
   position: absolute; inset: 0; display: grid; place-items: center;
   font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .14em; text-transform: uppercase;
   white-space: pre; color: rgb(60 54 44 / .55); opacity: 0;
 }
-.white[data-phase='down'] span { transform: translateY(0); transition: transform 420ms cubic-bezier(.6, 0, .4, 1); }
+/* the drop: she falls, overshoots a hair and settles with a small decaying sway (after Matthew's curtain demo) */
+@keyframes curtain-drop {
+  0% { transform: translateY(-104%); }
+  55% { transform: translateY(0) skewX(1.1deg) translateX(5px); }
+  68% { transform: translateY(-.6%) skewX(-.8deg) translateX(-4px); }
+  80% { transform: translateY(0) skewX(.5deg) translateX(2px); }
+  90% { transform: translateY(0) skewX(-.25deg) translateX(-1px); }
+  100% { transform: translateY(0); }
+}
+/* the parting: the hem trails behind the top as each half is drawn aside, then catches up */
+@keyframes curtain-part-left {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(.7, 0, .5, 1); }
+  45% { transform: translateX(-38%) skewX(4deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  100% { transform: translateX(-104%) skewX(1deg); }
+}
+@keyframes curtain-part-right {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(.7, 0, .5, 1); }
+  45% { transform: translateX(38%) skewX(-4deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  100% { transform: translateX(104%) skewX(-1deg); }
+}
+.white[data-phase='down'] span, .white[data-phase='hold'] span { animation: curtain-drop 950ms cubic-bezier(.22, 1, .36, 1) both; }
 .white[data-phase='down'] b { opacity: 1; transition: opacity 300ms 200ms; }
-.white[data-phase='hold'] span { transform: translateY(0); }
 .white[data-phase='hold'] i { opacity: 1; }
 .white[data-phase='hold'] b { opacity: 0; transition: opacity 320ms 60ms; }
-.white[data-phase='open'] span { transition: transform 1100ms cubic-bezier(.76, 0, .24, 1); }
-.white[data-phase='open'] span[data-half='left'] { transform: translateX(-101%); }
-.white[data-phase='open'] span[data-half='right'] { transform: translateX(101%); }
+.white[data-phase='open'] span[data-half='left'] { animation: curtain-part-left 1100ms both; }
+.white[data-phase='open'] span[data-half='right'] { animation: curtain-part-right 1100ms both; }
 .white[data-phase='open'] i { opacity: 0; transition: opacity 900ms 250ms ease-out; }
 .white[data-phase='idle'] span, .white[data-phase='idle'] i { transition: none; }

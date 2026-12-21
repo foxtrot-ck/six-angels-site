@@ -3,24 +3,28 @@
 // white curtain of wide soft pleats drops over the whole screen with the names of the women behind it in the middle;
 // behind it the page settles on them (with the footer below). The names fade, a thin slit opens in the middle and
 // the two halves draw apart, slow at first and last, while the page behind comes up out of a dim veil (after the
-// loading curtain on the Glimpse portfolio Matthew sent). About two seconds in all; once per pass (it re-arms when
+// loading curtain on the Glimpse portfolio Matthew sent). The cloth is Matthew's white curtain photo; it drops with a small
+// decaying sway and its hem trails as it parts (after his curtain demo). About two seconds in all; once per pass (it re-arms when
 // you scroll back up above the section). Reduced motion: no curtain, the section is simply there.
 import { useEffect, useRef, useState } from 'react';
 import s from './evening.module.css';
+import { ClothCurtain } from './cloth-curtain';
 
 type Phase = 'idle' | 'down' | 'hold' | 'open';
-const DOWN_MS = 420;
-const HOLD_MS = 420;
-const OPEN_MS = 1100;
+const MS = { photo: { down: 560, hold: 480, open: 1100 }, cloth: { down: 1000, hold: 700, open: 1500 } };
 
-export function EncoreCurtain({ target, top, mark }: { target: string; top: string; mark?: string }) {
+// cloth: the simulated cloth (cloth-curtain.tsx) in place of the photo halves, to compare; falls back to the photo without WebGL
+export function EncoreCurtain({ target, top, mark, cloth }: { target: string; top: string; mark?: string; cloth?: boolean }) {
   const [phase, setPhase] = useState<Phase>('idle');
   const armed = useRef(true);
+  const [clothOn, setClothOn] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = document.querySelector<HTMLElement>(`[data-${target}]`);
     if (!el) return;
+    const useCloth = !!cloth && !!document.createElement('canvas').getContext('webgl');
+    const { down: DOWN_MS, hold: HOLD_MS, open: OPEN_MS } = MS[useCloth ? 'cloth' : 'photo'];
     const timers: number[] = [];
     const onScroll = () => {
       if (el.offsetParent === null) return; // hidden at this width (the scrubbed version shows its own curtain)
@@ -31,6 +35,7 @@ export function EncoreCurtain({ target, top, mark }: { target: string; top: stri
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       if (!armed.current || (r.top > window.innerHeight * 0.7 && !atEnd) || r.bottom < 0) return;
       armed.current = false;
+      setClothOn(useCloth);
       setPhase('down');
       timers.push(
         window.setTimeout(() => {
@@ -48,13 +53,19 @@ export function EncoreCurtain({ target, top, mark }: { target: string; top: stri
       window.removeEventListener('scroll', onScroll);
       timers.forEach(t => window.clearTimeout(t));
     };
-  }, [target, top]);
+  }, [target, top, cloth]);
 
   return (
-    <div className={s.white} data-phase={phase} aria-hidden>
+    <div className={s.white} data-phase={phase} data-cloth={clothOn || undefined} aria-hidden>
       <i data-veil="" />
-      <span data-half="left" />
-      <span data-half="right" />
+      {clothOn ? (
+        <ClothCurtain phase={phase} className={s.clothCanvas} />
+      ) : (
+        <>
+          <span data-half="left" />
+          <span data-half="right" />
+        </>
+      )}
       {mark && <b>{mark}</b>}
     </div>
   );

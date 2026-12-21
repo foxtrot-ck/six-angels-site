@@ -140,9 +140,15 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         const drop = reduce ? (c > 0 ? 1 : 0) : ease(clamp(c / 0.5));
         const part = reduce ? (c >= 1 ? 1 : 0) : ease(clamp((c - 0.5) / 0.5));
         cu.style.visibility = c <= 0 || part >= 1 ? 'hidden' : 'visible';
+        // as it lands it sways a little, less and less (tied to the playhead, so scrolling back plays it backwards); as it
+        // parts, the hem trails behind the top and catches up at the end
+        const raw = clamp(c / 0.5);
+        const sway = reduce ? 0 : Math.sin(raw * 46) * (1 - raw) * 4 * (raw > 0.45 ? 1 : 0);
+        const pr = clamp((c - 0.5) / 0.5);
         cu.querySelectorAll<HTMLElement>('[data-half]').forEach(h => {
           const dir = h.dataset.half === 'left' ? -1 : 1;
-          h.style.transform = `translate(${(dir * part * 101).toFixed(2)}%, ${((drop - 1) * 101).toFixed(2)}%)`;
+          const trail = reduce ? 0 : -dir * Math.sin(pr * Math.PI) * 4;
+          h.style.transform = `translate(${(dir * part * 104 + 0).toFixed(2)}%, ${((drop - 1) * 104).toFixed(2)}%) translateX(${sway.toFixed(2)}px) skewX(${(sway * 0.25 + trail).toFixed(3)}deg)`;
         });
         const mk = cu.querySelector<HTMLElement>('[data-mark]');
         if (mk) mk.style.opacity = clamp(1 - Math.abs(c - 0.5) / 0.22).toFixed(3);

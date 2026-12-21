@@ -65,6 +65,8 @@ export interface EveningProfile {
   /** the studio behind her: a full-screen picture of an empty seamless backdrop, separate from her cut-outs; true: the
    *  plain CSS sweep until there is a picture; none: the dark page as before */
   backdrop?: string | true;
+  /** the end curtain as simulated cloth instead of the photo halves (?curtain=cloth on /prototype, to compare) */
+  clothCurtain?: boolean;
 }
 
 export function Actions({ p, w, large = false }: { p: EveningProfile; w: EveningWords; large?: boolean }) {
@@ -296,7 +298,7 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
 
       {/* 8 · the curtain rises again on the women before and after her, standing there; the footer follows */}
       <Encore p={p} w={w} />
-      {p.others.length > 0 && <EncoreCurtain target="encore" top="--top" mark={p.others.map(o => o.name).join('  ·  ')} />}
+      {p.others.length > 0 && <EncoreCurtain target="encore" top="--top" mark={p.others.map(o => o.name).join('  ·  ')} cloth={p.clothCurtain} />}
     </main>
   );
 }
