@@ -1,0 +1,200 @@
+// Her page with no scroll: the second version of the evening (evening-page.tsx), for comparing the two. From 900px the
+// evening plays on one fixed stage scrubbed by the wheel, the trackpad, the keys or the chapter rail (evening-scrub.tsx);
+// below 900px it is the scrolling page as before. The scenes carry the same content as the eight blocks:
+//
+//   Arrival   her words · in today and Write / Call                      coat
+//   Her       her name rises behind her and shrinks · her line, facts · highlight photos   coat, then the dress
+//   Offers    the offers she chose first (the rest one click away) · her line in her own words
+//   Limits    her boundaries, never folded · the practical questions
+//   House     where she receives and her week · the house's rooms        robe
+//   Goodbye   her closing line and Write / Call, over her
+//   then the white curtain falls and parts on the women before and after her, with the footer below
+import Link from 'next/link';
+import { Actions, Encore, EveningPage, type EveningProfile } from './evening-page';
+import { EveningScrub, type ScrubStep } from './evening-scrub';
+import { Highlights, Offers, Questions } from './evening-parts';
+import type { EveningWords } from './words';
+import s from './evening.module.css';
+import sc from './scrub.module.css';
+
+export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile; w: EveningWords; back?: string }) {
+  const label = p.looks.some(l => l.src) ? '' : w.figure;
+  const last = p.looks.length - 1;
+  const dress = Math.min(1, last);
+  const robe = Math.min(2, last);
+  const bits = [p.brief?.from, p.house ? w.house(p.house.town) : null, p.brief?.languages].filter(Boolean);
+
+  const steps: ScrubStep[] = [
+    {
+      id: 'arrival',
+      chapter: 'Arrival',
+      look: 0,
+      left: (
+        <>
+          <Link href={back} className={s.back}>
+            {w.back}
+          </Link>
+          <div className={s.intro}>
+            {p.intro.map(t => (
+              <p key={t}>{t}</p>
+            ))}
+            <p className={s.small}>{p.control}</p>
+          </div>
+        </>
+      ),
+      right: (
+        <>
+          <p className={s.status}>
+            <span className={s.live} aria-hidden />
+            {p.status}
+          </p>
+          {p.house && (
+            <Link href={p.house.href} className={s.chip}>
+              {w.house(p.house.town)}
+            </Link>
+          )}
+          <Actions p={p} w={w} />
+        </>
+      ),
+    },
+    // her name alone, rising behind her
+    { id: 'name', chapter: 'Her', look: 0 },
+    {
+      id: 'her',
+      look: dress,
+      left: (
+        <>
+          {p.lead && <p className={s.lead}>{p.lead}</p>}
+          <dl className={s.facts}>
+            {p.facts.map(f => (
+              <div key={f.k}>
+                <dt>{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ),
+      right: <Highlights photos={p.photos} picks={p.picks} labels={{ ...w.photos, gallery: w.photos.gallery(p.name) }} />,
+    },
+    {
+      id: 'offers',
+      chapter: 'Offers',
+      look: dress,
+      left: <Offers picked={p.offers.picked} all={p.offers.all} labels={w.offers} />,
+      right: p.quote ? (
+        <figure className={sc.quote}>
+          <blockquote className={s.quote}>
+            <p>“{p.quote}”</p>
+          </blockquote>
+          <figcaption className={s.quoteWho}>{w.ownWords(p.name)}</figcaption>
+        </figure>
+      ) : undefined,
+    },
+    {
+      id: 'limits',
+      chapter: 'Limits',
+      look: dress,
+      left: (
+        <>
+          <p className={s.kicker}>{w.limits.title}</p>
+          <ul className={s.limitList}>
+            {p.limits.condom && <li>{w.limits.condom}</li>}
+            {p.limits.not.map(l => (
+              <li key={l}>{w.limits.not(l)}</li>
+            ))}
+          </ul>
+        </>
+      ),
+      right: <Questions items={p.questions.map(q => ({ title: q.title, body: <p>{q.body}</p> }))} />,
+    },
+    {
+      id: 'house',
+      chapter: 'House',
+      look: robe,
+      left: (
+        <>
+          {p.house && <p className={s.kicker}>{w.house(p.house.town)}</p>}
+          <p className={s.houseText}>{w.houseText}</p>
+          <div className={s.week}>
+            <strong>{w.week}</strong>
+            {p.week.length ? (
+              <ul>
+                {p.week.map(d => (
+                  <li key={d.day}>
+                    <span>{d.day}</span>
+                    <span>{d.time}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <span> {w.noWeek}</span>
+            )}
+          </div>
+          {p.house && (
+            <Link href={p.house.href} className={s.textButton}>
+              {w.houseLink}
+            </Link>
+          )}
+        </>
+      ),
+      right: (
+        <ul className={`${s.rooms} ${sc.rooms}`}>
+          {p.rooms.map(r => (
+            <li key={r.src}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- club art behind the password, as the houses pages */}
+              <img src={r.src} alt={r.alt} loading="lazy" decoding="async" className={s.cover} />
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: 'goodbye',
+      chapter: 'Goodbye',
+      look: robe,
+      over: (
+        <div className={sc.endActions}>
+          <p className={s.endLine}>{p.endLine}</p>
+          <Actions p={p} w={w} large />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      {/* phones: the scrolling page, as before (first in the page, so its curtain finds its own section) */}
+      <div className={sc.phoneOnly}>
+        <EveningPage p={p} w={w} back={back} />
+      </div>
+      <main className={`${s.page} ${sc.deskOnly}`}>
+        {p.notice && <p className={s.notice}>{p.notice}</p>}
+        <h1 className="sr-only">
+          {p.name}
+          {p.age ? `, ${p.age}` : ''}
+        </h1>
+        <EveningScrub
+          steps={steps}
+          looks={p.looks}
+          label={label}
+          name={p.name}
+          age={p.age}
+          mark={p.others.map(o => o.name).join('  ·  ')}
+          after={p.others.length > 0}
+          dock={
+            <>
+              <p className={s.dockName}>
+                {p.name}
+                {p.age ? <span>{p.age}</span> : null}
+              </p>
+              {bits.length > 0 && <p className={s.dockFacts}>{bits.join('  ·  ')}</p>}
+              <Actions p={p} w={w} />
+            </>
+          }
+        />
+        <Encore p={p} w={w} />
+      </main>
+    </>
+  );
+}

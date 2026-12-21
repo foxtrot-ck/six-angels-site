@@ -63,7 +63,7 @@ export interface EveningProfile {
   notice?: string;
 }
 
-function Actions({ p, w, large = false }: { p: EveningProfile; w: EveningWords; large?: boolean }) {
+export function Actions({ p, w, large = false }: { p: EveningProfile; w: EveningWords; large?: boolean }) {
   return (
     <div className={s.actions} data-large={large ? '' : undefined}>
       {p.write && (
@@ -92,6 +92,29 @@ function Dock({ p, w }: { p: EveningProfile; w: EveningWords }) {
       {bits.length > 0 && <p className={s.dockFacts}>{bits.join('  ·  ')}</p>}
       <Actions p={p} w={w} />
     </aside>
+  );
+}
+
+/** 8 · the women before and after her, standing; shared with the scrubbed version (evening-scrub.tsx) */
+export function Encore({ p, w }: { p: EveningProfile; w: EveningWords }) {
+  if (!p.others.length) return null;
+  return (
+    <section className={s.encore} aria-label={w.others} data-encore="">
+      {p.others.map((o, i) => (
+        <Link key={o.href} href={o.href} className={s.encoreWoman} data-side={i === 0 ? 'prev' : 'next'}>
+          <span className={s.encoreFigure}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- club art, as above */}
+            {o.figure ? <img src={o.figure} alt="" loading="lazy" decoding="async" className={s.lookImg} /> : <Silhouette look="dress" />}
+          </span>
+          <span className={s.encoreName}>
+            {i === 0 ? '← ' : ''}
+            {o.name}
+            {i === 1 ? ' →' : ''}
+          </span>
+          {o.status && <span className={s.cardChip}>{o.status}</span>}
+        </Link>
+      ))}
+    </section>
   );
 }
 
@@ -262,24 +285,7 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
       </section>
 
       {/* 8 · the curtain rises again on the women before and after her, standing there; the footer follows */}
-      {p.others.length > 0 && (
-        <section className={s.encore} aria-label={w.others} data-encore="">
-          {p.others.map((o, i) => (
-            <Link key={o.href} href={o.href} className={s.encoreWoman} data-side={i === 0 ? 'prev' : 'next'}>
-              <span className={s.encoreFigure}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- club art, as above */}
-                {o.figure ? <img src={o.figure} alt="" loading="lazy" decoding="async" className={s.lookImg} /> : <Silhouette look="dress" />}
-              </span>
-              <span className={s.encoreName}>
-                {i === 0 ? '← ' : ''}
-                {o.name}
-                {i === 1 ? ' →' : ''}
-              </span>
-              {o.status && <span className={s.cardChip}>{o.status}</span>}
-            </Link>
-          ))}
-        </section>
-      )}
+      <Encore p={p} w={w} />
       {p.others.length > 0 && <EncoreCurtain target="encore" top="--top" mark={p.others.map(o => o.name).join('  ·  ')} />}
     </main>
   );

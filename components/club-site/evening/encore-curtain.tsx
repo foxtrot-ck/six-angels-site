@@ -23,6 +23,7 @@ export function EncoreCurtain({ target, top, mark }: { target: string; top: stri
     if (!el) return;
     const timers: number[] = [];
     const onScroll = () => {
+      if (el.offsetParent === null) return; // hidden at this width (the scrubbed version shows its own curtain)
       const r = el.getBoundingClientRect();
       // re-arm once the section is back below the fold
       if (r.top > window.innerHeight) armed.current = true;
