@@ -1,6 +1,8 @@
 // The shape of a club site's config (clubs/<id>/config.ts, README "Club sites"). Pure data, no React and no Node
 // APIs: next.config.ts (through themes/index.ts), proxy.ts and the tests all import it.
 
+import type { PhoneLayout } from './phone-layout';
+
 /** a page language the club site's own strings exist in (lib/club-site/i18n.ts) */
 export type ClubLanguage = 'en' | 'de' | 'fr' | 'it';
 
@@ -37,6 +39,12 @@ export interface ClubSiteConfig {
   name: string;
   /** a registered theme folder (themes/<name>, docs/THEMING.md) */
   theme: string;
+  /**
+   * her page on phones (lib/club-site/phone-layout.ts): one sheet that grows over her ("sheet", the default), or three
+   * screens under a floating tab bar ("tabs"). The club's only say about her page: her looks and their order are hers,
+   * Moving or Still is the visitor's. Nothing changes from 900px up. Unknown or missing: sheet, with a build warning.
+   */
+  phoneProfile?: PhoneLayout;
   /** the colour scheme a first visit gets (the visitor's switch wins afterwards) */
   defaultScheme: 'light' | 'dark' | 'system';
   /** page languages, the first is the default (only the default is rendered for now) */

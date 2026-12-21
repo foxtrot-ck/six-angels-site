@@ -3,13 +3,26 @@
 // (clubs/six-angels/examples.ts, AI-generated and labelled photos) with placeholder silhouettes for her pinned figure,
 // so the layout and the scroll timing can be judged before any real picture exists. `?who=<name>` picks another
 // example; `?v=stage` shows the stage with no scroll on desktop (her-stage-page.tsx: four whole pages around her), and
-// `?v=scrub` the scrubbed evening it replaced (evening-scrub-page.tsx), to compare. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
+// `?v=scrub` the scrubbed evening it replaced (evening-scrub-page.tsx), to compare.
+//
+// The phone profile (components/club-site/phone) is tried here on sandbox data: below 900px `?v=stage` is her page in
+// the club's phone layout, and `?v=roster` is a small roster whose cards open it. `&layout=sheet|tabs` shows the other
+// layout without touching the club's setting; `&figure=standin` puts the placeholder figure in place of her generated
+// looks; `&looks=1` (to 4) cuts her looks, to see the page of a woman with one look; `&panels=raised` tries the
+// Tabs side screens as raised panels. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
 // is ever shown here.
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
 import { EveningScrubPage } from '@/components/club-site/evening/evening-scrub-page';
 import { HerStagePage } from '@/components/club-site/evening/her-stage-page';
+import { Silhouette } from '@/components/club-site/evening/silhouettes';
+import { RosterOpen } from '@/components/club-site/phone/open-from-roster';
+import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
+import { phoneWords } from '@/components/club-site/phone/words';
+import ph from '@/components/club-site/phone/phone.module.css';
+import { isPhoneLayout, phoneLayout } from '@/lib/club-site/phone-layout';
 import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
@@ -99,18 +112,68 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
   };
 }
 
-export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string; bg?: string; curtain?: string }> }) {
+/** the sandbox's own roster: the invented examples as cards, each opening her page in the phone layout */
+function Roster({ query, standin }: { query: string; standin: boolean }) {
+  const PW = phoneWords(L);
+  const all = Object.values(EXAMPLES);
+  // Vera first: she is the one with generated looks
+  const order = [...all.filter(e => e.name === 'Vera'), ...all.filter(e => e.name !== 'Vera')];
+  return (
+    <main className={ph.roster}>
+      <RosterOpen prefixes={['/prototype?v=stage']} />
+      <h1>{PW.rosterTitle}</h1>
+      <ul className={ph.rosterCards}>
+        {order.map(ex => {
+          const look = standin ? undefined : exampleLooks(ex.name, W, AI)?.find(l => l.id === 'dress')?.src;
+          const house = houseById(ex.house);
+          return (
+            <li key={ex.name}>
+              <Link href={`/prototype?v=stage&who=${slugOf(ex)}${query}`} className={ph.rosterCard} data-roster-card="">
+                {/* eslint-disable-next-line @next/next/no-img-element -- club art behind the password */}
+                {look ? <img src={look} alt="" /> : <Silhouette look="dress" />}
+                <b>
+                  {ex.name}, {ex.age}
+                </b>
+                <small>{[house ? W.house(house.town) : null, 'In today'].filter(Boolean).join(' · ')}</small>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={ph.rosterNote}>Prototype · invented examples, not real people · the figures are placeholders or AI-generated</p>
+    </main>
+  );
+}
+
+export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string; bg?: string; curtain?: string; layout?: string; figure?: string; looks?: string; panels?: string }> }) {
   clubOnly();
   const config = requireClubConfig();
   if (config.chrome !== 'angels') notFound();
-  const { who, v, bg, curtain } = await searchParams;
+  const { who, v, bg, curtain, layout: asked, figure, looks, panels } = await searchParams;
+  // the phone layout: the club's setting, or ?layout= to look at the other one
+  const layout = isPhoneLayout(asked) ? asked : phoneLayout(config.phoneProfile);
+  const standin = figure === 'standin';
+  const cut = Math.min(4, Math.max(0, Number(looks) || 0));
+  const query = `${isPhoneLayout(asked) ? `&layout=${asked}` : ''}${standin ? '&figure=standin' : ''}${cut ? `&looks=${cut}` : ''}${panels === 'raised' ? '&panels=raised' : ''}`;
+  if (v === 'roster') return <Roster query={query} standin={standin} />;
   const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? 'vera').toLowerCase());
   if (!ex) notFound();
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
   // the grey studio behind her (?bg=off: the dark page as before); the plain CSS sweep until its picture exists
   const p = { ...profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)), clothCurtain: curtain === 'cloth' };
   // the stage: four whole pages around her, tabs under her feet; ?v=scrub keeps the scrubbed evening it replaced, to compare
-  if (v === 'stage') return <HerStagePage w={W} back="/prototype?v=stage" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }} />;
+  if (v === 'stage') {
+    const forPhone = { ...p, ...(standin ? { looks: placeholderLooks(W) } : {}) };
+    if (cut) forPhone.looks = forPhone.looks.slice(0, cut);
+    return (
+      <HerStagePage
+        w={W}
+        back="/prototype?v=stage"
+        p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }}
+        phone={<PhoneProfile p={forPhone} w={W} pw={phoneWords(L)} layout={layout} panels={panels === 'raised' ? 'raised' : 'flat'} back={`/prototype?v=roster${query}`} />}
+      />
+    );
+  }
   if (v === 'scrub') return <EveningScrubPage w={W} back="/prototype?v=scrub" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=scrub` })) }} />;
   return <EveningPage w={W} back="/prototype" p={p} />;
 }

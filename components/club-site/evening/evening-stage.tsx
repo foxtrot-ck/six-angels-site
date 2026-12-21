@@ -25,6 +25,10 @@ export interface StageLook {
   /** the visible label of a generated picture */
   aiLabel?: string;
   silhouette?: LookId;
+  /** a short silent clip of this look (the phone figure stage plays it while Moving; Still never loads it) */
+  clip?: string;
+  /** ambient motion over this look on the phone figure stage (Still stops it) */
+  ambient?: 'snow';
 }
 
 export function EveningStage({ looks, markers, door, label, startLook = 0, maxLook }: {

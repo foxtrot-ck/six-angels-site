@@ -322,6 +322,32 @@
   animation: none;
 }
 
+/* ---- her page opens from the roster (components/club-site/phone/open-from-roster.tsx) ----
+   A circle grows from the card that was tapped (--her-x / --her-y), the roster still underneath; the way back shrinks
+   the same circle onto the card. 600 ms. Phones only; never under Still or reduced motion (the script does not start it). */
+html.her-open::view-transition-old(root),
+html.her-close::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.her-open::view-transition-new(root) {
+  animation: 600ms cubic-bezier(0.3, 1, 0.45, 1) both her-circle;
+  mix-blend-mode: normal;
+}
+html.her-close::view-transition-old(root) {
+  z-index: 1;
+  animation: 600ms cubic-bezier(0.3, 1, 0.45, 1) both reverse her-circle;
+  mix-blend-mode: normal;
+}
+@keyframes her-circle {
+  from {
+    clip-path: circle(0 at var(--her-x, 50%) var(--her-y, 40%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--her-x, 50%) var(--her-y, 40%));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

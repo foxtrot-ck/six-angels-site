@@ -15,6 +15,7 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/instrument-serif/latin-ext-400.css';
 import '@fontsource/instrument-serif/latin-ext-400-italic.css';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Actions, EveningPage, type EveningProfile } from './evening-page';
 import { HerStage, type StagePage } from './her-stage';
@@ -24,7 +25,7 @@ import s from './evening.module.css';
 import sc from './scrub.module.css';
 import c from './her-stage.module.css';
 
-export function HerStagePage({ p, w, back = '/women' }: { p: EveningProfile; w: EveningWords; back?: string }) {
+export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfile; w: EveningWords; back?: string; /** her page below 900px (components/club-site/phone); none: the scrolling page as before */ phone?: ReactNode }) {
   const label = p.looks.some(l => l.src) ? '' : w.figure;
   const last = p.looks.length - 1;
   const dress = Math.min(1, last);
@@ -179,9 +180,7 @@ export function HerStagePage({ p, w, back = '/women' }: { p: EveningProfile; w: 
   return (
     <>
       {/* phones: the scrolling page, as before (first in the page, so its curtain finds its own section) */}
-      <div className={sc.phoneOnly}>
-        <EveningPage p={p} w={w} back={back} />
-      </div>
+      <div className={sc.phoneOnly}>{phone ?? <EveningPage p={p} w={w} back={back} />}</div>
       <main className={`${s.page} ${sc.deskOnly} ${c.main}`} data-backdrop={p.backdrop ? '' : undefined}>
         {p.notice && <p className={s.notice}>{p.notice}</p>}
         <h1 className="sr-only">
