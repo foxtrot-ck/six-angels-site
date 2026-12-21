@@ -1,0 +1,187 @@
+/* The houses page (houses-studio.tsx): the grey studio of her stage page (evening/her-stage.module.css) as a map. The
+   same colours, type and clock as that page; where things stand is worked out in houses-layout.ts. The map from 900px,
+   the lines below it (houses-layout.ts WIDE). */
+
+.studio {
+  --a-ground: #e3e4e5;
+  --a-text: #141517;
+  --a-dim: rgb(20 21 23 / .66);
+  --a-hair: rgb(0 0 0 / .12);
+  --faint: rgb(20 21 23 / .42);
+  --lake: rgb(255 255 255 / .72);
+  --shore: rgb(20 21 23 / .16);
+  --border-line: rgb(20 21 23 / .055);
+  --glass: color-mix(in srgb, #fff 62%, transparent);
+  --shadow: rgb(0 0 0 / .3);
+  --edge-dark: rgb(0 0 0 / .16);
+  --stand-in-1: #6f7276;
+  --stand-in-2: #85888c;
+  --stand-in-3: #5b5e62;
+  /* one clock, as her stage */
+  --t-out: 180ms;
+  --t-wait: 170ms;
+  --t-in: 440ms;
+  --t-walk: 850ms;
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --pad: 20px;
+  /* the site's own bars over the stage: the menu at the top (desk-bar.tsx), the tab bar at the bottom of a phone */
+  --top: 0px;
+  --tabs: 76px;
+  position: relative;
+  height: 100svh;
+  /* never less than a finger's line per house: a small phone scrolls a little */
+  min-height: calc(var(--n) * var(--line) + 252px);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--a-text);
+  background:
+    radial-gradient(130% 95% at 50% 52%, transparent 52%, var(--edge-dark) 100%),
+    linear-gradient(180deg, #c9cbce 0%, #d6d8da 38%, #e1e2e4 58%, #ebeced 68%, #e6e7e8 80%, #dcdddf 100%);
+}
+:global(html.dark) .studio {
+  --a-ground: #1c1d1f;
+  --a-text: #f2f3f4;
+  --a-dim: rgb(242 243 244 / .68);
+  --a-hair: rgb(255 255 255 / .15);
+  --faint: rgb(242 243 244 / .45);
+  --lake: rgb(0 0 0 / .42);
+  --shore: rgb(255 255 255 / .17);
+  --border-line: rgb(255 255 255 / .05);
+  --glass: rgb(30 31 33 / .62);
+  --shadow: rgb(0 0 0 / .6);
+  --edge-dark: rgb(0 0 0 / .45);
+  --stand-in-1: #a3a6aa;
+  --stand-in-2: #8d9094;
+  --stand-in-3: #b9bbbe;
+  background:
+    radial-gradient(130% 95% at 50% 52%, transparent 52%, var(--edge-dark) 100%),
+    linear-gradient(180deg, #111214 0%, #191a1c 38%, #232426 58%, #2d2e31 68%, #292a2c 80%, #1f2022 100%);
+}
+@media (min-width: 768px) {
+  /* up under the menu, which is clear until the page scrolls: the studio runs to the top of the window */
+  .studio { --top: 64px; --tabs: 0px; --pad: 32px; margin-top: -64px; }
+}
+.studio :where(h1, p, ul) { margin: 0; padding: 0; }
+.studio :where(ul) { list-style: none; }
+.studio :where(button) { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.studio :where(a, button):focus-visible { outline: 2px solid var(--a-text); outline-offset: 4px; border-radius: 4px; }
+
+/* ------------------------------------------------------------------ the ground */
+
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; transition: opacity var(--t-in) ease; }
+.ground g { transform-box: view-box; transform-origin: 0 0; transition: transform var(--t-walk) var(--ease-in-out); }
+.towns { stroke: var(--border-line); stroke-width: 1; }
+.cantons { stroke: var(--border-line); stroke-width: 2; }
+.lakes { fill: var(--lake); stroke: var(--shore); stroke-width: 1; }
+.studio[data-view='house'] .ground { opacity: .6; }
+
+/* ------------------------------------------------------------------ the title */
+
+.title { position: absolute; z-index: 1; left: var(--pad); top: calc(var(--top) + 18px); transition: opacity var(--t-out) ease; }
+.title h1 { font-size: 32px; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
+.live { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 550; }
+.title .live { margin-top: 12px; padding-left: 4px; }
+.live::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--success, #18936f); box-shadow: 0 0 0 4px var(--success-soft, rgb(24 147 111 / .18)); }
+.live[data-none]::before { background: var(--faint); box-shadow: none; }
+
+/* ------------------------------------------------------------------ the women */
+
+.figure { position: absolute; left: 0; top: 0; width: 248px; height: 600px; margin: -600px 0 0 -124px; transform-origin: 50% 100%; cursor: pointer; transition: transform var(--t-walk) var(--ease-in-out), opacity var(--t-in) ease; }
+.figure::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: -14px; height: 42px; background: radial-gradient(closest-side, var(--shadow), transparent); }
+.figure > :is(svg, img) { position: relative; display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; }
+.figure[data-dimmed] { opacity: .28; }
+.figure[data-off] { opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------------ the houses: names on the map, or lines */
+
+.houses { transition: opacity var(--t-out) ease; }
+.town { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 8px; border-bottom: 1px solid var(--a-hair); line-height: 1.2; }
+.studio .town { padding-bottom: 8px; border-bottom: 1px solid var(--a-hair); }
+.town strong { font-size: 21px; font-weight: 650; letter-spacing: -.025em; }
+.town small { font-size: 13px; color: var(--a-dim); }
+/* a line of names ends before the women */
+.town small, .town strong { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.town[data-empty] strong { font-weight: 500; color: var(--a-dim); }
+.town[data-empty] small { max-width: 100%; }
+.dot { display: none; }
+.studio[data-view='house'] :is(.title, .houses, .note) { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ------------------------------------------------------------------ one house */
+
+.big { position: absolute; z-index: 0; inset: calc(var(--top) + 60px) 0 auto; text-align: center; white-space: nowrap; font-size: min(19vw, calc(136vw / var(--chars))); font-weight: 800; line-height: .86; letter-spacing: -.055em; text-transform: uppercase; opacity: 0; transform: scale(.975); pointer-events: none; transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
+.studio[data-view='house'] .big { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
+.back, .name, .side, .next { animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
+@keyframes come { from { opacity: 0; } }
+.studio .back { position: absolute; z-index: 1200; left: var(--pad); top: calc(var(--top) + 6px); display: inline-flex; align-items: center; gap: 8px; height: 44px; font-size: 15px; font-weight: 600; }
+.studio .name { position: absolute; z-index: 1200; left: 0; top: 0; min-height: 44px; padding: 10px 12px; font-size: 16px; font-weight: 600; color: var(--a-dim); }
+.studio .name[aria-pressed='true'] { color: var(--a-text); }
+.name small { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); font-size: 11px; font-weight: 400; white-space: nowrap; color: var(--a-dim); }
+.name[aria-pressed='true'] span { border-bottom: 1.5px solid; }
+.side { position: absolute; z-index: 1100; }
+.left { left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 126px); text-align: center; }
+.right { display: none; }
+.said { font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; padding-bottom: .14em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.said[data-long] { font-size: 21px; line-height: 1.12; -webkit-line-clamp: 3; }
+.by { display: none; }
+.quiet { font-size: 15px; line-height: 1.45; color: var(--a-dim); }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-size: 15px; font-weight: 600; text-decoration: none; }
+.link svg { transition: transform var(--duration-3) var(--ease-out); }
+.link:hover svg { transform: translateX(3px); }
+.studio .next { position: absolute; z-index: 1200; right: var(--pad); bottom: calc(var(--tabs) + 74px); height: 44px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(var(--tabs) + 74px); animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
+@media (max-width: 359px) { .studio .next, a.toHouse, .studio .name { font-size: 13px; } }
+.next span { font-weight: 400; color: var(--a-dim); }
+
+/* ------------------------------------------------------------------ the days */
+
+.days { position: absolute; z-index: 1300; left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 14px); display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); padding: 4px; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35); }
+.studio .days button { position: relative; height: 44px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--a-dim); transition: color var(--duration-3) ease; }
+.studio .days button[aria-pressed='true'] { color: var(--a-ground); }
+.days small { display: none; }
+.pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--of)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--day) * 100%)); transition: transform var(--t-in) var(--ease-out); }
+.note { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 1px); font-size: min(10px, 2.8vw); line-height: 12px; text-align: center; color: var(--a-dim); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ the map */
+
+@media (min-width: 900px) {
+  .studio { --pad: clamp(28px, 3.4vw, 56px); min-height: 600px; }
+  .title { top: calc(var(--top) + clamp(28px, 5svh, 56px)); }
+  .title h1 { max-width: 6ch; font-size: clamp(38px, 4.6vw, 72px); line-height: .94; letter-spacing: -.045em; }
+  .title .live { margin-top: 14px; font-size: 16px; }
+
+  .studio .town { left: 0; top: 0; right: auto; display: block; padding: 0; border: 0; white-space: nowrap; }
+  .town::before { content: ''; position: absolute; inset: -10px -14px; }
+  .town strong, .town small, .town[data-empty] small { display: block; max-width: none; overflow: visible; }
+  .town strong { font-size: 18px; letter-spacing: -.015em; }
+  .town small { margin-top: 2px; font-size: 14px; }
+  .studio .town[data-label='left'] { text-align: right; }
+  .studio .town[data-label='below'] { text-align: center; }
+  .town[data-hover] strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .dot { position: absolute; left: 0; top: 0; display: block; width: 9px; height: 9px; margin: -4.5px; border: 1.5px solid var(--faint); border-radius: 50%; }
+
+  .big { inset: calc(var(--top) + 5svh) 0 auto; font-size: min(21vw, calc(138vw / var(--chars)), 34svh); }
+  .studio .back { top: auto; bottom: 22px; }
+  .studio .next { bottom: 22px; padding: 0 18px; border: 1px solid var(--a-text); border-radius: 999px; }
+  .side { top: 46%; bottom: auto; }
+  .left { right: auto; width: clamp(220px, 23vw, 360px); text-align: left; }
+  a.toHouse { display: none; }
+  .right { display: block; left: auto; right: var(--pad); width: clamp(200px, 19vw, 280px); }
+  .said { margin-bottom: 8px; font-size: clamp(28px, 3.1vw, 48px); -webkit-line-clamp: 4; }
+  .said[data-long] { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.08; -webkit-line-clamp: 6; }
+  .by { display: block; font-size: 15px; color: var(--a-dim); }
+  .side .link { margin-top: 6px; }
+  .right .quiet { margin-top: 12px; }
+
+  .days { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); }
+  .studio .days button { min-width: clamp(58px, 5.4vw, 78px); font-size: 14px; }
+  .days small { display: inline; font-size: inherit; font-weight: 400; opacity: .75; }
+  .note { right: auto; bottom: 26px; max-width: 24vw; font-size: 13px; line-height: 1.35; text-align: left; white-space: normal; }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .title .live { font-size: 14px; }
+  .note { max-width: 15vw; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio *, .studio *::before { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 1ms !important; animation-delay: 0s !important; }
+}

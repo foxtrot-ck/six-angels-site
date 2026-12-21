@@ -44,8 +44,8 @@ const DISGUISE_PHOTO = /^\/disguise\/flowers\/[a-z0-9-]+\.(?:png|jpg|webp)$/;
 const BALLOON_MODEL = /^\/club-balloons\/[a-z0-9-]+\.glb$/;
 
 /** the clubs' campaign pictures (public/club-art/<club>, clubs/art.ts, and one folder deep: 6 Angels' AI example photos
- * in examples/): behind the password like every page */
-const CLUB_ART = /^\/club-art\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.webp$/;
+ * in examples/), and the ground its houses page is drawn on: behind the password like every page */
+const CLUB_ART = /^\/club-art\/[a-z0-9-]+\/(?:(?:[a-z0-9-]+\/)?[a-z0-9-]+\.webp|houses-ground\.svg)$/;
 
 /** the real map's worker script (public/club-map-worker, lib/club-site/map-tiles.ts MAP_WORKER): behind the password like every page */
 const MAP_WORKER_FILE = /^\/club-map-worker\/maplibre-gl-worker-[0-9.]+\.mjs$/;

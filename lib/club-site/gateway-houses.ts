@@ -5,6 +5,7 @@
 //
 // Pure: content.ts reads the gateway and hands the answers in; the tests feed them directly.
 import type { DirectoryHouse, ClubRoster } from '@f-ck/sitekit';
+import { addDays, localDayRange, wallClock } from '@/lib/directory/roster-view';
 import type { ClubShift } from './roster';
 
 /** a town as compared: lower case, no accents, no canton suffix ("Wohlen AG" → "wohlen"), "Zürich-Seebach" kept whole */
@@ -47,4 +48,35 @@ export function housesToday(shifts: readonly ClubShift[], now: Date, endOfDay: D
   for (const s of today.filter(s => s.start <= now)) out.set(s.profileId, s.houseId!);
   for (const s of today) if (!out.has(s.profileId)) out.set(s.profileId, s.houseId!);
   return out;
+}
+
+export interface HouseDay {
+  /** YYYY-MM-DD, the site's day */
+  date: string;
+  /** where each woman is that day: profile id → the site's own house id */
+  at: Map<string, string>;
+}
+
+/**
+ * Where each woman is on each of the coming days, today first. Today as `housesToday`; a later day by the first shift
+ * that starts on it, so a night that runs over midnight does not put her at yesterday's house. `houseOf` gives the
+ * house of a shift that names none (the site's own content, where each woman has one house); without it such a shift
+ * places nobody.
+ */
+export function houseDays(shifts: readonly ClubShift[], now: Date, timeZone: string, days: number, houseOf?: (profileId: string) => string | undefined): HouseDay[] {
+  const placed = shifts
+    .flatMap(s => {
+      const houseId = s.houseId ?? houseOf?.(s.profileId);
+      return houseId ? [{ ...s, houseId }] : [];
+    })
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  const today = wallClock(now, timeZone).date;
+  return Array.from({ length: days }, (_, i) => {
+    const date = addDays(today, i);
+    const [start, end] = localDayRange(date, timeZone);
+    if (i === 0) return { date, at: housesToday(placed, now, end) };
+    const at = new Map<string, string>();
+    for (const s of placed) if (s.start >= start && s.start < end && !at.has(s.profileId)) at.set(s.profileId, s.houseId);
+    return { date, at };
+  });
 }
