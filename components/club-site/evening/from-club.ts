@@ -107,7 +107,11 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: rosterLineText(g.line, locale), photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
   });
 
+  // the strip that stays: where she's from and what she speaks, names only
+  const brief = { from: id.nationality?.name, languages: view.languages?.map(l => l.name).join(' · ') || undefined };
+
   return {
+    brief,
     name: profile.name,
     age: id.age ? Number(id.age) || undefined : undefined,
     intro,

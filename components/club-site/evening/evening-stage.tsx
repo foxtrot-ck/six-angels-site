@@ -1,6 +1,6 @@
 'use client';
 // Her pinned figure on the evening prototype (evening-page.tsx), after the rum bottle of Esther's product page: the
-// figure stays put while the page moves past it, her look changes between blocks, and at the end a door slides across
+// figure stays put while the page moves past it, her look changes between blocks, and at the end a curtain falls in front of her
 // in front of her, the way the bottle drops into its box.
 //
 // How it is driven: blocks of the page carry a marker attribute (`data-look-desk="1"`, `data-look-mob="1"`); the look
