@@ -8,7 +8,6 @@
   --top: 0px;
   --gap: 12px;
   --mono: var(--typeface-mono);
-  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
   color: var(--a-text);
   background: var(--a-ground);
 }
@@ -76,9 +75,9 @@
 .lookImg { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 /* only the top layer fades: going down the next look is there at once, under it; going up the returning look fades in
    over the one under it, which waits for the fade before it goes */
-.look[data-state='on'] { opacity: 1; transition: opacity var(--fade) ease; }
+.look[data-state='on'] { opacity: 1; transition: opacity var(--fade) var(--ease-in-out); }
 [data-dir='down'] > .figure > .look[data-state='on'] { transition: none; }
-.look[data-state='above'] { opacity: 0; transition: opacity var(--fade) ease; }
+.look[data-state='above'] { opacity: 0; transition: opacity var(--fade) var(--ease-in-out); }
 .look[data-state='below'] { opacity: 0; transition: opacity 0s linear var(--fade); }
 
 /* the ending: a curtain falls in front of her as the closing block comes up (same scroll-driven --door, 0 → 1).
@@ -232,7 +231,7 @@
   cursor: pointer;
 }
 
-.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--ease-out-expo), opacity .35s ease; }
+.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--duration-3) var(--ease-out), opacity var(--duration-2) var(--ease-out); }
 .fold[data-on] { grid-template-rows: 1fr; opacity: 1; }
 .foldInner { min-height: 0; overflow: hidden; }
 .fold[data-on] .foldInner { padding-top: 12px; }
@@ -242,14 +241,14 @@
 .highlights li:first-child { grid-column: 1 / -1; }
 .square { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid var(--a-hair); background: var(--a-sunk); overflow: hidden; cursor: zoom-in; }
 .highlights li:first-child .square { aspect-ratio: 4 / 5; }
-.square img { transition: transform .6s var(--ease-out-expo); }
+.square img { transition: transform var(--duration-3) var(--ease-out); }
 .square:hover img { transform: scale(1.03); }
 .ai { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 2px 6px; border-radius: 4px; background: rgb(0 0 0 / .6); color: #fff; font: 500 10px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
 .more { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font-size: 14px; font-weight: 600; }
 
 /* the gallery: full screen, every photo */
 .gallery { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; overflow: hidden; }
-.gallery[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; animation: fadeIn .3s ease; }
+.gallery[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; animation: fadeIn var(--duration-3) var(--ease-out); }
 .gallery::backdrop { background: rgb(0 0 0 / .6); }
 @keyframes fadeIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gallery[open] { animation: none; } }
@@ -281,7 +280,7 @@
 .faqHead { margin: 0; }
 .faqToggle { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: none; color: var(--a-text); font: 500 12px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; text-align: left; cursor: pointer; }
 .plus { position: relative; flex: 0 0 12px; width: 12px; height: 12px; }
-.plus i { position: absolute; left: 0; top: 50%; width: 12px; height: 1px; background: currentColor; transition: transform .45s var(--ease-out-expo); }
+.plus i { position: absolute; left: 0; top: 50%; width: 12px; height: 1px; background: currentColor; transition: transform var(--duration-2) var(--ease-out); }
 .plus i + i { transform: rotate(90deg); }
 .plus[data-on] i + i { transform: rotate(0deg); }
 .faqBody { padding-bottom: 14px; font-size: 15px; line-height: 1.5; }
@@ -311,7 +310,7 @@
 @media (min-width: 900px) { .others { grid-template-columns: 1fr 1fr; } }
 .card { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--a-hair); color: #fff; text-decoration: none; }
 @media (min-width: 900px) { .card { aspect-ratio: 1; } }
-.card img { transition: transform .8s var(--ease-out-expo); }
+.card img { transition: transform var(--duration-3) var(--ease-out); }
 .card:hover img { transform: scale(1.03); }
 .cardLabel { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
 .cardName, .cardChip { padding: 4px 10px; border-radius: 999px; background: rgb(0 0 0 / .6); font-size: 14px; font-weight: 600; }
@@ -482,7 +481,7 @@
 .encoreRing text { font: 600 15px/1 var(--mono); fill: var(--a-dim); }
 .encoreWoman { z-index: 1; }
 .encoreWoman { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; color: var(--a-text); text-decoration: none; }
-.encoreFigure { position: relative; flex: 1; width: 100%; min-height: 0; transition: transform .6s var(--ease-out-expo); }
+.encoreFigure { position: relative; flex: 1; width: 100%; min-height: 0; transition: transform var(--duration-3) var(--ease-out); }
 .encoreFigure { display: flex; justify-content: center; }
 .encoreFigure svg { display: block; height: 100%; width: auto; max-width: 100%; }
 .encoreWoman:hover .encoreFigure { transform: translateY(-6px); }
@@ -506,7 +505,7 @@
 }
 .white .clothCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* the cloth takes longer to fall and part, so the names and the veil follow it */
-.white[data-cloth][data-phase='down'] b { transition: opacity 300ms 650ms; }
+.white[data-cloth][data-phase='down'] b { transition: opacity var(--duration-3) var(--ease-out) var(--duration-3); }
 .white span[data-half='right'] { background-position: 100% 0; }
 .white b {
   position: absolute; inset: 0; display: grid; place-items: center;
@@ -524,20 +523,21 @@
 }
 /* the parting: the hem trails behind the top as each half is drawn aside, then catches up */
 @keyframes curtain-part-left {
-  0% { transform: translateY(0); animation-timing-function: cubic-bezier(.7, 0, .5, 1); }
-  45% { transform: translateX(-38%) skewX(4deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  0% { transform: translateY(0); }
+  45% { transform: translateX(-38%) skewX(4deg); }
   100% { transform: translateX(-104%) skewX(1deg); }
 }
 @keyframes curtain-part-right {
-  0% { transform: translateY(0); animation-timing-function: cubic-bezier(.7, 0, .5, 1); }
-  45% { transform: translateX(38%) skewX(-4deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  0% { transform: translateY(0); }
+  45% { transform: translateX(38%) skewX(-4deg); }
   100% { transform: translateX(104%) skewX(-1deg); }
 }
-.white[data-phase='down'] span, .white[data-phase='hold'] span { animation: curtain-drop 950ms cubic-bezier(.22, 1, .36, 1) both; }
-.white[data-phase='down'] b { opacity: 1; transition: opacity 300ms 200ms; }
+/* drop 250 ms, hold 100 ms, part 250 ms (the motion brief; encore-curtain.tsx keeps the same phases) */
+.white[data-phase='down'] span, .white[data-phase='hold'] span { animation: curtain-drop 250ms var(--ease-out) both; }
+.white[data-phase='down'] b { opacity: 1; transition: opacity var(--duration-2) var(--ease-out); }
 .white[data-phase='hold'] i { opacity: 1; }
-.white[data-phase='hold'] b { opacity: 0; transition: opacity 320ms 60ms; }
-.white[data-phase='open'] span[data-half='left'] { animation: curtain-part-left 1100ms both; }
-.white[data-phase='open'] span[data-half='right'] { animation: curtain-part-right 1100ms both; }
-.white[data-phase='open'] i { opacity: 0; transition: opacity 900ms 250ms ease-out; }
+.white[data-phase='hold'] b { opacity: 0; transition: opacity var(--duration-2) var(--ease-out); }
+.white[data-phase='open'] span[data-half='left'] { animation: curtain-part-left 250ms var(--ease-in-out) both; }
+.white[data-phase='open'] span[data-half='right'] { animation: curtain-part-right 250ms var(--ease-in-out) both; }
+.white[data-phase='open'] i { opacity: 0; transition: opacity var(--duration-3) var(--ease-out); }
 .white[data-phase='idle'] span, .white[data-phase='idle'] i { transition: none; }
