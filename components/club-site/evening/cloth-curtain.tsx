@@ -21,7 +21,6 @@ type Half = { side: -1 | 1; pts: Pt[]; cons: [number, number, number][] };
 
 const at = (x: number, y: number) => y * NX + x;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-const ease = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 // the drop eases in and out, so the rails don't stop dead and whip the cloth up into a ball
 const easeDrop = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
 
