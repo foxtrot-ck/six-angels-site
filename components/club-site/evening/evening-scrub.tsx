@@ -40,11 +40,14 @@ export interface ScrubStep {
 }
 
 /** wheel pixels for one scene */
-const PX_PER_STEP = 620;
+const PX_PER_STEP = 860;
 /** where the visitor's Still / Moving choice is kept */
 const MOTION_KEY = 'evening-motion';
 /** quiet time before the playhead settles on a scene */
-const SETTLE_MS = 170;
+const SETTLE_MS = 240;
+/** the playhead's spring: stiffness, and damping just under critical (2·√k) */
+const SPRING_K = 52;
+const SPRING_C = 2 * 0.94 * Math.sqrt(SPRING_K);
 /** how hard the grain's edge is: higher, crisper specks */
 const GRAIN_SLOPE = 9;
 
@@ -71,7 +74,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const close = steps.length - 1;
   const last = after ? close + 1 : close;
   const root = useRef<HTMLDivElement>(null);
-  const play = useRef({ t: 0, target: 0, raf: 0, last: 0, settle: 0, end: false, reduce: false });
+  const play = useRef({ t: 0, v: 0, target: 0, raf: 0, last: 0, settle: 0, end: false, reduce: false });
   const [at, setAt] = useState(0);
   const [still, setStill] = useState(false);
   const atRef = useRef(0);
@@ -133,13 +136,15 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       // garcy.studio/approach: nothing travels up the screen); her line, once read, shrinks up into her strip and stays
       const m = measure();
       el.querySelectorAll<HTMLElement>('[data-scene]').forEach(p => {
-        const d = t - Number(p.dataset.scene);
+        // the right side follows the left a beat later, coming and going, so a scene assembles rather than flips
+        const lag = p.dataset.side === 'right' ? 0.07 : 0;
+        const d = t - Number(p.dataset.scene) - lag;
         const a = Math.abs(d);
         const keep = m.quote && p.contains(m.quote.el) && d > 0;
-        const o = keep ? 1 - ease(clamp(d * 2.2)) : clamp(1 - a * 2.2);
+        const o = keep ? 1 - ease(clamp(d * 1.45)) : 1 - ease(clamp(a * 1.45));
         p.style.opacity = keep ? o.toFixed(3) : '1';
         p.style.visibility = o < 0.01 ? 'hidden' : 'visible';
-        p.inert = a > 0.45;
+        p.inert = a > 0.4;
         if (keep && !reduce && m.quote) {
           const q = 1 - o;
           const { dx, dy, k } = m.quote;
@@ -153,14 +158,14 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       const dq = el.querySelector<HTMLElement>('[data-dock-quote]');
       if (dq) {
         const qs = Number(m.quote?.el.closest<HTMLElement>('[data-scene]')?.dataset.scene ?? Infinity);
-        dq.style.opacity = (reduce ? (t >= qs + 0.5 ? 1 : 0) : ease(clamp((t - qs) * 2.2))).toFixed(3);
+        dq.style.opacity = (reduce ? (t >= qs + 0.5 ? 1 : 0) : ease(clamp((t - qs - 0.07) * 1.45))).toFixed(3);
       }
 
       // her looks: the next look is there solid underneath, the one before fades off over it, so she never shows through
       const k = Math.min(Math.floor(t), close);
       const A = steps[k]?.look ?? 0;
       const B = steps[Math.min(k + 1, close)]?.look ?? A;
-      const f = reduce ? Math.round(t - k) : ease(clamp((t - k - 0.25) / 0.5));
+      const f = reduce ? Math.round(t - k) : ease(clamp((t - k - 0.15) / 0.7));
       el.querySelectorAll<HTMLElement>('[data-look]').forEach(l => {
         const i = Number(l.dataset.look);
         const top = i === A && A !== B;
@@ -183,7 +188,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       const dn = el.querySelector<HTMLElement>('[data-dock-name]');
       if (nm) {
         const r = reduce ? (t >= 0.5 ? 1 : 0) : ease(clamp(t));
-        const q = reduce ? (t >= 1.5 ? 1 : 0) : ease(clamp((t - 1) / 0.85));
+        const q = reduce ? (t >= 1.5 ? 1 : 0) : ease(clamp((t - 1) / 1.0));
         const { dx, dy, k } = m.name ?? { dx: 0, dy: 0, k: 0 };
         nm.style.transform = `translate(${(dx * q).toFixed(1)}px, calc(${((1 - r) * 75).toFixed(2)}svh + ${(dy * q).toFixed(1)}px)) scale(${(1 + (k - 1) * q).toFixed(4)})`;
         nm.style.visibility = q >= 0.98 ? 'hidden' : 'visible';
@@ -237,17 +242,28 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
     (target: number, instant = false) => {
       const st = play.current;
       st.target = clamp(target, 0, last);
-      if (instant || st.reduce) st.t = st.target;
+      if (instant || st.reduce) {
+        st.t = st.target;
+        st.v = 0;
+      }
       if (instant || st.reduce) draw(st.t);
       if (st.raf || st.t === st.target) return;
       st.last = performance.now();
+      // a spring pulls the playhead to its target: it gathers speed, glides and lands softly, and a new push carries
+      // on from the speed it already has instead of starting over (the old chase started at full speed, which read as
+      // a jerk). Slightly under critical damping, so it settles without a visible bounce.
       const tick = (now: number) => {
-        const dt = Math.min(64, now - st.last);
+        const dt = Math.min(64, now - st.last) / 1000;
         st.last = now;
-        const k = 1 - Math.pow(1 - 0.15, dt / 16.7);
-        st.t += (st.target - st.t) * k;
-        if (Math.abs(st.target - st.t) < 0.0008) st.t = st.target;
-        draw(st.t);
+        for (let n = 0, h = dt / 4; n < 4; n++) {
+          st.v += (SPRING_K * (st.target - st.t) - SPRING_C * st.v) * h;
+          st.t += st.v * h;
+        }
+        if (Math.abs(st.target - st.t) < 0.0006 && Math.abs(st.v) < 0.004) {
+          st.t = st.target;
+          st.v = 0;
+        }
+        draw(clamp(st.t, 0, last));
         st.raf = st.t === st.target ? 0 : requestAnimationFrame(tick);
       };
       st.raf = requestAnimationFrame(tick);
