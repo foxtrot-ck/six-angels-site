@@ -7,6 +7,7 @@
 // themes/<active>/fonts.ts (so only the active theme's fonts are bundled and preloaded).
 
 import { CLUB_CONFIGS } from '../clubs/registry';
+import { phoneLayout, type PhoneLayout } from '../lib/club-site/phone-layout';
 
 export interface ThemeMeta {
   /** the folder name and the value of <html data-theme> */
@@ -62,4 +63,14 @@ export function themeName(value: string | undefined = process.env.DIRECTORY_THEM
 /** the theme this deployment shows */
 export function activeTheme(): ThemeMeta {
   return THEMES[themeName()];
+}
+
+/**
+ * The phone layout a club deployment asks for (its config's `phoneProfile`), checked where the build starts
+ * (next.config.ts): an unknown or missing value falls back to Sheet with one warning in the build log.
+ */
+export function clubPhoneProfile(club: string | undefined = process.env.CLUB_SITE, warn: (message: string) => void = console.warn): PhoneLayout | undefined {
+  const id = club?.trim();
+  if (!id || !Object.hasOwn(CLUB_CONFIGS, id)) return undefined;
+  return phoneLayout(CLUB_CONFIGS[id]!.phoneProfile, warn, `club "${id}"`);
 }

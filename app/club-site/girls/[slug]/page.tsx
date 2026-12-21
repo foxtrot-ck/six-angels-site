@@ -5,7 +5,8 @@
 // visit and house rules after her prices (club-visit.tsx), her line alone as the page opens when she has one, and the
 // quiet footer at the end of the sheet. 6 Angels (`profilePage: "angels"`): the stage layout with her house as a chip,
 // her face on the message button, no address and no "go there" card. 6 Angels now (`profilePage: "evening"`): her page as
-// an evening after Esther's rum page (components/club-site/evening), her figure pinned while the page passes.
+// an evening after Esther's rum page (components/club-site/evening), her figure pinned while the page passes; below
+// 900px her page is the phone layout the club chose, Sheet or Tabs (components/club-site/phone, config `phoneProfile`).
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -16,6 +17,10 @@ import { ClubVisit } from '@/components/club-site/club-visit';
 import { EveningPage } from '@/components/club-site/evening/evening-page';
 import { eveningFromClub } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
+import sc from '@/components/club-site/evening/scrub.module.css';
+import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
+import { phoneWords } from '@/components/club-site/phone/words';
+import { phoneLayout } from '@/lib/club-site/phone-layout';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -64,7 +69,18 @@ export default async function GirlPage({ params }: Props) {
 /** 6 Angels: her page as an evening (components/club-site/evening), her own profile in the page language */
 function AngelsEvening({ data, girl }: { data: ClubPageData; girl: ClubPageData['girls'][number] }) {
   const w = eveningWords(data.locale);
-  return <EveningPage p={eveningFromClub(data, girl, w)} w={w} />;
+  const p = eveningFromClub(data, girl, w);
+  // below 900px: the layout the club chose (lib/club-site/phone-layout.ts); from there up the page is the same either way
+  return (
+    <>
+      <div className={sc.phoneOnly}>
+        <PhoneProfile p={p} w={w} pw={phoneWords(data.locale)} layout={phoneLayout(data.site.config.phoneProfile)} />
+      </div>
+      <div className={sc.deskOnly}>
+        <EveningPage p={p} w={w} />
+      </div>
+    </>
+  );
 }
 
 /** 6 Angels: her page in the stage layout, in the club's words */

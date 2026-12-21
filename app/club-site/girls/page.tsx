@@ -12,6 +12,7 @@ import { ClubGirlsList } from '@/components/club-site/club-girls-list';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
 import { AppTitle } from '@/components/club-site/angels/app-title';
 import app from '@/components/club-site/angels/app.module.css';
+import { RosterOpen } from '@/components/club-site/phone/open-from-roster';
 import { clubListLabels } from '@/lib/club-site/profile-labels';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings, dateText, fill } from '@/lib/club-site/i18n';
@@ -40,6 +41,8 @@ export default async function GirlsPage() {
     if (angels) {
       return (
         <PageTransition>
+          {/* on a phone her page opens as a circle from the card that was tapped */}
+          <RosterOpen prefixes={['/women/']} />
           <div className={app.app}>
             <AppTitle title={t.girlsTitle} kicker={week ?? status} />
           </div>
