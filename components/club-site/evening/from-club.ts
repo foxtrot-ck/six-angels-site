@@ -101,11 +101,17 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
   const contact = site.config.contact.template === 'central' || site.config.contact.template === 'mixed' ? site.config.contact : null;
   const message = contactMessage(profile.name, line, locale);
 
-  const { today, rest } = orderGirls(data.girls.filter(g => g.profile.profileId !== profile.profileId));
-  const others = [...today, ...rest].slice(0, 2).map(g => {
-    const ph = g.profile.view.media?.items.find(m => m.kind === 'photo' && !m.blurred);
-    return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: rosterLineText(g.line, locale), photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
-  });
+  // the women before and after her in the club's order (in today first), wrapping round
+  const { today, rest } = orderGirls(data.girls);
+  const order = [...today, ...rest];
+  const at = order.findIndex(g => g.profile.profileId === profile.profileId);
+  const others = [order.at(at - 1), order[(at + 1) % order.length]]
+    .filter((g): g is (typeof order)[number] => !!g && g.profile.profileId !== profile.profileId)
+    .map(g => {
+      const ph = g.profile.view.media?.items.find(m => m.kind === 'photo' && !m.blurred);
+      const figure = (g.profile.example && exampleLooks(g.profile.name, w, aiLabelOf(g.profile))?.find(l => l.id === 'dress')?.src) || g.profile.figure?.url;
+      return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: rosterLineText(g.line, locale), figure, photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
+    });
 
   // the strip that stays: where she's from and what she speaks, names only
   const brief = { from: id.nationality?.name, languages: view.languages?.map(l => l.name).join(' · ') || undefined };
