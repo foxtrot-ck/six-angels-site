@@ -17,14 +17,29 @@
 //     choice is remembered on this device
 // A panel whose content is longer than the screen scrolls inside itself first; an open gallery keeps the wheel.
 //
+// The layout around her is fixed (after Vesper and Ondo in the Construct Design library), so every chapter reads as the
+// same page and only its content changes:
+//   - four slots around her, the same in every scene: a (upper left), b (lower left), c (right, from the top) and
+//     d (lower right). One slot of a scene stands forward, sharp and whole; the others sit a step back, smaller and
+//     paler, and come forward under the pointer or the keyboard focus
+//   - one frame holds the small things: L-shaped ticks in its corners, her strip along the top, the AI label and the
+//     Still / Moving switch along the bottom, the chapter rail on the right edge
+//   - under her, Coat / Dress / Robe is a switch: the look she wears is lit, and pressing another goes to the first
+//     scene she wears it in
+//   - on the rail a dark pill slides from chapter to chapter (after Flow index), turning the label it covers light
+//
 // Everything that moves is set straight on the elements from one animation frame loop (no React render per frame).
 // Reduced motion (or Still): the wheel and keys still move scene by scene, but scenes swap without sliding or zooming.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Silhouette } from './silhouettes';
 import { Backdrop } from './backdrop';
 import type { StageLook } from './evening-stage';
 import sc from './scrub.module.css';
 import s from './evening.module.css';
+
+/** the four places around her: a upper left, b lower left, c right from the top, d lower right */
+export type Slot = 'a' | 'b' | 'c' | 'd';
+export const SLOTS: Slot[] = ['a', 'b', 'c', 'd'];
 
 export interface ScrubStep {
   /** the address of the scene (#id) */
@@ -33,8 +48,10 @@ export interface ScrubStep {
   chapter?: string;
   /** which of her looks she wears in this scene */
   look: number;
-  left?: ReactNode;
-  right?: ReactNode;
+  /** what stands in each slot in this scene (c and d are never used together: c runs the whole right side) */
+  slots?: Partial<Record<Slot, ReactNode>>;
+  /** the slot (or slots) that stand forward (default: the first one used, in the order a, c, b, d) */
+  front?: Slot | Slot[];
   /** in the middle, over her (the closing line) */
   over?: ReactNode;
 }
@@ -78,6 +95,13 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const [at, setAt] = useState(0);
   const [still, setStill] = useState(false);
   const atRef = useRef(0);
+
+  // the chapters on the rail: the first scene of each, then the women after her
+  const chapters = useMemo(() => {
+    const c = steps.flatMap((x, i) => (x.chapter ? [{ i, label: x.chapter }] : []));
+    if (after) c.push({ i: last, label: mark.replace(/\s+·\s+/g, ' · ') });
+    return c;
+  }, [after, last, mark, steps]);
 
   /* ------------------------------------------------------------ measuring, and the grain ------------------------------------------------------------ */
   // where her name and her line go when they shrink up into her strip: the distance from their place on the stage to
@@ -137,8 +161,10 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       const m = measure();
       el.querySelectorAll<HTMLElement>('[data-scene]').forEach(p => {
         // the right side follows the left a beat later, coming and going, so a scene assembles rather than flips
-        const lag = p.dataset.side === 'right' ? 0.07 : 0;
-        const d = t - Number(p.dataset.scene) - lag;
+        // (the lag is gone again when the playhead rests on the scene, so a settled panel is whole and its grain is off)
+        const lag = p.dataset.side === 'c' || p.dataset.side === 'd' ? 0.07 : 0;
+        const d0 = t - Number(p.dataset.scene);
+        const d = d0 > 0 ? Math.max(0, d0 - lag) : d0 - Math.min(-d0, lag);
         const a = Math.abs(d);
         const keep = m.quote && p.contains(m.quote.el) && d > 0;
         const o = keep ? 1 - ease(clamp(d * 1.45)) : 1 - ease(clamp(a * 1.45));
@@ -175,13 +201,23 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         l.style.zIndex = top ? '2' : '1';
         l.style.opacity = top ? (1 - f).toFixed(3) : '1';
       });
-      // the word under her: the name of what she wears dissolves into the next one in the same place
+      // the switch under her: the look she wears is lit, handing over half way through the change
+      const wearing = A === B || f < 0.5 ? A : B;
       el.querySelectorAll<HTMLElement>('[data-look-word]').forEach(wd => {
-        const i = Number(wd.dataset.lookWord);
-        const o = A === B ? (i === A ? 1 : 0) : i === A ? 1 - f : i === B ? f : 0;
-        wd.style.visibility = o < 0.01 ? 'hidden' : 'visible';
-        grain(wd, o);
+        const on = Number(wd.dataset.lookWord) === wearing;
+        if (wd.hasAttribute('aria-pressed') && (wd.getAttribute('aria-pressed') === 'true') === on) return;
+        wd.setAttribute('aria-pressed', String(on));
       });
+
+      // the pill on the rail rests on the chapter you are in and slides to the next over the last scene before it
+      let pill = 0;
+      for (let n = 0; n < chapters.length; n++) {
+        const c = chapters[n]!.i;
+        const next = chapters[n + 1]?.i;
+        if (t < c) break;
+        pill = next === undefined ? c : c + (next - c) * (reduce ? (t >= next - 0.5 ? 1 : 0) : ease(clamp(t - (next - 1))));
+      }
+      el.style.setProperty('--pill', (pill / last).toFixed(4));
 
       // her name: rises from below to the middle behind her, then shrinks up into her strip at the top and stays there
       const nm = el.querySelector<HTMLElement>('[data-name]');
@@ -234,7 +270,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         }
       }
     },
-    [after, close, grain, last, measure, steps],
+    [after, chapters, close, grain, last, measure, steps],
   );
 
   /* ------------------------------------------------------------ the playhead ------------------------------------------------------------ */
@@ -425,19 +461,16 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
     const r = track.current?.getBoundingClientRect();
     if (r) go(((y - r.top) / r.height) * last);
   };
-  const chapters = steps.flatMap((x, i) => (x.chapter ? [{ i, label: x.chapter }] : []));
-  if (after) chapters.push({ i: last, label: mark.replace(/\s+·\s+/g, ' · ') });
   const num = (n: number) => String(n + 1).padStart(2, '0');
   const chapterAt = chapters.reduce((c, x) => (x.i <= at ? x.i : c), 0);
 
   return (
-    <div ref={root} className={sc.scrub} data-backdrop={backdrop ? '' : undefined}>
+    <div ref={root} className={sc.scrub} data-backdrop={backdrop ? '' : undefined} data-still={still ? '' : undefined}>
       {backdrop && <Backdrop src={backdrop} className={sc.backdrop} />}
       {/* the grain filters, one per element that builds up or dissolves (see grain()) */}
       <svg className={sc.defs} aria-hidden>
         {[
-          ...steps.flatMap((x, i) => (['left', 'right', 'over'] as const).filter(k => x[k]).map(k => `grain-${i}-${k}`)),
-          ...looks.map((_, i) => `grain-look-${i}`),
+          ...steps.flatMap((x, i) => [...SLOTS.filter(k => x.slots?.[k]), ...(x.over ? ['over'] : [])].map(k => `grain-${i}-${k}`)),
         ].map((id, n) => (
           <filter key={id} id={id} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.38" numOctaves={2} seed={n + 1} result="noise" />
@@ -470,39 +503,59 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
               )}
             </div>
           ))}
-          <p className={sc.lookLabel}>
-            {label ? `${label} · ` : looks[0]?.aiLabel ? `${looks[0].aiLabel} · ` : ''}
-            <span className={sc.lookWords}>
-              {looks.map((l, i) => (
-                <span key={l.id} data-look-word={i} data-grain={`grain-look-${i}`} style={i ? { visibility: 'hidden' } : undefined}>
-                  {l.name}
-                </span>
-              ))}
-            </span>
-          </p>
         </div>
 
+        {/* what she wears, as a switch: press a look to go to the first scene she wears it in */}
+        {looks.length > 1 && (
+          <div className={sc.looks} role="group" aria-label="Her looks">
+            {looks.map((l, i) => (
+              <button
+                key={l.id}
+                type="button"
+                data-look-word={i}
+                aria-pressed={i === 0}
+                onClick={() => {
+                  const n = steps.findIndex(x => x.look === i);
+                  if (n >= 0) go(n);
+                }}
+              >
+                {l.name}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* the scenes */}
-        {steps.map((x, i) => (
+        {steps.map((x, i) => {
+          const used = SLOTS.filter(k => x.slots?.[k]);
+          const front = [x.front ?? (['a', 'c', 'b', 'd'] as const).find(k => x.slots?.[k])].flat();
+          return (
           <div key={x.id} className={sc.sceneSet} id={x.id}>
-            {x.left && (
-              <div className={sc.panel} data-scene={i} data-side="left" data-grain={`grain-${i}-left`}>
-                {x.left}
+            {used.map(k => (
+              <div key={k} className={sc.panel} data-scene={i} data-side={k} data-grain={`grain-${i}-${k}`}>
+                <div className={sc.tile} data-front={front.includes(k) ? '' : undefined}>
+                  {x.slots?.[k]}
+                </div>
               </div>
-            )}
-            {x.right && (
-              <div className={sc.panel} data-scene={i} data-side="right" data-grain={`grain-${i}-right`}>
-                {x.right}
-              </div>
-            )}
+            ))}
             {x.over && (
               <div className={sc.panel} data-scene={i} data-side="over" data-grain={`grain-${i}-over`}>
                 {x.over}
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
+
+      {/* the frame: ticks in its corners; her strip runs along its top, the label and the switch along its bottom */}
+      <div className={sc.frame} aria-hidden>
+        <i data-corner="tl" />
+        <i data-corner="tr" />
+        <i data-corner="bl" />
+        <i data-corner="br" />
+      </div>
+      <p className={sc.frameLabel}>{label || looks[0]?.aiLabel || ''}</p>
 
       <div className={sc.dock} data-dock="">
         {dock}
@@ -524,7 +577,6 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
           onPointerUp={settle}
           onPointerCancel={settle}
         >
-          <span className={sc.dot} />
         </div>
         <ol>
           {chapters.map((c, n) => (
@@ -536,11 +588,24 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
             </li>
           ))}
         </ol>
-        <button type="button" className={sc.motion} onClick={toggleStill} aria-pressed={still} title={still ? 'Scenes change without moving' : 'Scenes slide and zoom'}>
-          <span data-on={!still ? '' : undefined}>Moving</span>
-          <span data-on={still ? '' : undefined}>Still</span>
-        </button>
+        {/* the pill: a light copy of the labels, seen only through it */}
+        <div className={sc.pill} aria-hidden>
+          <ol>
+            {chapters.map((c, n) => (
+              <li key={c.i} style={{ top: `${(c.i / last) * 100}%` }}>
+                <span>
+                  <span className={sc.num}>{num(n)}</span>
+                  {c.label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </nav>
+      <button type="button" className={sc.motion} onClick={toggleStill} aria-pressed={still} title={still ? 'Scenes change without moving' : 'Scenes slide and zoom'}>
+        <span data-on={!still ? '' : undefined}>Moving</span>
+        <span data-on={still ? '' : undefined}>Still</span>
+      </button>
 
       {after && (
         <div className={sc.curtain} data-curtain="" aria-hidden>

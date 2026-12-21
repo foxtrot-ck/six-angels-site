@@ -1,12 +1,13 @@
 // Her page with no scroll: the second version of the evening (evening-page.tsx), for comparing the two. From 900px the
 // evening plays on one fixed stage scrubbed by the wheel, the trackpad, the keys or the chapter rail (evening-scrub.tsx);
-// below 900px it is the scrolling page as before. The scenes carry the same content as the eight blocks:
+// below 900px it is the scrolling page as before. The scenes carry the same content as the eight blocks, each in the
+// same four places around her (a upper left, b lower left, c the right side, d lower right; * stands forward):
 //
-//   Arrival   her words · in today and Write / Call                      coat
-//   Her       her name rises behind her and shrinks · her line, facts · highlight photos   coat, then the dress
-//   Offers    the offers she chose first (the rest one click away) · her line in her own words
-//   Limits    her boundaries, never folded · the practical questions
-//   House     where she receives and her week · the house's rooms        robe
+//   Arrival   a* her words · d in today and Write / Call                                     coat
+//   Her       her name rises behind her and shrinks · a* her line · b facts · c photos     coat, then the dress
+//   Offers    c* the offers she chose first (the rest one click away) · b her line in her own words
+//   Limits    a* her boundaries, never folded · c the practical questions
+//   House     a* where she receives · b her week · c the house's rooms                    robe
 //   Goodbye   her closing line and Write / Call, over her
 //   then the white curtain falls and parts on the women before and after her, with the footer below
 import Link from 'next/link';
@@ -29,7 +30,10 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
       id: 'arrival',
       chapter: 'Arrival',
       look: 0,
-      left: (
+      // her words, and Write / Call: neither sits back
+      front: ['a', 'd'],
+      slots: {
+        a: (
         <>
           <Link href={back} className={s.back}>
             {w.back}
@@ -41,8 +45,8 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
             <p className={s.small}>{p.control}</p>
           </div>
         </>
-      ),
-      right: (
+        ),
+        d: (
         <>
           <p className={s.status}>
             <span className={s.live} aria-hidden />
@@ -55,16 +59,17 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
           )}
           <Actions p={p} w={w} />
         </>
-      ),
+        ),
+      },
     },
     // her name alone, rising behind her
     { id: 'name', chapter: 'Her', look: 0 },
     {
       id: 'her',
       look: dress,
-      left: (
-        <>
-          {p.lead && <p className={s.lead}>{p.lead}</p>}
+      slots: {
+        a: p.lead ? <p className={s.lead}>{p.lead}</p> : undefined,
+        b: (
           <dl className={s.facts}>
             {p.facts.map(f => (
               <div key={f.k}>
@@ -73,29 +78,36 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
               </div>
             ))}
           </dl>
-        </>
-      ),
-      right: <Highlights photos={p.photos} picks={p.picks} labels={{ ...w.photos, gallery: w.photos.gallery(p.name) }} />,
+        ),
+        c: <Highlights photos={p.photos} picks={p.picks} labels={{ ...w.photos, gallery: w.photos.gallery(p.name) }} />,
+      },
     },
     {
       id: 'offers',
       chapter: 'Offers',
       look: dress,
-      left: <Offers picked={p.offers.picked} all={p.offers.all} labels={w.offers} />,
-      right: p.quote ? (
+      slots: {
+        c: (
+          <div className={s.numbered}>
+            <Offers picked={p.offers.picked} all={p.offers.all} labels={w.offers} />
+          </div>
+        ),
+        b: p.quote ? (
         <figure className={sc.quote} data-keep="quote">
           <blockquote className={s.quote}>
             <p>“{p.quote}”</p>
           </blockquote>
           <figcaption className={s.quoteWho}>{w.ownWords(p.name)}</figcaption>
         </figure>
-      ) : undefined,
+        ) : undefined,
+      },
     },
     {
       id: 'limits',
       chapter: 'Limits',
       look: dress,
-      left: (
+      slots: {
+        a: (
         <>
           <p className={s.kicker}>{w.limits.title}</p>
           <ul className={s.limitList}>
@@ -105,17 +117,23 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
             ))}
           </ul>
         </>
-      ),
-      right: <Questions items={p.questions.map(q => ({ title: q.title, body: <p>{q.body}</p> }))} />,
+        ),
+        c: <Questions items={p.questions.map(q => ({ title: q.title, body: <p>{q.body}</p> }))} />,
+      },
     },
     {
       id: 'house',
       chapter: 'House',
       look: robe,
-      left: (
+      slots: {
+        a: (
         <>
           {p.house && <p className={s.kicker}>{w.house(p.house.town)}</p>}
           <p className={s.houseText}>{w.houseText}</p>
+        </>
+        ),
+        b: (
+        <>
           <div className={s.week}>
             <strong>{w.week}</strong>
             {p.week.length ? (
@@ -137,8 +155,8 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
             </Link>
           )}
         </>
-      ),
-      right: (
+        ),
+        c: (
         <ul className={`${s.rooms} ${sc.rooms}`}>
           {p.rooms.map(r => (
             <li key={r.src}>
@@ -147,7 +165,8 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
             </li>
           ))}
         </ul>
-      ),
+        ),
+      },
     },
     {
       id: 'goodbye',

@@ -10,7 +10,9 @@
   :global(html):has(.scrub) { overflow: hidden; overscroll-behavior: none; }
 }
 
-.scrub { position: relative; height: calc(100svh - var(--top)); overflow: hidden; user-select: none; }
+.scrub { position: relative; height: calc(100svh - var(--top) - var(--notice, 0px)); overflow: hidden; user-select: none; }
+/* the prototype's notice band above the stage */
+:global(main):has(> p:first-child + h1 + .scrub) { --notice: 31px; }
 /* the scrubbed version is still; the scroll-driven touches of the long page stay off inside it */
 .scrub * { animation: none !important; }
 
@@ -21,14 +23,15 @@
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 34vw) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: clamp(24px, 3vw, 48px);
-  padding: 88px 168px 40px 40px;
+  row-gap: 28px;
+  padding: 92px 196px 56px 56px;
 }
 .sceneSet { display: contents; }
 
 /* her name, behind her: rises from below, then shrinks away */
-.name { grid-area: 1 / 1 / 2 / 4; z-index: 0; display: grid; place-items: center; margin: 0 -168px 0 -40px; pointer-events: none; }
+.name { grid-area: 1 / 1 / 3 / 4; z-index: 0; display: grid; place-items: center; margin: 0 -196px 0 -56px; pointer-events: none; }
 .name p {
   margin: 0;
   white-space: nowrap;
@@ -44,8 +47,8 @@
 .name span { margin-left: .06em; font-size: .28em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
 
 /* her figure, in the middle */
-.figure { grid-area: 1 / 2; position: relative; z-index: 1; margin-top: -48px; }
-.look { position: absolute; inset: 0 0 28px; visibility: hidden; will-change: opacity; }
+.figure { grid-area: 1 / 2 / 3 / 3; position: relative; z-index: 1; margin-top: -52px; }
+.look { position: absolute; inset: 0 0 40px; visibility: hidden; will-change: opacity; }
 .look[data-look='0'] { visibility: visible; }
 .look svg { display: block; width: 100%; height: 100%; }
 .scrub[data-backdrop] .figure::before {
@@ -53,16 +56,15 @@
   position: absolute;
   left: 24%;
   right: 24%;
-  bottom: 18px;
+  bottom: 30px;
   height: 26px;
   background: radial-gradient(closest-side, rgb(0 0 0 / .3), rgb(0 0 0 / .1) 60%, transparent);
 }
-.lookLabel { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
 
-/* the scenes beside her: stacked in the same places, one shown at a time */
+/* the scenes beside her: four fixed places (a upper left, b lower left, c the right side, d lower right), the same in
+   every scene, one scene shown at a time */
 .panel {
   z-index: 2;
-  align-self: center;
   max-height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -72,18 +74,53 @@
   will-change: transform, opacity;
 }
 .panel[data-scene='0'] { opacity: 1; visibility: visible; }
-.panel[data-side='left'] { grid-area: 1 / 1; transform-origin: 100% 50%; }
-.panel[data-side='right'] { grid-area: 1 / 3; transform-origin: 0 50%; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.panel[data-side='over'] { grid-area: 1 / 1 / 2 / 4; align-self: end; z-index: 3; transform-origin: 50% 100%; }
+.panel[data-side='a'] { grid-area: 1 / 1; align-self: start; }
+.panel[data-side='b'] { grid-area: 2 / 1; align-self: end; }
+.panel[data-side='c'] { grid-area: 1 / 3 / 3 / 4; align-self: start; }
+.panel[data-side='d'] { grid-area: 2 / 3; align-self: end; }
+.panel[data-side='over'] { grid-area: 1 / 1 / 3 / 4; align-self: end; z-index: 3; transform-origin: 50% 100%; }
+/* every slot starts on a hairline at the same height in every scene */
+
+.panel[data-side='c'] .tile, .panel[data-side='d'] .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.panel[data-side='c'] .tile > *, .panel[data-side='d'] .tile > * { max-width: 100%; }
+.tile > :last-child { margin-bottom: 0; }
+/* depth: the slot that stands forward is whole; the others a step back (smaller, paler, leaning towards her), and any
+   of them comes forward under the pointer or the keyboard (after Vesper's tiles) */
+.tile {
+  --back: 1;
+  transform: scale(calc(1 - .035 * var(--back)));
+  opacity: calc(1 - .38 * var(--back));
+  transition: transform .7s cubic-bezier(.3, 1.25, .5, 1), opacity .5s ease;
+}
+.panel[data-side='a'] .tile, .panel[data-side='b'] .tile { transform-origin: 100% 50%; }
+.panel[data-side='c'] .tile, .panel[data-side='d'] .tile { transform-origin: 0 50%; }
+.tile[data-front], .tile:hover, .tile:focus-within { --back: 0; }
+.sceneSet:has(.tile:hover, .tile:focus-within) .tile[data-front]:not(:hover, :focus-within) { --back: 1; }
+.scrub[data-still] .tile { transition: none; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 
 .defs { position: absolute; width: 0; height: 0; }
-/* the word under her: what she wears, each look's name in the same place, one dissolving into the next */
-.lookWords { display: inline-grid; vertical-align: bottom; }
-.lookWords > span { grid-area: 1 / 1; font-style: italic; font-weight: 400; font-size: 18px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--a-text); }
-.figure .lookLabel { font-size: 12px; }
+/* under her, what she wears as a switch (after Pith's formula switch): the look she wears is lit */
+.looks { grid-area: 2 / 2; align-self: end; justify-self: center; z-index: 3; display: inline-flex; gap: 4px; padding: 3px; margin-bottom: -4px; border: 1px solid var(--a-hair); border-radius: 999px; background: color-mix(in srgb, var(--a-ground) 70%, transparent); }
+.looks button { padding: 5px 14px; border: 0; border-radius: 999px; background: none; color: var(--a-dim); font-family: inherit; font-size: 15px; font-style: italic; line-height: 1.2; cursor: pointer; transition: background .3s, color .3s; }
+.looks button:hover { color: var(--a-text); }
+.looks button[aria-pressed='true'] { background: var(--a-text); color: var(--a-ground); }
+.looks button:focus-visible { outline: 1px solid var(--a-text); outline-offset: 2px; }
+
+/* the frame (after Ondo's board): thin L-shaped ticks in the corners; inside it her strip on top, the rail on the
+   right, the label and the switch at the bottom */
+.frame { position: absolute; inset: 8px 172px 44px 36px; z-index: 5; pointer-events: none; }
+.frame i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--a-dim); }
+.frame i[data-corner='tl'] { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.frame i[data-corner='tr'] { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.frame i[data-corner='bl'] { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.frame i[data-corner='br'] { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+.frameLabel { position: absolute; left: 56px; bottom: 14px; z-index: 5; margin: 0; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
 /* her line, kept small in her strip once read (it shrinks up into it) */
 .dockQuote { margin: 0; max-width: 34ch; font-size: 14px; font-style: italic; color: var(--a-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
 .quote .quoteWho, .quote figcaption { margin-top: 24px; }
+/* the offers she chose first, numbered on their hairlines (after Service rows) */
+
 .quote { margin: 0; }
 .rooms { width: 100%; margin: 0; }
 .endActions { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-bottom: 8svh; text-align: center; }
@@ -93,32 +130,28 @@
 .dock {
   position: fixed;
   z-index: 20;
-  inset: var(--top) 0 auto;
+  inset: calc(var(--top) + var(--notice, 0px)) 0 auto;
   display: flex;
   align-items: center;
   gap: 20px;
-  min-height: 60px;
-  padding: 8px 168px 8px 20px;
-  background: color-mix(in srgb, var(--a-ground, #000) 82%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--a-hair);
+  min-height: 72px;
+  padding: 8px 196px 8px 56px;
   opacity: 0;
   visibility: hidden;
 }
 .dock :global(*) { flex-wrap: nowrap; }
 
-.hint { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 4; margin: 0; text-align: center; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); pointer-events: none; }
+.hint { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 4; margin: 0; text-align: center; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); pointer-events: none; }
 
 /* the chapter rail, on the right edge: a line with a dot where you are; the chapters along it */
-.rail { position: fixed; z-index: 30; right: 28px; top: calc(var(--top) + 50svh - var(--top) / 2); height: min(56svh, 440px); width: 132px; transform: translateY(-50%); }
+.rail { --rail-w: 140px; position: fixed; z-index: 30; right: 28px; top: calc(var(--top) + 50svh - var(--top) / 2); height: min(56svh, 440px); width: var(--rail-w); transform: translateY(-50%); }
 .track { position: absolute; top: 0; bottom: 0; right: 0; width: 22px; cursor: ns-resize; touch-action: none; }
 .track::before { content: ''; position: absolute; top: 0; bottom: 0; right: 10px; width: 1px; background: var(--a-hair); }
 .track::after { content: ''; position: absolute; top: 0; right: 10px; width: 1px; height: 100%; background: var(--a-text); transform-origin: 50% 0; transform: scaleY(var(--p, 0)); }
-.dot { position: absolute; right: 5px; top: calc(var(--p, 0) * 100%); width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--a-text); box-shadow: 0 0 0 4px var(--a-ground); pointer-events: none; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail li { position: absolute; right: 30px; transform: translateY(-50%); }
-.rail button {
+.rail button, .pill li > span {
+  display: block;
   padding: 4px 0;
   border: 0;
   background: none;
@@ -133,20 +166,32 @@
 .rail button:hover, .rail button[aria-current] { color: var(--a-text); }
 .num { margin-right: 8px; opacity: .55; font-variant-numeric: tabular-nums; }
 .rail button[aria-current] .num { opacity: 1; }
+/* the pill (after Flow index): it rests on your chapter and slides to the next; the labels under it show light */
+.pill { position: absolute; left: 0; right: 26px; top: calc(var(--pill, 0) * 100%); height: 24px; margin-top: -12px; border-radius: 999px; background: var(--a-text); overflow: hidden; pointer-events: none; }
+.pill ol { position: absolute; left: 0; top: 12px; width: var(--rail-w); height: min(56svh, 440px); transform: translateY(calc(var(--pill, 0) * -100%)); }
+.pill li > span { color: var(--a-ground); }
+.pill .num { opacity: .7; }
 
-/* Still / Moving, under the rail */
-.rail .motion {
+/* Still / Moving, in the frame's bottom-right corner */
+.motion {
   position: absolute;
-  right: 0;
-  top: calc(100% + 36px);
+  z-index: 30;
+  right: 196px;
+  bottom: 8px;
   display: inline-flex;
+  background: none;
+  cursor: pointer;
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--a-dim);
   padding: 3px;
   border: 1px solid var(--a-hair);
   border-radius: 999px;
 }
 .motion span { padding: 5px 10px; border-radius: 999px; transition: background .2s, color .2s; }
 .motion span[data-on] { background: var(--a-text); color: var(--a-ground); }
-.rail button:focus-visible { outline: 1px solid var(--a-text); outline-offset: 3px; }
+.rail button:focus-visible, .motion:focus-visible { outline: 1px solid var(--a-text); outline-offset: 3px; }
 
 /* the white curtain (as the long page's, after the Glimpse curtain), scrubbed instead of timed */
 .curtain { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: flex; visibility: hidden; }
