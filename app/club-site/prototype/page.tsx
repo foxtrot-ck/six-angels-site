@@ -7,7 +7,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
-import { placeholderLooks } from '@/components/club-site/evening/from-club';
+import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
 import { houseById, housePhotoSrc, HOUSES } from '@/clubs/six-angels/houses';
@@ -75,7 +75,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     limits: { condom: ex.offered.includes('protected_only') || ex.boundaries.includes('bareback'), not: ex.boundaries.filter(b => b !== 'bareback').map(b => serviceLabel(b, L)) },
     photos,
     picks: [0, 1, 2],
-    looks: placeholderLooks(W),
+    looks: exampleLooks(ex.name, W, AI) ?? placeholderLooks(W),
     rooms,
     week: [],
     others,

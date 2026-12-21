@@ -7,6 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
+import { EXAMPLE_LOOKS, lookSrc } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -23,6 +24,14 @@ export const placeholderLooks = (w: EveningWords): StageLook[] => [
   { id: 'dress', name: w.looks.dress, silhouette: 'dress' },
   { id: 'robe', name: w.looks.robe, silhouette: 'robe' },
 ];
+
+/** an invented example woman's generated looks (clubs/six-angels/looks.ts), when she has them */
+export function exampleLooks(name: string, w: EveningWords, aiLabel: string): StageLook[] | null {
+  const list = EXAMPLE_LOOKS[name.toLowerCase()];
+  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), aiLabel })) : null;
+}
+
+const aiLabelOf = (profile: Girl['profile']) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
 
 function sentences(text: string): string[] {
   return text.match(/[^.!?]+[.!?]+["”’]?/g)?.map(t => t.trim()) ?? [text];
@@ -85,7 +94,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     .filter(m => m.kind === 'photo' && !m.blurred)
     .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel }));
 
-  const looks: StageLook[] = profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w);
+  const looks: StageLook[] = (profile.example && exampleLooks(profile.name, w, aiLabelOf(profile))) || (profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w));
 
   const house = appGirls(data, [girl])[0]?.house;
   const when = rosterLineText(line, locale, 'long');
