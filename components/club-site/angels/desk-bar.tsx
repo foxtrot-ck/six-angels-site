@@ -68,17 +68,20 @@ export function DeskBar({ name, locale, languages, links, phone, call, labels }:
               )}
             </svg>
           </button>
-          {call && (
-            <a href={call} className={d.callLink}>
-              {labels.call}
-            </a>
-          )}
-          {phone && (
-            // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-            <MessageButton locale={locale} to="club" phone={phone} className={cn(d.write)}>
-              {labels.write}
-            </MessageButton>
-          )}
+          {/* the club's own call and Write: her stage hides them, where every Write is to her (her-stage.module.css) */}
+          <span className={d.contact} data-club-contact="">
+            {call && (
+              <a href={call} className={d.callLink}>
+                {labels.call}
+              </a>
+            )}
+            {phone && (
+              // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
+              <MessageButton locale={locale} to="club" phone={phone} className={cn(d.write)}>
+                {labels.write}
+              </MessageButton>
+            )}
+          </span>
         </div>
       </div>
     </header>

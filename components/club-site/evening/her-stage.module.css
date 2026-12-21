@@ -5,6 +5,8 @@
 @media (min-width: 900px) {
   /* no page scroll: the page only moves when the curtain takes it to the women after her and the footer */
   :global(html):has(.stage) { overflow: hidden; overscroll-behavior: none; }
+  /* on her page every Write and Call is hers: the menu's own, which reach the club in general, step aside */
+  :global(html):has(.stage) :global([data-club-contact]) { display: none; }
 }
 /* The studio runs to the very top of the window: the page is pulled up under the site's top bar (desk-bar.tsx, clear
    until the page scrolls), so the menu sits on the backdrop and not on a bar of its own. Everything on the stage keeps

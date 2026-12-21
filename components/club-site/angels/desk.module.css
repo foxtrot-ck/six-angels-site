@@ -56,6 +56,7 @@
 .langList button[aria-checked='true'] { color: var(--a-text); font-weight: 600; }
 .langList small { font-family: var(--typeface-mono); font-size: 11px; letter-spacing: .5px; color: var(--a-faint); }
 .langList button[aria-checked='true'] small { color: var(--a-text); }
+.contact { display: flex; align-items: center; gap: 12px; }
 .callLink { font-size: 14px; font-weight: 500; color: var(--a-dim); text-decoration: none; white-space: nowrap; }
 .callLink:hover { color: var(--a-text); }
 .write { min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--a-inv); color: var(--a-inv-fg); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: opacity 160ms ease; }
