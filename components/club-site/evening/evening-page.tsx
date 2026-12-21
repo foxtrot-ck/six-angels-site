@@ -20,6 +20,7 @@
 //
 // PROTOTYPE: the figures are placeholder silhouettes; the woman is one of 6 Angels' invented example profiles
 // (clubs/six-angels/examples.ts, AI-generated photos, labelled). Not wired to the gateway yet.
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { EveningStage } from './evening-stage';
 import { Silhouette } from './silhouettes';
@@ -56,7 +57,8 @@ export interface EveningProfile {
   /** her next days (day, hours); empty: to be confirmed */
   week: { day: string; time: string }[];
   /** the women before and after her (two, in that order); figure: her full-length cut-out, if she has one */
-  others: { name: string; href: string; photo?: EveningPhoto; figure?: string; status: string | null }[];
+  /** ground: her own colour (a CSS colour), which the room at the end takes on around her */
+  others: { name: string; href: string; photo?: EveningPhoto; figure?: string; status: string | null; ground?: string }[];
   write?: string | null;
   call?: string | null;
   questions: { title: string; body: string }[];
@@ -107,10 +109,13 @@ export function Encore({ p, w, ring }: { p: EveningProfile; w: EveningWords; rin
   // ring (the scrubbed version): their names on a big ring behind them, which the wheel keeps turning once the page has
   // nowhere further to go (after the end badge on garcy.studio/approach)
   const names = p.others.map(o => o.name.toUpperCase()).join(' · ');
+  // Mantle: each woman stands on a wash of her own colour, and the room takes hers when she is pointed at
+  const [before, after] = p.others;
+  const grounds = before?.ground || after?.ground ? ({ '--prev': before?.ground ?? 'transparent', '--next': after?.ground ?? before?.ground } as CSSProperties) : undefined;
   // repeated until it goes round the ring at an even, tight spacing
   const loop = Array.from({ length: Math.max(2, Math.ceil(44 / (names.length + 3))) }, () => names).join(' · ') + ' · ';
   return (
-    <section className={s.encore} aria-label={w.others} data-encore="">
+    <section className={s.encore} aria-label={w.others} data-encore="" data-mantle={grounds ? '' : undefined} style={grounds}>
       {ring && (
         <div className={s.encoreRing} aria-hidden>
           <svg viewBox="0 0 200 200" data-ring="">

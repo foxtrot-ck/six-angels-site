@@ -173,6 +173,97 @@ export function Offers({ picked, all, labels }: { picked: { label: string; note?
   );
 }
 
+/* ---------------------------------------------------------------- offers, as an index (the stage) ---------------------------------------------------------------- */
+
+/** The stage's offers (after Velour's lookbook index and Service rows in the Construct Design library): her chosen
+ *  few as numbered rows on hairlines, one always open, showing its note and one of her photos in a fixed frame below,
+ *  so the list never changes height. The pointer or the keyboard opens another; her whole list stays one click away. */
+export function OfferIndex({ picked, all, photos, labels }: { picked: { label: string; note?: string }[]; all: { label: string; note?: string }[]; photos: EveningPhoto[]; labels: { title: string; lead: string; show: string; hide: string } }) {
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const photoOf = (i: number) => (photos.length ? photos[i % photos.length] : undefined);
+  return (
+    <div className={s.offerIndex}>
+      <p className={s.kicker}>{labels.title}</p>
+      <ul className={s.offerRows}>
+        {picked.map((o, i) => (
+          <li key={o.label} data-on={i === at ? '' : undefined}>
+            <button type="button" aria-expanded={i === at} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)} onClick={() => setAt(i)}>
+              <span className={s.offerNo}>{String(i + 1).padStart(2, '0')}</span>
+              <span className={s.offerName}>{o.label}</span>
+              <span className={s.offerArrow} aria-hidden>
+                →
+              </span>
+            </button>
+            {o.note && <small>{o.note}</small>}
+          </li>
+        ))}
+      </ul>
+      {photos.length > 0 && (
+        <div className={s.offerPhoto} aria-hidden>
+          {picked.map((o, i) => {
+            const ph = photoOf(i);
+            return ph ? (
+              <span key={o.label} data-on={i === at ? '' : undefined}>
+                <img src={ph.src} alt="" loading="lazy" decoding="async" className={s.cover} />
+                {ph.aiLabel && <span className={s.ai}>{ph.aiLabel}</span>}
+              </span>
+            ) : null;
+          })}
+        </div>
+      )}
+      {all.length > picked.length && (
+        <>
+          <button type="button" className={s.textButton} aria-expanded={open} aria-controls={id} onClick={() => setOpen(v => !v)}>
+            {(open ? labels.hide : labels.show).replace('{n}', String(all.length))} {open ? '−' : '+'}
+          </button>
+          <div id={id} className={s.fold} data-on={open ? '' : undefined} inert={!open}>
+            <div className={s.foldInner}>
+              <p className={s.small}>{labels.lead}</p>
+              <ul className={s.offerAll}>
+                {all.map(o => (
+                  <li key={o.label}>
+                    {o.label}
+                    {o.note && <small> · {o.note}</small>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- facts, set large (the stage) ---------------------------------------------------------------- */
+
+/** Her facts set like a title page (after Figure rows): the one fact that is a bare number (her age) as one big light
+ *  figure, the rest on hairlines below, set larger than the scrolling page's list. Nothing is added to what she gave. */
+export function FactRows({ facts }: { facts: { k: string; v: string }[] }) {
+  const figure = facts.find(f => /^\d+$/.test(f.v.trim()));
+  const rest = facts.filter(f => f !== figure);
+  return (
+    <div className={s.factRows}>
+      {figure && (
+        <p className={s.factFigure}>
+          <span>{figure.v}</span>
+          <small>{figure.k}</small>
+        </p>
+      )}
+      <dl>
+        {rest.map(f => (
+          <div key={f.k}>
+            <dt>{f.k}</dt>
+            <dd>{f.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------------- questions ---------------------------------------------------------------- */
 
 export function Questions({ items }: { items: { title: string; body: ReactNode }[] }) {

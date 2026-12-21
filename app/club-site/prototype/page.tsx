@@ -56,7 +56,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
   const at = all.findIndex(o => o.name === ex.name);
   const others = [all.at(at - 1), all[(at + 1) % all.length]]
     .filter((o): o is (typeof all)[number] => !!o && o.name !== ex.name)
-    .map(o => ({ name: o.name, href: `/prototype?who=${slugOf(o)}`, status: 'In today', figure: exampleLooks(o.name, W, AI)?.find(l => l.id === 'dress')?.src, photo: { src: examplePhoto(o, 1, 800), alt: '', aiLabel: AI } }));
+    .map(o => ({ name: o.name, href: `/prototype?who=${slugOf(o)}`, status: 'In today', ground: o.ground, figure: exampleLooks(o.name, W, AI)?.find(l => l.id === 'dress')?.src, photo: { src: examplePhoto(o, 1, 800), alt: '', aiLabel: AI } }));
   const rooms = [...(house ? [house] : []), ...HOUSES.filter(h => h.id !== ex.house)].slice(0, 3).map(h => ({ src: housePhotoSrc(h, 800), alt: `A room at the house in ${h.town} (example picture)` }));
   const write = whatsappHref(whatsapp ?? undefined, `Hello, I would like to see ${ex.name}.`);
   return {

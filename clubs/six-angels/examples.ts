@@ -12,6 +12,9 @@ type PerLang = Record<Lang, string>;
 
 export interface ExampleProfile {
   name: string;
+  /** her own colour, taken from what she wears in her photos: the ground of the room at the end of the page when she is
+   *  one of the women shown there (the encore) */
+  ground?: string;
   age: number;
   nationality: string;
   languages: { code: string; level: 'basic' | 'conversational' | 'fluent' | 'native' }[];
@@ -38,6 +41,7 @@ export const EXAMPLE_PHOTO = { width: 912, height: 1140 } as const;
 export const EXAMPLES: Record<number, ExampleProfile> = {
   1: {
     name: 'Lea',
+    ground: '#7a2333', // burgundy wrap
     age: 33,
     nationality: 'ES',
     languages: [{ code: 'es', level: 'native' }, { code: 'en', level: 'fluent' }, { code: 'de', level: 'conversational' }],
@@ -69,6 +73,7 @@ export const EXAMPLES: Record<number, ExampleProfile> = {
   },
   2: {
     name: 'Sanna',
+    ground: '#22305a', // midnight-blue velvet
     age: 39,
     nationality: 'DE',
     languages: [{ code: 'de', level: 'native' }, { code: 'en', level: 'fluent' }, { code: 'fr', level: 'basic' }],
@@ -100,6 +105,7 @@ export const EXAMPLES: Record<number, ExampleProfile> = {
   },
   3: {
     name: 'Mila',
+    ground: '#2e4a3b', // the green velvet sofa behind her black silk
     age: 29,
     nationality: 'CH',
     languages: [{ code: 'de', level: 'native' }, { code: 'en', level: 'fluent' }, { code: 'fr', level: 'conversational' }],
@@ -131,6 +137,7 @@ export const EXAMPLES: Record<number, ExampleProfile> = {
   },
   4: {
     name: 'Vera',
+    ground: '#0f5f48', // emerald satin
     age: 31,
     nationality: 'BR',
     languages: [{ code: 'pt', level: 'native' }, { code: 'es', level: 'fluent' }, { code: 'en', level: 'conversational' }, { code: 'de', level: 'basic' }],
@@ -162,6 +169,7 @@ export const EXAMPLES: Record<number, ExampleProfile> = {
   },
   5: {
     name: 'Noa',
+    ground: '#c9ad7f', // champagne silk
     age: 41,
     nationality: 'IT',
     languages: [{ code: 'it', level: 'native' }, { code: 'de', level: 'fluent' }, { code: 'en', level: 'conversational' }],
@@ -193,6 +201,7 @@ export const EXAMPLES: Record<number, ExampleProfile> = {
   },
   6: {
     name: 'Ines',
+    ground: '#1c1b1a', // black tuxedo
     age: 34,
     nationality: 'FR',
     languages: [{ code: 'fr', level: 'native' }, { code: 'en', level: 'fluent' }, { code: 'de', level: 'basic' }],
