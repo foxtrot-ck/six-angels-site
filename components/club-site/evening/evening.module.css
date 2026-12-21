@@ -332,17 +332,6 @@
     /* details: each fact row slides in from her side, one after another as they come up */
     .facts div { animation: slide-in linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
 
-    /* her line: the words fill in like ink, left to right, as it rises */
-    .quote p {
-      color: transparent;
-      background: linear-gradient(90deg, var(--a-text) 0 50%, color-mix(in srgb, var(--a-text) 16%, transparent) 50% 100%) 100% 0 / 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      animation: ink linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 55%;
-    }
-
     /* her limits: each rule draws itself across, then the line sets down on it */
     .limitList li { position: relative; border-top-color: transparent; animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
     .limitList li::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--a-hair); transform-origin: 0 50%; animation: draw linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
@@ -358,7 +347,6 @@
   }
 }
 @keyframes slide-in { from { opacity: 0; transform: translateX(-24px); } }
-@keyframes ink { to { background-position: 0 0; } }
 @keyframes settle { from { opacity: 0; transform: translateY(14px); } }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes from-right { from { opacity: 0; transform: translateX(32px); } }
@@ -408,3 +396,70 @@
 @keyframes dock-out { to { opacity: 0; visibility: hidden; } }
 
 @supports (animation-timeline: view()) { @media (max-width: 899px) { .dock { animation-timeline: --opening, --m-ending; } } }
+/* her line holds still: the section is long, the line and her name under it stay fixed mid-screen, and only fade
+   in, rest, and fade out while the page scrolls past. Nothing moves. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .quoteBlock { min-height: 220svh; align-items: start; view-timeline: --quote; }
+    .quoteBlock .left, .quoteBlock .right {
+      position: sticky;
+      top: 38svh;
+      align-self: start;
+      animation: hold-fade linear both;
+      animation-timeline: --quote;
+      animation-range: contain 0% contain 100%;
+    }
+    .quoteBlock .left > *, .quoteBlock .right > * { animation: none; }
+  }
+}
+@media (max-width: 899px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .quoteBlock .right { top: 64svh; }
+    }
+  }
+}
+@keyframes hold-fade {
+  0% { opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 8 · encore: the curtain that fell in front of her rises on the women before and after her, standing on the same
+   floor; short enough that the footer sits below them in the same screen */
+.encore {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  height: calc(100svh - var(--top) - 160px);
+  min-height: 420px;
+  padding: 32px var(--gap) 0;
+  overflow: clip;
+  border-bottom: 1px solid var(--a-hair);
+}
+.encoreWoman { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; color: var(--a-text); text-decoration: none; }
+.encoreFigure { position: relative; flex: 1; width: 100%; min-height: 0; transition: transform .6s var(--ease-out-expo); }
+.encoreFigure { display: flex; justify-content: center; }
+.encoreFigure svg { display: block; height: 100%; width: auto; max-width: 100%; }
+.encoreWoman:hover .encoreFigure { transform: translateY(-6px); }
+.encoreName { font-size: clamp(20px, 2vw, 28px); font-weight: 700; letter-spacing: -.02em; }
+.encoreWoman .cardChip { position: static; margin-bottom: 16px; background: transparent; border: 1px solid var(--a-hair); color: var(--a-dim); }
+
+/* the white curtain over the whole screen (encore-curtain.tsx): two halves drop together, then part to the sides */
+.white { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: flex; }
+.white span {
+  flex: 1;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .06), transparent 24%),
+    repeating-linear-gradient(90deg, #f6f3ec 0, #ffffff 1.6%, #e9e4d8 3%, #f6f3ec 4.4%);
+  transform: translateY(-101%);
+}
+.white span[data-half='left'] { box-shadow: inset -18px 0 30px -20px rgb(0 0 0 / .25); }
+.white span[data-half='right'] { box-shadow: inset 18px 0 30px -20px rgb(0 0 0 / .25); }
+.white[data-phase='down'] span { transform: translateY(0); transition: transform 380ms cubic-bezier(.6, 0, .4, 1); }
+.white[data-phase='open'] span { transition: transform 560ms cubic-bezier(.7, 0, .3, 1); }
+.white[data-phase='open'] span[data-half='left'] { transform: translateX(-101%); }
+.white[data-phase='open'] span[data-half='right'] { transform: translateX(101%); }
+.white[data-phase='idle'] span { transition: none; }

@@ -10,8 +10,9 @@
 //   4 quote         one line in her own voice
 //   5 limits        her boundaries in large type, never folded away · the practical questions, folded
 //   6 house         where she receives and her week · the house's rooms
-//   7 the door      a door slides across in front of her (the rum bottle dropping into its box); Write / Call
-//   8 others        two other women in today
+//   7 the close     her closing line and Write / Call, over her
+//   8 encore        a white curtain drops over the whole screen and parts again, quickly, on the women before and
+//                   after her, standing; the footer below
 //
 // From 900px her figure is pinned in the middle column from block 1 to block 7 and her look changes between blocks
 // (coat, dress, robe: each woman chooses her looks, one to three, all dressed). On phones she is pinned in the opening
@@ -21,6 +22,8 @@
 // (clubs/six-angels/examples.ts, AI-generated photos, labelled). Not wired to the gateway yet.
 import Link from 'next/link';
 import { EveningStage } from './evening-stage';
+import { Silhouette } from './silhouettes';
+import { EncoreCurtain } from './encore-curtain';
 import { Highlights, Offers, Questions, type EveningPhoto } from './evening-parts';
 import type { StageLook } from './evening-stage';
 import type { EveningWords } from './words';
@@ -51,7 +54,8 @@ export interface EveningProfile {
   rooms: EveningPhoto[];
   /** her next days (day, hours); empty: to be confirmed */
   week: { day: string; time: string }[];
-  others: { name: string; href: string; photo?: EveningPhoto; status: string | null }[];
+  /** the women before and after her (two, in that order); figure: her full-length cut-out, if she has one */
+  others: { name: string; href: string; photo?: EveningPhoto; figure?: string; status: string | null }[];
   write?: string | null;
   call?: string | null;
   questions: { title: string; body: string }[];
@@ -102,7 +106,7 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
         <div className={s.pinLayer} aria-hidden>
           <div className={s.pinCol}>
             <div className={s.stage}>
-              <EveningStage looks={p.looks} markers="look-desk" door="door-desk" label={label} />
+              <EveningStage looks={p.looks} markers="look-desk" label={label} />
             </div>
           </div>
         </div>
@@ -249,7 +253,7 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
       {/* phones: the door once more, over the dress */}
       <section className={s.mEnding} data-door-mob="">
         <div className={s.mStage}>
-          <EveningStage looks={p.looks} door="door-mob" label={label} startLook={1} maxLook={1} />
+          <EveningStage looks={p.looks} label={label} startLook={1} maxLook={1} />
         </div>
         <div className={s.endActions}>
           <p className={s.endLine}>{p.endLine}</p>
@@ -257,22 +261,26 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
         </div>
       </section>
 
-      {/* 8 · two other women in today */}
+      {/* 8 · the curtain rises again on the women before and after her, standing there; the footer follows */}
       {p.others.length > 0 && (
-        <section className={s.others} aria-label={w.others}>
-          {p.others.map(o => (
-            <Link key={o.href} href={o.href} className={s.card}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-              {o.photo && <img src={o.photo.src} alt="" loading="lazy" decoding="async" className={s.cover} />}
-              {o.photo?.aiLabel && <span className={s.ai}>{o.photo.aiLabel}</span>}
-              <span className={s.cardLabel}>
-                <span className={s.cardName}>{o.name}</span>
-                {o.status && <span className={s.cardChip}>{o.status}</span>}
+        <section className={s.encore} aria-label={w.others} data-encore="">
+          {p.others.map((o, i) => (
+            <Link key={o.href} href={o.href} className={s.encoreWoman} data-side={i === 0 ? 'prev' : 'next'}>
+              <span className={s.encoreFigure}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- club art, as above */}
+                {o.figure ? <img src={o.figure} alt="" loading="lazy" decoding="async" className={s.lookImg} /> : <Silhouette look="dress" />}
               </span>
+              <span className={s.encoreName}>
+                {i === 0 ? '← ' : ''}
+                {o.name}
+                {i === 1 ? ' →' : ''}
+              </span>
+              {o.status && <span className={s.cardChip}>{o.status}</span>}
             </Link>
           ))}
         </section>
       )}
+      {p.others.length > 0 && <EncoreCurtain target="encore" top="--top" />}
     </main>
   );
 }
