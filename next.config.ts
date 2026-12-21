@@ -1,8 +1,10 @@
 import type { NextConfig } from 'next';
-import { themeName } from './themes';
+import { clubPhoneProfile, themeName } from './themes';
 
 // the club's theme (its config, or DIRECTORY_THEME): only its fonts are bundled and preloaded
 const theme = themeName();
+// her page on phones: an unknown or missing `phoneProfile` in the club's config is said here, once, as the build starts
+clubPhoneProfile();
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

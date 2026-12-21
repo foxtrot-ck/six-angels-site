@@ -3,6 +3,7 @@
 // behind CLUB_SETTINGS_PASSWORD (lib/club-site/settings-access.ts). Not linked from anywhere; for us, in English.
 import type { Metadata } from 'next';
 import { clubOnly } from '@/lib/club-site/guard';
+import { phoneLayout } from '@/lib/club-site/phone-layout';
 import { effectiveConfig } from '@/lib/club-site/settings';
 import { settingsAccess } from '@/lib/club-site/settings-access';
 import { saveSettingsAction } from './actions';
@@ -11,7 +12,7 @@ import { UnlockForm } from './unlock-form';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Settings' };
 
-const GROUPS: { key: 'home' | 'profilePage' | 'girlsList' | 'clubPage' | 'chrome' | 'gallery' | 'scheme'; title: string; note?: string; choices: { value: string; label: string; note?: string }[] }[] = [
+const GROUPS: { key: 'home' | 'profilePage' | 'phoneProfile' | 'girlsList' | 'clubPage' | 'chrome' | 'gallery' | 'scheme'; title: string; note?: string; choices: { value: string; label: string; note?: string }[] }[] = [
   { key: 'home', title: 'Home', choices: [{ value: 'own', label: 'The club’s own home', note: 'The line-up, the zoom, the statement' }, { value: 'placeholder', label: 'Plain home', note: 'Who is in today and two buttons' }] },
   {
     key: 'profilePage',
@@ -19,6 +20,15 @@ const GROUPS: { key: 'home' | 'profilePage' | 'girlsList' | 'clubPage' | 'chrome
     choices: [
       { value: 'stage', label: 'Photos first', note: 'Her photos fill a phone, her profile pulls up over them' },
       { value: 'directory', label: 'Directory page', note: 'The full directory profile, every section' },
+    ],
+  },
+  {
+    key: 'phoneProfile',
+    title: 'Her page on phones',
+    note: 'Below 900px only. Desktop is the same either way.',
+    choices: [
+      { value: 'sheet', label: 'Sheet', note: 'She fills the screen; one sheet rests low and grows over her' },
+      { value: 'tabs', label: 'Tabs', note: 'She stands in the middle; her profile is a swipe to one side, Write a swipe to the other' },
     ],
   },
   { key: 'girlsList', title: 'The girls', choices: [{ value: 'directory', label: 'Directory list', note: 'In today and All, over large photo cards' }, { value: 'cards', label: 'Photo cards' }] },
@@ -59,6 +69,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const current: Record<string, string> = {
     home: config.pitch.home,
     profilePage: config.profilePage ?? 'directory',
+    phoneProfile: phoneLayout(config.phoneProfile),
     girlsList: config.girlsList ?? 'cards',
     clubPage: config.clubPage ?? 'sections',
     chrome: config.chrome ?? 'bar',

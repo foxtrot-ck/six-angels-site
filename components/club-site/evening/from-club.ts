@@ -20,7 +20,7 @@ type Girl = ClubPageData['girls'][number];
 
 /** the placeholder looks, top first: coat over dress over robe, all dressed */
 export const placeholderLooks = (w: EveningWords): StageLook[] => [
-  { id: 'coat', name: w.looks.coat, silhouette: 'coat' },
+  { id: 'coat', name: w.looks.coat, silhouette: 'coat', ambient: 'snow' },
   { id: 'dress', name: w.looks.dress, silhouette: 'dress' },
   { id: 'robe', name: w.looks.robe, silhouette: 'robe' },
 ];
@@ -28,7 +28,7 @@ export const placeholderLooks = (w: EveningWords): StageLook[] => [
 /** an invented example woman's generated looks (clubs/six-angels/looks.ts), when she has them */
 export function exampleLooks(name: string, w: EveningWords, aiLabel: string): StageLook[] | null {
   const list = EXAMPLE_LOOKS[name.toLowerCase()];
-  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), aiLabel })) : null;
+  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), aiLabel, ...(l === 'coat' ? { ambient: 'snow' as const } : {}) })) : null;
 }
 
 const aiLabelOf = (profile: Girl['profile']) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';

@@ -44,6 +44,7 @@ export async function saveSettingsAction(form: FormData): Promise<void> {
   const settings = PitchSettings.parse({
     home: pick('home'),
     profilePage: pick('profilePage'),
+    phoneProfile: pick('phoneProfile'),
     girlsList: pick('girlsList'),
     clubPage: pick('clubPage'),
     chrome: pick('chrome'),

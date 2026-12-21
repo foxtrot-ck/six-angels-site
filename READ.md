@@ -39,6 +39,19 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   (`lib/club-site/gateway.ts`): signatures checked by the kit, cached at most five minutes, dropped at once by the
   gateway's webhook (`/api/directory/webhook`, signed; it passes the password gate). The realm must match.
 
+## Her page on phones
+
+Below 900px her page is one of two layouts, the club's choice (`phoneProfile` in `clubs/<id>/config.ts`, or the pitch
+settings; `lib/club-site/phone-layout.ts`): `sheet` (the default: she fills the screen, one sheet grows over her) or
+`tabs` (she stands in the middle, her profile a swipe to one side, Write a swipe to the other). Both are built from the
+same six parts in `components/club-site/phone` and differ only in the shell; a new profile feature goes into a shared
+part and is placed in both shells in the same change. The club chooses the layout only: her looks and their order are
+hers, Moving or Still is the visitor's. From 900px up nothing changes.
+
+Try it on the invented examples: `/prototype?v=roster` (add `&layout=tabs` or `&layout=sheet`, `&figure=standin` for
+the placeholder figure, `&looks=1` for a woman with one look, `&panels=raised` for the Tabs side screens as raised
+panels).
+
 ## The site kit
 
 `packages/sitekit` is a copy of `@f-ck/sitekit` from the gateway repository (`packages/sitekit/SOURCE` names the

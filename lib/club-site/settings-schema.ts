@@ -6,6 +6,7 @@ import type { ClubSiteConfig } from './config';
 export const SETTING_CHOICES = {
   home: ['own', 'placeholder'],
   profilePage: ['stage', 'directory'],
+  phoneProfile: ['sheet', 'tabs'],
   girlsList: ['directory', 'cards'],
   clubPage: ['becane', 'story', 'sections'],
   chrome: ['panels', 'bar'],
@@ -27,6 +28,8 @@ export const PitchSettings = z.object({
   /** the club's own home page, or the plain placeholder home */
   home: one('home'),
   profilePage: renamed('profilePage'),
+  /** her page on phones (lib/club-site/phone-layout.ts) */
+  phoneProfile: one('phoneProfile'),
   girlsList: renamed('girlsList'),
   clubPage: one('clubPage'),
   chrome: one('chrome'),
@@ -55,6 +58,7 @@ export function applySettings(config: ClubSiteConfig, s: PitchSettings): Applied
   return {
     ...config,
     ...(s.profilePage ? { profilePage: s.profilePage } : {}),
+    ...(s.phoneProfile ? { phoneProfile: s.phoneProfile } : {}),
     ...(s.girlsList ? { girlsList: s.girlsList } : {}),
     ...(s.clubPage ? { clubPage: s.clubPage } : {}),
     ...(s.chrome ? { chrome: s.chrome } : {}),
