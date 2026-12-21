@@ -7,6 +7,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
+import { placeholderLooks } from '@/components/club-site/evening/from-club';
+import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
 import { houseById, housePhotoSrc, HOUSES } from '@/clubs/six-angels/houses';
 import { clubOnly } from '@/lib/club-site/guard';
@@ -18,13 +20,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Her page as an evening (prototype)' };
 
 const L = 'en';
+const W = eveningWords(L);
 const AI = 'AI-generated';
-/** the looks each woman would choose (one to three); every one dressed */
-const LOOKS: EveningProfile['looks'] = [
-  { id: 'coat', name: 'Coat' },
-  { id: 'dress', name: 'Evening dress' },
-  { id: 'robe', name: 'Silk robe' },
-];
 /** the three offers she shows first (she picks them; the prototype picks from her list) */
 const PICKS = ['gfe', 'dinner_date', 'striptease', 'roleplay', 'massage_relaxing', 'kissing'];
 const LEVEL: Record<string, string> = { native: 'first language', fluent: 'fluent', conversational: 'conversational', basic: 'basic' };
@@ -78,9 +75,9 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     limits: { condom: ex.offered.includes('protected_only') || ex.boundaries.includes('bareback'), not: ex.boundaries.filter(b => b !== 'bareback').map(b => serviceLabel(b, L)) },
     photos,
     picks: [0, 1, 2],
-    looks: LOOKS,
+    looks: placeholderLooks(W),
     rooms,
-    week: 'Hours to be confirmed',
+    week: [],
     others,
     write,
     call: phone ? telHref(phone) : null,
@@ -102,5 +99,5 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? 'vera').toLowerCase());
   if (!ex) notFound();
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
-  return <EveningPage p={profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null)} />;
+  return <EveningPage w={W} back="/prototype" p={profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null)} />;
 }

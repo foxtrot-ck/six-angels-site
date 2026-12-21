@@ -17,7 +17,9 @@ const config: ClubSiteConfig = {
   gallery: 'source',
   clubPage: 'angels',
   chrome: 'angels',
-  profilePage: 'angels',
+  // her page as an evening (components/club-site/evening): her figure pinned while the page passes; 'angels' is the
+  // stage layout it replaced
+  profilePage: 'evening',
   exampleProfiles: true,
   exampleNoticeOnce: true,
 };

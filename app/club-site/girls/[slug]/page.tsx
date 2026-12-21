@@ -4,7 +4,8 @@
 // shell, the parts in the page language and the club's measure (components/club-site/directory-parts.tsx), the club's
 // visit and house rules after her prices (club-visit.tsx), her line alone as the page opens when she has one, and the
 // quiet footer at the end of the sheet. 6 Angels (`profilePage: "angels"`): the stage layout with her house as a chip,
-// her face on the message button, no address and no "go there" card.
+// her face on the message button, no address and no "go there" card. 6 Angels now (`profilePage: "evening"`): her page as
+// an evening after Esther's rum page (components/club-site/evening), her figure pinned while the page passes.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -12,6 +13,9 @@ import { faceSrc, appGirls } from '@/components/club-site/angels/app-data';
 import { ClubGrid } from '@/components/club-site/club-cards';
 import { ClubProfilePage } from '@/components/club-site/club-profile-page';
 import { ClubVisit } from '@/components/club-site/club-visit';
+import { EveningPage } from '@/components/club-site/evening/evening-page';
+import { eveningFromClub } from '@/components/club-site/evening/from-club';
+import { eveningWords } from '@/components/club-site/evening/words';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -44,7 +48,9 @@ export default async function GirlPage({ params }: Props) {
   const page = data.site.config.profilePage;
   return (
     <PageTransition>
-      {page === 'angels' ? (
+      {page === 'evening' ? (
+        <AngelsEvening data={data} girl={girl} />
+      ) : page === 'angels' ? (
         <AngelsStage data={data} girl={girl} />
       ) : page === 'stage' ? (
         <ClubStage data={data} girl={girl} />
@@ -53,6 +59,12 @@ export default async function GirlPage({ params }: Props) {
       )}
     </PageTransition>
   );
+}
+
+/** 6 Angels: her page as an evening (components/club-site/evening), her own profile in the page language */
+function AngelsEvening({ data, girl }: { data: ClubPageData; girl: ClubPageData['girls'][number] }) {
+  const w = eveningWords(data.locale);
+  return <EveningPage p={eveningFromClub(data, girl, w)} w={w} />;
 }
 
 /** 6 Angels: her page in the stage layout, in the club's words */

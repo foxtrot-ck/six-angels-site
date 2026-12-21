@@ -79,7 +79,7 @@ export interface ClubSiteConfig {
    * shell; "angels" is the stage layout with 6 Angels' houses and words. Stored settings "full" and "index" (the
    * Becane product pages, retired) read as "stage" (lib/club-site/settings-schema.ts).
    */
-  profilePage?: 'directory' | 'stage' | 'angels';
+  profilePage?: 'directory' | 'stage' | 'angels' | 'evening';
   /**
    * this deployment is a private pitch preview, not the club's live site: the pitch frame strip and the
    * /for-the-house owner layer show, placeholder contacts never dial, and Report opens a demo modal that
