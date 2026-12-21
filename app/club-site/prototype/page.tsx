@@ -2,11 +2,12 @@
 // (components/club-site/evening/evening-page.tsx). It shows one of the club's INVENTED example women
 // (clubs/six-angels/examples.ts, AI-generated and labelled photos) with placeholder silhouettes for her pinned figure,
 // so the layout and the scroll timing can be judged before any real picture exists. `?who=<name>` picks another
-// example. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
+// example; `?v=stage` shows the second version with no scroll on desktop (evening-scrub-page.tsx), to compare. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
 // is ever shown here.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
+import { EveningScrubPage } from '@/components/club-site/evening/evening-scrub-page';
 import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
@@ -94,13 +95,15 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
   };
 }
 
-export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string }> }) {
+export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string }> }) {
   clubOnly();
   const config = requireClubConfig();
   if (config.chrome !== 'angels') notFound();
-  const { who } = await searchParams;
+  const { who, v } = await searchParams;
   const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? 'vera').toLowerCase());
   if (!ex) notFound();
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
-  return <EveningPage w={W} back="/prototype" p={profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null)} />;
+  const p = profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null);
+  if (v === 'stage') return <EveningScrubPage w={W} back="/prototype?v=stage" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }} />;
+  return <EveningPage w={W} back="/prototype" p={p} />;
 }

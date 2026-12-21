@@ -1,0 +1,136 @@
+/* Her page with no scroll (evening-scrub.tsx). The tokens (--a-*, --top, --mono) come from evening.module.css .page.
+   Everything that moves is set from script; nothing here animates on the page's scroll. */
+
+/* which version shows: the stage from 900px, the scrolling page below */
+.deskOnly { display: none; }
+@media (min-width: 900px) {
+  .deskOnly { display: block; }
+  .phoneOnly { display: none; }
+  /* no traditional scroll: the page only moves when the curtain takes it to the women after her and the footer */
+  :global(html):has(.scrub) { overflow: hidden; overscroll-behavior: none; }
+}
+
+.scrub { position: relative; height: calc(100svh - var(--top)); overflow: hidden; user-select: none; }
+/* the scrubbed version is still; the scroll-driven touches of the long page stay off inside it */
+.scrub * { animation: none !important; }
+
+.grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 34vw) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: clamp(24px, 3vw, 48px);
+  padding: 88px 168px 40px 40px;
+}
+.sceneSet { display: contents; }
+
+/* her name, behind her: rises from below, then shrinks away */
+.name { grid-area: 1 / 1 / 2 / 4; z-index: 0; display: grid; place-items: center; margin: 0 -168px 0 -40px; pointer-events: none; }
+.name p {
+  margin: 0;
+  white-space: nowrap;
+  font-size: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)));
+  font-weight: 800;
+  line-height: .78;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+  transform: translateY(75svh);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.name span { margin-left: .06em; font-size: .28em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
+
+/* her figure, in the middle */
+.figure { grid-area: 1 / 2; position: relative; z-index: 1; margin-top: -48px; }
+.look { position: absolute; inset: 0 0 28px; visibility: hidden; will-change: opacity; }
+.look[data-look='0'] { visibility: visible; }
+.look svg { display: block; width: 100%; height: 100%; }
+.lookLabel { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
+
+/* the scenes beside her: stacked in the same places, one shown at a time */
+.panel {
+  z-index: 2;
+  align-self: center;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.panel[data-scene='0'] { opacity: 1; visibility: visible; }
+.panel[data-side='left'] { grid-area: 1 / 1; transform-origin: 100% 50%; }
+.panel[data-side='right'] { grid-area: 1 / 3; transform-origin: 0 50%; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.panel[data-side='over'] { grid-area: 1 / 1 / 2 / 4; align-self: end; z-index: 3; transform-origin: 50% 100%; }
+
+.quote .quoteWho, .quote figcaption { margin-top: 24px; }
+.quote { margin: 0; }
+.rooms { width: 100%; margin: 0; }
+.endActions { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-bottom: 8svh; text-align: center; }
+.endActions p { max-width: 22ch; }
+
+/* her strip, under the top bar */
+.dock {
+  position: fixed;
+  z-index: 20;
+  inset: var(--top) 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 60px;
+  padding: 8px 168px 8px 20px;
+  background: color-mix(in srgb, var(--a-ground, #000) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--a-hair);
+  opacity: 0;
+  visibility: hidden;
+}
+.dock :global(*) { flex-wrap: nowrap; }
+
+.hint { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 4; margin: 0; text-align: center; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); pointer-events: none; }
+
+/* the chapter rail, on the right edge: a line with a dot where you are; the chapters along it */
+.rail { position: fixed; z-index: 30; right: 28px; top: calc(var(--top) + 50svh - var(--top) / 2); height: min(56svh, 440px); width: 132px; transform: translateY(-50%); }
+.track { position: absolute; top: 0; bottom: 0; right: 0; width: 22px; cursor: ns-resize; touch-action: none; }
+.track::before { content: ''; position: absolute; top: 0; bottom: 0; right: 10px; width: 1px; background: var(--a-hair); }
+.track::after { content: ''; position: absolute; top: 0; right: 10px; width: 1px; height: 100%; background: var(--a-text); transform-origin: 50% 0; transform: scaleY(var(--p, 0)); }
+.dot { position: absolute; right: 5px; top: calc(var(--p, 0) * 100%); width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--a-text); box-shadow: 0 0 0 4px var(--a-ground); pointer-events: none; }
+.rail ol { list-style: none; margin: 0; padding: 0; }
+.rail li { position: absolute; right: 30px; transform: translateY(-50%); }
+.rail button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: pre;
+  color: var(--a-dim);
+  transition: color .2s;
+}
+.rail button:hover, .rail button[aria-current] { color: var(--a-text); }
+.rail button:focus-visible { outline: 1px solid var(--a-text); outline-offset: 3px; }
+
+/* the white curtain (as the long page's, after the Glimpse curtain), scrubbed instead of timed */
+.curtain { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: flex; visibility: hidden; }
+.curtain i { position: absolute; inset: 0; background: rgb(20 18 14 / .32); opacity: 0; }
+.curtain span {
+  position: relative;
+  flex: 1;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .05), transparent 22%, transparent 80%, rgb(0 0 0 / .05)),
+    repeating-linear-gradient(90deg, #e6e1d6 0, #f3f0e9 1.6%, #fdfcf9 3.2%, #f1ede5 5%, #e6e1d6 7.2%);
+  transform: translateY(-101%);
+  will-change: transform;
+}
+.curtain span[data-half='left'] { box-shadow: inset -22px 0 26px -18px rgb(0 0 0 / .22); }
+.curtain span[data-half='right'] { box-shadow: inset 22px 0 26px -18px rgb(0 0 0 / .22); }
+.curtain b {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .14em; text-transform: uppercase;
+  white-space: pre; color: rgb(60 54 44 / .55); opacity: 0;
+}
