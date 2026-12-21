@@ -14,6 +14,8 @@
 /* the scrubbed version is still; the scroll-driven touches of the long page stay off inside it */
 .scrub * { animation: none !important; }
 
+/* the studio behind her, the whole stage */
+.backdrop { position: absolute; inset: 0; z-index: 0; }
 .grid {
   position: absolute;
   inset: 0;
@@ -46,6 +48,15 @@
 .look { position: absolute; inset: 0 0 28px; visibility: hidden; will-change: opacity; }
 .look[data-look='0'] { visibility: visible; }
 .look svg { display: block; width: 100%; height: 100%; }
+.scrub[data-backdrop] .figure::before {
+  content: '';
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: 18px;
+  height: 26px;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .3), rgb(0 0 0 / .1) 60%, transparent);
+}
 .lookLabel { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
 
 /* the scenes beside her: stacked in the same places, one shown at a time */

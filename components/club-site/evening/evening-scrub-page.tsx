@@ -168,7 +168,7 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
       <div className={sc.phoneOnly}>
         <EveningPage p={p} w={w} back={back} />
       </div>
-      <main className={`${s.page} ${sc.deskOnly}`}>
+      <main className={`${s.page} ${sc.deskOnly}`} data-backdrop={p.backdrop ? '' : undefined}>
         {p.notice && <p className={s.notice}>{p.notice}</p>}
         <h1 className="sr-only">
           {p.name}
@@ -182,6 +182,7 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
           age={p.age}
           mark={p.others.map(o => o.name).join('  ·  ')}
           after={p.others.length > 0}
+          backdrop={p.backdrop}
           dock={
             <>
               <p className={s.dockName}>

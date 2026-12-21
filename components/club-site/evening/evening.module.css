@@ -33,6 +33,40 @@
 /* ------------------------------------------------------------------ the story and the pinned figure */
 
 .story { position: relative; }
+
+/* the studio behind her (p.backdrop): clean light greys, so the page takes dark text */
+.page[data-backdrop] {
+  --a-ground: #e3e4e5;
+  --a-sunk: #d8d9db;
+  --a-text: #141517;
+  --a-dim: rgb(20 21 23 / .58);
+  --a-hair: rgb(0 0 0 / .1);
+  --a-band: #d8d9db;
+}
+.backdropLayer { display: none; }
+@media (min-width: 900px) {
+  .backdropLayer { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .backdropLayer > div { position: sticky; top: var(--top); height: calc(100svh - var(--top)); }
+}
+/* the plain sweep until there is a picture: the wall darker at the top, a soft bright band where it curves into the
+   floor at about two thirds, the floor lighter toward us, the corners falling off */
+.backdrop {
+  overflow: hidden;
+  background:
+    radial-gradient(130% 95% at 50% 52%, transparent 52%, rgb(0 0 0 / .16) 100%),
+    linear-gradient(180deg, #c9cbce 0%, #d6d8da 38%, #e1e2e4 58%, #ebeced 68%, #e6e7e8 80%, #dcdddf 100%);
+}
+.backdropImg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+/* on the studio floor: a soft shadow where she stands */
+.page[data-backdrop] .figure::before {
+  content: '';
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: -10px;
+  height: 26px;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .3), rgb(0 0 0 / .1) 60%, transparent);
+}
 .pinLayer { display: none; }
 
 .stageInner { position: relative; height: 100%; overflow: hidden; }
