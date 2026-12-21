@@ -276,3 +276,25 @@
 .limits { align-items: start; }
 .house { align-items: start; }
 .rooms li:only-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+
+/* depth: on desktop each thing beside her arrives a touch large, settles to full size level with her, then shrinks
+   and fades toward her as it leaves, while the next one comes in. Scroll-driven (view timeline), so no script;
+   browsers without it, and anyone who asked for less motion, get the page as it was. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .block .left > *, .block .right > * {
+      animation: recede linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+      will-change: transform, opacity;
+    }
+    .block .left > * { transform-origin: 100% 50%; }
+    .block .right > * { transform-origin: 0% 50%; }
+  }
+}
+@keyframes recede {
+  0% { transform: scale(1.08); opacity: 0; }
+  22% { transform: scale(1); opacity: 1; }
+  58% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(.62); opacity: 0; }
+}
