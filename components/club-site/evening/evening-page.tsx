@@ -102,10 +102,27 @@ function Dock({ p, w }: { p: EveningProfile; w: EveningWords }) {
 }
 
 /** 8 · the women before and after her, standing; shared with the scrubbed version (evening-scrub.tsx) */
-export function Encore({ p, w }: { p: EveningProfile; w: EveningWords }) {
+export function Encore({ p, w, ring }: { p: EveningProfile; w: EveningWords; ring?: boolean }) {
   if (!p.others.length) return null;
+  // ring (the scrubbed version): their names on a big ring behind them, which the wheel keeps turning once the page has
+  // nowhere further to go (after the end badge on garcy.studio/approach)
+  const names = p.others.map(o => o.name.toUpperCase()).join(' · ');
+  // repeated until it goes round the ring at an even, tight spacing
+  const loop = Array.from({ length: Math.max(2, Math.ceil(44 / (names.length + 3))) }, () => names).join(' · ') + ' · ';
   return (
     <section className={s.encore} aria-label={w.others} data-encore="">
+      {ring && (
+        <div className={s.encoreRing} aria-hidden>
+          <svg viewBox="0 0 200 200" data-ring="">
+            <path id="encore-ring" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" fill="none" />
+            <text>
+              <textPath href="#encore-ring" textLength="526" lengthAdjust="spacing">
+                {loop}
+              </textPath>
+            </text>
+          </svg>
+        </div>
+      )}
       {p.others.map((o, i) => (
         <Link key={o.href} href={o.href} className={s.encoreWoman} data-side={i === 0 ? 'prev' : 'next'}>
           <span className={s.encoreFigure}>

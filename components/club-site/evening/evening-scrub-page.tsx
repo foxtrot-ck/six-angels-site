@@ -83,7 +83,7 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
       look: dress,
       left: <Offers picked={p.offers.picked} all={p.offers.all} labels={w.offers} />,
       right: p.quote ? (
-        <figure className={sc.quote}>
+        <figure className={sc.quote} data-keep="quote">
           <blockquote className={s.quote}>
             <p>“{p.quote}”</p>
           </blockquote>
@@ -185,16 +185,18 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
           backdrop={p.backdrop}
           dock={
             <>
-              <p className={s.dockName}>
+              <p className={s.dockName} data-dock-name="">
                 {p.name}
                 {p.age ? <span>{p.age}</span> : null}
               </p>
               {bits.length > 0 && <p className={s.dockFacts}>{bits.join('  ·  ')}</p>}
+              {/* her line, once read, kept small up here */}
+              {p.quote && <p className={sc.dockQuote} data-dock-quote="">“{p.quote}”</p>}
               <Actions p={p} w={w} />
             </>
           }
         />
-        <Encore p={p} w={w} />
+        <Encore p={p} w={w} ring />
       </main>
     </>
   );
