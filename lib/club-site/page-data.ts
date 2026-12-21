@@ -17,7 +17,9 @@ export interface ClubPageData {
 
 export async function clubPageData(now = new Date()): Promise<ClubPageData> {
   const site = await getClubSite();
-  const girls = site.profiles.map(profile => ({ profile, line: rosterLine(site.shifts, profile.profileId, now, site.timezone, profile.usual) }));
+  // hidden shifts (shiftsPublic false) show no line at all: no derived shift reaches site.shifts for her, and
+  // her "usually in" fallback is not offered either
+  const girls = site.profiles.map(profile => ({ profile, line: rosterLine(site.shifts, profile.profileId, now, site.timezone, profile.shiftsPublic === false ? undefined : profile.usual) }));
   const loc = site.view.location;
   const rawAddress = loc?.lines.slice(0, 2).join(', ') || undefined;
   const address = rawAddress && !isPlaceholderText(rawAddress) ? rawAddress : undefined;

@@ -42,6 +42,9 @@ export function clubProfileFromGateway(profile: DirectoryProfile, locale: string
     ...(copyLocale ? { copyLocale } : {}),
     name: identity.name.trim(),
     view: { ...view, identity },
+    // her show_shifts_publicly switch, carried by the view (default true): false keeps her out of every
+    // derived shift below, and the view already withholds her schedule, so no surface shows bookable times
+    shiftsPublic: view.availability?.shiftsPublic ?? true,
     rates: [],
     ...(example ? { example: true } : {}),
   };
@@ -59,6 +62,10 @@ export function clubProfilesFromGateway(profiles: DirectoryProfile[], locale: st
     .flatMap((x, i) => clubProfileFromGateway(x.p, locale, slugs[i], opts) ?? [])
     .sort((a, b) => a.name.localeCompare(b.name, locale) || a.profileId.localeCompare(b.profileId));
 }
+
+/** the profiles whose shifts may be announced: everyone except a worker who hid hers (shiftsPublic false) */
+export const announceableProfileIds = (profiles: ClubProfile[]): string[] =>
+  profiles.filter(p => p.shiftsPublic !== false).map(p => p.profileId);
 
 /**
  * A house that receives around the clock: everyone it shows is in, every day (6 Angels' pitch, the owner,

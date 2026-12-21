@@ -112,7 +112,7 @@ export interface ProfileProjection {
     districts?: string[];
     travel?: { available?: boolean; regions?: { country: string; region?: string }[] };
   };
-  availability?: { timezone?: string; schedule?: { days: string[]; from: string; to: string }[]; notice_required?: string; note?: string };
+  availability?: { timezone?: string; schedule?: { days: string[]; from: string; to: string }[]; notice_required?: string; note?: string; /** the worker's show_shifts_publicly preference, served by the gateway beside the signed projection (default true) */ shifts_public?: boolean };
   copy?: ProjectionCopyEntry[];
   media?: ProjectionMediaItem[];
   services?: {
@@ -257,7 +257,10 @@ export interface ProfileView {
     settings: { setting: Labelled; rows: ProfileRateRow[] }[];
   };
   availability?: {
+    /** her shifts may be announced publicly (show_shifts_publicly; true unless the gateway served false) */
+    shiftsPublic: boolean;
     timezone?: string;
+    /** withheld when shiftsPublic is false: hidden shifts show no bookable times */
     schedule?: { days: Labelled[]; /** "Mon – Thu" */ daysText: string; from: string; to: string }[];
     notice?: Labelled;
     note?: string;
@@ -733,18 +736,22 @@ export function toProfileView(input: ProfileProjection | ServedProjection, optio
     : undefined;
 
   // ---- availability ----
-  const schedule = some(list(p.availability?.schedule).map(s => {
+  // her show_shifts_publicly switch (gateway-served as availability.shifts_public, default true): when it is off,
+  // her stated schedule is not public either — no surface may derive bookable times from it, so the schedule is
+  // withheld here and every consumer (directory badges, club derivation) sees no times to announce
+  const shiftsPublic = p.availability?.shifts_public !== false;
+  const schedule = shiftsPublic ? some(list(p.availability?.schedule).map(s => {
     if (!isObj(s)) return undefined;
     const days = list(s.days).map(str).filter(defined);
     const from = str(s.from);
     const to = str(s.to);
     if (!days.length || !from || !to) return undefined;
     return { days: days.map(d => ({ value: d, label: weekdayName(d, locale) })), daysText: daysText(days, locale), from, to };
-  }).filter(defined));
+  }).filter(defined)) : undefined;
   const notice = term('notice_required', p.availability?.notice_required);
   const availabilityNote = str(local?.availability_note) ?? str(p.availability?.note) ?? str(truth?.availability_note);
-  const availability = schedule || notice || availabilityNote
-    ? compact({ timezone: schedule ? str(p.availability?.timezone) : undefined, schedule, notice, note: availabilityNote })
+  const availability = schedule || notice || availabilityNote || !shiftsPublic
+    ? compact({ shiftsPublic, timezone: schedule ? str(p.availability?.timezone) : undefined, schedule, notice, note: availabilityNote })
     : undefined;
 
   // ---- location ----

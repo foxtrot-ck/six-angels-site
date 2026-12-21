@@ -28,6 +28,9 @@ export interface ClubProfile {
   disclosure?: string;
   /** "usually in" from the profile's own availability, for when the roster has nothing */
   usual?: { weekdays: Weekday[]; from?: string; to?: string };
+  /** her shifts may be announced (gateway show_shifts_publicly, served as availability.shifts_public);
+   *  undefined (content-mode profiles) means yes. False: no derived shifts, no bookable times anywhere */
+  shiftsPublic?: boolean;
   /** kept, never shown */
   rates: NonNullable<ProfileFile['rates']>;
   /** her About is a machine translation from this language (a BCP 47 code): the page says so */

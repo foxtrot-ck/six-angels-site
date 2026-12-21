@@ -80,7 +80,7 @@ const F = {
   'F-CH-24': src('Federal Council report “Prostitution und Menschenhandel zum Zweck der sexuellen Ausbeutung”', 'https://www.newsd.admin.ch/newsd/message/attachments/80658.pdf', '2015-06-05'),
   'F-CH-25': src('Swiss Parliament, motion 20.4216', 'https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20204216'),
   'F-CH-27': src('Swiss Parliament (Curia Vista), motion 24.4432', 'https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20244432', '2026-11-11'),
-  'F-CH-28': src('Aids-Hilfe Schweiz, PrEP cost coverage', 'https://aids.ch/en/knowledge/topics/prep-cost-coverage/', '2027-01-01'),
+  'F-CH-28': src('Aids-Hilfe Schweiz, PrEP cost coverage', 'https://aids.ch/en/knowledge/topics/prep-cost-coverage/', '2024-07-01'),
   'F-CH-29': src('Aids-Hilfe Schweiz, HIV PEP', 'https://aids.ch/safer-sex/schuetzen/hiv-pep/'),
   'F-CH-31': src('AHV/IV leaflet 2.02', 'https://www.ahv-iv.ch/p/2.02.d', '2026-01-01'),
   'F-CH-32': src('Federal Council report “Prostitution und Menschenhandel zum Zweck der sexuellen Ausbeutung”', 'https://www.newsd.admin.ch/newsd/message/attachments/80658.pdf', '2015-06-05'),

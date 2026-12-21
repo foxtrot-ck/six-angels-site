@@ -84,7 +84,7 @@ export interface GatewayClientOptions {
 
 export interface ListBody {
   directory_id?: string;
-  profiles?: { profile_id?: string; version?: number; projection?: ServedEnvelope | null }[];
+  profiles?: { profile_id?: string; version?: number; projection?: ServedEnvelope | null; /** gateway-served beside the signed projection: her show_shifts_publicly preference (default true) */ availability?: { shifts_public?: boolean } }[];
   all_granted?: string[];
 }
 
@@ -94,6 +94,8 @@ export interface CheckedProfile {
   signedAt: string;
   fingerprint?: string;
   signatureWithheld?: boolean;
+  /** her show_shifts_publicly preference as the gateway served it beside the projection (default true) */
+  shiftsPublic: boolean;
 }
 
 export type ClubAudience = 'public' | 'directory';
@@ -192,7 +194,7 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
       if (!meta) {
         if (!redactionMatches(envelope)) return null;
         const by = envelope.redaction?.signed_by;
-        return { profileId, projection, signedAt: by?.signed_at ?? '', fingerprint: by?.fingerprint, signatureWithheld: true };
+        return { profileId, projection, signedAt: by?.signed_at ?? '', fingerprint: by?.fingerprint, signatureWithheld: true, shiftsPublic: true };
       }
       const canonical = canonicalize(projection);
       if (state.verified.get(meta.signature) !== canonical) {
@@ -203,7 +205,7 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         }
         state.verified.set(meta.signature, canonical);
       }
-      return { profileId, projection, signedAt: meta.signedAt, fingerprint: meta.fingerprint };
+      return { profileId, projection, signedAt: meta.signedAt, fingerprint: meta.fingerprint, shiftsPublic: true };
     },
 
     async profilesFromList(body, now = Date.now()) {
@@ -217,15 +219,21 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         const id = entry.profile_id;
         if (!id || !granted.has(id) || isPurged(id, now)) continue;
         const ok = await client.checkEnvelope(id, entry.projection);
-        if (ok) checked.push(ok);
+        if (ok) checked.push({ ...ok, shiftsPublic: entry.availability?.shifts_public !== false });
       }
       checked.sort((a, b) => a.profileId.localeCompare(b.profileId));
       const slugs = assignSlugs(checked);
+      // the preference rides beside the signed projection, never inside it: it is merged into the local copies only
+      // after the signature has verified, as availability.shifts_public for the profile-view builder
+      const withShiftsPublic = (projection: ProfileProjection, shiftsPublic: boolean): ProfileProjection => ({
+        ...projection,
+        availability: { ...projection.availability, shifts_public: shiftsPublic },
+      });
       return checked.map((c, i) => ({
         profileId: c.profileId,
         slug: slugs[i] ?? c.profileId,
-        directory: c.projection,
-        public: filterForAudience(c.projection, 'public', SCHEMA_VISIBILITY),
+        directory: withShiftsPublic(c.projection, c.shiftsPublic),
+        public: withShiftsPublic(filterForAudience(c.projection, 'public', SCHEMA_VISIBILITY), c.shiftsPublic),
         signedAt: c.signedAt,
         fingerprint: c.fingerprint,
         signatureWithheld: c.signatureWithheld,

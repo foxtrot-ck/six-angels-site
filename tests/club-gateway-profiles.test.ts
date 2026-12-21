@@ -2,7 +2,7 @@
 // a granted profile as the club's pages want it, and the around-the-clock roster of a house that never closes.
 import { describe, expect, it } from 'vitest';
 import { RosterFile } from '@/lib/club-site/content-schema';
-import { aroundTheClock, clubProfileFromGateway, clubProfileSource, clubProfilesFromGateway } from '@/lib/club-site/gateway-profiles';
+import { announceableProfileIds, aroundTheClock, clubProfileFromGateway, clubProfileSource, clubProfilesFromGateway } from '@/lib/club-site/gateway-profiles';
 import { isFullDayShift, isInToday, rosterLine, rosterLineText, rosterShifts, rosterWindow } from '@/lib/club-site/roster';
 import type { DirectoryProfile } from '@/lib/directory/types';
 
@@ -63,6 +63,51 @@ describe('a club site’s profile source', () => {
       expect(view.identity.age).toBe('30–35');
       expect(view.attributes?.find(a => a.key === 'height')?.value).toBe(179);
     }
+  });
+});
+
+describe('a worker who hid her shifts (show_shifts_publicly off)', () => {
+  const scheduled = (id: string, name: string, shiftsPublic: boolean): DirectoryProfile => {
+    const base = granted(id, name);
+    const projection = {
+      ...(base.public as object),
+      availability: {
+        timezone: 'Europe/Zurich',
+        schedule: [{ days: ['wed', 'thu', 'sat'], from: '16:00', to: '24:00' }],
+        notice_required: '3h',
+        shifts_public: shiftsPublic,
+      },
+    };
+    return { ...base, directory: projection, public: projection } as DirectoryProfile;
+  };
+
+  it('carries the switch in the view and withholds her schedule, in every language', () => {
+    for (const locale of ['en', 'de', 'fr', 'it']) {
+      const hidden = clubProfileFromGateway(scheduled('h', 'Daria', false), locale)!;
+      expect(hidden.shiftsPublic).toBe(false);
+      expect(hidden.view.availability?.shiftsPublic).toBe(false);
+      expect(hidden.view.availability?.schedule).toBeUndefined();
+      const shown = clubProfileFromGateway(scheduled('s', 'Vera', true), locale)!;
+      expect(shown.shiftsPublic).toBe(true);
+      expect(shown.view.availability?.schedule).toHaveLength(1);
+    }
+  });
+
+  it('derives no shifts for her: not in today, no line, no bookable times', () => {
+    const now = new Date('2026-12-21T12:00:00Z'); // a Monday
+    const profiles = clubProfilesFromGateway([scheduled('h', 'Daria', false), scheduled('s', 'Vera', true)], 'en');
+    const shifts = rosterShifts(aroundTheClock(announceableProfileIds(profiles), now, 'Europe/Zurich'), 'Europe/Zurich', ref => ref);
+    expect(shifts.some(s => s.profileId === 'h')).toBe(false);
+    expect(rosterLine(shifts, 'h', now, 'Europe/Zurich')).toBeNull();
+    expect(isInToday(rosterLine(shifts, 'h', now, 'Europe/Zurich'))).toBe(false);
+    // the worker who left the switch on is unaffected
+    expect(isInToday(rosterLine(shifts, 's', now, 'Europe/Zurich'))).toBe(true);
+  });
+
+  it('defaults to announceable when the gateway served no preference', () => {
+    const p = clubProfileFromGateway(granted('a', 'Amara'), 'en')!;
+    expect(p.shiftsPublic).toBe(true);
+    expect(announceableProfileIds([p])).toEqual(['a']);
   });
 });
 

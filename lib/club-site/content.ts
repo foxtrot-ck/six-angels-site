@@ -37,7 +37,7 @@ import { gatewayHouseRosters, grantedProfiles } from './gateway';
 import { houseShifts, matchHouses } from './gateway-houses';
 import { HOUSES } from '@/clubs/six-angels/houses';
 import { isSandbox } from '@/lib/realm';
-import { aroundTheClock, clubProfileSource, clubProfilesFromGateway } from './gateway-profiles';
+import { announceableProfileIds, aroundTheClock, clubProfileSource, clubProfilesFromGateway } from './gateway-profiles';
 
 const PITCH_TIMEZONE = 'Europe/Zurich';
 
@@ -280,6 +280,10 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
     // nobody, its own examples stay.
     const granted = clubProfilesFromGateway(await grantedProfiles(), locale, { example: isSandbox() || Boolean(config.pitchMode) });
     if (granted.length || !isSandbox()) site.profiles = granted;
+    // a worker who hid her shifts (show_shifts_publicly off) is announced nowhere: no gateway-roster shift naming
+    // her survives, no derived around-the-clock shifts in the pitch, and no roster-file shift naming her either —
+    // every surface (in-today counts, cards, her page, the week roster, message wording) reads site.shifts
+    const announceable = new Set(announceableProfileIds(site.profiles));
     // where each woman is, from the houses' rosters: her day's shift says which house (docs/HOUSES.md in the gateway
     // repository). The houses receive around the clock (owner, 2026-12-11): the sandbox's days at them are whole days.
     // The content's own roster names the content's women, so with the gateway's women it is replaced, never mixed.
@@ -289,15 +293,18 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
     if (granted.length) {
       const read = await gatewayHouseRosters(8, now);
       if (read) {
-        site.shifts = houseShifts(read.rosters, matchHouses(read.houses, HOUSES));
+        site.shifts = houseShifts(read.rosters, matchHouses(read.houses, HOUSES)).filter(s => announceable.has(s.profileId));
       } else if (isSandbox() || config.pitchMode) {
-        const roster = aroundTheClock(site.profiles.map(p => p.profileId), now, PITCH_TIMEZONE);
+        const roster = aroundTheClock([...announceable], now, PITCH_TIMEZONE);
         const hours = (site.club.record as { hours?: { timezone?: string; mode?: string; weekly?: { days: string[]; from: string; to: string }[]; exceptions?: { date: string; date_to?: string; kind: string; spans?: { from: string; to: string }[] }[] } }).hours;
         site.shifts = clampShiftsToOpeningHours(rosterShifts(roster, PITCH_TIMEZONE, ref => ref), hours ? { ...hours, timezone: hours.timezone ?? PITCH_TIMEZONE } : undefined);
       } else {
         site.shifts = [];
       }
       site.roster = rosterWindow(site.shifts, now, PITCH_TIMEZONE);
+    } else if (site.shifts.some(s => !announceable.has(s.profileId))) {
+      site.shifts = site.shifts.filter(s => announceable.has(s.profileId));
+      site.roster = rosterWindow(site.shifts, now, site.timezone);
     }
   }
   return { ...site, pitch: config.pitch, ...(isSandbox() ? { pitchSandbox: true } : {}) };
