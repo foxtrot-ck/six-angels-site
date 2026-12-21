@@ -76,6 +76,13 @@
 .panel[data-side='right'] { grid-area: 1 / 3; transform-origin: 0 50%; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .panel[data-side='over'] { grid-area: 1 / 1 / 2 / 4; align-self: end; z-index: 3; transform-origin: 50% 100%; }
 
+.defs { position: absolute; width: 0; height: 0; }
+/* the word under her: what she wears, each look's name in the same place, one dissolving into the next */
+.lookWords { display: inline-grid; vertical-align: bottom; }
+.lookWords > span { grid-area: 1 / 1; font-style: italic; font-weight: 400; font-size: 18px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--a-text); }
+.figure .lookLabel { font-size: 12px; }
+/* her line, kept small in her strip once read (it shrinks up into it) */
+.dockQuote { margin: 0; max-width: 34ch; font-size: 14px; font-style: italic; color: var(--a-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
 .quote .quoteWho, .quote figcaption { margin-top: 24px; }
 .quote { margin: 0; }
 .rooms { width: 100%; margin: 0; }

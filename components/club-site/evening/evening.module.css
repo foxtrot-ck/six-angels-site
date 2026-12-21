@@ -473,6 +473,10 @@
   overflow: clip;
   border-bottom: 1px solid var(--a-hair);
 }
+.encoreRing { position: absolute; z-index: 0; left: 50%; top: 46%; width: min(64svh, 44vw); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.encoreRing svg { display: block; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+.encoreRing text { font: 600 15px/1 var(--mono); fill: var(--a-dim); }
+.encoreWoman { z-index: 1; }
 .encoreWoman { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; color: var(--a-text); text-decoration: none; }
 .encoreFigure { position: relative; flex: 1; width: 100%; min-height: 0; transition: transform .6s var(--ease-out-expo); }
 .encoreFigure { display: flex; justify-content: center; }

@@ -45,6 +45,8 @@ const PX_PER_STEP = 620;
 const MOTION_KEY = 'evening-motion';
 /** quiet time before the playhead settles on a scene */
 const SETTLE_MS = 170;
+/** how hard the grain's edge is: higher, crisper specks */
+const GRAIN_SLOPE = 9;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
@@ -74,6 +76,51 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const [still, setStill] = useState(false);
   const atRef = useRef(0);
 
+  /* ------------------------------------------------------------ measuring, and the grain ------------------------------------------------------------ */
+  // where her name and her line go when they shrink up into her strip: the distance from their place on the stage to
+  // their place in the strip, and the scale between them. Measured untransformed, again after a resize.
+  type Fly = { dx: number; dy: number; k: number };
+  const sizes = useRef<{ name?: Fly; quote?: Fly & { el: HTMLElement }; ok: boolean }>({ ok: false });
+  const measure = useCallback(() => {
+    const m = sizes.current;
+    const el = root.current;
+    if (m.ok || !el) return m;
+    const fly = (from: HTMLElement, to: HTMLElement, box: HTMLElement): Fly => {
+      const keep = box.style.transform;
+      box.style.transform = 'none';
+      const a = from.getBoundingClientRect();
+      box.style.transform = keep;
+      const b = to.getBoundingClientRect();
+      return { dx: b.left + b.width / 2 - (a.left + a.width / 2), dy: b.top + b.height / 2 - (a.top + a.height / 2), k: a.width ? b.width / a.width : 0 };
+    };
+    const nm = el.querySelector<HTMLElement>('[data-name]');
+    const dn = el.querySelector<HTMLElement>('[data-dock-name]');
+    const qt = el.querySelector<HTMLElement>('[data-keep="quote"]');
+    const dq = el.querySelector<HTMLElement>('[data-dock-quote]');
+    const qp = qt?.closest<HTMLElement>('[data-scene]');
+    if (nm && dn) m.name = fly(nm, dn, nm);
+    if (qt && dq && qp) {
+      // the panel is hidden while measured from far away; its box still has its place in the grid
+      m.quote = { ...fly(qt, dq, qp), el: qt };
+      m.quote.k = Math.min(1, m.quote.k);
+    }
+    m.ok = true;
+    return m;
+  }, []);
+
+  // a soft grain dissolve: each element that builds up or dissolves away gets its own SVG filter, a noise whose
+  // threshold moves with o (0 gone, 1 whole). The filter is only on while it is in between.
+  const grain = useCallback((node: HTMLElement, o: number) => {
+    const id = node.dataset.grain;
+    if (!id) return;
+    if (o >= 0.999 || o <= 0.001) {
+      node.style.filter = '';
+      return;
+    }
+    document.getElementById(`${id}-a`)?.setAttribute('intercept', (-GRAIN_SLOPE * (0.86 - 0.78 * o)).toFixed(3));
+    node.style.filter = `url(#${id})`;
+  }, []);
+
   /* ------------------------------------------------------------ drawing one frame ------------------------------------------------------------ */
   const draw = useCallback(
     (t: number) => {
@@ -82,20 +129,32 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       const reduce = play.current.reduce;
       el.style.setProperty('--p', (t / last).toFixed(4));
 
-      // the panels of each scene: they come in from slightly larger, hold, and leave smaller (toward her)
+      // the panels of each scene build up in their place and dissolve away in it, through a soft grain (after
+      // garcy.studio/approach: nothing travels up the screen); her line, once read, shrinks up into her strip and stays
+      const m = measure();
       el.querySelectorAll<HTMLElement>('[data-scene]').forEach(p => {
         const d = t - Number(p.dataset.scene);
         const a = Math.abs(d);
-        const o = clamp(1 - a * 2.2);
-        p.style.opacity = o.toFixed(3);
+        const keep = m.quote && p.contains(m.quote.el) && d > 0;
+        const o = keep ? 1 - ease(clamp(d * 2.2)) : clamp(1 - a * 2.2);
+        p.style.opacity = keep ? o.toFixed(3) : '1';
         p.style.visibility = o < 0.01 ? 'hidden' : 'visible';
         p.inert = a > 0.45;
-        if (reduce) p.style.transform = '';
-        else {
-          const k = d > 0 ? 1 - Math.min(d, 1) * 0.22 : 1 + Math.min(-d, 1) * 0.08;
-          p.style.transform = `translateY(${(-d * 36).toFixed(1)}px) scale(${k.toFixed(3)})`;
+        if (keep && !reduce && m.quote) {
+          const q = 1 - o;
+          const { dx, dy, k } = m.quote;
+          p.style.transform = `translate(${(dx * q).toFixed(1)}px, ${(dy * q).toFixed(1)}px) scale(${(1 + (k - 1) * q).toFixed(4)})`;
+          grain(p, 1);
+        } else {
+          p.style.transform = '';
+          grain(p, reduce ? (o >= 0.5 ? 1 : 0) : o);
         }
       });
+      const dq = el.querySelector<HTMLElement>('[data-dock-quote]');
+      if (dq) {
+        const qs = Number(m.quote?.el.closest<HTMLElement>('[data-scene]')?.dataset.scene ?? Infinity);
+        dq.style.opacity = (reduce ? (t >= qs + 0.5 ? 1 : 0) : ease(clamp((t - qs) * 2.2))).toFixed(3);
+      }
 
       // her looks: the next look is there solid underneath, the one before fades off over it, so she never shows through
       const k = Math.min(Math.floor(t), close);
@@ -111,22 +170,30 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         l.style.zIndex = top ? '2' : '1';
         l.style.opacity = top ? (1 - f).toFixed(3) : '1';
       });
-      const lab = el.querySelector<HTMLElement>('[data-look-name]');
-      if (lab) lab.textContent = looks[f >= 0.5 ? B : A]?.name ?? '';
+      // the word under her: the name of what she wears dissolves into the next one in the same place
+      el.querySelectorAll<HTMLElement>('[data-look-word]').forEach(wd => {
+        const i = Number(wd.dataset.lookWord);
+        const o = A === B ? (i === A ? 1 : 0) : i === A ? 1 - f : i === B ? f : 0;
+        wd.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+        grain(wd, o);
+      });
 
-      // her name: rises from below to the middle behind her, then shrinks into nothing
+      // her name: rises from below to the middle behind her, then shrinks up into her strip at the top and stays there
       const nm = el.querySelector<HTMLElement>('[data-name]');
+      const dn = el.querySelector<HTMLElement>('[data-dock-name]');
       if (nm) {
         const r = reduce ? (t >= 0.5 ? 1 : 0) : ease(clamp(t));
         const q = reduce ? (t >= 1.5 ? 1 : 0) : ease(clamp((t - 1) / 0.85));
-        nm.style.transform = `translateY(${((1 - r) * 75).toFixed(2)}svh) scale(${(1 - q).toFixed(4)})`;
-        nm.style.visibility = q >= 1 ? 'hidden' : 'visible';
+        const { dx, dy, k } = m.name ?? { dx: 0, dy: 0, k: 0 };
+        nm.style.transform = `translate(${(dx * q).toFixed(1)}px, calc(${((1 - r) * 75).toFixed(2)}svh + ${(dy * q).toFixed(1)}px)) scale(${(1 + (k - 1) * q).toFixed(4)})`;
+        nm.style.visibility = q >= 0.98 ? 'hidden' : 'visible';
+        if (dn) dn.style.opacity = q >= 0.98 ? '1' : '0';
       }
 
       // her strip: from the second scene to the close
       const dk = el.querySelector<HTMLElement>('[data-dock]');
       if (dk) {
-        const o = clamp((t - 1.2) / 0.5) * (1 - clamp((t - close + 0.8) / 0.4));
+        const o = clamp((t - 1.1) / 0.6) * (1 - clamp((t - close + 0.8) / 0.4));
         dk.style.opacity = o.toFixed(3);
         dk.style.visibility = o < 0.01 ? 'hidden' : 'visible';
       }
@@ -162,7 +229,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         }
       }
     },
-    [after, close, last, looks, steps],
+    [after, close, grain, last, measure, steps],
   );
 
   /* ------------------------------------------------------------ the playhead ------------------------------------------------------------ */
@@ -251,6 +318,10 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         if (room > 1) return;
       }
       e.preventDefault();
+      if (after && !st.reduce && dy > 0 && st.target >= last - 0.001) {
+        turn(dy);
+        return;
+      }
       if (st.reduce) {
         // one scene per gesture
         const now = performance.now();
@@ -277,7 +348,32 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       e.preventDefault();
       go(to);
     };
-    const onResize = () => st.end && window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    const onResize = () => {
+      sizes.current.ok = false;
+      draw(st.t);
+      if (st.end) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    };
+    // the name and her line are measured in their own type, once it has loaded
+    document.fonts?.ready.then(() => {
+      sizes.current.ok = false;
+      draw(st.t);
+    });
+
+    // at the very end the wheel still has something to do: it turns the ring of their names (garcy.studio's end badge)
+    const ring = { at: 0, to: 0, raf: 0 };
+    const turn = (dy: number) => {
+      const svg = document.querySelector<SVGElement>('[data-ring]');
+      if (!svg) return;
+      ring.to += dy * 0.12;
+      if (ring.raf) return;
+      const tick = () => {
+        ring.at += (ring.to - ring.at) * 0.12;
+        if (Math.abs(ring.to - ring.at) < 0.05) ring.at = ring.to;
+        svg.style.transform = `rotate(${ring.at.toFixed(2)}deg)`;
+        ring.raf = ring.at === ring.to ? 0 : requestAnimationFrame(tick);
+      };
+      ring.raf = requestAnimationFrame(tick);
+    };
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
@@ -289,8 +385,9 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       cancelAnimationFrame(st.raf);
       st.raf = 0;
       window.clearTimeout(st.settle);
+      cancelAnimationFrame(ring.raf);
     };
-  }, [draw, go, last, settle, steps]);
+  }, [after, draw, go, last, settle, steps]);
 
   const toggleStill = () => {
     const st = play.current;
@@ -320,6 +417,22 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   return (
     <div ref={root} className={sc.scrub} data-backdrop={backdrop ? '' : undefined}>
       {backdrop && <Backdrop src={backdrop} className={sc.backdrop} />}
+      {/* the grain filters, one per element that builds up or dissolves (see grain()) */}
+      <svg className={sc.defs} aria-hidden>
+        {[
+          ...steps.flatMap((x, i) => (['left', 'right', 'over'] as const).filter(k => x[k]).map(k => `grain-${i}-${k}`)),
+          ...looks.map((_, i) => `grain-look-${i}`),
+        ].map((id, n) => (
+          <filter key={id} id={id} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.38" numOctaves={2} seed={n + 1} result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="speck" />
+            <feComponentTransfer in="speck" result="mask">
+              <feFuncA id={`${id}-a`} type="linear" slope={GRAIN_SLOPE} intercept={0} />
+            </feComponentTransfer>
+            <feComposite in="SourceGraphic" in2="mask" operator="in" />
+          </filter>
+        ))}
+      </svg>
       <div className={sc.grid}>
         {/* her name, behind her */}
         <div className={sc.name} aria-hidden style={{ ['--chars' as string]: Math.max(4, name.length + (age ? 1.2 : 0)) }}>
@@ -343,7 +456,13 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
           ))}
           <p className={sc.lookLabel}>
             {label ? `${label} · ` : looks[0]?.aiLabel ? `${looks[0].aiLabel} · ` : ''}
-            <span data-look-name="">{looks[0]?.name}</span>
+            <span className={sc.lookWords}>
+              {looks.map((l, i) => (
+                <span key={l.id} data-look-word={i} data-grain={`grain-look-${i}`} style={i ? { visibility: 'hidden' } : undefined}>
+                  {l.name}
+                </span>
+              ))}
+            </span>
           </p>
         </div>
 
@@ -351,17 +470,17 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
         {steps.map((x, i) => (
           <div key={x.id} className={sc.sceneSet} id={x.id}>
             {x.left && (
-              <div className={sc.panel} data-scene={i} data-side="left">
+              <div className={sc.panel} data-scene={i} data-side="left" data-grain={`grain-${i}-left`}>
                 {x.left}
               </div>
             )}
             {x.right && (
-              <div className={sc.panel} data-scene={i} data-side="right">
+              <div className={sc.panel} data-scene={i} data-side="right" data-grain={`grain-${i}-right`}>
                 {x.right}
               </div>
             )}
             {x.over && (
-              <div className={sc.panel} data-scene={i} data-side="over">
+              <div className={sc.panel} data-scene={i} data-side="over" data-grain={`grain-${i}-over`}>
                 {x.over}
               </div>
             )}
