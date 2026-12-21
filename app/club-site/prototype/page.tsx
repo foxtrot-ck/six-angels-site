@@ -2,7 +2,8 @@
 // (components/club-site/evening/evening-page.tsx). It shows one of the club's INVENTED example women
 // (clubs/six-angels/examples.ts, AI-generated and labelled photos) with placeholder silhouettes for her pinned figure,
 // so the layout and the scroll timing can be judged before any real picture exists. `?who=<name>` picks another
-// example; `?v=stage` shows the stage with no scroll on desktop (her-stage-page.tsx: four whole pages around her), and
+// example; `?v=kit` is the try-out of the stage's parts on the women grid and "How it works" with a ground switch
+// (components/club-site/kit/kit-tryout.tsx); `?v=stage` shows the stage with no scroll on desktop (her-stage-page.tsx: four whole pages around her), and
 // `?v=scrub` the scrubbed evening it replaced (evening-scrub-page.tsx), to compare.
 //
 // The phone profile (components/club-site/phone) is tried here on sandbox data: below 900px `?v=stage` is her page in
@@ -17,6 +18,7 @@ import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
 import { EveningScrubPage } from '@/components/club-site/evening/evening-scrub-page';
 import { HerStagePage } from '@/components/club-site/evening/her-stage-page';
+import { KitTryout, type TryGirl } from '@/components/club-site/kit/kit-tryout';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import { RosterOpen } from '@/components/club-site/phone/open-from-roster';
 import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
@@ -27,6 +29,7 @@ import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/f
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
 import { houseById, housePhotoSrc, HOUSES } from '@/clubs/six-angels/houses';
+import { angelsWords } from '@/clubs/six-angels/words';
 import { clubOnly } from '@/lib/club-site/guard';
 import { requireClubConfig } from '@/lib/club-site/mode';
 import { telHref, whatsappHref } from '@/lib/club-site/contact';
@@ -145,11 +148,51 @@ function Roster({ query, standin }: { query: string; standin: boolean }) {
   );
 }
 
-export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string; bg?: string; curtain?: string; layout?: string; figure?: string; looks?: string; panels?: string }> }) {
+/** the try-out's grid (?v=kit): every example woman; the first half count as in today, so both states of a card show */
+function tryGirls(): TryGirl[] {
+  const all = Object.values(EXAMPLES);
+  const days = ['Fri', 'Sat', 'Sun', 'Mon'];
+  return all.map((ex, i) => {
+    const today = i < Math.ceil(all.length / 2);
+    return { name: ex.name, age: ex.age, photo: examplePhoto(ex, 1, 800), today, when: today ? 'Today' : `Next in: ${days[i % days.length]}`, town: houseById(ex.house)?.town ?? '', href: `/prototype?v=stage&who=${slugOf(ex)}` };
+  });
+}
+
+function tryWords() {
+  const w = angelsWords(L);
+  return {
+    notice: 'Try-out · the women are invented examples, not real people · photos are AI-generated · days are made up',
+    women: 'Women',
+    how: w.how.title,
+    kicker: '6 Angels',
+    lead: w.how.lead,
+    today: 'In today',
+    all: 'All',
+    ai: AI,
+    guestTab: w.how.twoSides.guestTab,
+    herTab: w.how.twoSides.herTab,
+    guest: w.how.twoSides.guest,
+    her: w.how.twoSides.her,
+    practicalTitle: w.how.twoSides.practicalTitle,
+    steps: w.how.steps,
+    guarantees: w.how.twoSides.guarantees,
+    discretionTitle: w.how.discretionTitle,
+    discretion: w.how.discretion,
+    faqTitle: w.club.faqTitle,
+    faq: w.club.faq.map(f => ({ q: f.q, a: f.a })),
+    write: w.landing.whatsapp,
+    call: w.cta.call,
+  };
+}
+
+export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string; bg?: string; curtain?: string; layout?: string; figure?: string; looks?: string; panels?: string; ground?: string; card?: string; page?: string }> }) {
   clubOnly();
   const config = requireClubConfig();
   if (config.chrome !== 'angels') notFound();
-  const { who, v, bg, curtain, layout: asked, figure, looks, panels } = await searchParams;
+  const { who, v, bg, curtain, layout: asked, figure, looks, panels, ground, card, page } = await searchParams;
+  const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
+  // the stage's parts tried on the women grid and "How it works", with a ground switch
+  if (v === 'kit') return <KitTryout girls={tryGirls()} w={tryWords()} write={whatsappHref(contact?.whatsapp ?? contact?.phone ?? undefined) ?? null} call={contact?.phone ? telHref(contact.phone) : null} start={{ ground, card, page }} />;
   // the phone layout: the club's setting, or ?layout= to look at the other one
   const layout = isPhoneLayout(asked) ? asked : phoneLayout(config.phoneProfile);
   const standin = figure === 'standin';
@@ -158,7 +201,6 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   if (v === 'roster') return <Roster query={query} standin={standin} />;
   const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? 'vera').toLowerCase());
   if (!ex) notFound();
-  const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
   // the grey studio behind her (?bg=off: the dark page as before); the plain CSS sweep until its picture exists
   const p = { ...profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)), clothCurtain: curtain === 'cloth' };
   // the stage: four whole pages around her, tabs under her feet; ?v=scrub keeps the scrubbed evening it replaced, to compare
