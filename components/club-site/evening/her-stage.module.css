@@ -30,10 +30,10 @@
 .stage {
   /* one clock for a page change: what leaves goes in --t-out, what comes waits --t-wait and arrives in --t-in, and her
      look changes across both */
-  --t-out: 180ms;
-  --t-wait: 170ms;
-  --t-in: 440ms;
-  --t-look: 480ms;
+  --t-out: 600ms;
+  --t-wait: 480ms;
+  --t-in: 1150ms;
+  --t-look: 1350ms;
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --pad: clamp(28px, 3.4vw, 56px);
   /* the strip along the top, and the row of tabs she stands on */
@@ -122,8 +122,8 @@
 
 /* ------------------------------------------------------------------ her, in the middle */
 
-.name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
-.stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
+.name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-in-out); }
+.stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
 .name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; text-transform: uppercase; }
 .name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
 
@@ -133,8 +133,8 @@
    fade is done (her-stage.tsx lookMove), so she is never see-through */
 .look { position: absolute; inset: 0; opacity: 0; }
 .look[data-on] { opacity: 1; }
-.look[data-move='fade'] { transition: opacity var(--t-look) var(--ease-in-out) 90ms; }
-.look[data-move='hold'] { transition: opacity 0s linear calc(var(--t-look) + 90ms); }
+.look[data-move='fade'] { transition: opacity var(--t-look) var(--ease-in-out) 220ms; }
+.look[data-move='hold'] { transition: opacity 0s linear calc(var(--t-look) + 220ms); }
 .look svg { display: block; width: 100%; height: 100%; }
 
 /* ------------------------------------------------------------------ her pages: the two sides of her */
@@ -153,14 +153,14 @@
   scrollbar-width: none;
   pointer-events: auto;
   opacity: 0;
-  transition: opacity var(--t-out) ease, transform var(--t-out) ease;
+  transition: opacity var(--t-out) var(--ease-in-out), transform var(--t-out) var(--ease-in-out);
 }
 .side::-webkit-scrollbar { display: none; }
 /* the sides open away from her as they leave and close in on her as they come */
-.side[data-side='left'] { right: calc(50% + var(--half)); transform: translateX(-14px); }
-.side[data-side='right'] { left: calc(50% + var(--half)); transform: translateX(14px); }
-.page[data-on] .side { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
-.page[data-on] .side[data-side='right'] { transition-delay: calc(var(--t-wait) + 70ms); }
+.side[data-side='left'] { right: calc(50% + var(--half)); transform: translateX(-26px); }
+.side[data-side='right'] { left: calc(50% + var(--half)); transform: translateX(26px); }
+.page[data-on] .side { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
+.page[data-on] .side[data-side='right'] { transition-delay: calc(var(--t-wait) + 200ms); }
 /* centred beside her; a column longer than the screen starts at its top and scrolls */
 .sideIn { margin-block: auto; padding-block: 8px; }
 .sideIn > :last-child { margin-bottom: 0; }
@@ -256,7 +256,7 @@
 
 .top { position: absolute; z-index: 4; left: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; }
 .dock { position: absolute; z-index: 4; right: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
-.dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
+.dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
 .dock .status { margin: 0; font-weight: 500; }
 .dock :global(*) { flex-wrap: nowrap; }
 .dockName { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
@@ -282,7 +282,7 @@
 .tabs button { position: relative; z-index: 1; height: 38px; min-width: 104px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--a-dim); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color var(--duration-3) ease; }
 .tabs button:hover { color: var(--a-text); }
 .tabs button[aria-current] { color: var(--a-ground); }
-.tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--t-in) var(--ease-out); }
+.tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform 800ms var(--ease-in-out); }
 
 .next { position: absolute; z-index: 5; right: var(--pad); bottom: 19px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
 .next span { color: var(--a-dim); transition: color var(--duration-2) ease; }
@@ -319,12 +319,12 @@
 .curtain[data-state='drop'], .curtain[data-state='part'] { visibility: visible; }
 .curtain span { position: relative; flex: 1; height: calc(100% + 7vh); background: url(/club-art/six-angels/curtain/white.webp) repeat-x 0 0 / auto 100%; transform: translateY(-104%); }
 .curtain span[data-half='right'] { background-position: 100% 0; }
-.curtain[data-state='drop'] span { animation: drop 460ms var(--ease-out) forwards; }
-.curtain[data-state='part'] span[data-half='left'] { animation: partLeft 560ms var(--ease-in-out) forwards; }
-.curtain[data-state='part'] span[data-half='right'] { animation: partRight 560ms var(--ease-in-out) forwards; }
+.curtain[data-state='drop'] span { animation: drop 1100ms var(--ease-out) forwards; }
+.curtain[data-state='part'] span[data-half='left'] { animation: partLeft 1300ms var(--ease-in-out) forwards; }
+.curtain[data-state='part'] span[data-half='right'] { animation: partRight 1300ms var(--ease-in-out) forwards; }
 .curtain b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .14em; text-transform: uppercase; white-space: pre; color: rgb(60 54 44 / .55); opacity: 0; }
-.curtain[data-state='drop'] b { animation: markIn 300ms ease 200ms forwards; }
-.curtain[data-state='part'] b { animation: markOut 200ms ease forwards; }
+.curtain[data-state='drop'] b { animation: markIn 500ms ease 500ms forwards; }
+.curtain[data-state='part'] b { animation: markOut 400ms ease forwards; }
 @keyframes drop { from { transform: translateY(-104%); } to { transform: none; } }
 @keyframes partLeft { from { transform: none; } to { transform: translateX(-104%); } }
 @keyframes partRight { from { transform: none; } to { transform: translateX(104%); } }
