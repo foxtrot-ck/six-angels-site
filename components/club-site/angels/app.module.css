@@ -1,6 +1,6 @@
 /*
  * 6 Angels on a phone (below 768px): the app shell and its tabs (app-shell.tsx), the collapsing large title
- * (app-title.tsx), Today (app-home.tsx), the houses (app-houses.tsx) and the club tab. The girls list, her page and a
+ * (app-title.tsx), Today (app-home.tsx), and the club tab. The girls list, her page and a
  * house are the directory's own parts (components/club-site/directory-parts.tsx); the messages preview has its own
  * file (messages.module.css). The angels theme's tokens: black
  * ground, white type, hairlines at 12% white, the one blue for actions, Inter Tight, 24px cards, mono labels. Glass
@@ -316,30 +316,6 @@
 .langs button { min-height: 44px; min-width: 44px; border: 0; border-radius: 22px; background: none; color: var(--dim); font-family: var(--typeface-mono); font-size: 12px; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
 .langOn { color: var(--a-text) !important; box-shadow: inset 0 0 0 1px var(--hair); }
 
-/* ---------------------------------------------------------------- the houses ---------------------------------------------------------------- */
-
-.houseList { display: grid; gap: 12px; padding: 14px var(--edge) 0; }
-.houseCard {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  aspect-ratio: 16 / 11;
-  border-radius: 24px;
-  overflow: hidden;
-  background: #151515;
-  color: #fff;
-  box-shadow: inset 0 0 0 1px var(--hair);
-}
-.houseCard::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .3) 0%, rgb(0 0 0 / 0) 25%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .75) 100%); }
-.cardPrint { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 420ms ease; }
-.cardPrint[data-drawn] { opacity: 1; }
-.houseBody { position: absolute; left: 16px; right: 16px; bottom: 16px; display: grid; gap: 6px; }
-.houseTown { font-size: 28px; line-height: 1; font-weight: 700; letter-spacing: -.05em; text-wrap: balance; }
-.houseLine { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; line-height: 18px; color: rgb(255 255 255 / .85); font-variant-numeric: tabular-nums; }
-.houseNote { font-size: 12.5px; line-height: 16px; color: rgb(255 255 255 / .7); }
-.housePh { position: absolute; top: 18px; right: 14px; font-size: 9.5px; line-height: 12px; color: rgb(255 255 255 / .6); max-width: 40%; text-align: right; }
-.houseCard .cardTop { right: 40%; }
-
 /* ---------------------------------------------------------------- the "more" corner (top right) ---------------------------------------------------------------- */
 
 .moreKey {
@@ -437,22 +413,11 @@
 /* the directory's content column (at most 1280px, generous side margins), the phone's cards and words; the floating tab
  * bar gives way to the top bar (desk.module.css). One idea per section, hairlines, no glows. */
 
-.houseSplit { display: block; }
-/* a phone shows the houses as the fold-stack; the photo cards are for 768px and up */
-.houseStack { display: block; }
-@media (max-width: 767.98px) { .houseList { display: none; } }
-.houseMap { padding: 22px var(--edge) 0; }
 @media (min-width: 768px) {
   .app { --edge: 0px; max-width: calc(1280px + 2 * var(--desk-edge, 32px)); margin-inline: auto; padding-inline: var(--desk-edge, 32px); }
   .head { padding-top: 40px; }
   .large { font-size: 48px; }
   .sub { font-size: 16px; line-height: 24px; max-width: 60ch; }
-
-  /* Häuser: the map left, sticky; the list right */
-  .houseSplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 32px; }
-  .houseMap { position: sticky; top: 88px; padding: 0; }
-  .houseStack { display: none; }
-  .houseList { padding-top: 0; gap: 16px; }
 
   /* So läuft's: a narrow reading column */
   .reading { max-width: calc(680px + 2 * var(--desk-edge, 32px)); }
@@ -464,11 +429,7 @@
   :global(html):has([data-own-foot]) .shellFoot { display: grid !important; }
 }
 @media (min-width: 1024px) { .large { font-size: 56px; } }
-@media (min-width: 1200px) { .app { --desk-edge: 48px; } .houseList { grid-template-columns: repeat(2, minmax(0, 1fr)); } .houseList .houseTown { font-size: 24px; } }
-@media (hover: hover) and (min-width: 768px) {
-  .houseCard:hover .cardPhoto img { transform: scale(1.03); }
-  .houseCard .cardPhoto img { transition: transform 600ms var(--out); }
-}
+@media (min-width: 1200px) { .app { --desk-edge: 48px; } }
 
 /* the three steps as a pile (pile-up.tsx): the block fills this frame and scrolls inside it */
 .pile { height: 430px; margin: 4px var(--edge) 0; }

@@ -2,7 +2,7 @@
 // houses matched to the site's own by town, each house's roster turned into shifts at the site's house, where each
 // woman is today.
 import { describe, expect, it } from 'vitest';
-import { houseShifts, housesToday, matchHouses, townKey } from '@/lib/club-site/gateway-houses';
+import { houseDays, houseShifts, housesToday, matchHouses, townKey } from '@/lib/club-site/gateway-houses';
 
 const OWN = [
   { id: 'zuerich', town: 'Zürich', at: [8.54, 47.37] },
@@ -36,6 +36,35 @@ describe('the houses, from the gateway', () => {
     expect(Object.fromEntries(today)).toEqual({ lena: 'zuerich', sofia: 'basel' });
     // tomorrow she is in Basel
     expect(housesToday(shifts, new Date('2026-12-22T12:00:00Z'), new Date('2026-12-22T23:00:00Z')).get('lena')).toBe('basel');
+  });
+});
+
+describe('the coming days at the houses', () => {
+  const zone = 'Europe/Zurich';
+  const now = new Date('2026-12-21T12:00:00Z');
+  const shift = (profileId: string, start: string, end: string, houseId?: string) => ({ profileId, start: new Date(start), end: new Date(end), ...(houseId ? { houseId } : {}) });
+  const asObjects = (days: ReturnType<typeof houseDays>) => days.map(d => [d.date, Object.fromEntries(d.at)]);
+
+  it('move her with her shifts, day by day', () => {
+    const shifts = [
+      shift('lena', '2026-12-20T23:00:00Z', '2026-12-21T23:00:00Z', 'zug'),
+      shift('lena', '2026-12-21T23:00:00Z', '2026-12-22T23:00:00Z', 'staefa'),
+    ];
+    expect(asObjects(houseDays(shifts, now, zone, 3))).toEqual([['2026-12-21', { lena: 'zug' }], ['2026-12-22', { lena: 'staefa' }], ['2026-12-23', {}]]);
+  });
+
+  it('do not carry a night over midnight into the next day', () => {
+    const shifts = [
+      shift('sofia', '2026-12-21T17:00:00Z', '2026-12-22T01:00:00Z', 'zug'),
+      shift('sofia', '2026-12-22T17:00:00Z', '2026-12-22T22:00:00Z', 'staefa'),
+    ];
+    expect(asObjects(houseDays(shifts, now, zone, 2))).toEqual([['2026-12-21', { sofia: 'zug' }], ['2026-12-22', { sofia: 'staefa' }]]);
+  });
+
+  it('place a shift that names no house only when her house is known', () => {
+    const shifts = [shift('mia', '2026-12-21T10:00:00Z', '2026-12-21T20:00:00Z')];
+    expect(houseDays(shifts, now, zone, 1)[0]!.at.size).toBe(0);
+    expect(houseDays(shifts, now, zone, 1, () => 'schlieren')[0]!.at.get('mia')).toBe('schlieren');
   });
 });
 

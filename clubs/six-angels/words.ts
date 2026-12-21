@@ -161,6 +161,17 @@ export interface AngelsWords {
     more: string;
     clubHours: string;
     country: string;
+    /** the houses page itself (houses-studio.tsx): `day` is a weekday, null for today */
+    studio: {
+      days: string;
+      inOn: (n: number, day: string | null) => string;
+      noneOn: (day: string | null) => string;
+      hereOn: (name: string, day: string) => string;
+      herPage: (name: string) => string;
+      ownWords: (name: string) => string;
+      next: string;
+      mapData: string;
+    };
   };
   footer: {
     where: string;
@@ -481,6 +492,16 @@ const de: AngelsWords = {
     more: 'Mehr zum Haus',
     clubHours: 'Die Zeiten des Clubs',
     country: 'Schweiz',
+    studio: {
+      days: 'Tag',
+      inOn: (n, day) => (day ? `${n} am ${day} da` : `${n} heute da`),
+      noneOn: day => (day ? `Am ${day} niemand eingetragen` : 'Heute niemand eingetragen'),
+      hereOn: (name, day) => `${name} ist am ${day} hier.`,
+      herPage: name => `Zur Seite von ${name}`,
+      ownWords: name => `${name}, in ihren eigenen Worten`,
+      next: 'Weiter',
+      mapData: 'Kartendaten: BFS, swisstopo',
+    },
   },
   app: {
     tabs: { today: 'Heute', girls: 'Frauen', houses: 'Häuser', messages: 'Nachrichten' },
@@ -802,6 +823,16 @@ const en: AngelsWords = {
     more: 'More about the house',
     clubHours: 'The club’s hours',
     country: 'Switzerland',
+    studio: {
+      days: 'Day',
+      inOn: (n, day) => (day ? `${n} in on ${day}` : `${n} in today`),
+      noneOn: day => (day ? `Nobody listed on ${day}` : 'Nobody listed today'),
+      hereOn: (name, day) => `${name} is here on ${day}.`,
+      herPage: name => `See ${name}’s page`,
+      ownWords: name => `${name}, in her own words`,
+      next: 'Next',
+      mapData: 'Map data: BFS, swisstopo',
+    },
   },
   app: {
     tabs: { today: 'Today', girls: 'Women', houses: 'Houses', messages: 'Messages' },
@@ -1123,6 +1154,16 @@ const fr: AngelsWords = {
     more: 'Plus sur la maison',
     clubHours: 'Les horaires du club',
     country: 'Suisse',
+    studio: {
+      days: 'Jour',
+      inOn: (n, day) => `${n} ${n === 1 ? 'présente' : 'présentes'} ${day ?? 'aujourd’hui'}`,
+      noneOn: day => (day ? `Personne ${day}` : 'Personne aujourd’hui'),
+      hereOn: (name, day) => `${name} est ici ${day}.`,
+      herPage: name => `La page de ${name}`,
+      ownWords: name => `${name}, avec ses mots`,
+      next: 'Suivante',
+      mapData: 'Données cartographiques : OFS, swisstopo',
+    },
   },
   app: {
     tabs: { today: 'Aujourd’hui', girls: 'Femmes', houses: 'Maisons', messages: 'Messages' },
@@ -1444,6 +1485,16 @@ const it: AngelsWords = {
     more: 'Di più sulla casa',
     clubHours: 'Gli orari del club',
     country: 'Svizzera',
+    studio: {
+      days: 'Giorno',
+      inOn: (n, day) => `${n} ${n === 1 ? 'presente' : 'presenti'} ${day ?? 'oggi'}`,
+      noneOn: day => `Nessuna ${day ?? 'oggi'}`,
+      hereOn: (name, day) => `${name} è qui ${day}.`,
+      herPage: name => `La pagina di ${name}`,
+      ownWords: name => `${name}, con le sue parole`,
+      next: 'Avanti',
+      mapData: 'Dati cartografici: UST, swisstopo',
+    },
   },
   app: {
     tabs: { today: 'Oggi', girls: 'Donne', houses: 'Case', messages: 'Messaggi' },

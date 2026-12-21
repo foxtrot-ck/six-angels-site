@@ -14,9 +14,10 @@ export interface House {
   girlshouse?: boolean;
   /** not on 6angels.ch: the owner has still to confirm Zug */
   toConfirm?: boolean;
-  /** where the town's dot sits on the houses map (components/club-site/angels/houses-map.tsx: x 0–360, y 0–260).
-   *  Approximate, the town's centre; never the flat itself */
-  map: { x: number; y: number; label: 'left' | 'right' | 'below' };
+  /** where the town's dot sits on the houses map (components/club-site/angels/houses-studio.tsx: x 0–360, y 0–260).
+   *  Approximate, the town's centre; never the flat itself. `label`: which side its name stands on; `raised`: higher
+   *  beside the women, where a neighbour stands close below */
+  map: { x: number; y: number; label: 'left' | 'right' | 'below'; raised?: true };
   /** the room photo: a PLACEHOLDER from Unsplash (public/club-art/six-angels/CREDITS.md), never the real flat.
    *  TODO(owner): real photo */
   photo: { name: string; placeholder: true };
@@ -46,13 +47,19 @@ export function houseLonLat(house: Pick<House, 'map'>): [number, number] {
   return [f.west + (house.map.x / f.width) * (f.east - f.west), f.north - (house.map.y / f.height) * (f.north - f.south)];
 }
 
+/** the same point in the units of the drawn ground (public/club-art/six-angels/houses-ground.svg, scripts/make-houses-ground.mjs) */
+export function houseGround(house: Pick<House, 'map'>): { x: number; y: number } {
+  const [lon, lat] = houseLonLat(house);
+  return { x: (lon - 8.2) * Math.cos((47.28 * Math.PI) / 180) * 1000, y: (47.46 - lat) * 1000 };
+}
+
 /** the frame of the drawn map as [[west, south], [east, north]]: the real map opens on the same view */
 export const HOUSES_BOUNDS: [[number, number], [number, number]] = [
   [MAP_FRAME.west, MAP_FRAME.south],
   [MAP_FRAME.east, MAP_FRAME.north],
 ];
 export const HOUSES: House[] = [
-  { id: 'staefa', town: 'Stäfa', map: { x: 247, y: 150, label: 'right' }, photo: ph('room-a') },
+  { id: 'staefa', town: 'Stäfa', map: { x: 247, y: 150, label: 'right', raised: true }, photo: ph('room-a') },
   { id: 'waedenswil', town: 'Wädenswil', map: { x: 212, y: 170, label: 'left' }, photo: ph('room-b') },
   { id: 'zug', town: 'Zug', toConfirm: true, map: { x: 146, y: 212, label: 'left' }, photo: ph('room-c') },
   { id: 'wilen', town: 'Wilen bei Wollerau', map: { x: 252, y: 190, label: 'right' }, photo: ph('room-d') },

@@ -1,21 +1,19 @@
-// The houses (6 Angels): the Häuser tab (/houses: the large title, the stylised map, one card per house with its room
-// photo, the town, who is in today, open or closed when hours are known, the Girlshouse label, Zug still to confirm).
-// One house (/houses/<id>) is in angels-houses.tsx. Facts the club has not given show as "coming soon", never
-// invented; the address is never on the page. The room photos are
-// PLACEHOLDERS (public/club-art/six-angels/CREDITS.md). TODO(owner): real photo, per house.
-import Link from 'next/link';
-import { HOUSES, housePhotoSrc, housePhotoSrcSet, houseText, type House } from '@/clubs/six-angels/houses';
+// The houses (6 Angels, /houses): what the studio (houses-studio.tsx) needs, from the club's content. The towns and
+// their places come from clubs/six-angels/houses.ts, who is at which house on each of the coming days from the rosters
+// (lib/club-site/gateway-houses.ts), a woman's figure from her own full-length cut-out. Nothing is invented: a house
+// with nobody listed says so. One house (/houses/<id>) is in angels-houses.tsx.
+import { HOUSES, houseAssignment, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
 import { angelsWords } from '@/clubs/six-angels/words';
+import { houseDays } from '@/lib/club-site/gateway-houses';
 import type { ClubPageData } from '@/lib/club-site/page-data';
-import { cn } from '@/lib/utils';
+import { exampleLooks } from '../evening/from-club';
+import { eveningWords } from '../evening/words';
 import { houseGroups } from './angels-houses';
-import { ChevronIcon } from './app-icons';
-import { AppTitle } from './app-title';
-import { HouseFaces, type HouseFace } from './house-faces';
-import { HOUSE_GREY } from './house-inks';
-import { HousesMap } from './houses-map';
-import { HousesStack } from './houses-stack';
-import a from './app.module.css';
+import { HousesStudio, type StudioDay, type StudioWoman } from './houses-studio';
+
+/** the days the page turns through; the site reads the rosters one day further (lib/club-site/content.ts) */
+const DAYS = 7;
+const GROUND = '/club-art/six-angels/houses-ground.svg';
 
 /** open or closed now, when hours are known: the house's own, else the club's (one record for all houses) */
 export function houseStatus(data: ClubPageData, house: House): { open: boolean; text: string } | null {
@@ -29,119 +27,89 @@ export function houseCounts(data: ClubPageData): Record<string, number> {
   return Object.fromEntries(HOUSES.map(h => [h.id, byHouse.get(h.id)?.today.length ?? 0]));
 }
 
+/** "Tue" and "Tuesday" of a local date */
+function weekday(date: string, locale: string, style: 'short' | 'long') {
+  return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)).replace(/\.$/, '');
+}
+
+function studioDays(data: ClubPageData): StudioDay[] {
+  const { site, locale, now } = data;
+  const w = angelsWords(locale);
+  const t = w.houses.studio;
+  const names = new Map(data.girls.map(g => [g.profile.profileId, g.profile.name]));
+  // rosters that name the houses decide alone; only the site's own content falls back to each woman's one house
+  const named = site.shifts.some(s => s.houseId);
+  const assigned = named ? null : houseAssignment(data.girls, !!site.config.exampleProfiles, site.shifts, now);
+  const days = houseDays(site.shifts, now, site.timezone, DAYS, assigned ? id => assigned.get(id)?.id : undefined).map(d => ({
+    date: d.date,
+    at: [...d.at].filter(([id]) => names.has(id)),
+  }));
+  return days.map(({ date, at }, i) => {
+    const long = i ? weekday(date, locale, 'long') : null;
+    const counts: Record<string, string> = {};
+    const nextHere: Record<string, string> = {};
+    for (const house of HOUSES) {
+      const n = at.filter(([, h]) => h === house.id).length;
+      if (n) counts[house.id] = t.inOn(n, long);
+      else {
+        const later = days.slice(i + 1).find(d => d.at.some(([, h]) => h === house.id));
+        const who = later?.at.find(([, h]) => h === house.id)?.[0];
+        if (later && who) nextHere[house.id] = t.hereOn(names.get(who)!, weekday(later.date, locale, 'long'));
+      }
+    }
+    return {
+      date,
+      short: i ? weekday(date, locale, 'short') : w.app.today,
+      num: i ? String(Number(date.slice(8))) : undefined,
+      sum: at.length ? t.inOn(at.length, long) : t.noneOn(long),
+      none: t.noneOn(long),
+      at: Object.fromEntries(at),
+      counts,
+      nextHere,
+    };
+  });
+}
+
+function studioWomen(data: ClubPageData): StudioWoman[] {
+  const looks = eveningWords(data.locale);
+  return data.girls.map(({ profile }) => {
+    const ai = profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
+    const example = profile.example ? exampleLooks(profile.name, looks, ai)?.[0] : undefined;
+    const figure = example?.src ? { src: example.src, aiLabel: example.aiLabel } : profile.figure ? { src: profile.figure.url, aiLabel: profile.figure.aiLabel } : undefined;
+    const tagline = profile.tagline && !profile.tagline.draft ? profile.tagline.text : undefined;
+    return { id: profile.profileId, name: profile.name, href: `/women/${profile.slug}`, said: tagline ?? profile.view.identity.headline ?? undefined, figure };
+  });
+}
+
 export function AppHouses({ data }: { data: ClubPageData }) {
-  const w = angelsWords(data.locale);
-  const h = w.houses;
-  const counts = houseCounts(data);
-  const inToday = Object.values(counts).reduce((s, n) => s + n, 0);
-  // who receives at each house, only where confirmed (pitch: Mia/Wädenswil, Pamela/Stäfa, Kassy/Zug);
-  // the rest are honestly unassigned, never spread over the houses to look full
-  const { byHouse } = houseGroups(data);
-  const assigned = Object.fromEntries(HOUSES.map(house => [house.id, (byHouse.get(house.id)?.all ?? []).map(g => g.profile.name)]));
-  // the women who are at each house today, as her card shows her (her name, her cover photo): the house's card prints them
-  const faces: Record<string, HouseFace[]> = Object.fromEntries(
-    HOUSES.map(house => [
-      house.id,
-      (byHouse.get(house.id)?.today ?? []).flatMap(g => {
-        const cover = (g.profile.view.media?.items ?? []).find(m => m.kind === 'photo');
-        return cover?.url ? [{ name: g.profile.name, src: cover.url }] : [];
-      }),
-    ]),
-  );
-  const unassigned = data.girls.length - Object.values(assigned).reduce((sum, names) => sum + names.length, 0);
+  const h = angelsWords(data.locale).houses;
+  const women = studioWomen(data);
+  const perWoman = (text: (name: string) => string) => Object.fromEntries(women.map(w => [w.id, text(w.name)]));
   return (
-    <div className={a.app}>
-      <AppTitle
-        title={h.title}
-        kicker={
-          <>
-            <span className={inToday ? a.live : a.off} aria-hidden />
-            {w.stage.houses(HOUSES.length)}{inToday ? ` · ${w.stage.inToday(inToday)}` : ''}
-          </>
-        }
-        sub={h.lead}
-      />
-      {/* from 768px up the map stays on the left beside the list */}
-      <div className={a.houseSplit}>
-      <div className={a.houseMap}>
-        <HousesMap
-          counts={counts}
-          assigned={assigned}
-          words={{
-            title: h.mapTitle,
-            note: h.mapNote,
-            tap: h.mapTap,
-            area: h.mapArea,
-            reference: h.mapReference,
-            honesty: unassigned > 0 ? h.mapHonesty(unassigned) : null,
-            unassigned: h.mapUnassigned,
-            here: h.here,
-            open: h.open,
-            soon: h.soon,
-            girlshouse: h.girlshouse,
-            countToday: h.inToday,
-          }}
-        />
-      </div>
-      <div>
-      {/* a phone: the fold-stack, one colour card per house (houses-stack.tsx); from 768px up the photo cards below */}
-      <div className={a.houseStack}>
-        <HousesStack
-          words={{ open: h.open, today: h.inToday }}
-          houses={HOUSES.map(house => {
-            const n = counts[house.id] ?? 0;
-            return {
-              id: house.id,
-              town: house.town,
-              href: `/houses/${house.id}`,
-              count: n,
-              line: n ? h.count(n) : assigned[house.id]?.length ? `${h.here}: ${assigned[house.id]!.join(', ')}` : h.mapUnassigned,
-              note: houseStatus(data, house)?.text,
-              chips: [...(house.girlshouse ? [h.girlshouse] : []), ...(house.toConfirm ? [h.soon] : [])],
-              faces: faces[house.id] ?? [],
-            };
-          })}
-        />
-      </div>
-      <ul className={a.houseList}>
-        {HOUSES.map((house, i) => {
-          const n = counts[house.id] ?? 0;
-          const status = houseStatus(data, house);
-          return (
-            <li key={house.id}>
-              <Link href={`/houses/${house.id}`} className={cn(a.houseCard, a.press)}>
-                <span className={a.cardPhoto}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a placeholder room photo (TODO(owner): real photo) */}
-                  <img src={housePhotoSrc(house, 800)} srcSet={housePhotoSrcSet(house)} sizes="(min-width: 768px) 40vw, 100vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-                  {/* the women who are here today, printed in grey dots, one after the other (house-faces.tsx) */}
-                  <HouseFaces className={a.cardPrint} faces={faces[house.id] ?? []} ink={HOUSE_GREY.dark} focus={0.2} delay={i * 280} />
-                </span>
-                <span className={a.cardTop}>
-                  {house.girlshouse && <span className={a.chip}>{h.girlshouse}</span>}
-                  {house.toConfirm && <span className={a.chip}>{h.soon}</span>}
-                </span>
-                <span className={a.houseBody}>
-                  <span className={a.houseTown}>{house.town}</span>
-                  <span className={a.houseLine}>
-                    <span className={n ? a.live : a.off} aria-hidden />
-                    {n ? h.count(n) : assigned[house.id]?.length ? `${h.here}: ${assigned[house.id]!.join(', ')}` : h.mapUnassigned}
-                  </span>
-                  {status && <span className={a.houseNote}>{status.text}</span>}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <p className={a.note} style={{ padding: '14px var(--edge) 0' }}>
-        {h.addressText}
-      </p>
-      <Link href="/how-it-works" className={cn(a.allLink, a.press)}>
-        {w.nav.how}
-        <ChevronIcon size={16} />
-      </Link>
-      </div>
-      </div>
-    </div>
+    <HousesStudio
+      ground={GROUND}
+      women={women}
+      days={studioDays(data)}
+      houses={HOUSES.map(house => ({
+        id: house.id,
+        town: house.town,
+        href: `/houses/${house.id}`,
+        at: houseGround(house),
+        label: house.map.label,
+        raised: house.map.raised,
+        soon: house.toConfirm ? h.soon : undefined,
+      }))}
+      words={{
+        title: h.title,
+        days: h.studio.days,
+        all: h.all,
+        next: h.studio.next,
+        open: h.open,
+        address: h.addressText,
+        note: `${h.mapNote} ${h.studio.mapData}`,
+        herPage: perWoman(h.studio.herPage),
+        ownWords: perWoman(h.studio.ownWords),
+      }}
+    />
   );
 }
