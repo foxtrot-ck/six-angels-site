@@ -60,7 +60,10 @@ export interface StudioWords {
   next: string;
   open: string;
   address: string;
+  nobody: string;
   note: string;
+  /** whose map it is; only where the map is drawn */
+  credit: string;
   /** per woman id */
   herPage: Record<string, string>;
   ownWords: Record<string, string>;
@@ -254,7 +257,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
                 {...enter(h.id)}
               >
                 <strong>{h.town}</strong>
-                <small>{group.length ? group.map(w => w.name).join(', ') : (h.soon ?? day.none)}</small>
+                <small>{group.length ? group.map(w => w.name).join(', ') : (h.soon ?? words.nobody)}</small>
               </button>
             </li>
           );
@@ -272,13 +275,14 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
             return (
               <button key={w.id} type="button" className={s.name} aria-pressed={w === her} style={{ transform: `translate(${p.x}px, ${p.y + 6}px) translateX(-50%)` }} onClick={() => setChosen(w.id)}>
                 <span>{w.name}</span>
+                {w.figure?.aiLabel && <small>{w.figure.aiLabel}</small>}
               </button>
             );
           })}
           <div className={cn(s.side, s.left)} aria-live="polite">
             {her ? (
               <>
-                {her.said && <p className={s.said}>{her.said}</p>}
+                {her.said && <p className={s.said} data-long={her.said.length > 50 ? '' : undefined}>{her.said}</p>}
                 {her.said && <p className={s.by}>{words.ownWords[her.id]}</p>}
                 <Link href={her.href} className={s.link}>
                   {words.herPage[her.id]}
@@ -297,6 +301,10 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
               <Arrow />
             </Link>
           </div>
+          {/* on a phone the column at the right is not there: its link stands beside Next */}
+          <Link href={open.href} className={cn(s.link, s.toHouse)}>
+            {words.open}
+          </Link>
           <button type="button" className={s.next} onClick={() => show(nextHouse.id)}>
             <span>{words.next}</span> {nextHouse.town}
           </button>
@@ -304,8 +312,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
       )}
 
       <p className={s.note}>
-        {words.note}
-        {ai ? ` · ${ai}` : ''}
+        {[words.note, wide && `${words.credit}.`, ai].filter(Boolean).join(' ')}
       </p>
 
       <div className={s.days} role="group" aria-label={words.days} style={{ '--of': days.length, '--day': dayIndex } as CSSProperties}>

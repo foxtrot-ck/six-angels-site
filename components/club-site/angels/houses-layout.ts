@@ -38,8 +38,10 @@ export function groundOf(s: Size, towns: readonly Point[]): Ground {
   const left = Math.min(...xs), up = Math.min(...ys);
   const w = Math.max(...xs) - left || 1, h = Math.max(...ys) - up || 1;
   const first = s.top + mapFigure(s) + 16;
-  const scale = Math.min((s.height - first - DAYS - 50) / h, (s.width * 0.56) / w);
-  return { scale, x: s.width * 0.5 - w * scale * 0.47 - left * scale, y: first - up * scale };
+  // a small window: a little closer together, so the longest name east of the lake still fits
+  const small = s.width < 1100;
+  const scale = Math.min((s.height - first - DAYS - 50) / h, (s.width * (small ? 0.5 : 0.56)) / w);
+  return { scale, x: s.width * 0.5 - w * scale * (small ? 0.5 : 0.47) - left * scale, y: first - up * scale };
 }
 
 export const onGround = (g: Ground, t: Point): Point => ({ x: g.x + t.x * g.scale, y: g.y + t.y * g.scale });
@@ -57,13 +59,12 @@ export function lineOf(s: Size, i: number, n: number): { top: number; height: nu
   return { top: from + i * height, height };
 }
 
+/** how far apart n women stand at a town: a full house closes up, so it does not reach the next town */
+const townStep = (s: Size, n: number) => mapFigure(s) * Math.min(APART, 1.3 / n);
 /** the j-th of n women at a town on the map */
-export const standAtTown = (s: Size, at: Point, j: number, n: number): Stand => {
-  const h = mapFigure(s);
-  return { x: at.x + (j - (n - 1) / 2) * h * APART, y: at.y, h };
-};
+export const standAtTown = (s: Size, at: Point, j: number, n: number): Stand => ({ x: at.x + (j - (n - 1) / 2) * townStep(s, n), y: at.y, h: mapFigure(s) });
 /** half the width a town's women take, for its name beside them */
-export const halfGroup = (s: Size, n: number) => (n ? (n * mapFigure(s) * APART) / 2 : 5);
+export const halfGroup = (s: Size, n: number) => (n ? ((n - 1) * townStep(s, n) + mapFigure(s) * APART) / 2 : 5);
 
 /** the j-th of n women on a phone line, the last at the right edge; closer together when they would reach the name */
 export function standOnLine(s: Size, line: { top: number; height: number }, j: number, n: number, pad: number): Stand {

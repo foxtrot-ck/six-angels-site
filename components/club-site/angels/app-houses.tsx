@@ -72,8 +72,8 @@ function studioDays(data: ClubPageData): StudioDay[] {
 
 function studioWomen(data: ClubPageData): StudioWoman[] {
   const looks = eveningWords(data.locale);
+  const ai = angelsWords(data.locale).tonight.ai;
   return data.girls.map(({ profile }) => {
-    const ai = profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
     const example = profile.example ? exampleLooks(profile.name, looks, ai)?.[0] : undefined;
     const figure = example?.src ? { src: example.src, aiLabel: example.aiLabel } : profile.figure ? { src: profile.figure.url, aiLabel: profile.figure.aiLabel } : undefined;
     const tagline = profile.tagline && !profile.tagline.draft ? profile.tagline.text : undefined;
@@ -106,7 +106,9 @@ export function AppHouses({ data }: { data: ClubPageData }) {
         next: h.studio.next,
         open: h.open,
         address: h.addressText,
-        note: `${h.mapNote} ${h.studio.mapData}`,
+        nobody: h.studio.nobody,
+        note: h.mapNote,
+        credit: h.studio.mapData,
         herPage: perWoman(h.studio.herPage),
         ownWords: perWoman(h.studio.ownWords),
       }}

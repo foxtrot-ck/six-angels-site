@@ -115,17 +115,21 @@
 .studio .back { position: absolute; z-index: 1200; left: var(--pad); top: calc(var(--top) + 6px); display: inline-flex; align-items: center; gap: 8px; height: 44px; font-size: 15px; font-weight: 600; }
 .studio .name { position: absolute; z-index: 1200; left: 0; top: 0; min-height: 44px; padding: 10px 12px; font-size: 16px; font-weight: 600; color: var(--a-dim); }
 .studio .name[aria-pressed='true'] { color: var(--a-text); }
+.name small { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); font-size: 11px; font-weight: 400; white-space: nowrap; color: var(--a-dim); }
 .name[aria-pressed='true'] span { border-bottom: 1.5px solid; }
 .side { position: absolute; z-index: 1100; }
 .left { left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 126px); text-align: center; }
 .right { display: none; }
-.said { font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.said { font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; padding-bottom: .14em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.said[data-long] { font-size: 21px; line-height: 1.12; -webkit-line-clamp: 3; }
 .by { display: none; }
 .quiet { font-size: 15px; line-height: 1.45; color: var(--a-dim); }
 .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-size: 15px; font-weight: 600; text-decoration: none; }
 .link svg { transition: transform var(--duration-3) var(--ease-out); }
 .link:hover svg { transform: translateX(3px); }
-.studio .next { position: absolute; z-index: 1200; left: 50%; bottom: calc(var(--tabs) + 74px); height: 44px; transform: translateX(-50%); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.studio .next { position: absolute; z-index: 1200; right: var(--pad); bottom: calc(var(--tabs) + 74px); height: 44px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(var(--tabs) + 74px); animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
+@media (max-width: 359px) { .studio .next, a.toHouse, .studio .name { font-size: 13px; } }
 .next span { font-weight: 400; color: var(--a-dim); }
 
 /* ------------------------------------------------------------------ the days */
@@ -135,7 +139,7 @@
 .studio .days button[aria-pressed='true'] { color: var(--a-ground); }
 .days small { display: none; }
 .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--of)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--day) * 100%)); transition: transform var(--t-in) var(--ease-out); }
-.note { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 1px); font-size: 10px; line-height: 12px; text-align: center; color: var(--a-dim); white-space: nowrap; }
+.note { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 1px); font-size: min(10px, 2.8vw); line-height: 12px; text-align: center; color: var(--a-dim); white-space: nowrap; }
 
 /* ------------------------------------------------------------------ the map */
 
@@ -157,11 +161,13 @@
 
   .big { inset: calc(var(--top) + 5svh) 0 auto; font-size: min(21vw, calc(138vw / var(--chars)), 34svh); }
   .studio .back { top: auto; bottom: 22px; }
-  .studio .next { left: auto; right: var(--pad); bottom: 22px; padding: 0 18px; transform: none; border: 1px solid var(--a-text); border-radius: 999px; }
+  .studio .next { bottom: 22px; padding: 0 18px; border: 1px solid var(--a-text); border-radius: 999px; }
   .side { top: 46%; bottom: auto; }
   .left { right: auto; width: clamp(220px, 23vw, 360px); text-align: left; }
+  a.toHouse { display: none; }
   .right { display: block; left: auto; right: var(--pad); width: clamp(200px, 19vw, 280px); }
-  .said { margin-bottom: 14px; font-size: clamp(28px, 3.1vw, 48px); -webkit-line-clamp: 4; }
+  .said { margin-bottom: 8px; font-size: clamp(28px, 3.1vw, 48px); -webkit-line-clamp: 4; }
+  .said[data-long] { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.08; -webkit-line-clamp: 6; }
   .by { display: block; font-size: 15px; color: var(--a-dim); }
   .side .link { margin-top: 6px; }
   .right .quiet { margin-top: 12px; }
@@ -170,6 +176,10 @@
   .studio .days button { min-width: clamp(58px, 5.4vw, 78px); font-size: 14px; }
   .days small { display: inline; font-size: inherit; font-weight: 400; opacity: .75; }
   .note { right: auto; bottom: 26px; max-width: 24vw; font-size: 13px; line-height: 1.35; text-align: left; white-space: normal; }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .title .live { font-size: 14px; }
+  .note { max-width: 15vw; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

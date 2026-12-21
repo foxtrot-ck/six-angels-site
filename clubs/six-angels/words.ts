@@ -166,6 +166,8 @@ export interface AngelsWords {
       days: string;
       inOn: (n: number, day: string | null) => string;
       noneOn: (day: string | null) => string;
+      /** under a town with nobody in on the day shown */
+      nobody: string;
       hereOn: (name: string, day: string) => string;
       herPage: (name: string) => string;
       ownWords: (name: string) => string;
@@ -496,6 +498,7 @@ const de: AngelsWords = {
       days: 'Tag',
       inOn: (n, day) => (day ? `${n} am ${day} da` : `${n} heute da`),
       noneOn: day => (day ? `Am ${day} niemand eingetragen` : 'Heute niemand eingetragen'),
+      nobody: 'Niemand eingetragen',
       hereOn: (name, day) => `${name} ist am ${day} hier.`,
       herPage: name => `Zur Seite von ${name}`,
       ownWords: name => `${name}, in ihren eigenen Worten`,
@@ -827,6 +830,7 @@ const en: AngelsWords = {
       days: 'Day',
       inOn: (n, day) => (day ? `${n} in on ${day}` : `${n} in today`),
       noneOn: day => (day ? `Nobody listed on ${day}` : 'Nobody listed today'),
+      nobody: 'Nobody listed',
       hereOn: (name, day) => `${name} is here on ${day}.`,
       herPage: name => `See ${name}’s page`,
       ownWords: name => `${name}, in her own words`,
@@ -1158,6 +1162,7 @@ const fr: AngelsWords = {
       days: 'Jour',
       inOn: (n, day) => `${n} ${n === 1 ? 'présente' : 'présentes'} ${day ?? 'aujourd’hui'}`,
       noneOn: day => (day ? `Personne ${day}` : 'Personne aujourd’hui'),
+      nobody: 'Personne',
       hereOn: (name, day) => `${name} est ici ${day}.`,
       herPage: name => `La page de ${name}`,
       ownWords: name => `${name}, avec ses mots`,
@@ -1489,6 +1494,7 @@ const it: AngelsWords = {
       days: 'Giorno',
       inOn: (n, day) => `${n} ${n === 1 ? 'presente' : 'presenti'} ${day ?? 'oggi'}`,
       noneOn: day => `Nessuna ${day ?? 'oggi'}`,
+      nobody: 'Nessuna',
       hereOn: (name, day) => `${name} è qui ${day}.`,
       herPage: name => `La pagina di ${name}`,
       ownWords: name => `${name}, con le sue parole`,

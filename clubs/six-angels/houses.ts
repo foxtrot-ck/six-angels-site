@@ -65,7 +65,7 @@ export const HOUSES: House[] = [
   { id: 'wilen', town: 'Wilen bei Wollerau', map: { x: 252, y: 190, label: 'right' }, photo: ph('room-d') },
   { id: 'schindellegi', town: 'Schindellegi', map: { x: 236, y: 212, label: 'below' }, photo: ph('room-e') },
   { id: 'wohlen-ag', town: 'Wohlen AG', girlshouse: true, map: { x: 40, y: 79, label: 'below' }, photo: ph('room-f') },
-  { id: 'schlieren', town: 'Schlieren', map: { x: 114, y: 46, label: 'left' }, photo: ph('room-g') },
+  { id: 'schlieren', town: 'Schlieren', map: { x: 114, y: 46, label: 'left', raised: true }, photo: ph('room-g') },
   { id: 'zuerich-seebach', town: 'Zürich-Seebach', map: { x: 159, y: 27, label: 'right' }, photo: ph('room-h') },
 ];
 
