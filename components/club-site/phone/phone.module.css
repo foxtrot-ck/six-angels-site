@@ -324,34 +324,33 @@
 .nameplate .status { margin-top: 4px; align-items: flex-start; }
 .nameplate .live { margin-top: 6px; }
 
-/* the floating bar: as wide as a side screen less its 18px margins, 22px above the bottom safe area; it slides the way
-   the incoming screen lies, so on a side screen it sits under that screen, 18px from the edge */
+/* the tabs, after the Claude app's own: three small icons in a row, no bar behind them and no labels; the current one
+   sits in a soft pill. 22px above the bottom safe area. The row slides the way the incoming screen lies, so on a side
+   screen it is centred under that screen. */
 .tabBar {
-  --bar-w: calc(var(--panel) - 36px);
+  --tab-w: 64px;
+  --tab-gap: 12px;
   position: absolute;
   left: 50%;
   bottom: calc(22px + var(--safe-b));
   z-index: 8;
-  width: var(--bar-w);
-  margin-left: calc(var(--bar-w) / -2);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 5px;
-  border-radius: 26px;
-  background: rgb(var(--a-sheet) / .86);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px var(--rule), 0 20px 40px -16px rgb(0 0 0 / .45);
+  display: flex;
+  gap: var(--tab-gap);
+  margin-left: calc((var(--tab-w) * 3 + var(--tab-gap) * 2) / -2);
   transform: translateX(calc(var(--pos, 0) * (var(--peek) + var(--gap)) / 2));
   transition: transform .6s var(--pager);
   will-change: transform;
 }
-.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; min-width: 44px; border-radius: 21px; font-size: 12px; font-weight: 600; line-height: 1.1; color: var(--ink2); transition: background-color .3s, color .3s; }
-.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tab[aria-current='page'] { background: var(--ink); color: var(--a-ground); }
+.tab { display: grid; place-items: center; width: var(--tab-w); height: 44px; border-radius: 20px; color: var(--ink); transition: background-color .3s, color .3s, transform .25s var(--spring); }
+.tab svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tab:active { transform: scale(.94); }
+.tab[aria-current='page'] { background: rgb(var(--a-rgb) / .09); }
+/* the third tab is the action: its icon alone carries the accent */
 .tab[data-act] { color: var(--accent-ink); }
-.tab[data-act][aria-current='page'] { background: var(--accent); color: var(--on-accent); }
+/* a side screen's text fades out before it reaches the tabs, which have no bar of their own */
+.screen:is([data-screen='profile'], [data-screen='write']) { --panel-bg: var(--a-ground); }
+.screen:is([data-screen='profile'], [data-screen='write'])::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(104px + var(--safe-b)); border-radius: inherit; background: linear-gradient(to bottom, transparent, var(--panel-bg) 42%); pointer-events: none; }
+.root[data-panels='raised'] .screen:is([data-screen='profile'], [data-screen='write']) { --panel-bg: var(--surface); }
 /* while the finger has the screen, everything follows it at once */
 .root[data-drag] :is(.stage, .screen, .tabBar) { transition: none; }
 

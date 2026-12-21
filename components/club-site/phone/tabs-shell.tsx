@@ -1,6 +1,6 @@
 'use client';
 // The Tabs layout's one moving part (the bar and the screen slide after Beamline in the Construct Design library):
-// three screens side by side under one floating tab bar. She stands on the middle one. Her profile is one swipe to
+// three screens side by side over a row of three small tabs (icons only, the current one in a soft pill). She stands on the middle one. Her profile is one swipe to
 // one side and Write one swipe to the other, and she never leaves: on a side screen she and the big name behind her
 // have slid only partway, about a third of her still standing at the edge, and the tab bar has slid the same way as
 // the screen that came in, so its place says where you are while the eye stays on her.
@@ -140,11 +140,10 @@ export function TabsShell({ her, profile, write, tabs, label }: {
       </div>
       <nav className={c.tabBar} aria-label={label}>
         {tabs.map((t, i) => (
-          <button key={t} type="button" className={c.tab} data-act={i === 2 ? '' : undefined} aria-current={i === page ? 'page' : undefined} onClick={() => go(i)}>
+          <button key={t} type="button" className={c.tab} data-act={i === 2 ? '' : undefined} aria-label={t} title={t} aria-current={i === page ? 'page' : undefined} onClick={() => go(i)}>
             <svg viewBox="0 0 24 24" aria-hidden>
               {icons[i]}
             </svg>
-            {t}
           </button>
         ))}
       </nav>
