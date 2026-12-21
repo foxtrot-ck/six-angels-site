@@ -1,0 +1,266 @@
+/* Her page as a stage (her-stage.tsx, her-stage-page.tsx). The colours and --top / --mono come from evening.module.css
+   .page; the motion curves and short durations from the site's tokens (themes/angels/theme.css). Desktop only: below
+   900px this stage is not shown at all (scrub.module.css .deskOnly). */
+
+@media (min-width: 900px) {
+  /* no page scroll: the page only moves when the curtain takes it to the women after her and the footer */
+  :global(html):has(.stage) { overflow: hidden; overscroll-behavior: none; }
+}
+/* the prototype's notice band above the stage */
+.main:has(> p:first-child) { --notice: 31px; }
+
+.stage {
+  /* one clock for a page change: what leaves goes in --t-out, what comes waits --t-wait and arrives in --t-in, and her
+     look changes across both */
+  --t-out: 180ms;
+  --t-wait: 170ms;
+  --t-in: 440ms;
+  --t-look: 480ms;
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --pad: clamp(28px, 3.4vw, 56px);
+  /* the strip along the top, and the row of tabs she stands on */
+  --head: 72px;
+  --bar: 78px;
+  --stage-h: calc(100svh - var(--top) - var(--notice, 0px));
+  /* her figure is three times as tall as wide: half her width, and the air kept free beside her */
+  --fig-h: calc(var(--stage-h) - var(--bar) - 18px);
+  --half: calc(var(--fig-h) * .163 + clamp(18px, 2.4vw, 40px));
+  /* her name on the cover: as wide as the stage allows, never taller than a third of it */
+  --name: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)), 36svh);
+  position: relative;
+  height: var(--stage-h);
+  min-height: 540px;
+  overflow: hidden;
+  color: var(--a-text);
+}
+.backdrop { position: absolute; inset: 0; z-index: 0; }
+
+/* ------------------------------------------------------------------ her, in the middle */
+
+.name { position: absolute; inset: 5.5% 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
+.stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
+.name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; text-transform: uppercase; }
+.name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
+
+.figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; }
+.figure::before { content: ''; position: absolute; left: -8%; right: -8%; bottom: -10px; height: 26px; background: radial-gradient(closest-side, rgb(0 0 0 / .3), rgb(0 0 0 / .1) 60%, transparent); }
+/* her looks: the outer of two looks fades (in or away) over the inner one, which stands whole underneath until the
+   fade is done (her-stage.tsx lookMove), so she is never see-through */
+.look { position: absolute; inset: 0; opacity: 0; }
+.look[data-on] { opacity: 1; }
+.look[data-move='fade'] { transition: opacity var(--t-look) var(--ease-in-out) 90ms; }
+.look[data-move='hold'] { transition: opacity 0s linear calc(var(--t-look) + 90ms); }
+.look svg { display: block; width: 100%; height: 100%; }
+
+/* ------------------------------------------------------------------ her pages: the two sides of her */
+
+.page { position: absolute; inset: 0; z-index: 2; visibility: hidden; pointer-events: none; transition: visibility 0s linear var(--t-out); }
+.page[data-on] { visibility: visible; transition: none; }
+.side {
+  position: absolute;
+  top: var(--head);
+  bottom: calc(var(--bar) + 6px);
+  width: min(var(--col, clamp(360px, 27.5vw, 500px)), calc(50% - var(--half) - var(--pad)));
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity var(--t-out) ease, transform var(--t-out) ease;
+}
+.side::-webkit-scrollbar { display: none; }
+/* the sides open away from her as they leave and close in on her as they come */
+.side[data-side='left'] { right: calc(50% + var(--half)); transform: translateX(-14px); }
+.side[data-side='right'] { left: calc(50% + var(--half)); transform: translateX(14px); }
+.page[data-on] .side { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
+.page[data-on] .side[data-side='right'] { transition-delay: calc(var(--t-wait) + 70ms); }
+/* centred beside her; a column longer than the screen starts at its top and scrolls */
+.sideIn { margin-block: auto; padding-block: 8px; }
+.sideIn > :last-child { margin-bottom: 0; }
+
+/* the cover: both sides start on one line under her name */
+.page[data-id='her'] .side { top: calc(5.5% + var(--name) * .8 + clamp(20px, 4svh, 44px)); }
+.page[data-id='her'] .sideIn { margin-block: 0 auto; }
+/* her photos get the room */
+.page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
+
+/* ------------------------------------------------------------------ the type */
+
+/* what she says, in her face */
+.said { margin: 0 0 20px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 3.1vw, 50px); line-height: 1.02; letter-spacing: -.012em; text-wrap: balance; }
+.text { max-width: 40ch; font-size: 17px; line-height: 1.5; }
+.text p { margin: 0 0 12px; }
+.kicker { margin: 0 0 12px; font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
+.statement { margin: 0 0 22px; font-size: clamp(21px, 1.8vw, 27px); line-height: 1.2; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
+.note { margin: 18px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--a-dim); }
+.status { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.textLink { display: inline-flex; margin-top: 14px; padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--a-text); font: 500 12px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+
+/* the cover's right side */
+.bits { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--a-hair); font: 500 11px/1.7 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
+.bits a { color: var(--a-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* about her */
+.quote { margin: 0 0 26px; }
+.quote .said { margin-bottom: 14px; }
+.quote .kicker { margin: 0; }
+.facts { margin: 0; }
+.facts > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--a-hair); }
+.facts > div:last-child { border-bottom: 1px solid var(--a-hair); }
+.facts dt { font: 500 11px/1.9 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
+.facts dd { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 500; }
+.days { list-style: none; margin: 0; padding: 0; }
+.days li { display: flex; justify-content: space-between; gap: 12px; }
+
+.offerPicks { list-style: none; margin: 0; padding: 0; }
+.offerPicks li { padding: 10px 0; border-top: 1px solid var(--a-hair); font-size: clamp(23px, 2vw, 31px); line-height: 1.12; font-weight: 500; letter-spacing: -.02em; }
+.offerPicks li:last-child { border-bottom: 1px solid var(--a-hair); }
+.offerRest { list-style: none; margin: 0; padding: 0 0 2px; display: flex; flex-wrap: wrap; gap: 6px; }
+.offerRest li { padding: 5px 12px; border: 1px solid var(--a-hair); border-radius: 999px; font-size: 14px; }
+.offers .textLink { margin-top: 12px; }
+/* her boundaries: said once, plainly, in a block of their own */
+.limits { margin-top: 30px; padding: 16px 18px 6px; border-radius: 4px; background: rgb(20 21 23 / .055); }
+.limits .kicker { margin-bottom: 6px; }
+.limits ul { list-style: none; margin: 0; padding: 0; }
+.limits li { padding: 9px 0; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.15; font-weight: 600; letter-spacing: -.012em; }
+.limits li + li { border-top: 1px solid var(--a-hair); }
+
+/* the visit */
+.rooms { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rooms li { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; background: var(--a-sunk); }
+.rooms li:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.answers { margin-top: 26px; border-bottom: 1px solid var(--a-hair); }
+.answer { border-top: 1px solid var(--a-hair); }
+.answer h3 { margin: 0; }
+.answer button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: none; color: var(--a-dim); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; transition: color var(--duration-2) ease; }
+.answer button:hover, .answer[data-on] button { color: var(--a-text); }
+.answerBody { padding-bottom: 14px; font-size: 14.5px; line-height: 1.5; color: var(--a-dim); }
+.answerBody p { margin: 0; }
+
+/* ------------------------------------------------------------------ her photos, as prints beside her */
+
+.photoSide { display: flex; flex-direction: column; gap: 12px; }
+.print {
+  /* as large as her side is wide, and never taller than the stage has room for (4:5) */
+  --room: calc(var(--stage-h) - var(--head) - var(--bar) - 30px - var(--under, 0px));
+  position: relative;
+  display: block;
+  width: min(100%, calc(var(--room) * .8));
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 6px solid #fff;
+  background: var(--a-sunk);
+  box-shadow: 0 30px 50px -28px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .08);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.print img, .smallPrint img, .other img { transition: transform var(--duration-4) var(--ease-out); }
+.print:hover img, .smallPrint:hover img { transform: scale(1.03); }
+/* the left print leans on her, the right one starts at her */
+.side[data-side='left'] .photoSide { align-items: flex-end; }
+.side[data-side='right'] .print { --under: 96px; }
+.printRow { display: flex; align-items: stretch; gap: 8px; }
+.smallPrint { position: relative; width: 62px; aspect-ratio: 4 / 5; padding: 0; border: 3px solid #fff; background: var(--a-sunk); overflow: hidden; cursor: zoom-in; }
+.printMore { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .5); color: #fff; font-size: 15px; font-weight: 600; }
+.allPhotos { display: inline-flex; align-items: center; gap: 10px; align-self: center; height: 40px; margin-left: 6px; padding: 0 16px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
+.allPhotos:hover { background: var(--a-text); color: var(--a-ground); }
+
+/* ------------------------------------------------------------------ the strip along the top */
+
+.top { position: absolute; z-index: 4; left: var(--pad); top: 0; height: var(--head); display: flex; align-items: center; }
+.dock { position: absolute; z-index: 4; right: var(--pad); top: 0; height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
+.dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
+.dock .status { margin: 0; font-weight: 500; }
+.dock :global(*) { flex-wrap: nowrap; }
+.dockName { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.dockName span { margin-left: 6px; font-size: 14px; font-weight: 600; color: var(--a-dim); vertical-align: top; }
+
+/* ------------------------------------------------------------------ the tabs she stands on */
+
+.tabs {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  padding: 4px;
+  border: 1px solid var(--a-hair);
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 62%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35);
+}
+.tabs button { position: relative; z-index: 1; height: 38px; min-width: 104px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--a-dim); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color var(--duration-3) ease; }
+.tabs button:hover { color: var(--a-text); }
+.tabs button[aria-current] { color: #fff; }
+.tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--t-in) var(--ease-out); }
+
+.next { position: absolute; z-index: 5; right: var(--pad); bottom: 19px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
+.next span { color: var(--a-dim); transition: color var(--duration-2) ease; }
+.next strong { font-weight: 600; }
+.next svg { transition: transform var(--duration-3) var(--ease-out); }
+.next:hover { background: var(--a-text); color: var(--a-ground); }
+.next:hover span { color: inherit; opacity: .7; }
+.next:hover svg { transform: translateY(2px); }
+
+.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 24px; display: flex; align-items: center; gap: 14px; font: 500 10.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
+.motion { display: inline-flex; padding: 3px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.motion span { padding: 5px 9px; border-radius: 999px; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
+.motion span[data-on] { background: var(--a-text); color: var(--a-ground); }
+
+.tabs button:focus-visible, .next:focus-visible, .motion:focus-visible, .print:focus-visible, .smallPrint:focus-visible, .allPhotos:focus-visible, .answer button:focus-visible, .backUp:focus-visible { outline: 2px solid var(--a-text); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ after her: the women before and after her */
+
+.after { position: relative; background: #0d0d0e; }
+.others { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: calc(100svh - var(--top) - 150px); }
+.other { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
+.other img { object-position: 50% 22%; }
+.other:hover img, .other:focus-visible img { transform: scale(1.025); }
+.other::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .62)); pointer-events: none; }
+.otherText { position: absolute; z-index: 1; left: clamp(24px, 3vw, 48px); bottom: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; gap: 8px; }
+.other[data-side='next'] .otherText { left: auto; right: clamp(24px, 3vw, 48px); align-items: flex-end; }
+.otherText small { font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: pre; opacity: .85; }
+.otherText strong { font-size: clamp(40px, 5.2vw, 84px); line-height: .9; font-weight: 800; letter-spacing: -.045em; text-transform: uppercase; }
+.backUp { position: absolute; z-index: 3; left: 50%; top: calc(100svh - var(--top) - 150px - 64px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .5); }
+
+/* ------------------------------------------------------------------ the white curtain between her and them */
+
+.curtain { position: fixed; inset: 0; z-index: 60; display: flex; pointer-events: none; visibility: hidden; }
+.curtain[data-state='drop'], .curtain[data-state='part'] { visibility: visible; }
+.curtain span { position: relative; flex: 1; height: calc(100% + 7vh); background: url(/club-art/six-angels/curtain/white.webp) repeat-x 0 0 / auto 100%; transform: translateY(-104%); }
+.curtain span[data-half='right'] { background-position: 100% 0; }
+.curtain[data-state='drop'] span { animation: drop 460ms var(--ease-out) forwards; }
+.curtain[data-state='part'] span[data-half='left'] { animation: partLeft 560ms var(--ease-in-out) forwards; }
+.curtain[data-state='part'] span[data-half='right'] { animation: partRight 560ms var(--ease-in-out) forwards; }
+.curtain b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .14em; text-transform: uppercase; white-space: pre; color: rgb(60 54 44 / .55); opacity: 0; }
+.curtain[data-state='drop'] b { animation: markIn 300ms ease 200ms forwards; }
+.curtain[data-state='part'] b { animation: markOut 200ms ease forwards; }
+@keyframes drop { from { transform: translateY(-104%); } to { transform: none; } }
+@keyframes partLeft { from { transform: none; } to { transform: translateX(-104%); } }
+@keyframes partRight { from { transform: none; } to { transform: translateX(104%); } }
+@keyframes markIn { to { opacity: 1; } }
+@keyframes markOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ------------------------------------------------------------------ narrower desktops: the small things make room */
+
+@media (max-width: 1239px) {
+  .stage { --bar: 74px; }
+  .tabs button { min-width: 0; padding: 0 14px; }
+  /* her name in the strip would run into her hair: the tab under her already says whose page this is */
+  .dockName { display: none; }
+  .corner { flex-direction: column-reverse; align-items: flex-start; gap: 6px; bottom: 14px; }
+  .next span { display: none; }
+}
+
+/* ------------------------------------------------------------------ Still, and the system's reduced motion */
+
+.stage[data-still] *, .stage[data-still] *::before { transition-duration: 0s !important; transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .curtain span, .curtain b { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}

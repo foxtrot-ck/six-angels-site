@@ -2,12 +2,14 @@
 // (components/club-site/evening/evening-page.tsx). It shows one of the club's INVENTED example women
 // (clubs/six-angels/examples.ts, AI-generated and labelled photos) with placeholder silhouettes for her pinned figure,
 // so the layout and the scroll timing can be judged before any real picture exists. `?who=<name>` picks another
-// example; `?v=stage` shows the second version with no scroll on desktop (evening-scrub-page.tsx), to compare. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
+// example; `?v=stage` shows the stage with no scroll on desktop (her-stage-page.tsx: four whole pages around her), and
+// `?v=scrub` the scrubbed evening it replaced (evening-scrub-page.tsx), to compare. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
 // is ever shown here.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
 import { EveningScrubPage } from '@/components/club-site/evening/evening-scrub-page';
+import { HerStagePage } from '@/components/club-site/evening/her-stage-page';
 import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
@@ -107,6 +109,8 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
   // the grey studio behind her (?bg=off: the dark page as before); the plain CSS sweep until its picture exists
   const p = { ...profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)), clothCurtain: curtain === 'cloth' };
-  if (v === 'stage') return <EveningScrubPage w={W} back="/prototype?v=stage" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }} />;
+  // the stage: four whole pages around her, tabs under her feet; ?v=scrub keeps the scrubbed evening it replaced, to compare
+  if (v === 'stage') return <HerStagePage w={W} back="/prototype?v=stage" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }} />;
+  if (v === 'scrub') return <EveningScrubPage w={W} back="/prototype?v=scrub" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=scrub` })) }} />;
   return <EveningPage w={W} back="/prototype" p={p} />;
 }

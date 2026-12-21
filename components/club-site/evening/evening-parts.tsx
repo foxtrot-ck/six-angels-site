@@ -51,7 +51,7 @@ export function Highlights({ photos, picks, labels }: { photos: EveningPhoto[]; 
   );
 }
 
-function Gallery({ photos, at, onClose, onMove, labels }: { photos: EveningPhoto[]; at: number | null; onClose: () => void; onMove: (i: number) => void; labels: { close: string; prev: string; next: string; gallery: string } }) {
+export function Gallery({ photos, at, onClose, onMove, labels }: { photos: EveningPhoto[]; at: number | null; onClose: () => void; onMove: (i: number) => void; labels: { close: string; prev: string; next: string; gallery: string } }) {
   const ref = useRef<HTMLDialogElement>(null);
   const x0 = useRef<number | null>(null);
   const n = photos.length;
