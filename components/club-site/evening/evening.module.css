@@ -216,6 +216,36 @@
 .offerAll { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; font-size: 15px; line-height: 1.4; }
 .offerAll li { break-inside: avoid; padding: 6px 0; border-top: 1px solid var(--a-hair); }
 
+/* the stage's offers as an index (OfferIndex, after Velour's lookbook index + Service rows): numbered rows on hairlines
+   beside one fixed frame; the open row is full ink with its arrow, the rest wait in grey; the frame shows that row's
+   photo, so nothing changes height when another row opens */
+.offerIndex { display: flex; flex-direction: column; min-width: 0; }
+.offerRows { list-style: none; margin: 0 0 8px; padding: 0; border-bottom: 1px solid var(--a-hair); }
+.offerRows li { border-top: 1px solid var(--a-hair); }
+.offerRows button { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: baseline; gap: 8px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--a-dim); font: inherit; text-align: left; cursor: pointer; transition: color var(--duration-3) var(--ease-out); }
+.offerRows li[data-on] button { color: var(--a-text); }
+.offerRows button:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.offerNo { font: 500 11px/1 var(--mono); letter-spacing: .04em; }
+.offerName { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.15; font-weight: 500; }
+.offerArrow { font-size: 18px; opacity: 0; transform: translateX(-6px); transition: opacity var(--duration-3) var(--ease-out), transform var(--duration-3) var(--ease-out); }
+.offerRows li[data-on] .offerArrow { opacity: 1; transform: none; }
+.offerRows small { display: block; margin: -6px 0 12px 2.4em; padding-left: 8px; font: 500 11px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--a-dim); }
+.offerPhoto { position: relative; aspect-ratio: 3 / 2; margin: 8px 0 12px; overflow: hidden; background: var(--a-hair); }
+.offerPhoto > span { position: absolute; inset: 0; opacity: 0; transition: opacity var(--duration-4) var(--ease-in-out); }
+.offerPhoto > span[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .offerRows button, .offerArrow, .offerPhoto > span { transition: none; } }
+
+/* the stage's facts set large (FactRows, after Figure rows): her age as one light figure, the rest on hairlines */
+.factRows { min-width: 0; }
+.factFigure { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
+.factFigure span { font-size: clamp(48px, 4.4vw, 76px); line-height: .85; font-weight: 300; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.factFigure small { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
+.factRows dl { margin: 0; }
+.factRows dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--a-hair); }
+.factRows dl div:last-child { border-bottom: 1px solid var(--a-hair); }
+.factRows dt { font: 500 11px/1.9 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
+.factRows dd { margin: 0; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.25; font-weight: 500; }
+
 .textButton {
   display: inline-flex;
   margin-top: 14px;
@@ -485,6 +515,20 @@
 .encoreFigure { display: flex; justify-content: center; }
 .encoreFigure svg { display: block; height: 100%; width: auto; max-width: 100%; }
 .encoreWoman:hover .encoreFigure { transform: translateY(-6px); }
+/* Mantle (Construct Design): each woman stands on a wash of the colour she wears (--prev, --next, set by Encore), so
+   the room changes with her; pointing at one spreads her colour across the whole room. Under the ring and the figures. */
+.encore[data-mantle] { isolation: isolate; --room: var(--a-ground); }
+.encore[data-mantle]::before, .encore[data-mantle]::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.encore[data-mantle]::before {
+  background:
+    linear-gradient(to top, transparent, color-mix(in oklab, var(--a-ground) 50%, transparent)),
+    linear-gradient(to right, color-mix(in oklab, var(--prev) 18%, var(--a-ground)) 50%, color-mix(in oklab, var(--next) 18%, var(--a-ground)) 50%);
+}
+.encore[data-mantle]::after { background-color: var(--room); opacity: 0; transition: opacity var(--duration-4) var(--ease-in-out), background-color var(--duration-4) var(--ease-in-out); }
+.encore[data-mantle]:has([data-side='prev']:hover, [data-side='prev']:focus-visible) { --room: color-mix(in oklab, var(--prev) 26%, var(--a-ground)); }
+.encore[data-mantle]:has([data-side='next']:hover, [data-side='next']:focus-visible) { --room: color-mix(in oklab, var(--next) 26%, var(--a-ground)); }
+.encore[data-mantle]:has(.encoreWoman:hover, .encoreWoman:focus-visible)::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .encore[data-mantle]::after { transition: none; } }
 .encoreName { font-size: clamp(20px, 2vw, 28px); font-weight: 700; letter-spacing: -.02em; }
 .encoreWoman .cardChip { position: static; margin-bottom: 16px; background: transparent; border: 1px solid var(--a-hair); color: var(--a-dim); }
 

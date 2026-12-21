@@ -13,7 +13,7 @@
 import Link from 'next/link';
 import { Actions, Encore, EveningPage, type EveningProfile } from './evening-page';
 import { EveningScrub, type ScrubStep } from './evening-scrub';
-import { Highlights, Offers, Questions } from './evening-parts';
+import { FactRows, Highlights, OfferIndex, Questions } from './evening-parts';
 import type { EveningWords } from './words';
 import s from './evening.module.css';
 import sc from './scrub.module.css';
@@ -69,16 +69,7 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
       look: dress,
       slots: {
         a: p.lead ? <p className={s.lead}>{p.lead}</p> : undefined,
-        b: (
-          <dl className={s.facts}>
-            {p.facts.map(f => (
-              <div key={f.k}>
-                <dt>{f.k}</dt>
-                <dd>{f.v}</dd>
-              </div>
-            ))}
-          </dl>
-        ),
+        b: <FactRows facts={p.facts} />,
         c: <Highlights photos={p.photos} picks={p.picks} labels={{ ...w.photos, gallery: w.photos.gallery(p.name) }} />,
       },
     },
@@ -88,9 +79,7 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
       look: dress,
       slots: {
         c: (
-          <div className={s.numbered}>
-            <Offers picked={p.offers.picked} all={p.offers.all} labels={w.offers} />
-          </div>
+          <OfferIndex picked={p.offers.picked} all={p.offers.all} photos={p.photos} labels={w.offers} />
         ),
         b: p.quote ? (
         <figure className={sc.quote} data-keep="quote">
