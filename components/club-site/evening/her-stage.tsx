@@ -36,16 +36,16 @@ export interface StagePage {
 /** where the visitor's Still / Moving choice is kept (the same key as the scrubbed version) */
 const MOTION_KEY = 'evening-motion';
 /** a page change keeps the wheel and the keys from starting another for this long: the change itself, landed */
-const TRAVEL_MS = 720;
+const TRAVEL_MS = 1500;
 /** a wheel gesture is over once the wheel has been quiet for this long (a flick's momentum tail is part of it) */
 const QUIET_MS = 320;
 /** how much wheel a gesture needs before it counts (a resting finger on a trackpad does not turn the page) */
 const WHEEL_MIN = 28;
 /** inside one unbroken stream of wheel events, a clearly new push may turn one more page, this long after the last */
-const REPUSH_MS = 900;
+const REPUSH_MS = 1700;
 /** the curtain: it falls, the page behind it changes, it parts */
-const DROP_MS = 460;
-const PART_MS = 560;
+const DROP_MS = 1100;
+const PART_MS = 1300;
 /** a swipe on a touch screen wide enough for the stage (a tablet on its side) */
 const SWIPE_MIN = 56;
 
