@@ -337,6 +337,7 @@ describe('club-mode routes', () => {
     expect(clubRoute('/girls/test-worker-one')).toEqual({ kind: 'redirect', to: '/women/test-worker-one' });
     expect(clubRoute('/club')).toEqual({ kind: 'rewrite', to: '/club-site/club' });
     expect(clubRoute('/legal')).toEqual({ kind: 'rewrite', to: '/club-site/legal' });
+    expect(clubRoute('/prototype')).toEqual({ kind: 'rewrite', to: '/club-site/prototype' });
     expect(clubRoute('/login')).toEqual({ kind: 'rewrite', to: '/club-site/login' });
   });
 
