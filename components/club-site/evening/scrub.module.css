@@ -113,6 +113,21 @@
   transition: color .2s;
 }
 .rail button:hover, .rail button[aria-current] { color: var(--a-text); }
+.num { margin-right: 8px; opacity: .55; font-variant-numeric: tabular-nums; }
+.rail button[aria-current] .num { opacity: 1; }
+
+/* Still / Moving, under the rail */
+.rail .motion {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 36px);
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--a-hair);
+  border-radius: 999px;
+}
+.motion span { padding: 5px 10px; border-radius: 999px; transition: background .2s, color .2s; }
+.motion span[data-on] { background: var(--a-text); color: var(--a-ground); }
 .rail button:focus-visible { outline: 1px solid var(--a-text); outline-offset: 3px; }
 
 /* the white curtain (as the long page's, after the Glimpse curtain), scrubbed instead of timed */

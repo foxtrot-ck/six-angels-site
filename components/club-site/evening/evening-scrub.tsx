@@ -11,10 +11,14 @@
 //   - when you stop, the playhead settles softly on the nearest scene, so nothing is left half-faded; it never plays on
 //     by itself
 //   - the address follows the scene (#her, #limits …), so a shared link or a reload lands on the same scene
+//   - the chapters are numbered (01 Arrival, 02 Her …)
+//   - a Still / Moving switch under the rail (after the Energy usage switch on enpowertrading.co.za): Still swaps scenes
+//     without sliding or zooming, one scene per gesture; it starts from the system's reduced-motion setting and the
+//     choice is remembered on this device
 // A panel whose content is longer than the screen scrolls inside itself first; an open gallery keeps the wheel.
 //
 // Everything that moves is set straight on the elements from one animation frame loop (no React render per frame).
-// Reduced motion: the wheel and keys still move scene by scene, but scenes swap without sliding or zooming.
+// Reduced motion (or Still): the wheel and keys still move scene by scene, but scenes swap without sliding or zooming.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Silhouette } from './silhouettes';
 import type { StageLook } from './evening-stage';
@@ -36,6 +40,8 @@ export interface ScrubStep {
 
 /** wheel pixels for one scene */
 const PX_PER_STEP = 620;
+/** where the visitor's Still / Moving choice is kept */
+const MOTION_KEY = 'evening-motion';
 /** quiet time before the playhead settles on a scene */
 const SETTLE_MS = 170;
 
@@ -62,6 +68,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const root = useRef<HTMLDivElement>(null);
   const play = useRef({ t: 0, target: 0, raf: 0, last: 0, settle: 0, end: false, reduce: false });
   const [at, setAt] = useState(0);
+  const [still, setStill] = useState(false);
   const atRef = useRef(0);
 
   /* ------------------------------------------------------------ drawing one frame ------------------------------------------------------------ */
@@ -197,8 +204,23 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
     if (!el || el.offsetParent === null) return; // phones: the scrolling page instead
     const st = play.current;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    st.reduce = mq.matches;
-    const onReduce = () => (st.reduce = mq.matches);
+    const chosen = () => {
+      try {
+        return window.localStorage.getItem(MOTION_KEY);
+      } catch {
+        return null;
+      }
+    };
+    const pick = () => {
+      const c = chosen();
+      st.reduce = c ? c === 'still' : mq.matches;
+      setStill(st.reduce);
+    };
+    pick();
+    const onReduce = () => {
+      pick();
+      draw(st.t);
+    };
     mq.addEventListener('change', onReduce);
 
     // a shared link or a reload: straight to that scene
@@ -259,7 +281,21 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       st.raf = 0;
       window.clearTimeout(st.settle);
     };
-  }, [go, last, settle, steps]);
+  }, [draw, go, last, settle, steps]);
+
+  const toggleStill = () => {
+    const st = play.current;
+    st.reduce = !st.reduce;
+    setStill(st.reduce);
+    try {
+      window.localStorage.setItem(MOTION_KEY, st.reduce ? 'still' : 'moving');
+    } catch {}
+    // land on the scene, then draw it in the new way
+    cancelAnimationFrame(st.raf);
+    st.raf = 0;
+    st.t = st.target = Math.round(st.target);
+    draw(st.t);
+  };
 
   /* ------------------------------------------------------------ the rail: click a chapter, or drag to scrub ------------------------------------------------------------ */
   const track = useRef<HTMLDivElement>(null);
@@ -268,7 +304,8 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
     if (r) go(((y - r.top) / r.height) * last);
   };
   const chapters = steps.flatMap((x, i) => (x.chapter ? [{ i, label: x.chapter }] : []));
-  if (after) chapters.push({ i: last, label: mark });
+  if (after) chapters.push({ i: last, label: mark.replace(/\s+·\s+/g, ' · ') });
+  const num = (n: number) => String(n + 1).padStart(2, '0');
   const chapterAt = chapters.reduce((c, x) => (x.i <= at ? x.i : c), 0);
 
   return (
@@ -345,14 +382,19 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
           <span className={sc.dot} />
         </div>
         <ol>
-          {chapters.map(c => (
+          {chapters.map((c, n) => (
             <li key={c.i} style={{ top: `${(c.i / last) * 100}%` }}>
               <button type="button" onClick={() => go(c.i)} aria-current={c.i === chapterAt ? 'step' : undefined}>
+                <span className={sc.num}>{num(n)}</span>
                 {c.label}
               </button>
             </li>
           ))}
         </ol>
+        <button type="button" className={sc.motion} onClick={toggleStill} aria-pressed={still} title={still ? 'Scenes change without moving' : 'Scenes slide and zoom'}>
+          <span data-on={!still ? '' : undefined}>Moving</span>
+          <span data-on={still ? '' : undefined}>Still</span>
+        </button>
       </nav>
 
       {after && (
