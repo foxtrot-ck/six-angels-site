@@ -6,8 +6,24 @@
   /* no page scroll: the page only moves when the curtain takes it to the women after her and the footer */
   :global(html):has(.stage) { overflow: hidden; overscroll-behavior: none; }
 }
-/* the prototype's notice band above the stage */
+/* The studio runs to the very top of the window: the page is pulled up under the site's top bar (desk-bar.tsx, clear
+   until the page scrolls), so the menu sits on the backdrop and not on a bar of its own. Everything on the stage keeps
+   clear of the bar and the notice by --lift. */
+.main { position: relative; margin-top: calc(-1 * var(--top)); }
+/* the prototype's notice band: under the menu, a tint on the backdrop */
 .main:has(> p:first-child) { --notice: 31px; }
+.main > p:first-child { position: absolute; z-index: 6; inset: var(--top) 0 auto; background: color-mix(in srgb, var(--a-text) 7%, transparent); }
+
+/* The dark scheme: the same studio with the lights down. The light greys of evening.module.css .page[data-backdrop]
+   turned over, for the stage only (the scrolling page on a phone keeps its own). */
+:global(html.dark) .main[data-backdrop] {
+  --a-ground: #1c1d1f;
+  --a-sunk: #131415;
+  --a-text: #f2f3f4;
+  --a-dim: rgb(242 243 244 / .62);
+  --a-hair: rgb(255 255 255 / .13);
+  --a-band: #131415;
+}
 
 .stage {
   /* one clock for a page change: what leaves goes in --t-out, what comes waits --t-wait and arrives in --t-in, and her
@@ -21,23 +37,36 @@
   /* the strip along the top, and the row of tabs she stands on */
   --head: 72px;
   --bar: 78px;
-  --stage-h: calc(100svh - var(--top) - var(--notice, 0px));
+  /* what the menu and the notice take at the top; --stage-h is the room under them */
+  --lift: calc(var(--top) + var(--notice, 0px));
+  --stage-h: calc(100svh - var(--lift));
+  /* the frosted ground of the tabs */
+  --glass: color-mix(in srgb, #fff 62%, transparent);
   /* her figure is three times as tall as wide: half her width, and the air kept free beside her */
   --fig-h: calc(var(--stage-h) - var(--bar) - 18px);
   --half: calc(var(--fig-h) * .163 + clamp(18px, 2.4vw, 40px));
   /* her name on the cover: as wide as the stage allows, never taller than a third of it */
   --name: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)), 36svh);
   position: relative;
-  height: var(--stage-h);
-  min-height: 540px;
+  height: calc(var(--stage-h) + var(--lift));
+  min-height: calc(540px + var(--lift));
   overflow: hidden;
   color: var(--a-text);
 }
+:global(html.dark) .stage { --glass: rgb(255 255 255 / .08); }
 .backdrop { position: absolute; inset: 0; z-index: 0; }
+/* the plain sweep (evening.module.css .backdrop) in the dark: the wall near black at the top, the same soft band where
+   it curves into the floor, now the brightest thing in the room, the floor falling off toward us, the corners deeper */
+:global(html.dark) .stage[data-backdrop] .backdrop {
+  background:
+    radial-gradient(130% 95% at 50% 52%, transparent 48%, rgb(0 0 0 / .5) 100%),
+    linear-gradient(180deg, #161718 0%, #1c1d1f 38%, #25272a 58%, #303236 68%, #292b2e 80%, #1f2022 100%);
+}
+:global(html.dark) .stage[data-backdrop] .figure::before { background: radial-gradient(closest-side, rgb(0 0 0 / .6), rgb(0 0 0 / .25) 60%, transparent); }
 
 /* ------------------------------------------------------------------ her, in the middle */
 
-.name { position: absolute; inset: 5.5% 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
+.name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
 .stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
 .name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; text-transform: uppercase; }
 .name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
@@ -58,7 +87,7 @@
 .page[data-on] { visibility: visible; transition: none; }
 .side {
   position: absolute;
-  top: var(--head);
+  top: calc(var(--lift) + var(--head));
   bottom: calc(var(--bar) + 6px);
   width: min(var(--col, clamp(360px, 27.5vw, 500px)), calc(50% - var(--half) - var(--pad)));
   display: flex;
@@ -81,7 +110,7 @@
 .sideIn > :last-child { margin-bottom: 0; }
 
 /* the cover: both sides start on one line under her name */
-.page[data-id='her'] .side { top: calc(5.5% + var(--name) * .8 + clamp(20px, 4svh, 44px)); }
+.page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * .8 + clamp(20px, 4svh, 44px)); }
 .page[data-id='her'] .sideIn { margin-block: 0 auto; }
 /* her photos get the room */
 .page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
@@ -121,7 +150,7 @@
 .offerRest li { padding: 5px 12px; border: 1px solid var(--a-hair); border-radius: 999px; font-size: 14px; }
 .offers .textLink { margin-top: 12px; }
 /* her boundaries: said once, plainly, in a block of their own */
-.limits { margin-top: 30px; padding: 16px 18px 6px; border-radius: 4px; background: rgb(20 21 23 / .055); }
+.limits { margin-top: 30px; padding: 16px 18px 6px; border-radius: 4px; background: color-mix(in srgb, var(--a-text) 6%, transparent); }
 .limits .kicker { margin-bottom: 6px; }
 .limits ul { list-style: none; margin: 0; padding: 0; }
 .limits li { padding: 9px 0; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.15; font-weight: 600; letter-spacing: -.012em; }
@@ -169,8 +198,8 @@
 
 /* ------------------------------------------------------------------ the strip along the top */
 
-.top { position: absolute; z-index: 4; left: var(--pad); top: 0; height: var(--head); display: flex; align-items: center; }
-.dock { position: absolute; z-index: 4; right: var(--pad); top: 0; height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
+.top { position: absolute; z-index: 4; left: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; }
+.dock { position: absolute; z-index: 4; right: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
 .dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
 .dock .status { margin: 0; font-weight: 500; }
 .dock :global(*) { flex-wrap: nowrap; }
@@ -190,13 +219,13 @@
   padding: 4px;
   border: 1px solid var(--a-hair);
   border-radius: 999px;
-  background: color-mix(in srgb, #fff 62%, transparent);
+  background: var(--glass);
   backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35);
 }
 .tabs button { position: relative; z-index: 1; height: 38px; min-width: 104px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--a-dim); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color var(--duration-3) ease; }
 .tabs button:hover { color: var(--a-text); }
-.tabs button[aria-current] { color: #fff; }
+.tabs button[aria-current] { color: var(--a-ground); }
 .tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--t-in) var(--ease-out); }
 
 .next { position: absolute; z-index: 5; right: var(--pad); bottom: 19px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }

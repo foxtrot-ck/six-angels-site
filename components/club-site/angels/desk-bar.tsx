@@ -1,15 +1,16 @@
 'use client';
 // 6 Angels' top bar from 768px up, after the directory's: slim, the wordmark left, the phone app's five tabs in the
-// middle (the same words and order: Heute, Frauen, Häuser, So läuft's, Nachrichten), and on the right the language,
-// light or dark, the call and "Schreiben". Clear over the page at the top, glass once the page scrolls under it. Below
+// middle (the same words and order: Heute, Frauen, Häuser, So läuft's, Nachrichten), and on the right the language
+// (a small menu, language-menu.tsx), light or dark (one icon: the sun in the dark, the moon in the light), the call and
+// "Schreiben". Clear over the page at the top, glass once the page scrolls under it. Below
 // 768px the phone's tab bar (app-shell.tsx) takes its place.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
-import { FooterLanguage } from '../footer-language';
 import { MessageButton } from '../message-button';
+import { LanguageMenu } from './language-menu';
 import d from './desk.module.css';
 
 export interface DeskBarProps {
@@ -38,6 +39,8 @@ export function DeskBar({ name, locale, languages, links, phone, call, labels }:
     return () => window.removeEventListener('scroll', on);
   }, []);
   const dark = !hydrated || resolvedTheme !== 'light';
+  // the button names what a press gives: "Appearance: Light" while the page is dark
+  const switchTo = `${labels.scheme}: ${dark ? labels.light : labels.dark}`;
   return (
     <header className={d.bar} data-scrolled={scrolled || undefined}>
       <div className={d.barIn}>
@@ -52,9 +55,18 @@ export function DeskBar({ name, locale, languages, links, phone, call, labels }:
           ))}
         </nav>
         <div className={d.tools}>
-          {languages.length > 1 && <FooterLanguage languages={languages} current={locale} label={labels.language} className={d.langs} activeClass={d.on} />}
-          <button type="button" className={d.scheme} aria-label={labels.scheme} onClick={() => setTheme(dark ? 'light' : 'dark')}>
-            {dark ? labels.light : labels.dark}
+          {languages.length > 1 && <LanguageMenu languages={languages} current={locale} label={labels.language} />}
+          <button type="button" className={d.scheme} aria-label={switchTo} title={switchTo} onClick={() => setTheme(dark ? 'light' : 'dark')}>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              {dark ? (
+                <>
+                  <circle cx="10" cy="10" r="3.4" />
+                  <path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3" />
+                </>
+              ) : (
+                <path d="M16.6 11.9A7 7 0 0 1 8.1 3.4a7 7 0 1 0 8.5 8.5Z" />
+              )}
+            </svg>
           </button>
           {call && (
             <a href={call} className={d.callLink}>
