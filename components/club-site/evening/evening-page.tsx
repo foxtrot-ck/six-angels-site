@@ -23,6 +23,7 @@
 import Link from 'next/link';
 import { EveningStage } from './evening-stage';
 import { Silhouette } from './silhouettes';
+import { Backdrop } from './backdrop';
 import { EncoreCurtain } from './encore-curtain';
 import { Highlights, Offers, Questions, type EveningPhoto } from './evening-parts';
 import type { StageLook } from './evening-stage';
@@ -61,6 +62,9 @@ export interface EveningProfile {
   questions: { title: string; body: string }[];
   /** what this page is (a prototype note, the example notice) */
   notice?: string;
+  /** the studio behind her: a full-screen picture of an empty seamless backdrop, separate from her cut-outs; true: the
+   *  plain CSS sweep until there is a picture; none: the dark page as before */
+  backdrop?: string | true;
 }
 
 export function Actions({ p, w, large = false }: { p: EveningProfile; w: EveningWords; large?: boolean }) {
@@ -121,10 +125,16 @@ export function Encore({ p, w }: { p: EveningProfile; w: EveningWords }) {
 export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: EveningWords; back?: string }) {
   const label = p.looks.some(l => l.src) ? '' : w.figure;
   return (
-    <main className={s.page}>
+    <main className={s.page} data-backdrop={p.backdrop ? '' : undefined}>
       {p.notice && <p className={s.notice}>{p.notice}</p>}
       <Dock p={p} w={w} />
       <div className={s.story}>
+        {/* the studio behind her, held still for blocks 1–7 (900px and up) */}
+        {p.backdrop && (
+          <div className={s.backdropLayer} aria-hidden>
+            <Backdrop src={p.backdrop} />
+          </div>
+        )}
         {/* her figure, pinned in the middle column for blocks 1–7 (900px and up) */}
         <div className={s.pinLayer} aria-hidden>
           <div className={s.pinCol}>

@@ -21,6 +21,7 @@
 // Reduced motion (or Still): the wheel and keys still move scene by scene, but scenes swap without sliding or zooming.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Silhouette } from './silhouettes';
+import { Backdrop } from './backdrop';
 import type { StageLook } from './evening-stage';
 import sc from './scrub.module.css';
 import s from './evening.module.css';
@@ -48,7 +49,7 @@ const SETTLE_MS = 170;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
-export function EveningScrub({ steps, looks, label, name, age, dock, mark, after }: {
+export function EveningScrub({ steps, looks, label, name, age, dock, mark, after, backdrop }: {
   steps: ScrubStep[];
   looks: StageLook[];
   /** what a placeholder figure stands for */
@@ -61,6 +62,8 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   mark: string;
   /** whether the curtain parts on something below the stage: the women before and after her, then the footer */
   after?: boolean;
+  /** the studio behind her (her backdrop picture, or true for the plain sweep) */
+  backdrop?: string | true;
 }) {
   // the last scene is the curtain's: the stage scrolled away and the women after her shown
   const close = steps.length - 1;
@@ -309,7 +312,8 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
   const chapterAt = chapters.reduce((c, x) => (x.i <= at ? x.i : c), 0);
 
   return (
-    <div ref={root} className={sc.scrub}>
+    <div ref={root} className={sc.scrub} data-backdrop={backdrop ? '' : undefined}>
+      {backdrop && <Backdrop src={backdrop} className={sc.backdrop} />}
       <div className={sc.grid}>
         {/* her name, behind her */}
         <div className={sc.name} aria-hidden style={{ ['--chars' as string]: Math.max(4, name.length + (age ? 1.2 : 0)) }}>

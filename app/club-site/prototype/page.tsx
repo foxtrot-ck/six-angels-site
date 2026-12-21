@@ -21,6 +21,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Her page as an evening (prototype)' };
 
 const L = 'en';
+/** the studio picture behind her, once generated (public/club-art/six-angels/backdrop/) */
+const BACKDROP: string | undefined = undefined;
 const W = eveningWords(L);
 const AI = 'AI-generated';
 /** the three offers she shows first (she picks them; the prototype picks from her list) */
@@ -95,15 +97,16 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
   };
 }
 
-export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string }> }) {
+export default async function PrototypePage({ searchParams }: { searchParams: Promise<{ who?: string; v?: string; bg?: string }> }) {
   clubOnly();
   const config = requireClubConfig();
   if (config.chrome !== 'angels') notFound();
-  const { who, v } = await searchParams;
+  const { who, v, bg } = await searchParams;
   const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? 'vera').toLowerCase());
   if (!ex) notFound();
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
-  const p = profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null);
+  // the grey studio behind her (?bg=off: the dark page as before); the plain CSS sweep until its picture exists
+  const p = { ...profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)) };
   if (v === 'stage') return <EveningScrubPage w={W} back="/prototype?v=stage" p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }} />;
   return <EveningPage w={W} back="/prototype" p={p} />;
 }
