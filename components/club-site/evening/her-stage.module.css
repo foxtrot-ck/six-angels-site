@@ -5,9 +5,27 @@
 @media (min-width: 900px) {
   /* no page scroll: the page only moves when the curtain takes it to the women after her and the footer */
   :global(html):has(.stage) { overflow: hidden; overscroll-behavior: none; }
+  /* on her page every Write and Call is hers: the menu's own, which reach the club in general, step aside */
+  :global(html):has(.stage) :global([data-club-contact]) { display: none; }
 }
-/* the prototype's notice band above the stage */
+/* The studio runs to the very top of the window: the page is pulled up under the site's top bar (desk-bar.tsx, clear
+   until the page scrolls), so the menu sits on the backdrop and not on a bar of its own. Everything on the stage keeps
+   clear of the bar and the notice by --lift. */
+.main { position: relative; margin-top: calc(-1 * var(--top)); }
+/* the prototype's notice band: under the menu, a tint on the backdrop */
 .main:has(> p:first-child) { --notice: 31px; }
+.main > p:first-child { position: absolute; z-index: 6; inset: var(--top) 0 auto; background: color-mix(in srgb, var(--a-text) 7%, transparent); }
+
+/* The dark scheme: the same studio with the lights down. The light greys of evening.module.css .page[data-backdrop]
+   turned over, for the stage only (the scrolling page on a phone keeps its own). */
+:global(html.dark) .main[data-backdrop] {
+  --a-ground: #1c1d1f;
+  --a-sunk: #131415;
+  --a-text: #f2f3f4;
+  --a-dim: rgb(242 243 244 / .62);
+  --a-hair: rgb(255 255 255 / .13);
+  --a-band: #131415;
+}
 
 .stage {
   /* one clock for a page change: what leaves goes in --t-out, what comes waits --t-wait and arrives in --t-in, and her
@@ -21,23 +39,90 @@
   /* the strip along the top, and the row of tabs she stands on */
   --head: 72px;
   --bar: 78px;
-  --stage-h: calc(100svh - var(--top) - var(--notice, 0px));
+  /* what the menu and the notice take at the top; --stage-h is the room under them */
+  --lift: calc(var(--top) + var(--notice, 0px));
+  --stage-h: calc(100svh - var(--lift));
+  /* the frosted ground of the tabs */
+  --glass: color-mix(in srgb, #fff 62%, transparent);
   /* her figure is three times as tall as wide: half her width, and the air kept free beside her */
   --fig-h: calc(var(--stage-h) - var(--bar) - 18px);
   --half: calc(var(--fig-h) * .163 + clamp(18px, 2.4vw, 40px));
   /* her name on the cover: as wide as the stage allows, never taller than a third of it */
   --name: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)), 36svh);
   position: relative;
-  height: var(--stage-h);
-  min-height: 540px;
+  height: calc(var(--stage-h) + var(--lift));
+  min-height: calc(540px + var(--lift));
   overflow: hidden;
   color: var(--a-text);
 }
+:global(html.dark) .stage { --glass: rgb(255 255 255 / .08); }
 .backdrop { position: absolute; inset: 0; z-index: 0; }
+/* The studio as a room (until its picture exists), three layers deep, the same in both schemes with its own values:
+     the wall      lit from above her by one soft lamp, falling off to the sides and the top corners
+     the floor     a plane of its own from the horizon down (::before): brightest where the wall curves into it, darker
+                   toward us and to the sides, with the lamp's pool where she stands
+     the air       the corners closing in, and a fine grain so the greys read as a surface and do not band (::after)
+   --horizon is where the wall turns into the floor: above her feet, so she stands ON the floor, in front of the wall. */
+.stage[data-backdrop] {
+  --horizon: 66%;
+  --wall-top: #b9bbbf;
+  --wall-mid: #cdcfd2;
+  --wall-low: #dedfe1;
+  --cove: #eeeff0;
+  --floor-far: #e9eaeb;
+  --floor-mid: #d9dadc;
+  --floor-near: #bfc1c4;
+  --lamp: rgb(255 255 255 / .6);
+  --pool: rgb(255 255 255 / .75);
+  --fall: rgb(0 0 0 / .16);
+  --corner: rgb(0 0 0 / .2);
+}
+:global(html.dark) .stage[data-backdrop] {
+  --wall-top: #0c0d0e;
+  --wall-mid: #151618;
+  --wall-low: #1f2023;
+  --cove: #2d2f33;
+  --floor-far: #2a2c30;
+  --floor-mid: #1b1c1f;
+  --floor-near: #0e0f10;
+  --lamp: rgb(255 255 255 / .075);
+  --pool: rgb(255 255 255 / .11);
+  --fall: rgb(0 0 0 / .5);
+  --corner: rgb(0 0 0 / .6);
+}
+.stage[data-backdrop] .backdrop:not(:has(img)) {
+  background:
+    radial-gradient(46% 58% at 50% 40%, var(--lamp), transparent 74%),
+    radial-gradient(85% 120% at 50% 66%, transparent 50%, var(--fall) 100%),
+    linear-gradient(180deg, var(--wall-top) 0%, var(--wall-mid) 34%, var(--wall-low) calc(var(--horizon) - 9%), var(--cove) var(--horizon), var(--floor-far) 100%);
+}
+.stage[data-backdrop] .backdrop:not(:has(img))::before {
+  content: '';
+  position: absolute;
+  inset: var(--horizon) 0 0;
+  background:
+    radial-gradient(30% 46% at 50% 72%, var(--pool), transparent 78%),
+    radial-gradient(70% 170% at 50% 0%, transparent 46%, var(--fall) 100%),
+    linear-gradient(180deg, var(--floor-far) 0%, var(--floor-mid) 42%, var(--floor-near) 100%);
+  /* no line at the horizon: the floor comes out of the curve */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+}
+.stage[data-backdrop] .backdrop:not(:has(img))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 100% at 50% 46%, transparent 52%, var(--corner) 100%);
+}
+/* her shadow on the floor: close and dark under her feet, wide and soft around them */
+.stage[data-backdrop] .figure::before { left: -45%; right: -45%; bottom: -16px; height: 40px; background: radial-gradient(closest-side, rgb(0 0 0 / .34), rgb(0 0 0 / .13) 38%, rgb(0 0 0 / .04) 70%, transparent); }
+:global(html.dark) .stage[data-backdrop] .figure::before { background: radial-gradient(closest-side, rgb(0 0 0 / .7), rgb(0 0 0 / .32) 38%, rgb(0 0 0 / .1) 70%, transparent); }
 
 /* ------------------------------------------------------------------ her, in the middle */
 
-.name { position: absolute; inset: 5.5% 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
+.name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
 .stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
 .name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; text-transform: uppercase; }
 .name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
@@ -58,7 +143,7 @@
 .page[data-on] { visibility: visible; transition: none; }
 .side {
   position: absolute;
-  top: var(--head);
+  top: calc(var(--lift) + var(--head));
   bottom: calc(var(--bar) + 6px);
   width: min(var(--col, clamp(360px, 27.5vw, 500px)), calc(50% - var(--half) - var(--pad)));
   display: flex;
@@ -81,7 +166,7 @@
 .sideIn > :last-child { margin-bottom: 0; }
 
 /* the cover: both sides start on one line under her name */
-.page[data-id='her'] .side { top: calc(5.5% + var(--name) * .8 + clamp(20px, 4svh, 44px)); }
+.page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * .8 + clamp(20px, 4svh, 44px)); }
 .page[data-id='her'] .sideIn { margin-block: 0 auto; }
 /* her photos get the room */
 .page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
@@ -121,7 +206,7 @@
 .offerRest li { padding: 5px 12px; border: 1px solid var(--a-hair); border-radius: 999px; font-size: 14px; }
 .offers .textLink { margin-top: 12px; }
 /* her boundaries: said once, plainly, in a block of their own */
-.limits { margin-top: 30px; padding: 16px 18px 6px; border-radius: 4px; background: rgb(20 21 23 / .055); }
+.limits { margin-top: 30px; padding: 16px 18px 6px; border-radius: 4px; background: color-mix(in srgb, var(--a-text) 6%, transparent); }
 .limits .kicker { margin-bottom: 6px; }
 .limits ul { list-style: none; margin: 0; padding: 0; }
 .limits li { padding: 9px 0; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.15; font-weight: 600; letter-spacing: -.012em; }
@@ -169,8 +254,8 @@
 
 /* ------------------------------------------------------------------ the strip along the top */
 
-.top { position: absolute; z-index: 4; left: var(--pad); top: 0; height: var(--head); display: flex; align-items: center; }
-.dock { position: absolute; z-index: 4; right: var(--pad); top: 0; height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
+.top { position: absolute; z-index: 4; left: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; }
+.dock { position: absolute; z-index: 4; right: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
 .dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
 .dock .status { margin: 0; font-weight: 500; }
 .dock :global(*) { flex-wrap: nowrap; }
@@ -190,13 +275,13 @@
   padding: 4px;
   border: 1px solid var(--a-hair);
   border-radius: 999px;
-  background: color-mix(in srgb, #fff 62%, transparent);
+  background: var(--glass);
   backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35);
 }
 .tabs button { position: relative; z-index: 1; height: 38px; min-width: 104px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--a-dim); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color var(--duration-3) ease; }
 .tabs button:hover { color: var(--a-text); }
-.tabs button[aria-current] { color: #fff; }
+.tabs button[aria-current] { color: var(--a-ground); }
 .tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--t-in) var(--ease-out); }
 
 .next { position: absolute; z-index: 5; right: var(--pad); bottom: 19px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }

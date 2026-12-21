@@ -199,7 +199,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     const onKey = (e: KeyboardEvent) => {
       if (busy() || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
-      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (t?.closest('input, textarea, select, [contenteditable="true"], [role="menu"]')) return;
       if (e.key === ' ' && t?.closest('button, a, summary')) return;
       const to =
         e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? st.at + 1
