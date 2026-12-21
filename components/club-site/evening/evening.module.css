@@ -316,3 +316,43 @@
   }
 }
 @keyframes name-shrink { to { transform: scale(0); } }
+
+/* small scroll touches, block by block: each tied to where the thing is on screen, so scrolling back plays them
+   backwards. CSS view timelines only; off for reduced motion and where unsupported (then all is simply there). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* details: each fact row slides in from her side, one after another as they come up */
+    .facts div { animation: slide-in linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+
+    /* her line: the words fill in like ink, left to right, as it rises */
+    .quote p {
+      color: transparent;
+      background: linear-gradient(90deg, var(--a-text) 0 50%, color-mix(in srgb, var(--a-text) 16%, transparent) 50% 100%) 100% 0 / 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: ink linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+
+    /* her limits: each rule draws itself across, then the line sets down on it */
+    .limitList li { position: relative; border-top-color: transparent; animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .limitList li::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--a-hair); transform-origin: 0 50%; animation: draw linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+
+    /* the week: each day's hours run in from the right */
+    .week li span:last-child { display: inline-block; animation: from-right linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+
+    /* photos and rooms: the picture eases back inside its frame, like a camera pulling out */
+    .highlights .cover, .rooms .cover { animation: pull-out linear both; animation-timeline: view(); animation-range: cover 0% cover 60%; }
+
+    /* the two other women: their cards rise into place */
+    .card { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+  }
+}
+@keyframes slide-in { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes ink { to { background-position: 0 0; } }
+@keyframes settle { from { opacity: 0; transform: translateY(14px); } }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(32px); } }
+@keyframes pull-out { from { transform: scale(1.18); } }
+@keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.96); } }
