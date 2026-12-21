@@ -298,3 +298,21 @@
   58% { transform: scale(1); opacity: 1; }
   100% { transform: scale(.62); opacity: 0; }
 }
+
+/* her name: it rises with the page until it sits dead centre, then holds there and shrinks to nothing (behind her)
+   as the scroll goes on. The band gets the extra length to scroll through; clip, not hidden, so sticky still works. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band { overflow: clip; min-height: 135svh; view-timeline: --name; }
+    .band p {
+      position: sticky;
+      top: calc(50svh - .39em);
+      transform-origin: 50% 50%;
+      animation: name-shrink linear both;
+      animation-timeline: --name;
+      /* from the moment it reaches the centre (its top at mid-screen less half its height, plus the band's 12px) */
+      animation-range: cover calc(50svh + .39em + 12px) contain 100%;
+    }
+  }
+}
+@keyframes name-shrink { to { transform: scale(0); } }
