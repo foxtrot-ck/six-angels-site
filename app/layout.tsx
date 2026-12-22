@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
 import Script from 'next/script';
 import { ClubChrome } from '@/components/club-site/club-chrome';
+import { GuestChat } from '@/components/club-site/guest-chat';
 import { ClubEntry, ClubEntryBoot } from '@/components/club-site/intro/club-entry';
 import { ThemeProvider } from '@/components/theme-provider';
 import { themeFonts } from '@directory/theme-fonts';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
 import { appLocale } from '@/lib/club-site/admin/app-locale';
+import { guestChat } from '@/lib/club-site/gateway';
 import { clubLocale } from '@/lib/club-site/locale';
 import { requireClubConfig } from '@/lib/club-site/mode';
 import { effectiveConfig } from '@/lib/club-site/settings';
@@ -68,6 +70,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {children}
           </ClubChrome>
         </ThemeProvider>
+        {guestChat() && <GuestChat locale={locale} />}
         {/* Vercel Web Analytics while the pitch links go out (visits, countries, referrers; no cookies): CLUB_ANALYTICS=on */}
         {process.env.CLUB_ANALYTICS === 'on' && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}
       </body>

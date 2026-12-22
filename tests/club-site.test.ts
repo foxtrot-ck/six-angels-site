@@ -351,6 +351,12 @@ describe('club-mode routes', () => {
     for (const p of ['/how-it-works/x', '/houses/a/b', '/houses/Zug', '/club-site/how-it-works']) expect(clubRoute(p), p).toEqual({ kind: 'notFound', api: false });
   });
 
+  it("lets the visitors' chat through behind the password, and no other API path", () => {
+    expect(clubRoute('/api/guest-chat')).toEqual({ kind: 'pass' });
+    for (const p of ['/api/guest-chat/x', '/api/guest-chats', '/api/v1/guest-chat']) expect(clubRoute(p), p).toEqual({ kind: 'notFound', api: true });
+    expect(clubGate({ pathname: '/api/guest-chat', signedIn: false, passwordSet: true, secretSet: true, production: true })).toEqual({ kind: 'deny' });
+    expect(clubGate({ pathname: '/api/guest-chat', signedIn: true, passwordSet: true, secretSet: true, production: true })).toEqual({ kind: 'pass' });
+  });
 
   it('serves the club art (the campaign pictures, 6 Angels\' placeholder room photos) and nothing else from it', () => {
     for (const p of ['/club-art/six-angels/hero-1600.webp', '/club-art/six-angels/room-a-800.webp', '/club-art/maxim/chair-800.webp', '/club-art/six-angels/examples/mila-1.webp', '/club-art/six-angels/houses-ground.svg']) expect(clubRoute(p), p).toEqual({ kind: 'pass' });
