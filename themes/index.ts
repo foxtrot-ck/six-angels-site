@@ -24,8 +24,9 @@ export const THEMES = {
   angels: {
     name: 'angels',
     label: 'Angels: after rekki.com, black ground, white type, white cards, REKKI blue pills, mono labels (dark by default, a warm white light scheme)',
-    themeColor: { light: '#000000', dark: '#000000' },
-    manifest: { background: '#000000', theme: '#000000' },
+    // the top edge of the studio sweep in each scheme (theme.css --a-sweep-top): the ground runs up into the browser's bars
+    themeColor: { light: '#c9cbce', dark: '#0d0e0f' },
+    manifest: { background: '#0d0e0f', theme: '#0d0e0f' },
   },
 } as const satisfies Record<string, ThemeMeta>;
 

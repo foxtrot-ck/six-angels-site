@@ -5,7 +5,7 @@
  * The hero is dark in both schemes ([data-dark]): its type stays white over the photo, with a plain scrim.
  */
 
-.landing { --edge: 16px; --wide: 1200px; --gap: 96px; background: var(--a-ground); }
+.landing { --edge: 16px; --wide: 1200px; --gap: 96px; }
 @media (min-width: 768px) { .landing { --edge: 32px; --wide: calc(1280px + 2 * var(--edge)); --gap: 128px; } }
 @media (min-width: 1200px) { .landing { --edge: 48px; } }
 
@@ -67,8 +67,7 @@
 .faces { margin-top: 24px; padding-inline: var(--edge); }
 @media (min-width: 768px) { .faces { max-width: var(--wide); margin-inline: auto; } }
 
-.cards { display: grid; gap: 16px; padding: 16px var(--edge) 0; max-width: var(--wide); margin: 0 auto; }
-@media (min-width: 768px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cards > a { max-height: none; } }
+.cards { padding: 16px var(--edge) 0; max-width: var(--wide); margin: 0 auto; }
 
 /* the houses, sideways: the photo, the town, who is in today; nothing else */
 .houses { list-style: none; margin: 24px 0 0; padding: 0 var(--edge); display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }

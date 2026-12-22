@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { ProfileGrid } from '@/components/directory/profile-grid';
 import { FilterChips } from '@/components/search/filter-chips';
 import type { ProfileCard } from '@/lib/directory/listing';
+import { mediaSrcSet } from '@/lib/club-site/sizes';
 import { cn } from '@/lib/utils';
+import { WomanCard, WomanGrid } from './kit/woman-card';
 import type { CardLabels } from '@/lib/directory/profile-labels';
 
 export interface ClubGirl {
@@ -43,7 +45,9 @@ export interface ClubListLabels {
 
 /** `open`: the filter the list starts on. "today" (default) starts on who is in today when anybody is; "all" starts on everyone
  *  (pass the girls with those in today first), for a club whose list is short enough to show whole. */
-export function ClubGirlsList({ girls, base, labels, open = 'today' }: { girls: ClubGirl[]; base: string; labels: ClubListLabels; open?: 'today' | 'all' }) {
+/** `cards`: "directory" (default) is the directory's overlay card with its photo strip; "slip" is the kit's card, one
+ *  photo with the name on it (kit/woman-card.tsx; 6 Angels). */
+export function ClubGirlsList({ girls, base, labels, open = 'today', cards = 'directory' }: { girls: ClubGirl[]; base: string; labels: ClubListLabels; open?: 'today' | 'all'; cards?: 'directory' | 'slip' }) {
   const inToday = girls.filter(g => g.today).length;
   const [filter, setFilter] = useState(open === 'today' && inToday ? 'today' : 'all');
   const houses = [...new Map(girls.filter(g => g.house).map(g => [g.house!.id, g.house!.town])).entries()];
@@ -59,7 +63,31 @@ export function ClubGirlsList({ girls, base, labels, open = 'today' }: { girls: 
       <div className="mb-8">
         <FilterChips label={labels.filters} items={items} selected={filter} onSelect={setFilter} />
       </div>
-      {shown.length ? (
+      {shown.length && cards === 'slip' ? (
+        <WomanGrid>
+          {shown.map((g, i) => {
+            const photo = g.card.cover ?? g.card.photos[0];
+            const notes = [
+              ...(g.example && labels.exampleProfile ? [{ text: labels.exampleProfile, testId: 'example-profile-badge' }] : []),
+              ...(photo?.aiLabel ? [{ text: photo.aiLabel }] : []),
+            ];
+            return (
+              <li key={g.card.profileId}>
+                <WomanCard
+                  href={`${base}/${g.card.slug}`}
+                  name={g.card.name}
+                  photo={photo ? { url: photo.url, srcSet: mediaSrcSet(photo.url, photo.width), alt: photo.alt } : null}
+                  when={g.when}
+                  today={g.today}
+                  town={g.house?.town}
+                  notes={notes}
+                  eager={i < 4}
+                />
+              </li>
+            );
+          })}
+        </WomanGrid>
+      ) : shown.length ? (
         <ProfileGrid
           cards={shown.map(g => g.card)}
           phoneColumns={2}

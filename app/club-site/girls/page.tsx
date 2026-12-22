@@ -36,7 +36,7 @@ export default async function GirlsPage() {
   const angels = site.config.chrome === 'angels';
   if (angels || site.config.girlsList === 'directory') {
     const list = (
-      <ClubGirlsList girls={clubGirls(data, [...today, ...rest])} base="/girls" labels={clubListLabels(locale)} open={angels ? 'today' : 'all'} />
+      <ClubGirlsList girls={clubGirls(data, [...today, ...rest])} base="/girls" labels={clubListLabels(locale)} open={angels ? 'today' : 'all'} cards={angels ? 'slip' : 'directory'} />
     );
     if (angels) {
       return (

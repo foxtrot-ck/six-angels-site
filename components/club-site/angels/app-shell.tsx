@@ -2,8 +2,8 @@
 // 6 Angels on a phone (below 768px; app.module.css hides all of it from 768px up): the floating glass tab bar with
 // the club's four sections (Today, Women, Houses, Prices) and a round key beside it for the primary contact (a
 // call to the club's central number), a "more" corner at the top right (language, light or dark, the legal page),
-// and, on the pages that have no phone layout of their own (the houses, legal, manifesto …), a slim solid bar with a
-// way back. Her page and a message thread hide the tabs, as an app's pushed screen does.
+// and, on the pages that have no phone layout of their own (legal, manifesto …), a slim bar with a way back: clear
+// over the studio ground at the top of the page, glass once the page scrolls under it. Her page and a message thread hide the tabs, as an app's pushed screen does.
 //
 // The chosen tab's lozenge slides with a spring (the front edge leaves first, the back follows and lands with a little
 // overshoot: Construct Design's glass tabs), its icon fills. The tab answers the tap at once; the address follows.
@@ -34,20 +34,20 @@ export function markMessagesSeen() {
 /** which tab an address belongs to (-1: none) */
 export function tabOf(path: string): number {
   if (path === '/' || path === '') return 0;
-  if (path === '/girls' || path.startsWith('/girls/')) return 1;
+  if (/^\/(?:girls|women)(?:\/|$)/.test(path)) return 1;
   if (path === '/houses' || path.startsWith('/houses/')) return 2;
   if (path === '/prices') return 3;
   return -1;
 }
 
 /** pushed screens and the gates: no tab bar (a house has its sheet, as her page has) */
-const NO_TABS = /^\/(?:girls\/[^/]+|houses\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
+const NO_TABS = /^\/(?:(?:girls|women)\/[^/]+|houses\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
 /** the screens drawn for the phone: they bring their own large title */
-const OWN_HEADER = /^\/(?:|girls(?:\/[^/]+)?|houses(?:\/[^/]+)?|how-it-works|prices|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
+const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|houses(?:\/[^/]+)?|how-it-works|prices|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
 
 const TABS = [
   { href: '/', key: 'today', Icon: TonightIcon },
-  { href: '/girls', key: 'girls', Icon: WomenIcon },
+  { href: '/women', key: 'girls', Icon: WomenIcon },
   { href: '/houses', key: 'houses', Icon: ClubIcon },
   { href: '/prices', key: 'prices', Icon: PricesIcon },
 ] as const;
@@ -124,12 +124,21 @@ export function AppTabs({ labels, call, name, more }: AppTabsProps) {
   const hidden = NO_TABS.test(path);
   const plain = !OWN_HEADER.test(path);
   const backTo = '/';
+  // the plain bar is clear over the studio at the top of a page, and turns to glass once the page scrolls under it
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!plain) return;
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [plain, path]);
 
   return (
     <>
       {!hidden && <AppMore {...more} />}
       {plain && (
-        <div className={a.top} data-plain="">
+        <div className={a.top} data-plain="" data-scrolled={scrolled || undefined}>
           <Link href={backTo} className={cn(a.topBack, a.press)} aria-label={labels.back}>
             <BackIcon size={26} />
           </Link>

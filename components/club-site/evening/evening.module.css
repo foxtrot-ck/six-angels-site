@@ -9,7 +9,7 @@
   --gap: 12px;
   --mono: var(--typeface-mono);
   color: var(--a-text);
-  background: var(--a-ground);
+  /* no ground of its own: the studio behind every page shows through (angels.module.css .page::before) */
 }
 @media (min-width: 768px) { .page { --top: 64px; } }
 

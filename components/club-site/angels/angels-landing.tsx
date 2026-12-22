@@ -18,7 +18,9 @@ import { orderGirls } from '@/lib/club-site/page-data';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
 import { appGirls, clubContactOf } from './app-data';
-import { FeedCard, TodayFaces } from './app-home';
+import { mediaSrcSet } from '@/lib/club-site/sizes';
+import { WomanCard, WomanGrid } from '../kit/woman-card';
+import { TodayFaces } from './app-home';
 import { houseCounts } from './app-houses';
 import { ChevronIcon } from './app-icons';
 import { LandingBar } from './landing-bar';
@@ -35,7 +37,7 @@ export function AngelsLanding({ data }: ClubHomeProps) {
   const inToday = appGirls(data, today);
   const coming = appGirls(data, rest).filter(g => g.next);
   const faces = inToday.length ? inToday : coming.slice(0, 8);
-  const cards = (inToday.length ? inToday : coming).slice(0, 3);
+  const cards = (inToday.length ? inToday : coming).slice(0, 4);
   const example = site.config.exampleProfiles && !site.config.exampleNoticeOnce ? w.tonight.example : null;
   const counts = houseCounts(data);
 
@@ -77,12 +79,28 @@ export function AngelsLanding({ data }: ClubHomeProps) {
         {faces.length > 0 && <TodayFaces girls={faces} label={inToday.length ? w.app.inTonight : w.stage.later} className={l.faces} />}
         {cards.length > 0 && (
           <div className={l.cards}>
-            {cards.map((g, i) => (
-              <FeedCard key={g.id} g={g} eager={i === 0} openLabel={w.app.open} exampleLabel={example} aiLabel={w.tonight.ai} sizes="(min-width: 768px) 32vw, 100vw" />
-            ))}
+            <WomanGrid few>
+              {cards.map((g, i) => (
+                <li key={g.id}>
+                  <WomanCard
+                    href={`/women/${g.slug}`}
+                    name={g.name}
+                    age={g.age}
+                    photo={g.photo ? { url: g.photo.url, srcSet: mediaSrcSet(g.photo.url, g.photo.width), alt: g.photo.alt } : null}
+                    when={g.when}
+                    today={g.today}
+                    town={g.house?.town}
+                    notes={[...(example ? [{ text: example }] : []), ...(g.photo?.ai ? [{ text: w.tonight.ai }] : [])]}
+                    eager={i < 2}
+                    sizes="(min-width: 1100px) 24vw, 48vw"
+                    morph={`her-${g.id}`}
+                  />
+                </li>
+              ))}
+            </WomanGrid>
           </div>
         )}
-        <Link href="/girls" className={l.textLink}>
+        <Link href="/women" className={l.textLink}>
           {w.app.seeAll}
           <ChevronIcon size={16} />
         </Link>
