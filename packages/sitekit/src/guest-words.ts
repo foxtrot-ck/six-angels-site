@@ -1,4 +1,5 @@
-// The chat bubble's words (./guest-bubble.ts). A new language needs only an entry here.
+// The chat bubble's words (./guest-bubble.ts). A new language needs its words here, its code in
+// GuestLang and its line in GUEST_WORDS.
 const en = {
   open: 'Chat',
   close: 'Close the chat',
