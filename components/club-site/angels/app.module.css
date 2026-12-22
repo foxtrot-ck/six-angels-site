@@ -158,14 +158,16 @@
   pointer-events: none;
 }
 @media (max-width: 767.98px) { .top { display: flex; } }
-.top[data-compact] { background: var(--a-bar); box-shadow: inset 0 -1px 0 var(--a-hair); pointer-events: auto; }
+.top[data-compact] { background: var(--a-bar); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 -1px 0 var(--a-hair); pointer-events: auto; }
 .topTitle { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.3px; opacity: 0; transform: translateY(6px); transition: opacity 200ms ease, transform 320ms var(--out); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top[data-compact] .topTitle { opacity: 1; transform: none; }
 .topBack { position: absolute; left: 8px; bottom: 0; height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 2px; padding: 0 8px 0 4px; font-size: 17px; letter-spacing: -.3px; pointer-events: auto; }
 .topMark { font-weight: 700; font-size: 15px; letter-spacing: -.2px; display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; min-height: 44px; }
 .topMark span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--a-inv); color: var(--a-inv-fg); font-size: 13px; }
-/* a page without its own phone layout (houses, legal, …): the bar is always solid */
-.top[data-plain] { background: var(--a-bar); box-shadow: inset 0 -1px 0 var(--a-hair); pointer-events: auto; }
+/* a page without its own phone layout (legal, …): the bar is clear over the studio at the top of the page, glass once
+   the page scrolls under it (app-shell.tsx) */
+.top[data-plain] { pointer-events: auto; }
+.top[data-plain][data-scrolled] { background: var(--a-bar); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 -1px 0 var(--a-hair); }
 
 .head {
   padding: calc(env(safe-area-inset-top) + 52px) var(--edge) 0;
@@ -431,5 +433,3 @@
 @media (min-width: 1024px) { .large { font-size: 56px; } }
 @media (min-width: 1200px) { .app { --desk-edge: 48px; } }
 
-/* the three steps as a pile (pile-up.tsx): the block fills this frame and scrolls inside it */
-.pile { height: 430px; margin: 4px var(--edge) 0; }

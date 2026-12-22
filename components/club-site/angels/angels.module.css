@@ -154,10 +154,9 @@
   .headerCta { display: none; }
 }
 
-.main { flex: 1; padding-top: 64px; background: var(--a-ground); }
+.main { flex: 1; padding-top: 64px; }
 
 .footer {
-  background: var(--a-ground);
   color: var(--a-text);
   padding: 0 24px max(16px, env(safe-area-inset-bottom));
 }
@@ -541,6 +540,11 @@
   --glow: linear-gradient(100deg, #2b8eff 0%, #8f6bff 45%, #ff7a3d 100%);
 }
 .page { overflow-x: clip; }
+/* the studio behind every page, held still while the page scrolls and running to the very top of the window: the top
+   bar is clear over it (desk.module.css) and the phone's status bar takes its top colour (SchemeColor). The flat
+   --a-ground stays underneath for a browser that overscrolls. */
+.page { isolation: isolate; }
+.page::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--a-sweep, none); pointer-events: none; }
 /* the height of the bar a page scrolls under (app.module.css .top on a phone, desk.module.css .bar from 768px):
    f-ck.co's guide (/guide) keeps its sticky parts clear of it */
 .page { --club-bar-h: calc(env(safe-area-inset-top, 0px) + 44px); }

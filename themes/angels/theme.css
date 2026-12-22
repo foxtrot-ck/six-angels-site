@@ -1,4 +1,8 @@
 /*
+ * The ground of every page is the studio of her stage (Slip, in the kit's names): a grey sweep in the light scheme, the
+ * same room with the lights down in the dark one. The --a-* tokens further down hold its greys; the sweep itself is
+ * --a-sweep, painted once behind the whole page by the chrome (components/club-site/angels/angels.module.css .page).
+ *
  * angels: 6 Angels' theme, after rekki.com (the rebuild in ~/Documents/GitHub/rekki-rebuild): a black ground, white
  * type, white cards with ink text, hairlines at 12% white, muted text at 52% white, REKKI's blue (#0063e1) as the one
  * primary action in pills, round 24px cards, and uppercase mono labels. Inter Tight stands in for Diatype.
@@ -11,8 +15,8 @@
  */
 :root[data-theme="angels"] {
   /* colour */
-  --background: #f7f5f2;
-  --foreground: #110f0e;
+  --background: #e3e4e5;
+  --foreground: #141517;
   --card: #ffffff;
   --card-foreground: #110f0e;
   --popover: #ffffff;
@@ -124,8 +128,8 @@
 }
 
 :root[data-theme="angels"].dark {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #17181a;
+  --foreground: #f2f3f4;
   --card: #151515;
   --card-foreground: #ffffff;
   --popover: #1f1f1f;
@@ -179,28 +183,34 @@
 /* the 6 Angels components' own tokens (components/club-site/angels/*.module.css), light; kept out of the theme's
  * token block (themes.test.ts: it holds the shared tokens only) */
 :root[data-theme="angels"]:not(.dark) {
-  --a-rgb: 17 15 14;
-  --a-ground: #f7f5f2;
-  --a-ground-rgb: 247 245 242;
-  --a-band: #efebe6;
-  --a-text: #110f0e;
-  --a-card: #ffffff;
-  --a-card-2: #ffffff;
-  --a-sunk: #ebe7e2;
+  --a-rgb: 20 21 23;
+  --a-ground: #e3e4e5;
+  --a-ground-rgb: 227 228 229;
+  --a-band: #d8d9db;
+  --a-text: #141517;
+  --a-card: #f1f2f3;
+  --a-card-2: #f7f7f8;
+  --a-sunk: #d8d9db;
   --a-hair: rgb(0 0 0 / 0.1);
-  --a-dim: rgb(17 15 14 / 0.58);
-  --a-faint: rgb(17 15 14 / 0.36);
-  --a-inv: #110f0e;
+  --a-dim: rgb(20 21 23 / 0.66);
+  --a-faint: rgb(20 21 23 / 0.4);
+  --a-inv: #141517;
   --a-inv-fg: #ffffff;
-  --a-glass: rgb(255 255 255 / 0.7);
+  --a-glass: rgb(255 255 255 / 0.62);
   --a-glass-ring: rgb(0 0 0 / 0.08);
   --a-glass-hi: rgb(255 255 255 / 0.8);
-  --a-shadow: rgb(40 30 20 / 0.22);
-  --a-bar: rgb(247 245 242 / 0.94);
-  --a-floor: rgb(247 245 242 / 0.75);
-  --a-door: #f4f2ef;
-  --a-sheet: 250 248 245;
+  --a-shadow: rgb(30 32 36 / 0.22);
+  --a-bar: rgb(222 223 225 / 0.82);
+  --a-floor: rgb(220 221 223 / 0.75);
+  --a-door: #dfe0e1;
+  --a-sheet: 236 237 238;
   --a-blue-soft: rgb(0 99 225 / 0.1);
+  /* the studio sweep: the wall darker at the top, the bright band where it curves into the floor, the corners
+     falling off. --a-sweep-top is its top edge, for the browser's own bars (scheme-switch.tsx SchemeColor) */
+  --a-sweep-top: #c9cbce;
+  --a-sweep:
+    radial-gradient(130% 95% at 50% 52%, transparent 52%, rgb(0 0 0 / 0.16) 100%),
+    linear-gradient(180deg, #c9cbce 0%, #d6d8da 38%, #e1e2e4 58%, #ebeced 68%, #e6e7e8 80%, #dcdddf 100%);
 }
 
 /* the 6 Angels tokens, dark: the dark scheme, and a dark island in either (a photo with type on it, the hero) */
@@ -231,6 +241,32 @@
 }
 :root[data-theme="angels"] [data-dark] {
   color: #ffffff;
+}
+
+/* the dark scheme's ground is the studio with the lights down (her-stage.module.css's dark greys); a dark island in the
+ * light scheme ([data-dark], a photo with type on it) keeps the plain black values above */
+:root[data-theme="angels"].dark {
+  --a-ground: #17181a;
+  --a-ground-rgb: 23 24 26;
+  --a-band: #101112;
+  --a-text: #f2f3f4;
+  --a-rgb: 242 243 244;
+  --a-card: #202124;
+  --a-card-2: #292a2e;
+  --a-sunk: #101112;
+  --a-hair: rgb(255 255 255 / 0.13);
+  --a-dim: rgb(242 243 244 / 0.62);
+  --a-faint: rgb(242 243 244 / 0.34);
+  --a-inv: #f2f3f4;
+  --a-inv-fg: #141517;
+  --a-bar: rgb(18 19 21 / 0.8);
+  --a-floor: rgb(14 15 16 / 0.6);
+  --a-door: #232427;
+  --a-sheet: 26 27 29;
+  --a-sweep-top: #0d0e0f;
+  --a-sweep:
+    radial-gradient(130% 95% at 50% 52%, transparent 52%, rgb(0 0 0 / 0.42) 100%),
+    linear-gradient(180deg, #0d0e0f 0%, #141517 38%, #1c1d20 58%, #26282b 68%, #212225 80%, #17181a 100%);
 }
 
 
