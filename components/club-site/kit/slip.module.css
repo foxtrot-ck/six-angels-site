@@ -67,6 +67,10 @@
 .rows li[data-pair] span:last-child { font: 500 13px/1.6 var(--mono); letter-spacing: .03em; color: var(--a-dim); white-space: nowrap; }
 .rows li[data-now] span:last-child { color: var(--a-text); }
 .rows li[data-closed] { color: var(--a-faint); }
+/* a price at the far end: the figure in the house's weight, not a label */
+.rows li[data-price] span:last-child { font: inherit; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--a-text); }
+/* one large figure opening a section (the bonus) */
+.figure { margin: 0 0 10px; font-size: clamp(72px, 14vw, 128px); line-height: .82; font-weight: 800; letter-spacing: -.06em; }
 
 .answers { border-bottom: 1px solid var(--a-hair); }
 .answers details { border-top: 1px solid var(--a-hair); }
