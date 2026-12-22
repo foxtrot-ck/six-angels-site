@@ -8,8 +8,9 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
-/** her page (also as /women/<slug> and the prototype of it), and an open conversation, which has its own message box */
-const NO_CHAT = /^\/(?:(?:girls|women|messages)\/.|prototype\/?$)/;
+/** her page (also as /women/<slug> and the prototype of it), and an open conversation, which has its own message box; and the
+ *  password page, where the site's server still refuses the chat: it starts on the page after signing in */
+const NO_CHAT = /^\/(?:(?:girls|women|messages)\/.|(?:prototype|login)\/?$)/;
 
 export function GuestChat({ locale }: { locale: string }) {
   const off = NO_CHAT.test(usePathname() ?? '');
