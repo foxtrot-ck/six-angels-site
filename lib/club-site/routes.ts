@@ -26,6 +26,7 @@
 //   /club-map/…        the real map's style and tiles, fetched by this server (app/club-map, signed in only): as they are
 //   /disguise/flowers/…  the flower shop's photos (components/club-site/disguise), signed in only: as they are
 //   /club-balloons/…     the balloons' models (components/club-site/balloons), signed in only: as they are
+//   /api/guest-chat    visitors write to the club (app/api/guest-chat), signed in only: as it is
 //   with CLUB_ADMIN=on (lib/club-site/admin/flag.ts), the club's two apps, outside the site password:
 //   /console/…        → /club-site/console/…      the operator console (owner and managers)
 //   /me/…             → /club-site/me/…           her app (the woman's own profile)
@@ -50,6 +51,9 @@ const CLUB_ART = /^\/club-art\/[a-z0-9-]+\/(?:(?:[a-z0-9-]+\/)?[a-z0-9-]+\.webp|
 /** the real map's worker script (public/club-map-worker, lib/club-site/map-tiles.ts MAP_WORKER): behind the password like every page */
 const MAP_WORKER_FILE = /^\/club-map-worker\/maplibre-gl-worker-[0-9.]+\.mjs$/;
 
+/** the visitors' chat with the club (app/api/guest-chat): behind the password like every page */
+const GUEST_CHAT = '/api/guest-chat';
+
 const SLUG = /^\/women\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const OLD_SLUG = /^\/girls\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const HOUSE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
@@ -61,6 +65,7 @@ const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
 
 export function clubRoute(pathname: string, adminOn = false): ClubRoute {
   if (ALWAYS_PUBLIC.test(pathname) || /^\/club-media\/[^?#]+$/.test(pathname) || /^\/club-map\/[^?#]+$/.test(pathname) || DISGUISE_PHOTO.test(pathname) || BALLOON_MODEL.test(pathname) || CLUB_ART.test(pathname) || MAP_WORKER_FILE.test(pathname)) return { kind: 'pass' };
+  if (pathname === GUEST_CHAT) return { kind: 'pass' };
   if (adminOn) {
     if (/^\/admin-media\/[^?#]+$/.test(pathname)) return { kind: 'pass' };
     const app = APP.exec(pathname);

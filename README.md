@@ -38,6 +38,10 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **From the gateway**: with `CLUB_PROFILE_SOURCE=gateway` the profiles are the ones workers granted this site
   (`lib/club-site/gateway.ts`): signatures checked by the kit, cached at most five minutes, dropped at once by the
   gateway's webhook (`/api/directory/webhook`, signed; it passes the password gate). The realm must match.
+- **Guest chat** (`app/api/guest-chat`, `components/club-site/guest-chat.tsx`): visitors write to the club without an
+  account. The button appears once the club switches the chat on in its console (Messages → Guests). It needs
+  `GATEWAY_URL`, `DIRECTORY_ID` and `DIRECTORY_TOKEN`; how it works is in the gateway's README, "Guest chat". What it
+  stores is in the privacy text (`lib/club-site/i18n.ts`).
 
 ## The site kit
 

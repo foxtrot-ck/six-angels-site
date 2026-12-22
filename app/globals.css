@@ -376,3 +376,36 @@ html.disguised body {
 html.disguised body > :not([data-disguise-shop]) {
   visibility: hidden;
 }
+
+/* the visitors' chat with the club (components/club-site/guest-chat.tsx): over the page, under the menu, her opened
+   card and the entry screen */
+[data-guest-chat] {
+  --guest-chat-accent: var(--primary);
+  --guest-chat-on-accent: var(--primary-foreground);
+  --guest-chat-surface: var(--popover);
+  --guest-chat-text: var(--popover-foreground);
+  --guest-chat-muted: var(--muted-foreground);
+  --guest-chat-line: var(--border);
+  --guest-chat-font: var(--typeface-sans);
+  --guest-chat-z: 45;
+  /* open, it goes over the top bar: on a small phone it reaches that far up, and its close button is there */
+  --guest-chat-open-z: 62;
+}
+
+/* on phones the button sits above the tab bar (components/club-site/angels/app.module.css) */
+@media (max-width: 767.98px) {
+  [data-guest-chat] {
+    --guest-chat-bottom: calc(84px + max(0px, env(safe-area-inset-bottom) - 16px));
+  }
+}
+
+/* never behind the age question, where the keyboard could still reach it */
+html.club-intro-wait [data-guest-chat],
+body:has([data-club-intro]) [data-guest-chat] {
+  visibility: hidden;
+}
+
+/* room under the footer's last line, so the button never covers it */
+body:has([data-guest-chat]) footer {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}

@@ -11,6 +11,7 @@
 // gateway's webhook.
 import 'server-only';
 import { createClientState, createGatewayClient, type DirectoryProfile, type GatewayClient, type RequestKind } from '@f-ck/sitekit';
+import { createGuestChat } from '@f-ck/sitekit/guest-chat';
 import { realm } from '@/lib/realm';
 
 export const PROFILES_TAG = 'gateway-profiles';
@@ -35,6 +36,16 @@ export function gatewayClient(): GatewayClient | null {
     warn: m => console.warn(`[club-site] ${m}`),
     requestInit: kind => (MAX_AGE[kind] ? { next: { tags: [PROFILES_TAG], revalidate: MAX_AGE[kind] } } : { cache: 'no-store' }),
   });
+}
+
+let chat: ReturnType<typeof createGuestChat> | undefined;
+
+/** the visitors' chat with the club (app/api/guest-chat); null when the gateway is not configured */
+export function guestChat(): ReturnType<typeof createGuestChat> | null {
+  const gatewayUrl = process.env.GATEWAY_URL?.trim();
+  const token = process.env.DIRECTORY_TOKEN?.trim();
+  if (!gatewayUrl || !token || !directoryId()) return null;
+  return (chat ??= createGuestChat({ gatewayUrl, directoryId: directoryId(), token, realm: realm() }));
 }
 
 /** the verified profiles granted to this site (empty when the gateway is not configured or unreachable) */
