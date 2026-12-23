@@ -36,7 +36,8 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **Consent**: a profile is shown only under the rules in `lib/club-site/admin/visibility.ts` (hidden, withdrawn, or
   a consent of an older text version: not shown; no signed consent at all: shown only in the sandbox realm).
 - **From the gateway**: with `CLUB_PROFILE_SOURCE=gateway` the profiles are the ones workers granted this site
-  (`lib/club-site/gateway.ts`): signatures checked by the kit, cached at most five minutes, dropped at once by the
+  (`lib/club-site/gateway.ts`): signatures checked by the kit, which asks on every page view who may be shown right
+  now and shows nobody without a yes; the texts are cached at most five minutes, dropped at once by the
   gateway's webhook (`/api/directory/webhook`, signed; it passes the password gate). The realm must match.
 - **Guest chat** (`app/api/guest-chat`, `components/club-site/guest-chat.tsx`): visitors write to the club without an
   account. The button appears once the club switches the chat on in its console (Messages → Guests). It needs

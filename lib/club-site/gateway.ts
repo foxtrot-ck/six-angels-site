@@ -7,8 +7,9 @@
 //   DIRECTORY_WEBHOOK_SECRET  the gateway's webhook secret for this site (app/api/directory/webhook)
 //   FCKCO_REALM               live (default) or sandbox: a pitch only takes a sandbox gateway's answers
 //
-// Every signature is checked by the kit; the list is cached for five minutes under PROFILES_TAG and purged by the
-// gateway's webhook.
+// Every signature is checked by the kit. On every page view it also asks the gateway who may be shown right now, and
+// shows nobody without a yes; only the texts are cached (five minutes, PROFILES_TAG), dropped early by the webhook. The
+// photos' addresses are this site's own links on the gateway, checked on every request: never copy or proxy them.
 import 'server-only';
 import { createClientState, createGatewayClient, type DirectoryProfile, type GatewayClient, type RequestKind } from '@f-ck/sitekit';
 import { createGuestChat } from '@f-ck/sitekit/guest-chat';
