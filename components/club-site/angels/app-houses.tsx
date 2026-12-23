@@ -1,7 +1,7 @@
 // The houses (6 Angels, /houses): what the studio (houses-studio.tsx) needs, from the club's content. The towns and
 // their places come from clubs/six-angels/houses.ts, who is at which house on each of the coming days from the rosters
 // (lib/club-site/gateway-houses.ts), a woman's figure from her own full-length cut-out. Nothing is invented: a house
-// with nobody listed says so. One house (/houses/<id>) is in angels-houses.tsx.
+// with nobody listed says so. One house (/venues/<id>) is in angels-houses.tsx.
 import { HOUSES, houseAssignment, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { houseDays } from '@/lib/club-site/gateway-houses';
@@ -93,7 +93,7 @@ export function AppHouses({ data }: { data: ClubPageData }) {
       houses={HOUSES.map(house => ({
         id: house.id,
         town: house.town,
-        href: `/houses/${house.id}`,
+        href: `/venues/${house.id}`,
         at: houseGround(house),
         label: house.map.label,
         raised: house.map.raised,

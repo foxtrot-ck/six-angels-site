@@ -22,9 +22,9 @@ export const CLUB_LABELS_IT: NonNullable<ClubViewOptions['labels']> = {
     '15m': '15 min', '30m': '30 min', '45m': '45 min', '1h': '1 ora', '90m': '90 min', '2h': '2 ore', '3h': '3 ore',
     half_day: 'Mezza giornata', full_day: 'Giornata intera', overnight: 'Notte', weekend: 'Weekend', dinner_date: 'Cena', custom: 'Altro',
   },
-  rate_setting: { incall: 'Nella casa', outcall: 'A domicilio', virtual: 'Virtuale', event: 'Evento', travel: 'Viaggio' },
-  pricing_model: { venue_rate_card: 'Prezzi della casa', set_by_each_worker: 'Ognuna fissa i propri prezzi', mixed: 'Prezzi della casa; alcune fissano i propri' },
-  paid_to: { worker: 'Pagato direttamente a lei', venue: 'Pagato alla casa' },
+  rate_setting: { incall: 'In sede', outcall: 'A domicilio', virtual: 'Virtuale', event: 'Evento', travel: 'Viaggio' },
+  pricing_model: { venue_rate_card: 'Prezzi del club', set_by_each_worker: 'Ognuna fissa i propri prezzi', mixed: 'Prezzi del club; alcune fissano i propri' },
+  paid_to: { worker: 'Pagato direttamente a lei', venue: 'Pagato al club' },
   guest_fee_kind: { entry: 'Ingresso', day_pass: 'Ingresso giornaliero', evening_pass: 'Ingresso serale', night_pass: 'Ingresso notturno', couple_entry: 'Coppie', reduced_entry: 'Ingresso ridotto', membership: 'Abbonamento' },
   included_item: {
     towel: 'Asciugamano', bathrobe: 'Accappatoio', slippers: 'Ciabatte', locker: 'Armadietto', sauna: 'Sauna', pool: 'Piscina', buffet: 'Buffet',

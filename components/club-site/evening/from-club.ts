@@ -126,7 +126,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     control: w.control(profile.name),
     status: when ?? w.noWeek,
     endLine: w.endLine(profile.name, line?.kind === 'now' || line?.kind === 'later' ? when : null),
-    house: house ? { town: house.town, href: `/houses/${house.id}` } : undefined,
+    house: house ? { town: house.town, href: `/venues/${house.id}` } : undefined,
     facts,
     offers: { picked, all },
     limits: { condom: !!bounds?.condomRequired, not },
