@@ -283,16 +283,18 @@
 @keyframes fadeIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gallery[open] { animation: none; } }
 .veil { position: absolute; inset: 0; border: 0; background: transparent; cursor: zoom-out; }
-.galleryPhoto { position: relative; z-index: 1; height: 100%; min-height: 0; margin: 0; padding: 64px 0 12px; }
+/* the page reaches under the phone's status bar and home bar (viewport-fit=cover), so the gallery keeps clear of both */
+.galleryPhoto { position: relative; z-index: 1; height: 100%; min-height: 0; margin: 0; padding: calc(72px + env(safe-area-inset-top, 0px)) 0 12px; }
 .galleryPhoto .ai { bottom: 20px; }
 .galleryTiles { position: relative; z-index: 1; display: flex; gap: 6px; max-width: 92vw; overflow-x: auto; padding: 8px; }
 .galleryTile { flex: 0 0 auto; width: 50px; height: 50px; padding: 0; border: 1px solid rgb(255 255 255 / .25); background: none; opacity: .6; cursor: pointer; }
 .galleryTile[aria-current] { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
-.galleryCount { position: relative; z-index: 1; margin: 0 0 16px; font: 500 12px/1 var(--mono); letter-spacing: .08em; }
+.galleryCount { position: relative; z-index: 1; margin: 0 0 calc(16px + env(safe-area-inset-bottom, 0px)); font: 500 12px/1 var(--mono); letter-spacing: .08em; }
 .galleryArrow { position: absolute; top: 50%; z-index: 2; translate: 0 -50%; padding: 16px; border: 0; background: none; color: #fff; cursor: pointer; }
 .galleryArrow[data-side='left'] { left: 16px; }
 .galleryArrow[data-side='right'] { right: 16px; }
-.galleryClose { position: absolute; top: 16px; right: 16px; z-index: 2; padding: 7px 12px; border: 0; border-radius: 999px; background: #fff; color: #000; font: 600 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
+.galleryClose { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #000; cursor: pointer; }
+.galleryClose svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
 /* 4 · her line */
 .quoteBlock { padding-block: 120px; }

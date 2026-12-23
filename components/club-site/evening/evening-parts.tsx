@@ -115,8 +115,10 @@ export function Gallery({ photos, at, onClose, onMove, labels }: { photos: Eveni
               </button>
             </>
           )}
-          <button type="button" className={s.galleryClose} onClick={onClose} autoFocus>
-            {labels.close}
+          <button type="button" className={s.galleryClose} aria-label={labels.close} title={labels.close} onClick={onClose} autoFocus>
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
           </button>
         </>
       )}
