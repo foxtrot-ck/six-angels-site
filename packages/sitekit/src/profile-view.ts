@@ -603,6 +603,9 @@ export function toProfileView(input: ProfileProjection | ServedProjection, optio
   const ageMode = str(pub.public_age?.mode);
   const headline = text('headline');
   const bio = paragraphs(text('bio'));
+  // the entry the bio comes from (each text falls back on its own), or the headline's when there is no bio
+  const field = bio ? 'bio' : 'headline';
+  const copyFrom = [local, truth].find(c => str(c?.[field]));
   const identity: ProfileView['identity'] = name
     ? compact({
         name,
@@ -615,7 +618,7 @@ export function toProfileView(input: ProfileProjection | ServedProjection, optio
         occupation: str(pub.occupation),
         headline,
         bio,
-        copyLocale: headline || bio ? (str(local?.bio) || str(local?.headline) ? local?.locale : truth?.locale) : undefined,
+        copyLocale: copyFrom?.locale,
       })
     : undefined;
 

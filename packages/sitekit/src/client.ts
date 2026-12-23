@@ -302,8 +302,10 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
     },
 
     async clubRoster(clubId, r, now = new Date()) {
+      const asked = clampRange(r, now);
+      if (asked.to <= asked.from) return null; // already over: the gateway serves no past
       try {
-        const response = await request('roster', `/api/v1/clubs/${encodeURIComponent(clubId)}/roster${range(clampRange(r, now))}`);
+        const response = await request('roster', `/api/v1/clubs/${encodeURIComponent(clubId)}/roster${range(asked)}`);
         return response.ok ? ((await response.json()) as ClubRoster) : null;
       } catch (e) {
         warn(`roster could not be read: ${(e as Error).message}`);
@@ -323,8 +325,10 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
     },
 
     async profileShifts(profileId, r, now = new Date()) {
+      const asked = clampRange(r, now);
+      if (asked.to <= asked.from) return { profile_id: profileId, shifts: [] }; // already over
       try {
-        const response = await request('shifts', `/api/v1/profiles/${encodeURIComponent(profileId)}/shifts${range(clampRange(r, now))}`);
+        const response = await request('shifts', `/api/v1/profiles/${encodeURIComponent(profileId)}/shifts${range(asked)}`);
         if (response.ok) return (await response.json()) as ProfileShifts;
       } catch {
         // unreachable: show nothing
