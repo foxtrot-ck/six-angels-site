@@ -4,6 +4,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
 import { clubGate } from '@/lib/club-site/gate';
+import { LOOK_COOKIE, LOOK_HEADER, LOOK_MAX_AGE, LOOK_PARAM, readLook } from '@/lib/club-site/looks';
 import { CLUB_NOT_FOUND, clubIconFile, clubRoute } from '@/lib/club-site/routes';
 import { CLUB_SESSION_COOKIE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
 import { realmRefusal } from '@/lib/realm';
@@ -37,6 +38,10 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
   // nobody outside may claim to be one of the club's apps (the root layout reads this header)
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(APP_HEADER);
+  // the home-screen look (lib/club-site/looks.ts): the installed app's start address names it, the cookie keeps it
+  requestHeaders.delete(LOOK_HEADER);
+  const look = readLook(request.nextUrl.searchParams.get(LOOK_PARAM)) ?? readLook(request.cookies.get(LOOK_COOKIE)?.value);
+  if (look) requestHeaders.set(LOOK_HEADER, look.token);
   // the club's own home-screen icon and favicon in place of the directory's
   const icon = route.kind === 'pass' ? clubIconFile(process.env.CLUB_SITE?.trim(), pathname) : null;
   if (icon) {
@@ -66,7 +71,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (realmRefusal('club')) return withClubHeaders(new NextResponse('This site is not configured yet.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }));
   // the gateway's purge webhook signs its own requests (HMAC); it never needs the site's password
   if (request.nextUrl.pathname === WEBHOOK) return withClubHeaders(NextResponse.next());
-  return clubSite(request);
+  const response = await clubSite(request);
+  // kept from the first request on, also when it is sent to the password page first
+  const look = request.nextUrl.pathname === '/' ? readLook(request.nextUrl.searchParams.get(LOOK_PARAM)) : null;
+  if (look) response.cookies.set(LOOK_COOKIE, look.token, { path: '/', sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', maxAge: LOOK_MAX_AGE });
+  return response;
 }
 
 export const config = {

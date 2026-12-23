@@ -3,20 +3,20 @@
 // The little drawer that offers a phone the site for its home screen (config `installPrompt`; the rules and why the two
 // phones differ: lib/club-site/install.ts). It comes up by itself once per phone, a moment after the page is free:
 // never over the entry screen, the flower shop, an open chat or another dialog. Put away, it stays away for 30 days.
+// First the look on the home screen (the club's own, or one of three that say nothing: lib/club-site/looks.ts), then
+// how to add it.
 //
 // ?install=1 on any address shows it again on a phone that has already put it away (for trying it out).
 import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { INSTALLED, INSTALL_KEY, installDue, installPath, installPhone, type InstallPhone } from '@/lib/club-site/install';
-import { DISGUISE_KEY, INTRO_WAIT_CLASS } from '../intro/intro-boot';
+import { LOOKS, LOOK_COOKIE, LOOK_MAX_AGE, LOOK_PARAM, lookIcon, makeLook, type LookId } from '@/lib/club-site/looks';
+import { PIN_KEY, PIN_TRIES_KEY } from '@/lib/club-site/pin';
 import { INSTALL_BOOT, INSTALL_EVENT, type InstallPromptEvent } from './install-boot';
+import { isInstalledApp, whenPageIsFree } from './page-free';
 import { installWords } from './words';
 import s from './install.module.css';
-
-/** the page has to be free this long before the drawer comes up */
-const FREE_MS = 1200;
-const LOOK_MS = 300;
 
 /** in <body>, before the page */
 export function InstallBoot() {
@@ -38,49 +38,70 @@ const keep = (value: string) => {
   }
 };
 
-const isInstalledApp = () => window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true;
+/** the look is part of the page's <head>, which the phones read while it loads: choosing one loads the page again, and
+ *  this tab then goes on with the second step */
+const STEP_KEY = 'club-install-step';
 
-/** nothing else has the screen */
-function pageIsFree(): boolean {
-  if (document.visibilityState !== 'visible') return false;
-  const root = document.documentElement.classList;
-  if (root.contains(INTRO_WAIT_CLASS) || root.contains('disguised')) return false;
-  if (document.querySelector('[data-club-intro]')) return false;
+function chooseLook(token: string | null) {
+  document.cookie = `${LOOK_COOKIE}=${token ?? ''}; path=/; max-age=${token ? LOOK_MAX_AGE : 0}; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
   try {
-    if (sessionStorage.getItem(DISGUISE_KEY) === '1') return false;
+    sessionStorage.setItem(STEP_KEY, '1');
   } catch {
-    /* no storage: no flowers either */
+    /* no storage: the drawer starts over */
   }
-  const chat = document.querySelector('[data-guest-chat]');
-  const dialogs = [...document.querySelectorAll('[role="dialog"]'), ...(chat?.shadowRoot?.querySelectorAll('[role="dialog"]') ?? [])];
-  return !dialogs.some(d => d.checkVisibility?.() ?? !d.hasAttribute('hidden'));
+  const url = new URL(location.href);
+  if (!url.searchParams.has(LOOK_PARAM)) return location.reload();
+  url.searchParams.delete(LOOK_PARAM);
+  location.replace(url);
 }
 
-export function InstallDrawer({ name, icon, locale }: { name: string; icon: string; locale: string }) {
+/** this tab has just loaded again with the chosen look (asked once) */
+function takeStep(): boolean {
+  try {
+    const chosen = sessionStorage.getItem(STEP_KEY) === '1';
+    sessionStorage.removeItem(STEP_KEY);
+    return chosen;
+  } catch {
+    return false;
+  }
+}
+
+/** `name` and `icon`: the club's own; `look`: the look this page was loaded with */
+export function InstallDrawer({ name, icon, locale, look }: { name: string; icon: string; locale: string; look: LookId | null }) {
   const allowed = installPath(usePathname() ?? '/');
   const [phone, setPhone] = useState<InstallPhone | null>(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState<InstallPromptEvent | null>(null);
+  const [step, setStep] = useState<'look' | 'add'>('look');
+  const [picked, setPicked] = useState<LookId | null>(look);
   const w = installWords(locale);
 
   useEffect(() => {
     if (!allowed) return;
     const is = installPhone(navigator.userAgent);
     const asked = new URLSearchParams(window.location.search).get('install') === '1';
-    if (!is || isInstalledApp() || !(asked || installDue(read(), Date.now()))) return;
-    let free = 0;
-    const look = setInterval(() => {
-      free = pageIsFree() ? free + LOOK_MS : 0;
-      if (free < FREE_MS) return;
-      clearInterval(look);
+    const chosen = takeStep();
+    if (!is || isInstalledApp() || !(asked || chosen || installDue(read(), Date.now()))) return;
+    const show = () => {
       setPhone(is);
       setOpen(true);
-    }, LOOK_MS);
-    return () => clearInterval(look);
+    };
+    if (chosen) {
+      const t = setTimeout(() => {
+        setStep('add');
+        show();
+      }, 0);
+      return () => clearTimeout(t);
+    }
+    return whenPageIsFree(show);
   }, [allowed]);
 
   useEffect(() => {
-    const ready = () => setQuestion(window.__clubInstall ?? null);
+    const ready = () => {
+      setQuestion(window.__clubInstall ?? null);
+      // Android asks only while the app is not installed: it was removed since, so the drawer may come again
+      if (window.__clubInstall && read() === INSTALLED) keep('0');
+    };
     const installed = () => {
       keep(INSTALLED);
       setOpen(false);
@@ -99,6 +120,19 @@ export function InstallDrawer({ name, icon, locale }: { name: string; icon: stri
     setOpen(false);
   }, []);
 
+  const next = () => {
+    // a PIN from an earlier installation goes: on Android the app and the browser share their storage, and adding the
+    // app again is the way out for someone who forgot it (lib/club-site/pin.ts)
+    try {
+      localStorage.removeItem(PIN_KEY);
+      localStorage.removeItem(PIN_TRIES_KEY);
+    } catch {
+      /* no storage, no PIN */
+    }
+    if (picked === look) setStep('add');
+    else chooseLook(picked && makeLook(picked, locale).token);
+  };
+
   const install = async () => {
     if (!question) return;
     // the browser's question can be asked once
@@ -114,6 +148,8 @@ export function InstallDrawer({ name, icon, locale }: { name: string; icon: stri
   };
 
   if (!phone) return null;
+  const shown = look ? { name: makeLook(look, locale).name, icon: lookIcon(look, 192) } : { name, icon };
+  const choices = [{ id: null, name, icon }, ...LOOKS.map(id => ({ id, name: makeLook(id, locale).name, icon: lookIcon(id, 192) }))];
   const oneTap = phone === 'android' && question !== null;
 
   return (
@@ -121,37 +157,60 @@ export function InstallDrawer({ name, icon, locale }: { name: string; icon: stri
       <Dialog.Portal>
         <Dialog.Overlay className={s.veil} />
         <Dialog.Content className={s.drawer} data-install={phone} onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).focus({ preventScroll: true }); }}>
-          <div className={s.head}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- the app icon as it will stand on the home screen; the image optimizer is closed in club mode */}
-            <img src={icon} alt="" width={56} height={56} className={s.icon} />
-            <div>
+          {step === 'look' ? (
+            <>
               <Dialog.Title className={s.title}>{w.title(name)}</Dialog.Title>
-              <Dialog.Description className={s.lead}>{w.lead}</Dialog.Description>
-            </div>
-          </div>
-          {phone === 'iphone' && (
-            <ol className={s.steps}>
-              <Step icon={<ShareGlyph />} text={w.iphone.share} hint={w.iphone.shareHint} />
-              <Step icon={<AddGlyph />} text={w.iphone.add} />
-              <Step icon={<TickGlyph />} text={w.iphone.confirm} hint={w.iphone.confirmHint} />
-            </ol>
-          )}
-          {phone === 'android' && !oneTap && (
-            <ol className={s.steps}>
-              <Step icon={<MenuGlyph />} text={w.android.menu} />
-              <Step icon={<AddGlyph />} text={w.android.add} />
-            </ol>
-          )}
-          <div className={s.actions}>
-            {oneTap ? (
-              <>
+              <Dialog.Description className={s.lead}>{w.pick}</Dialog.Description>
+              <div className={s.looks} role="radiogroup" aria-label={w.pick}>
+                {choices.map(c => (
+                  <label key={c.id ?? 'own'} className={s.look}>
+                    <input type="radio" name="club-look" className={s.lookInput} checked={picked === c.id} onChange={() => setPicked(c.id)} />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the icons as they will stand on the home screen */}
+                    <img src={c.icon} alt="" width={60} height={60} className={s.lookIcon} />
+                    <span>{c.name}</span>
+                  </label>
+                ))}
+              </div>
+              <div className={s.actions}>
                 <button type="button" className={s.quiet} onClick={close}>{w.later}</button>
-                <button type="button" className={s.main} onClick={install}>{w.install}</button>
-              </>
-            ) : (
-              <button type="button" className={s.quiet} onClick={close}>{w.done}</button>
-            )}
-          </div>
+                <button type="button" className={s.main} onClick={next}>{w.next}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={s.head}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- the app icon as it will stand on the home screen; the image optimizer is closed in club mode */}
+                <img src={shown.icon} alt="" width={56} height={56} className={s.icon} />
+                <div>
+                  <Dialog.Title className={s.title}>{w.title(shown.name)}</Dialog.Title>
+                  <Dialog.Description className={s.lead}>{w.lead}</Dialog.Description>
+                </div>
+              </div>
+              {phone === 'iphone' && (
+                <ol className={s.steps}>
+                  <Step icon={<ShareGlyph />} text={w.iphone.share} hint={w.iphone.shareHint} />
+                  <Step icon={<AddGlyph />} text={w.iphone.add} />
+                  <Step icon={<TickGlyph />} text={w.iphone.confirm} hint={w.iphone.confirmHint} />
+                </ol>
+              )}
+              {phone === 'android' && !oneTap && (
+                <ol className={s.steps}>
+                  <Step icon={<MenuGlyph />} text={w.android.menu} />
+                  <Step icon={<AddGlyph />} text={w.android.add} />
+                </ol>
+              )}
+              <div className={s.actions}>
+                {oneTap ? (
+                  <>
+                    <button type="button" className={s.quiet} onClick={close}>{w.later}</button>
+                    <button type="button" className={s.main} onClick={install}>{w.install}</button>
+                  </>
+                ) : (
+                  <button type="button" className={s.quiet} onClick={close}>{w.done}</button>
+                )}
+              </div>
+            </>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

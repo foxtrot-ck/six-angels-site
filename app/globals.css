@@ -377,6 +377,15 @@ html.disguised body > :not([data-disguise-shop]) {
   visibility: hidden;
 }
 
+/* the installed app's PIN (components/club-site/lock): until it is right, nothing of the club is drawn */
+html.app-locked {
+  overflow: hidden;
+}
+
+html.app-locked body > :not([data-app-lock]) {
+  visibility: hidden !important;
+}
+
 /* the visitors' chat with the club (components/club-site/guest-chat.tsx): over the page, under the menu, her opened
    card and the entry screen */
 [data-guest-chat] {
