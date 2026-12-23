@@ -27,8 +27,8 @@ export interface GuestBubbleOptions {
   /** the profile_id of the woman whose own page this is */
   profile?: string;
   /**
-   * the page has its own button for the chat (openGuestChat, ./guest-open.ts): the one in the corner is then there only
-   * while an answer is unread
+   * the page has its own button for the chat (openGuestChat, ./guest-open.ts): the one in the corner comes only with an
+   * unread answer, and then stays while the page is open
    */
   quiet?: boolean;
   /** default document.body */
@@ -172,7 +172,9 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
 
   let state: State | null = null;
   let isOpen = false;
-  /** what had the focus before the chat opened */
+  /** `quiet`: an unread answer has brought the corner button */
+  let called = false;
+  /** the site's button that opened the chat, or null for the one in the corner: closing gives the focus back to it */
   let from: HTMLElement | null = null;
   let busy = false;
   let alive = true;
@@ -273,7 +275,8 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     const unread = unreadCount(list, visit.get().seen);
     count.hidden = !unread;
     count.textContent = String(unread);
-    launch.hidden = isOpen || (!!options.quiet && !unread);
+    called ||= unread > 0;
+    launch.hidden = isOpen || (!!options.quiet && !called);
     launch.setAttribute('aria-label', unread ? `${w.open}, ${w.unread.replace('{n}', String(unread))}` : w.open);
   }
 
@@ -355,7 +358,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       log.scrollTop = log.scrollHeight;
       (form.hidden ? close : text).focus();
       if (state?.thread) void read();
-    } else (launch.hidden ? from : launch)?.focus();
+    } else (from?.isConnected ? from : launch).focus();
   }
 
   function ask(what: typeof asking) {
@@ -370,7 +373,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     else (form.hidden ? close : text).focus();
   }
 
-  launch.addEventListener('click', () => setOpen(true));
+  launch.addEventListener('click', () => {
+    from = null;
+    setOpen(true);
+  });
   close.addEventListener('click', () => setOpen(false));
   reportBtn.addEventListener('click', () => ask('report'));
   deleteBtn.addEventListener('click', () => ask('delete'));
@@ -454,9 +460,11 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   window.addEventListener('storage', elsewhere);
   // a button of the site asks for the chat (./guest-open.ts)
   const asked = (e: Event) => {
-    if (root.hidden) return;
+    // one chat answers, also when a page has two
+    if (root.hidden || e.defaultPrevented) return;
     e.preventDefault();
-    from = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const at = document.activeElement;
+    from = at instanceof HTMLElement && at !== document.body ? at : null;
     if (isOpen) (form.hidden ? close : text).focus();
     else setOpen(true);
   };

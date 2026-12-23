@@ -67,7 +67,7 @@ every day.
 On a woman's own page, pass her `profile` (her `profile_id`): the chat goes to her when the club chose that, else to the
 club, and its first line says which. The site's own buttons open the chat with `openGuestChat()` from
 `@f-ck/sitekit/guest-open`; it returns false when there is no chat to open, so the button can do what it did before.
-With `quiet: true` the corner button appears only while an answer is unread.
+With `quiet: true` the corner button comes only with an unread answer, and then stays while the page is open.
 
 Colours, font and position are CSS properties on `[data-guest-chat]`, listed at the top of
 `src/guest-bubble.ts`. If the site has a bar fixed to the top, set `--guest-chat-open-z` above the bar: on a small
