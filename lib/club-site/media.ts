@@ -77,6 +77,8 @@ export async function clubMedia(site: ClubSite, name: string): Promise<ClubMedia
 const MEMO_BYTES = 96 * 1024 * 1024;
 const memo = new Map<string, ClubMediaBytes>();
 let memoBytes = 0;
+/** what the memory counts and what it holds, in bytes (for the tests) */
+export const sizedMemo = () => ({ counted: memoBytes, held: [...memo.values()].reduce((n, v) => n + v.bytes.byteLength, 0) });
 
 /** the picture at width `w` (one of MEDIA_WIDTHS), or the original when it is already that narrow */
 export async function sizedMedia(name: string, original: ClubMediaBytes, w: number): Promise<ClubMediaBytes> {
@@ -96,8 +98,9 @@ export async function sizedMedia(name: string, original: ClubMediaBytes, w: numb
   const bytes = new Uint8Array(await image.resize({ width: w, withoutEnlargement: true }).webp({ quality: 80, alphaQuality: 90 }).toBuffer());
   if (meta.width <= w && bytes.byteLength >= original.bytes.byteLength) return original;
   const out = { bytes, contentType: 'image/webp' };
+  // two requests for one size can both make it: the second takes the first's place
+  memoBytes += bytes.byteLength - (memo.get(key)?.bytes.byteLength ?? 0);
   memo.set(key, out);
-  memoBytes += bytes.byteLength;
   for (const [k, v] of memo) {
     if (memoBytes <= MEMO_BYTES) break;
     memo.delete(k);

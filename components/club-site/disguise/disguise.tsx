@@ -66,7 +66,8 @@ export function DisguiseLayer({ locale }: { locale: string }) {
     window.addEventListener(EVENT, onEvent);
     let lastEsc = 0;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      // held down is one press, not two
+      if (e.key !== 'Escape' || e.repeat) return;
       const now = Date.now();
       if (now - lastEsc < 600) store.set(true);
       lastEsc = now;

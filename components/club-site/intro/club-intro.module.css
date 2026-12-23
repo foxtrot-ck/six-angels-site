@@ -388,6 +388,12 @@ h2.line .sentence > span {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .picture,
+  .pictureOn {
+    transform: none;
+    transition: opacity 0.3s linear;
+  }
+
   .root {
     transition: opacity 0.3s linear;
   }

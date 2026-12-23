@@ -126,9 +126,16 @@ async function readDatabase(clubId: string): Promise<RawContent> {
   };
 }
 
-/** an invented example profile of a pitch (config `exampleProfiles`): its id ends in "-example-N" */
-export const isExampleProfile = (config: ClubSiteConfig, raw: unknown) =>
-  Boolean(config.exampleProfiles) && /-example-\d+$/.test(String((raw as { profile_id?: unknown } | null)?.profile_id ?? ''));
+/**
+ * An invented example profile of a pitch (config `exampleProfiles`): its id ends in "-example-N". It needs no consent, so
+ * the id alone is not enough: 6 Angels' must be a number this code has an invented woman for (she takes the record's
+ * place), and another club's example, shown as the record says, counts in the sandbox realm only.
+ */
+export function isExampleProfile(config: ClubSiteConfig, raw: unknown, env: Record<string, string | undefined> = process.env): boolean {
+  const id = String((raw as { profile_id?: unknown } | null)?.profile_id ?? '');
+  if (!config.exampleProfiles || !/-example-\d+$/.test(id)) return false;
+  return config.id === 'six-angels' ? Boolean(exampleFor(id)) : isSandbox(env);
+}
 
 function validProfiles(raw: RawContent, policy: VisibilityPolicy, config: ClubSiteConfig): { file: ProfileFile; folder: string | null; example: boolean }[] {
   const out: { file: ProfileFile; folder: string | null; example: boolean }[] = [];

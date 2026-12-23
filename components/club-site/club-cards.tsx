@@ -49,7 +49,7 @@ export function clubGirls(data: ClubPageData, girls: Girl[]): ClubGirl[] {
   });
 }
 
-/** the directory's card grid of these girls, in the order given, in the club's look (6 Angels: her house on the photo),
+/** the directory's card grid of these girls, in the order given, in the club's look (6 Angels: her house in the place of the city),
  *  two across: it sits in the stage layout's profile column (her page's "more women", a house's "in today") */
 export function ClubGrid({ data, girls, eager = 4 }: { data: ClubPageData; girls: Girl[]; eager?: number }) {
   const items = new Map(clubGirls(data, girls).map(g => [g.card.profileId, g]));

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRef, useState, ViewTransition } from 'react';
 import { type CardLabels, fillLabel, PROFILE_LABELS } from '@/lib/directory/profile-labels';
 import type { ProfileMedia } from '@/lib/directory/profile-view';
+import { nextSlide } from '@/components/profile/motion';
 import { cn } from '@/lib/utils';
 import { ProfilePhoto } from './profile-photo';
 
@@ -29,23 +30,32 @@ const arrow =
 export function CardCarousel({ photos, href, name, sizes, eager = false, labels: t = PROFILE_LABELS }: CardCarouselProps) {
   const strip = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  // where the last click sends the strip, until it gets there: a second quick click counts on from it
+  const aim = useRef<number | null>(null);
+  const settle = () => {
+    aim.current = null;
+  };
   const many = photos.length > 1;
 
   const onScroll = () => {
     const element = strip.current;
-    if (element) setIndex(Math.round(element.scrollLeft / Math.max(1, element.clientWidth)));
+    if (!element) return;
+    const at = element.scrollLeft / Math.max(1, element.clientWidth);
+    if (aim.current !== null && Math.abs(at - aim.current) < 0.02) settle();
+    setIndex(Math.round(at));
   };
   const go = (step: number) => {
     const element = strip.current;
     if (!element) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element.scrollTo({ left: (index + step) * element.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    aim.current = nextSlide(aim.current, index, step, photos.length);
+    element.scrollTo({ left: aim.current * element.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   return (
     <div className="relative h-full">
       <Link href={href} tabIndex={-1} aria-hidden draggable={false} className="block h-full">
-        <div ref={strip} onScroll={many ? onScroll : undefined} className="scrollbar-none flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+        <div ref={strip} onScroll={many ? onScroll : undefined} onScrollEnd={settle} onWheel={settle} onTouchStart={settle} className="scrollbar-none flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
           {photos.map((photo, i) => {
             const slide = (
               <div key={photo.id} className="relative h-full w-full shrink-0 snap-start snap-always">

@@ -56,9 +56,11 @@ export function GalleryViewerStage({ photos, name, initialIndex, onIndexChange, 
     };
   }, [emblaApi, onIndexChange]);
 
+  // zoomed in or not, not where: panning must not start the carousel over
+  const zoomed = !!zoom;
   useEffect(() => {
-    emblaApi?.reInit({ watchDrag: !zoom });
-  }, [emblaApi, zoom]);
+    emblaApi?.reInit({ watchDrag: !zoomed });
+  }, [emblaApi, zoomed]);
 
   const go = useCallback((index: number) => emblaApi?.scrollTo(Math.max(0, Math.min(photos.length - 1, index))), [emblaApi, photos.length]);
 

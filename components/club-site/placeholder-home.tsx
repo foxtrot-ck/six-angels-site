@@ -23,7 +23,7 @@ export function PlaceholderHome({ data }: ClubHomeProps) {
         </p>
       )}
       <h1 className="max-w-[14ch] font-display text-display text-balance">{site.name}</h1>
-      <p className="mt-5 max-w-xl text-lead text-pretty text-muted-foreground">{site.view.about?.tagline ?? t.homeLead}</p>
+      <p className="mt-5 max-w-xl text-lead text-pretty text-muted-foreground">{site.view.about?.tagline || t.homeLead}</p>
       <section aria-labelledby="home-today" className="mt-12 border-t border-rule pt-8 md:mt-16">
         <h2 id="home-today" className="font-display text-heading">
           {t.inToday}

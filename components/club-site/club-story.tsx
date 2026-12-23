@@ -20,6 +20,7 @@ import { showPlaceholderPrices } from '@/lib/club-site/config';
 import { centralAction, demoSafeTelHref, phoneText } from '@/lib/club-site/contact';
 import { messageWords } from '@/lib/club-site/message-words';
 import { MessageButton } from './message-button';
+import { feesOf } from '@/lib/club-site/fees';
 import { say, type Words } from '@/lib/club-site/house';
 import { clubStrings, fill } from '@/lib/club-site/i18n';
 import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
@@ -120,7 +121,8 @@ export function ClubStory({ data }: { data: ClubPageData }) {
   const line = (k: Chapter) => h(house?.story?.[k]) ?? w.chapters[k];
   const photos = config.sections.venuePhotos ? site.venuePhotos : [];
   const ph = (i: number) => (photos.length ? photos[i % photos.length] : undefined);
-  const chapterNo = (k: Chapter) => `${pad(CHAPTERS.indexOf(k) + 1)} / ${pad(CHAPTERS.length)}`;
+  const chapters = config.sections.roster ? CHAPTERS : CHAPTERS.filter(k => k !== 'tonight');
+  const chapterNo = (k: Chapter) => `${pad(chapters.indexOf(k) + 1)} / ${pad(chapters.length)}`;
   const kicker = (k: Chapter, light?: boolean) => (
     <p className={cn(s.micro, s.kicker, light && s.light)}>
       <span className={s.faint}>{chapterNo(k)}</span> {w.chapters[k]}
@@ -134,7 +136,11 @@ export function ClubStory({ data }: { data: ClubPageData }) {
   const todayText = today && (today.closed ? w.closed : today.spans.map(x => x.text).join(', '));
   const prices = config.sections.prices && view.prices && !view.prices.setByEachWorker ? view.prices : undefined;
   const cards = prices?.rateCard?.settings[0]?.rows ?? [];
-  const entry = prices?.guestFees?.find(f => f.key === 'entry') ?? prices?.guestFees?.[0];
+  // the house's own fees are stated also where each worker sets her own prices
+  const workerSet = config.sections.prices && Boolean(view.prices?.setByEachWorker);
+  const fees = feesOf(view.prices, config.sections.prices);
+  const entry = fees.entry;
+  const feeRows = [...(entry ? [{ label: w.entry, value: `${entry.price} ${w.perVisit}` }] : []), ...fees.others.map(f => ({ label: f.label.label, value: `${f.price} ${w.perVisit}` }))];
   const loc = view.location;
   const transit = loc?.access?.transit?.[0]?.text ?? h(house?.nearestStop);
   const parking = loc?.access?.parking?.label ?? h(house?.parking);
@@ -172,10 +178,10 @@ export function ClubStory({ data }: { data: ClubPageData }) {
           <nav className={s.toc} aria-label={w.night.replace('{name}', site.name)}>
             <p className={cn(s.micro, s.light)}>{w.night.replace('{name}', site.name)}</p>
             <ol>
-              {CHAPTERS.map(k => (
+              {chapters.map(k => (
                 <li key={k}>
                   <a href={`#${k}`} className={s.micro}>
-                    <span className={s.faint}>{pad(CHAPTERS.indexOf(k) + 1)}</span> {w.chapters[k]}
+                    <span className={s.faint}>{pad(chapters.indexOf(k) + 1)}</span> {w.chapters[k]}
                   </a>
                 </li>
               ))}
@@ -196,6 +202,7 @@ export function ClubStory({ data }: { data: ClubPageData }) {
         <div className={cn(s.cols, s.rise)}>
           <div className={s.prose}>
             {step(0) && <p>{say(step(0)!.text, locale)}</p>}
+            {house?.discretion[0] && <p>{say(house.discretion[0], locale)}</p>}
           </div>
           <Facts
             rows={[
@@ -237,7 +244,7 @@ export function ClubStory({ data }: { data: ClubPageData }) {
                 )}
                 <Facts
                   rows={[
-                    entry && { label: w.entry, value: `${entry.price} ${w.perVisit}` },
+                    ...feeRows,
                     prices?.included?.length && { label: w.included, value: prices.included.map(i => i.label).join(', ') },
                   ]}
                 />
@@ -291,12 +298,13 @@ export function ClubStory({ data }: { data: ClubPageData }) {
             )}
             {cards.length > 0 && (
               <p className={cn(s.micro, s.faint, s.note)} data-testid="price-total-note">
-                {entry ? fill(t.priceTotalWithFees, { fees: `${w.entry} ${entry.price}` }) : t.priceTotalNoFees}
+                {fees.text ? fill(t.priceTotalWithFees, { fees: fees.text }) : t.priceTotalNoFees}
               </p>
             )}
+            {workerSet && <p className={cn(s.micro, s.faint, s.note)}>{t.pricesWorkerSet}</p>}
             <Facts
               rows={[
-                entry && { label: w.entry, value: `${entry.price} ${w.perVisit}` },
+                ...feeRows,
                 ...(prices?.extras ?? []).map(x => ({ label: x.label.label, value: `+ ${x.price}` })),
                 payment && { label: w.payment, value: payment },
               ]}
@@ -326,11 +334,15 @@ export function ClubStory({ data }: { data: ClubPageData }) {
             {p && <p className={cn(s.micro, s.faint)}>{p.alt}</p>}
           </div>
         ))}
-        {step(4) && (
+        {(step(4) || Boolean(house?.amenities.length)) && (
           <div className={cn(s.pairText, s.rise)}>
-            <p className={s.micro}>{say(step(4)!.title, locale)}</p>
-            <p>{say(step(4)!.text, locale)}</p>
-            {house && (
+            {step(4) && (
+              <>
+                <p className={s.micro}>{say(step(4)!.title, locale)}</p>
+                <p>{say(step(4)!.text, locale)}</p>
+              </>
+            )}
+            {house && house.amenities.length > 0 && (
               <ul className={s.pills}>
                 {house.amenities.map(x => (
                   <li key={x.en} className={s.micro}>
@@ -430,7 +442,7 @@ export function ClubStory({ data }: { data: ClubPageData }) {
       </section>
 
       {/* the end: who is in, and where to find us */}
-      {(
+      {config.sections.roster && (
         <section id="tonight" className={s.tonight} aria-labelledby="tonight-title">
           {kicker('tonight')}
           <h2 id="tonight-title" className={cn('font-display', s.big)}>

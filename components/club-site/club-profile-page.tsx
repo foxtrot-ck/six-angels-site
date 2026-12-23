@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { isPitchSite, showExampleProfileLabels, showPlaceholderPrices } from '@/lib/club-site/config';
 import { centralAction, demoSafeTelHref } from '@/lib/club-site/contact';
 import { clubStrings, dateText, fill } from '@/lib/club-site/i18n';
-import type { ClubPageData } from '@/lib/club-site/page-data';
+import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
 import { monogramOf, type ClubProfile } from '@/lib/club-site/profile-adapter';
 import type { RosterLine } from '@/lib/club-site/roster';
 import { PROFILE_LABELS, type ProfileLabels } from '@/lib/directory/profile-labels';
@@ -95,11 +95,12 @@ export function ClubProfilePage({
     hasAbout && { id: 'about', label: labels.nav.about },
     sections.services && view.services && { id: 'services', label: labels.nav.services },
     sections.boundaries && { id: 'boundaries', label: labels.nav.boundaries },
-    hasWeek && { id: 'week', label: t.atTheClub },
+    sections.roster && hasWeek && { id: 'week', label: t.atTheClub },
     hasPrices && { id: 'prices', label: t.prices },
   ].filter((s): s is SectionLink => !!s);
   // more women of this club only: who is in today first
-  const others = data.girls.filter(g => g.profile.profileId !== profile.profileId).slice(0, 4);
+  const { today: inToday, rest } = orderGirls(data.girls.filter(g => g.profile.profileId !== profile.profileId));
+  const others = [...inToday, ...rest].slice(0, 4);
   const go = { name: identity.name, locale, line, address: place ? data.address : undefined, directions: place ? data.directions : null, action };
   // her profile's parts, the same in either layout
   const parts = (

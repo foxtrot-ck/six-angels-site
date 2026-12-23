@@ -269,6 +269,20 @@ export function FlowerShop({
   const root = useRef<HTMLDivElement>(null);
   const [basket, setBasket] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  // a flower's page is a dialog: what is behind it is out of reach, and its button has the focus again once it closes
+  const [cameBy, setCameBy] = useState<FocusOn>("close");
+  const opener = useRef<HTMLElement | null>(null);
+  const openFlower = (i: number, button: HTMLElement) => {
+    opener.current = button;
+    setCameBy("close");
+    setOpen(i);
+  };
+  const behind = open !== null;
+  useEffect(() => {
+    if (behind) return;
+    opener.current?.focus({ preventScroll: true });
+    opener.current = null;
+  }, [behind]);
   const [status, setStatus] = useState<{ open: boolean; text: string } | null>(
     null,
   );
@@ -317,7 +331,7 @@ export function FlowerShop({
       data-disguise-shop=""
       lang={lang}
     >
-      <header className={s.panel}>
+      <header className={s.panel} inert={behind}>
         <div className={s.row1}>
           {/* a plain heading to everyone; three taps return */}
           <h1 className={s.wordmark} onClick={tapName}>
@@ -358,7 +372,7 @@ export function FlowerShop({
         </div>
       </header>
 
-      <div className={s.stage}>
+      <div className={s.stage} inert={behind}>
         <section className={s.lineup} aria-label={w.title}>
           <div aria-hidden className={s.shade} />
           <div className={s.head}>
@@ -399,7 +413,7 @@ export function FlowerShop({
                 <button
                   type="button"
                   className={s.figure}
-                  onClick={() => setOpen(i)}
+                  onClick={(e) => openFlower(i, e.currentTarget)}
                   aria-label={f.name[lang]}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- the shop's own static photos */}
@@ -428,7 +442,7 @@ export function FlowerShop({
         </section>
       </div>
 
-      <section id="pd-flowers" className={s.index} aria-label={w.all}>
+      <section id="pd-flowers" className={s.index} aria-label={w.all} inert={behind}>
         <p className={`${s.micro} ${s.indexHead}`}>
           <span>{w.all}</span>
           <span className={s.faint}>{pad(n)}</span>
@@ -443,7 +457,7 @@ export function FlowerShop({
               <button
                 type="button"
                 className={s.cellLink}
-                onClick={() => setOpen(i)}
+                onClick={(e) => openFlower(i, e.currentTarget)}
               >
                 <span className={s.cellTop}>
                   <span className={`${s.micro} ${s.faint}`}>{pad(i + 1)}</span>
@@ -468,6 +482,7 @@ export function FlowerShop({
 
       <section
         id="pd-shop"
+        inert={behind}
         className={s.facts}
         aria-label={`${w.hours}, ${w.address}, ${w.delivery}`}
       >
@@ -502,7 +517,7 @@ export function FlowerShop({
         </div>
       </section>
 
-      <footer className={s.footer}>
+      <footer className={s.footer} inert={behind}>
         <p className={s.footName}>Paradisea</p>
         <p className={`${s.micro} ${s.faint}`}>{w.foot}</p>
         <p className={`${s.micro} ${s.faint} ${s.footRight}`}>© 2026</p>
@@ -517,7 +532,11 @@ export function FlowerShop({
           lang={lang}
           unit={unitText(FLOWERS[open])}
           onClose={() => setOpen(null)}
-          onStep={(d) => setOpen((c) => (c === null ? c : (c + d + n) % n))}
+          focusOn={cameBy}
+          onStep={(d) => {
+            setCameBy(d > 0 ? "next" : "previous");
+            setOpen((c) => (c === null ? c : (c + d + n) % n));
+          }}
           onAdd={() => setBasket((b) => b + 1)}
         />
       )}
@@ -525,12 +544,16 @@ export function FlowerShop({
   );
 }
 
+/** the button that has the focus when a flower's page appears: the one that led here, so that Enter goes on doing the same */
+type FocusOn = "close" | "previous" | "next";
+
 function FlowerPage({
   flower: f,
   at,
   n,
   lang,
   unit,
+  focusOn,
   onClose,
   onStep,
   onAdd,
@@ -540,6 +563,7 @@ function FlowerPage({
   n: number;
   lang: "en" | "de";
   unit: string;
+  focusOn: FocusOn;
   onClose: () => void;
   onStep: (d: number) => void;
   onAdd: () => void;
@@ -547,10 +571,12 @@ function FlowerPage({
   const w = WORDS[lang];
   const [view, setView] = useState<"cut" | "photo">("cut");
   const [added, setAdded] = useState(false);
-  const close = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+
+  // once, when the page appears: "Add to basket" must keep its own focus
+  useEffect(() => first.current?.focus({ preventScroll: true }), []);
 
   useEffect(() => {
-    close.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") onStep(1);
@@ -614,6 +640,7 @@ function FlowerPage({
         </div>
         <div className={s.toolPill}>
           <button
+            ref={focusOn === "previous" ? first : undefined}
             type="button"
             className={`${s.micro} ${s.textButton}`}
             onClick={() => onStep(-1)}
@@ -625,6 +652,7 @@ function FlowerPage({
             {pad(at + 1)} <span className={s.faint}>/ {pad(n)}</span>
           </span>
           <button
+            ref={focusOn === "next" ? first : undefined}
             type="button"
             className={`${s.micro} ${s.textButton}`}
             onClick={() => onStep(1)}
@@ -634,7 +662,7 @@ function FlowerPage({
           </button>
         </div>
         <button
-          ref={close}
+          ref={focusOn === "close" ? first : undefined}
           type="button"
           className={`${s.toolPill} ${s.micro} ${s.textButton}`}
           onClick={onClose}

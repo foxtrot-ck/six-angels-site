@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { currentSection, scrollToShow } from './motion';
 import { fillLabel, PROFILE_LABELS } from '@/lib/directory/profile-labels';
 
 export interface SectionLink {
@@ -40,15 +41,16 @@ export function StickySectionNav({ name, sections, showAfterId, sectionsOf = PRO
     const box = scroller ? document.getElementById(scroller) : null;
     const update = () => {
       // the line the content passes under: the scrolling element's top edge, or the window's
-      const edge = box && getComputedStyle(box).overflowY !== 'visible' ? box.getBoundingClientRect().top : 0;
+      const own = box && getComputedStyle(box).overflowY !== 'visible' ? box : null;
+      const edge = own ? own.getBoundingClientRect().top : 0;
       const anchor = document.getElementById(showAfterId);
       setVisible(!!anchor && anchor.getBoundingClientRect().bottom < edge);
-      let current = sections[0]?.id;
-      for (const section of sections) {
-        const element = document.getElementById(section.id);
-        if (element && element.getBoundingClientRect().top <= edge + ACTIVE_LINE_PX) current = section.id;
-      }
-      setActive(current);
+      const tops = sections.flatMap(({ id }) => {
+        const element = document.getElementById(id);
+        return element ? [{ id, top: element.getBoundingClientRect().top }] : [];
+      });
+      const page = own ?? document.documentElement;
+      setActive(currentSection(tops, edge + ACTIVE_LINE_PX, page.scrollTop + page.clientHeight >= page.scrollHeight - 4) ?? sections[0]?.id);
     };
     const frame = window.requestAnimationFrame(update);
     window.addEventListener('scroll', update, { passive: true });
@@ -63,7 +65,10 @@ export function StickySectionNav({ name, sections, showAfterId, sectionsOf = PRO
   }, [sections, showAfterId, scroller]);
 
   useEffect(() => {
-    if (active) links.current[active]?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    // the bar's own row, never the page: scrollIntoView would also move what is around it
+    const link = active ? links.current[active] : null;
+    const row = link?.parentElement;
+    if (link && row) row.scrollLeft += scrollToShow(row.getBoundingClientRect(), link.getBoundingClientRect());
   }, [active]);
 
   if (sections.length === 0) return null;

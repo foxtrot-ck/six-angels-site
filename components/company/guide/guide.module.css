@@ -1426,9 +1426,6 @@
   cursor: pointer;
 }
 .qAgain:hover {
-  background: currentColor;
-}
-.qAgain:hover {
   color: inherit;
   background: color-mix(in srgb, currentColor 16%, transparent);
 }

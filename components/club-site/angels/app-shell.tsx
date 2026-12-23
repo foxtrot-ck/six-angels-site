@@ -15,6 +15,7 @@ import { FooterLanguage } from '../footer-language';
 import { useBackClose } from '../use-back-close';
 import { BackIcon, ChevronIcon, ClubIcon, MoreIcon, PhoneIcon, PricesIcon, TonightIcon, WomenIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
+import { disguiseOn } from '../disguise/disguise';
 import a from './app.module.css';
 
 /** localStorage: the messages preview has been opened */
@@ -58,7 +59,7 @@ export interface AppTabsProps {
   call: string | null;
   name: string;
   /** the "more" corner: the language, light or dark, the legal page */
-  more: { languages: string[]; locale: string; labels: MoreLabels };
+  more: { languages: string[]; locale: string; labels: MoreLabels; /** the flower shop's name, where the disguise is on */ flowers?: string };
 }
 
 export interface MoreLabels {
@@ -72,7 +73,7 @@ export interface MoreLabels {
 
 /** the top bar's "more" corner on a phone: the same three controls as the footer (language, light or dark, the legal
  *  page) in a small glass panel. Escape, a tap outside, Back or a link closes it. */
-function AppMore({ languages, locale, labels }: AppTabsProps['more']) {
+function AppMore({ languages, locale, labels, flowers }: AppTabsProps['more']) {
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -107,6 +108,19 @@ function AppMore({ languages, locale, labels }: AppTabsProps['more']) {
           {labels.legal}
           <ChevronIcon size={16} />
         </Link>
+        {flowers && (
+          <button
+            type="button"
+            className={a.moreLink}
+            onClick={() => {
+              close();
+              disguiseOn();
+            }}
+          >
+            {flowers}
+            <ChevronIcon size={16} />
+          </button>
+        )}
       </div>
     </>
   );
@@ -117,6 +131,8 @@ export function AppTabs({ labels, call, name, more }: AppTabsProps) {
   const fromPath = tabOf(path);
   // the tapped tab moves at once; once the address has changed, the address decides again
   const [pending, setPending] = useState<{ from: string; to: number; dir: 1 | -1 } | null>(null);
+  // forgotten then: coming Back to this page must not light the tab tapped before
+  if (pending && pending.from !== path) setPending(null);
   const live = pending && pending.from === path ? pending : null;
   const active = live ? live.to : fromPath;
   const [lastDir, setLastDir] = useState<1 | -1>(1);

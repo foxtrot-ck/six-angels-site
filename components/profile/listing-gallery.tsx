@@ -1,7 +1,7 @@
 'use client';
 
 import { Images } from 'lucide-react';
-import { startTransition, useState, ViewTransition } from 'react';
+import { startTransition, useRef, useState, ViewTransition } from 'react';
 import { ProfilePhoto } from '@/components/directory/profile-photo';
 import type { ProfileMedia } from '@/lib/directory/profile-view';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,14 @@ export function ListingGallery({ photos, name, labels: t = PROFILE_LABELS }: Lis
       setOpen(index);
     });
   const close = () => startTransition(() => setOpen(null));
+  // the tiles were made anew when the viewer opened, so the one that was clicked is gone: focus the photo last seen, or
+  // the button that opens them all where that photo has no tile
+  const tiles = useRef<HTMLDivElement>(null);
+  const all = useRef<HTMLButtonElement>(null);
+  const returnFocus = () => {
+    const tile = tiles.current?.querySelectorAll<HTMLButtonElement>(':scope > button')[current];
+    (tile?.offsetParent ? tile : all.current)?.focus({ preventScroll: true });
+  };
   const onStripScroll = (element: HTMLDivElement) => {
     const first = element.firstElementChild as HTMLElement | null;
     if (first) setStrip(Math.round(element.scrollLeft / (first.offsetWidth + 8)));
@@ -52,6 +60,7 @@ export function ListingGallery({ photos, name, labels: t = PROFILE_LABELS }: Lis
   return (
     <div className="relative">
       <div
+        ref={tiles}
         onScroll={event => onStripScroll(event.currentTarget)}
         className={cn(
           'scrollbar-none -mx-(--gutter) flex snap-x snap-mandatory gap-2 overflow-x-auto px-(--gutter) scroll-px-(--gutter)',
@@ -97,6 +106,7 @@ export function ListingGallery({ photos, name, labels: t = PROFILE_LABELS }: Lis
             {Math.min(strip + 1, photos.length)} / {photos.length}
           </span>
           <button
+            ref={all}
             type="button"
             onClick={() => openAt(0)}
             className="absolute right-4 bottom-4 hidden h-10 items-center gap-2 rounded-full bg-card/95 px-4 text-ui font-semibold shadow-md backdrop-blur-sm transition-colors duration-1 hover:bg-card md:inline-flex"
@@ -106,7 +116,7 @@ export function ListingGallery({ photos, name, labels: t = PROFILE_LABELS }: Lis
           </button>
         </>
       )}
-      <GalleryViewer photos={photos} name={name} labels={t} open={open !== null} index={current} onIndexChange={setCurrent} onClose={close} />
+      <GalleryViewer photos={photos} name={name} labels={t} open={open !== null} index={current} onIndexChange={setCurrent} onClose={close} onReturnFocus={returnFocus} />
     </div>
   );
 }

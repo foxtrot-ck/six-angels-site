@@ -20,7 +20,7 @@ export function ServicesGrid({ name, services, labels: t = PROFILE_LABELS }: Ser
     <Section id="services" title={t.servicesTitle} intro={t.servicesIntro}>
       <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
         {all.slice(0, PREVIEW).map(({ service, status }) => (
-          <li key={`${service.id}-${service.direction?.value ?? ''}`}>
+          <li key={`${status.value}-${service.id}-${service.direction?.value ?? ''}`}>
             <ServiceItem service={service} status={status.value === 'included' ? undefined : status.label} />
           </li>
         ))}

@@ -962,7 +962,7 @@ button.link:hover {
   padding: 0 0.15rem;
   border: 0;
   background: none;
-  color: var(--muted-foreground, #8a8a8a);
+  color: var(--faint);
   font: inherit;
   font-size: 0.875rem;
   line-height: 1;
@@ -981,6 +981,12 @@ button.link:hover {
   width: 2.75rem;
   height: 2.75rem;
   translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quietExit {
+    animation: none;
+  }
 }
 
 @keyframes quiet-exit-in {

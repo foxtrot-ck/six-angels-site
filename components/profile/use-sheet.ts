@@ -6,6 +6,7 @@
 // motion: no spring, it goes straight to its height. Where it rests is painted through CSS custom properties on the
 // root (--y: px from the top, --p: 0 low … 1 raised, --low: how much of it shows at rest), so a drag never re-renders.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
+import { opensDrag } from './motion';
 
 const useIsoLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -29,6 +30,7 @@ export function useSheet(plain: string) {
   const geo = useRef({ low: 0, high: 0, ready: false });
   const st = useRef({ y: 0, v: 0, target: 0, raf: 0 });
   const reduced = useRef(false);
+  const drag = useRef({ id: -1, startY: 0, startPos: 0, moved: false, samples: [] as { y: number; t: number }[] });
 
   const paint = useCallback(() => {
     const el = root.current;
@@ -103,7 +105,9 @@ export function useSheet(plain: string) {
     const up = was.ready && st.current.target === was.high;
     geo.current = { low, high, ready: true };
     el.style.setProperty('--low', `${H - low}px`);
-    st.current.y = st.current.target = up ? high : low;
+    st.current.target = up ? high : low;
+    // under a moving finger the sheet stays where the finger has it; it lands on the new height when let go
+    if (drag.current.id === -1 || !drag.current.moved) drag.current.startPos = st.current.y = st.current.target;
     paint();
   }, [paint]);
 
@@ -121,7 +125,6 @@ export function useSheet(plain: string) {
   }, [measure]);
 
   /* ------------------------------------------------------------ dragging: the head always, the whole sheet when low */
-  const drag = useRef({ id: -1, startY: 0, startPos: 0, moved: false, samples: [] as { y: number; t: number }[] });
   const swallow = useRef(false);
 
   const begin = (clientY: number, id: number) => {
@@ -142,6 +145,11 @@ export function useSheet(plain: string) {
     while (d.samples.length > 2 && now - d.samples[0]!.t > 90) d.samples.shift();
     paint();
   };
+  // let go without having moved it: a sheet caught on its way goes on to where it was going
+  const resume = () => {
+    const s = st.current;
+    if (s.y !== s.target) springTo(s.target === geo.current.high);
+  };
   const release = () => {
     const d = drag.current;
     const s = st.current;
@@ -160,6 +168,7 @@ export function useSheet(plain: string) {
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (window.matchMedia(plain).matches) return;
+    if (!opensDrag(drag.current, e.isPrimary)) return;
     // raised, the content scrolls natively; the touch listener below takes a pull-down from its top
     if (raised && scroller.current?.contains(e.target as Node)) return;
     begin(e.clientY, e.pointerId);
@@ -183,11 +192,13 @@ export function useSheet(plain: string) {
     // a tap on the name (not on a link or button) raises the sheet
     const t = e.target as HTMLElement;
     if (!raised && head.current?.contains(t) && !t.closest('a,button')) springTo(true);
+    else resume();
   };
   const onPointerCancel = (e: PointerEvent<HTMLElement>) => {
     if (drag.current.id !== e.pointerId) return;
     drag.current.id = -1;
     if (drag.current.moved) release();
+    else resume();
   };
   // a drag is not a click on what it started on
   const onClickCapture = (e: MouseEvent<HTMLElement>) => {
@@ -216,7 +227,7 @@ export function useSheet(plain: string) {
     const move = (e: TouchEvent) => {
       const y = e.touches[0]?.clientY ?? 0;
       if (!on) {
-        if (sc.scrollTop > 0 || y - y0 < 6) return;
+        if (sc.scrollTop > 0 || y - y0 < 6 || !opensDrag(drag.current, true)) return;
         on = true;
         begin(y, -2);
         drag.current.moved = true;

@@ -10,16 +10,17 @@ export function clubDatabaseUrl(): string | null {
   return url;
 }
 
-type G = { __clubSitePool?: Pool };
+type G = { __clubSitePool?: Promise<Pool> };
 const g = globalThis as unknown as G;
 
-export async function clubPool(url: string): Promise<Pool> {
-  if (!g.__clubSitePool) {
-    const { Pool } = await import('pg');
-    g.__clubSitePool = new Pool({ connectionString: url, max: 2, idleTimeoutMillis: 10_000 });
+export function clubPool(url: string): Promise<Pool> {
+  // the promise is kept, not the pool: two first calls at once share it
+  g.__clubSitePool ??= import('pg').then(({ Pool }) => {
+    const pool = new Pool({ connectionString: url, max: 2, idleTimeoutMillis: 10_000 });
     // an idle client's error (the database closing it) must not crash the process
-    g.__clubSitePool.on('error', () => {});
-  }
+    pool.on('error', () => {});
+    return pool;
+  });
   return g.__clubSitePool;
 }
 

@@ -7,18 +7,20 @@ import a from './app.module.css';
 
 export function AppTitle({ title, kicker, sub, children }: { title: string; kicker?: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // the bar is 44px under the safe area: the title counts as gone once its lower half is under it
-    const io = new IntersectionObserver(([e]) => setCompact(!!e && !e.isIntersecting && e.boundingClientRect.top < 80), { rootMargin: '-56px 0px 0px 0px', threshold: 0 });
+    // the title counts as gone once it has scrolled up behind the bar (44px and the phone's safe area) and 12px more
+    const strip = (bar.current?.offsetHeight || 44) + 12;
+    const io = new IntersectionObserver(([e]) => setCompact(!!e && !e.isIntersecting && e.boundingClientRect.top < strip + 24), { rootMargin: `-${strip}px 0px 0px 0px`, threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
   return (
     <>
-      <div className={a.top} data-compact={compact || undefined} aria-hidden>
+      <div ref={bar} className={a.top} data-compact={compact || undefined} aria-hidden>
         <span className={a.topTitle}>{title}</span>
       </div>
       <header className={a.head}>

@@ -173,12 +173,17 @@ export function ClubIntro({ words, art = [], playLines, agePassed, locale, langu
     };
     document.documentElement.classList.remove(INTRO_WAIT_CLASS);
     hold();
+    let again: ReturnType<typeof setTimeout> | undefined;
     const onDisguise = (e: Event) => {
-      if (!(e as CustomEvent<boolean>).detail) setTimeout(hold, 60);
+      clearTimeout(again);
+      if (!(e as CustomEvent<boolean>).detail) again = setTimeout(hold, 60);
       else if (at.current === 'lines') endLines();
     };
     window.addEventListener(DISGUISE_KEY, onDisguise);
-    return () => window.removeEventListener(DISGUISE_KEY, onDisguise);
+    return () => {
+      clearTimeout(again);
+      window.removeEventListener(DISGUISE_KEY, onDisguise);
+    };
   }, [phase, endLines]);
 
   // the sequence: a beat, then line after line

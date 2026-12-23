@@ -3,7 +3,7 @@
 // The guide's small client islands besides the quiz: the country scope and switch, the chapter index (sticky on
 // desktop) with its quiz progress, the phone's progress bar, "copy link to this chapter" and the final score. All
 // share ./store.ts. Everything they show is also plain text in the page, so it reads without script.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { fill, scoreOf, type Scorable } from '@/lib/guide/quiz-score';
 import s from './guide.module.css';
 import { clearPicks, setCountry, useGuideState, type GuideCountry } from './store';
@@ -129,8 +129,10 @@ export function PhoneBar({ chapters, label, progress }: { chapters: IndexChapter
     };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
@@ -168,6 +170,8 @@ export function PhoneBar({ chapters, label, progress }: { chapters: IndexChapter
 
 export function CopyLink({ id, label, done, failed }: { id: string; label: string; done: string; failed: string }) {
   const [said, setSaid] = useState('');
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const copy = async () => {
     const url = `${window.location.origin}${window.location.pathname}#${id}`;
     try {
@@ -177,7 +181,8 @@ export function CopyLink({ id, label, done, failed }: { id: string; label: strin
       window.history.replaceState(null, '', `#${id}`);
       setSaid(failed);
     }
-    window.setTimeout(() => setSaid(''), 2600);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setSaid(''), 2600);
   };
   return (
     <span className={s.copyWrap}>

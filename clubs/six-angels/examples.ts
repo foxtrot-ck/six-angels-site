@@ -244,7 +244,7 @@ export const examplePhoto = (ex: ExampleProfile, n: 1 | 2 | 3, w?: 800) => `${EX
 /**
  * the example profile file with this file's words in place of the filler: name, age, languages, facts, services, her
  * copy in German with approved translations, no tags; its media are dropped (the bundled photos are added by the
- * caller, after the adapter). The rates, availability, consent and disclosure stay as the record has them.
+ * caller, after the adapter). The rates, availability and consent stay as the record has them; the disclosure says AI.
  */
 export function withExample(file: ProfileFile, ex: ExampleProfile): ProfileFile {
   return {
