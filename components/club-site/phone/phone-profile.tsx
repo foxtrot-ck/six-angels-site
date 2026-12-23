@@ -153,21 +153,25 @@ export function PhoneProfile({ p: given, w, pw, layout, back = '/women', panels 
             {album}
             <SheetShell
               label={`${p.name}: ${pw.herPage}`}
-              words={{ close: pw.closePage, grab: pw.grab, sections: pw.sectionsNav }}
-              row={{ title: pw.herPage, sub: Object.values(pw.sections).join(' · ') }}
-              rest={
-                <>
-                  <div className={c.who}>
-                    <h1>{name}</h1>
-                    {where && <p className={c.where}>{where}</p>}
-                    {status}
-                  </div>
-                  <FactPills p={p} max={4} label={pw.sections.about} />
-                </>
-              }
+              words={{ close: pw.closePage, grab: pw.grab, sections: pw.sectionsNav, open: pw.herPage }}
+              name={name}
               // sections drive her look: About her second, Offers, Limits and Visit her third, House her fourth
               sections={[
-                { id: 'about', title: pw.sections.about, look: Math.min(1, last), node: <AboutBlock {...blocks} /> },
+                {
+                  id: 'about',
+                  title: pw.sections.about,
+                  look: Math.min(1, last),
+                  node: (
+                    <>
+                      <div className={c.who}>
+                        {where && <p className={c.where}>{where}</p>}
+                        {status}
+                        <FactPills p={p} label={pw.sections.about} />
+                      </div>
+                      <AboutBlock {...blocks} />
+                    </>
+                  ),
+                },
                 { id: 'offers', title: pw.sections.offers, look: Math.min(2, last), node: <OffersBlock {...blocks} /> },
                 { id: 'limits', title: pw.sections.limits, look: Math.min(2, last), node: <LimitsBlock {...blocks} /> },
                 { id: 'visit', title: pw.sections.visit, look: Math.min(2, last), node: <VisitBlock {...blocks} /> },
