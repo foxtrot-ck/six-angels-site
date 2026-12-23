@@ -8,36 +8,40 @@ const KEY = 'directory:saved';
 const EMPTY: readonly string[] = [];
 const listeners = new Set<() => void>();
 let cache: readonly string[] | null = null;
-/** storage refused the last write: what this page holds is all there is */
-let held = false;
+/** the choices storage refused (saved or not, by slug): made again on whatever it holds, until a write works */
+const unsaved = new Map<string, boolean>();
+
+const choose = (list: readonly string[], slug: string, saved: boolean) => (saved ? [...list.filter(item => item !== slug), slug] : list.filter(item => item !== slug));
 
 /** the saved slugs as this browser has them */
 export function savedNow(): readonly string[] {
   if (cache) return cache;
+  let stored: readonly string[] = [];
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? '[]');
-    cache = Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+    if (Array.isArray(parsed)) stored = parsed.filter((item): item is string => typeof item === 'string');
   } catch {
-    cache = [];
+    // storage blocked or garbled: only what this page has
   }
+  cache = [...unsaved].reduce((list, [slug, saved]) => choose(list, slug, saved), stored);
   return cache;
 }
 
-function write(next: readonly string[]) {
-  cache = next;
+function write(slug: string, saved: boolean) {
+  cache = choose(savedNow(), slug, saved);
+  unsaved.set(slug, saved);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-    held = false;
+    window.localStorage.setItem(KEY, JSON.stringify(cache));
+    unsaved.clear();
   } catch {
-    held = true;
     // storage blocked: the choice still holds for this page
   }
   for (const listener of listeners) listener();
 }
 
-/** what another tab saved counts too: storage is read again, unless it is blocked */
+/** what another tab saved counts too: storage is read again */
 function forget() {
-  if (!held) cache = null;
+  cache = null;
 }
 
 function onStorage(event: StorageEvent) {
@@ -62,8 +66,7 @@ export function subscribeSaved(listener: () => void) {
 
 export function toggleSaved(slug: string) {
   forget();
-  const current = savedNow();
-  write(current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]);
+  write(slug, !savedNow().includes(slug));
 }
 
 /** the saved slugs; empty on the server and in the first client render */

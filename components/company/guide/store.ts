@@ -17,19 +17,18 @@ interface State {
 const KEY = 'fckco-guide:v1';
 const SERVER: State = { picks: {}, country: 'ch' };
 let state: State = SERVER;
-/** storage refused the last write: what this page holds is all there is */
-let held = false;
+/** the changes storage refused, in order: made again on whatever it holds, until a write works */
+let unsaved: ((now: State) => State)[] = [];
 const listeners = new Set<() => void>();
 
 function load() {
-  if (held) return;
   try {
     const raw = window.localStorage.getItem(KEY);
     const parsed = JSON.parse(raw ?? '{}') as Partial<State>;
     const picks: Record<string, string> = {};
     if (parsed.picks && typeof parsed.picks === 'object') for (const [k, v] of Object.entries(parsed.picks)) if (typeof v === 'string') picks[k] = v;
     const country = parsed.country === 'de' || parsed.country === 'at' ? parsed.country : 'ch';
-    state = { picks, country };
+    state = unsaved.reduce<State>((now, change) => change(now), { picks, country });
   } catch {
     // storage blocked or garbled: keep what the page has
   }
@@ -39,12 +38,12 @@ function load() {
 function set(change: (now: State) => State) {
   load();
   state = change(state);
+  unsaved.push(change);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(state));
-    held = false;
+    unsaved = [];
   } catch {
     // storage blocked: the answers live as long as the page
-    held = true;
   }
   for (const l of listeners) l();
 }

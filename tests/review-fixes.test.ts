@@ -174,10 +174,38 @@ describe('saved profiles, in two tabs', () => {
     store.subscribeSaved(() => {});
     expect(store.savedNow()).toEqual(['a', 'b']);
   });
+  it('takes in what another tab saves while its own saves fail, and keeps both once they work', () => {
+    const { setItem } = w.win.localStorage;
+    store.subscribeSaved(() => {});
+    w.win.localStorage.setItem = () => { throw new Error('full'); };
+    store.toggleSaved('a');
+    w.data.set(KEY, '["b"]');
+    w.tell(KEY);
+    expect(store.savedNow()).toEqual(['b', 'a']);
+    w.win.localStorage.setItem = setItem;
+    store.toggleSaved('c');
+    expect(JSON.parse(w.data.get(KEY)!)).toEqual(['b', 'a', 'c']);
+  });
 });
 
 describe("the guide's answers, in two tabs", () => {
   const KEY = 'fckco-guide:v1';
+  it('takes in the answers of another tab while its own saves fail, and keeps both once they work', async () => {
+    vi.resetModules();
+    const w = fakeWindow();
+    vi.stubGlobal('window', w.win);
+    const store = await import('@/components/company/guide/store');
+    const { setItem } = w.win.localStorage;
+    store.subscribeGuide(() => {});
+    w.win.localStorage.setItem = () => { throw new Error('full'); };
+    store.pick('q1', 'a');
+    w.data.set(KEY, JSON.stringify({ picks: { q2: 'b' }, country: 'de' }));
+    w.tell(KEY);
+    expect(store.guideNow()).toEqual({ picks: { q1: 'a', q2: 'b' }, country: 'de' });
+    w.win.localStorage.setItem = setItem;
+    store.pick('q3', 'c');
+    expect(JSON.parse(w.data.get(KEY)!).picks).toEqual({ q1: 'a', q2: 'b', q3: 'c' });
+  });
   it('keeps the answers of the other tab, and shows them', async () => {
     vi.resetModules();
     const w = fakeWindow();
