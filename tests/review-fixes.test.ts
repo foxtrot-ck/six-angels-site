@@ -124,13 +124,21 @@ describe("the club site's library", () => {
 /** a browser's window as far as the two stores use it: its storage and its storage events */
 function fakeWindow() {
   const data = new Map<string, string>();
-  const on = new Set<(e: { key: string | null }) => void>();
+  type Told = { key: string | null; oldValue: string | null; newValue: string | null };
+  const on = new Set<(e: Told) => void>();
   const win = {
     localStorage: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) },
-    addEventListener: (_: string, f: (e: { key: string | null }) => void) => void on.add(f),
-    removeEventListener: (_: string, f: (e: { key: string | null }) => void) => void on.delete(f),
+    addEventListener: (_: string, f: (e: Told) => void) => void on.add(f),
+    removeEventListener: (_: string, f: (e: Told) => void) => void on.delete(f),
   };
-  return { win, data, tell: (key: string | null) => [...on].forEach(f => f({ key })) };
+  const tell = (key: string | null, oldValue: string | null = null) => [...on].forEach(f => f({ key, oldValue, newValue: key === null ? null : (data.get(key) ?? null) }));
+  /** another tab saves: this one is told what was there and what is there now */
+  const otherTab = (key: string, value: string) => {
+    const before = data.get(key) ?? null;
+    data.set(key, value);
+    tell(key, before);
+  };
+  return { win, data, tell, otherTab };
 }
 
 describe('saved profiles, in two tabs', () => {
@@ -186,6 +194,34 @@ describe('saved profiles, in two tabs', () => {
     store.toggleSaved('c');
     expect(JSON.parse(w.data.get(KEY)!)).toEqual(['b', 'a', 'c']);
   });
+  it('lets a later choice in another tab win over one that could not be saved', () => {
+    const { setItem } = w.win.localStorage;
+    store.subscribeSaved(() => {});
+    w.win.localStorage.setItem = () => { throw new Error('full'); };
+    store.toggleSaved('a');
+    store.toggleSaved('b');
+    w.otherTab(KEY, '["a"]');
+    w.otherTab(KEY, '[]');
+    expect(store.savedNow()).toEqual(['b']);
+    w.win.localStorage.setItem = setItem;
+    store.toggleSaved('c');
+    expect(JSON.parse(w.data.get(KEY)!)).toEqual(['b', 'c']);
+  });
+  it('keeps the order in which they were saved, also of one taken back and saved again', () => {
+    store.subscribeSaved(() => {});
+    w.win.localStorage.setItem = () => { throw new Error('full'); };
+    for (const slug of ['a', 'b', 'a', 'a']) store.toggleSaved(slug);
+    expect(store.savedNow()).toEqual(['b', 'a']);
+    w.otherTab(KEY, '["z"]');
+    expect(store.savedNow()).toEqual(['z', 'b', 'a']);
+  });
+  it('drops the choices that could not be saved when the storage is cleared', () => {
+    store.subscribeSaved(() => {});
+    w.win.localStorage.setItem = () => { throw new Error('full'); };
+    store.toggleSaved('a');
+    w.tell(null);
+    expect(store.savedNow()).toEqual([]);
+  });
 });
 
 describe("the guide's answers, in two tabs", () => {
@@ -205,6 +241,28 @@ describe("the guide's answers, in two tabs", () => {
     w.win.localStorage.setItem = setItem;
     store.pick('q3', 'c');
     expect(JSON.parse(w.data.get(KEY)!).picks).toEqual({ q1: 'a', q2: 'b', q3: 'c' });
+  });
+  it('lets a later answer in another tab win over one that could not be saved', async () => {
+    vi.resetModules();
+    const w = fakeWindow();
+    vi.stubGlobal('window', w.win);
+    const store = await import('@/components/company/guide/store');
+    store.subscribeGuide(() => {});
+    w.win.localStorage.setItem = () => { throw new Error('full'); };
+    w.otherTab(KEY, JSON.stringify({ picks: { q1: 'a', q2: 'a', q3: 'a' }, country: 'de' }));
+    store.clearPicks();
+    store.pick('q4', 'x');
+    store.pick('q4', 'y');
+    store.setCountry('at');
+    expect(store.guideNow()).toEqual({ picks: { q4: 'y' }, country: 'at' });
+    // the other tab answers one question again: that answer counts, the rest stays as chosen here
+    w.otherTab(KEY, JSON.stringify({ picks: { q1: 'b', q2: 'a', q3: 'a' }, country: 'de' }));
+    expect(store.guideNow()).toEqual({ picks: { q1: 'b', q4: 'y' }, country: 'at' });
+    w.otherTab(KEY, JSON.stringify({ picks: { q1: 'b', q2: 'a', q3: 'a' }, country: 'ch' }));
+    expect(store.guideNow().country).toBe('ch');
+    w.data.clear();
+    w.tell(null);
+    expect(store.guideNow()).toEqual({ picks: {}, country: 'ch' });
   });
   it('keeps the answers of the other tab, and shows them', async () => {
     vi.resetModules();

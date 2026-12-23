@@ -13,15 +13,24 @@ const unsaved = new Map<string, boolean>();
 
 const choose = (list: readonly string[], slug: string, saved: boolean) => (saved ? [...list.filter(item => item !== slug), slug] : list.filter(item => item !== slug));
 
+/** a stored list; one that is garbled counts as empty */
+function parse(raw: string | null): readonly string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+
 /** the saved slugs as this browser has them */
 export function savedNow(): readonly string[] {
   if (cache) return cache;
-  let stored: readonly string[] = [];
+  let stored = EMPTY;
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? '[]');
-    if (Array.isArray(parsed)) stored = parsed.filter((item): item is string => typeof item === 'string');
+    stored = parse(window.localStorage.getItem(KEY));
   } catch {
-    // storage blocked or garbled: only what this page has
+    // storage blocked: only what this page has
   }
   cache = [...unsaved].reduce((list, [slug, saved]) => choose(list, slug, saved), stored);
   return cache;
@@ -29,6 +38,7 @@ export function savedNow(): readonly string[] {
 
 function write(slug: string, saved: boolean) {
   cache = choose(savedNow(), slug, saved);
+  unsaved.delete(slug); // the last choice goes last, so the order stays the one of the hearts
   unsaved.set(slug, saved);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(cache));
@@ -47,6 +57,11 @@ function forget() {
 function onStorage(event: StorageEvent) {
   // a null key: the whole storage was cleared
   if (event.key !== KEY && event.key !== null) return;
+  if (event.key === null) unsaved.clear();
+  // a slug the other tab has just saved or removed: that choice is the later one
+  const before = parse(event.oldValue);
+  const after = parse(event.newValue);
+  for (const slug of [...unsaved.keys()]) if (before.includes(slug) !== after.includes(slug)) unsaved.delete(slug);
   forget();
   for (const listener of listeners) listener();
 }

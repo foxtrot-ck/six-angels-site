@@ -17,40 +17,72 @@ interface State {
 const KEY = 'fckco-guide:v1';
 const SERVER: State = { picks: {}, country: 'ch' };
 let state: State = SERVER;
-/** the changes storage refused, in order: made again on whatever it holds, until a write works */
-let unsaved: ((now: State) => State)[] = [];
+/** the choices storage refused, the last one per question (null: taken back) and the country: made again on whatever
+ *  it holds, until a write works */
+const unsavedPicks = new Map<string, string | null>();
+let unsavedCountry: GuideCountry | null = null;
 const listeners = new Set<() => void>();
+
+/** a stored state; throws when it is garbled */
+function parse(raw: string | null): { picks: Record<string, string>; country: GuideCountry } {
+  const parsed = (JSON.parse(raw ?? '{}') ?? {}) as Partial<State>;
+  const picks: Record<string, string> = {};
+  if (parsed.picks && typeof parsed.picks === 'object') for (const [k, v] of Object.entries(parsed.picks)) if (typeof v === 'string') picks[k] = v;
+  return { picks, country: parsed.country === 'de' || parsed.country === 'at' ? parsed.country : 'ch' };
+}
 
 function load() {
   try {
-    const raw = window.localStorage.getItem(KEY);
-    const parsed = JSON.parse(raw ?? '{}') as Partial<State>;
-    const picks: Record<string, string> = {};
-    if (parsed.picks && typeof parsed.picks === 'object') for (const [k, v] of Object.entries(parsed.picks)) if (typeof v === 'string') picks[k] = v;
-    const country = parsed.country === 'de' || parsed.country === 'at' ? parsed.country : 'ch';
-    state = unsaved.reduce<State>((now, change) => change(now), { picks, country });
+    const stored = parse(window.localStorage.getItem(KEY));
+    const { picks } = stored;
+    for (const [id, option] of unsavedPicks) {
+      if (option === null) delete picks[id];
+      else picks[id] = option;
+    }
+    state = { picks, country: unsavedCountry ?? stored.country };
   } catch {
     // storage blocked or garbled: keep what the page has
   }
 }
 
+function forgetUnsaved() {
+  unsavedPicks.clear();
+  unsavedCountry = null;
+}
+
 /** changes the state as it is stored now, so that an answer given in another tab stays */
 function set(change: (now: State) => State) {
   load();
-  state = change(state);
-  unsaved.push(change);
+  const before = state;
+  state = change(before);
+  for (const id of new Set([...Object.keys(before.picks), ...Object.keys(state.picks)])) if (before.picks[id] !== state.picks[id]) unsavedPicks.set(id, state.picks[id] ?? null);
+  if (before.country !== state.country) unsavedCountry = state.country;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(state));
-    unsaved = [];
+    forgetUnsaved();
   } catch {
     // storage blocked: the answers live as long as the page
   }
   for (const l of listeners) l();
 }
 
+/** what another tab has just changed is the later choice */
+function giveWay(event: StorageEvent) {
+  try {
+    const before = parse(event.oldValue);
+    const after = parse(event.newValue);
+    for (const id of [...unsavedPicks.keys()]) if (before.picks[id] !== after.picks[id]) unsavedPicks.delete(id);
+    if (before.country !== after.country) unsavedCountry = null;
+  } catch {
+    // garbled: nothing to compare
+  }
+}
+
 function onStorage(event: StorageEvent) {
   // a null key: the whole storage was cleared
   if (event.key !== KEY && event.key !== null) return;
+  if (event.key === null) forgetUnsaved();
+  else giveWay(event);
   load();
   for (const l of listeners) l();
 }
