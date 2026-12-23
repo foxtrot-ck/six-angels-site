@@ -21,6 +21,7 @@ describe('the platform on a club site', () => {
       expect(w.poweredBy.length).toBeGreaterThan(3);
       expect(w.guide).toContain('f-ck.co');
       expect(w.guideByline).toContain('f-ck.co');
+      expect(w.guideShort).toMatch(/^Guid[ea]$/);
       expect(w.guideByline).toContain('{club}');
       expect(w.guideSource).toContain('f-ck.co');
     }

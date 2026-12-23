@@ -12,6 +12,8 @@ interface PlatformWords {
   poweredBy: string;
   /** the link to the guide in a footer or a menu */
   guide: string;
+  /** the same link where there is one word of room: the top bar, the phone's "more" corner */
+  guideShort: string;
   /** above the guide's opening: whose guide this is ("{club}" is the site's own name) */
   guideByline: string;
   /** the link in that line */
@@ -19,10 +21,10 @@ interface PlatformWords {
 }
 
 const WORDS: Record<Lang, PlatformWords> = {
-  en: { poweredBy: 'Powered by', guide: 'The f-ck.co guide', guideByline: 'This is the f-ck.co guide to sex work, shown here by {club}.', guideSource: 'Read it on f-ck.co' },
-  de: { poweredBy: 'Läuft mit', guide: 'Der f-ck.co-Guide', guideByline: 'Das ist der f-ck.co-Guide zur Sexarbeit, hier gezeigt von {club}.', guideSource: 'Auf f-ck.co lesen' },
-  fr: { poweredBy: 'Propulsé par', guide: 'Le guide f-ck.co', guideByline: 'Ceci est le guide f-ck.co du travail du sexe, présenté ici par {club}.', guideSource: 'Le lire sur f-ck.co' },
-  it: { poweredBy: 'Realizzato con', guide: 'La guida f-ck.co', guideByline: 'Questa è la guida f-ck.co al lavoro sessuale, presentata qui da {club}.', guideSource: 'Leggila su f-ck.co' },
+  en: { poweredBy: 'Powered by', guide: 'The f-ck.co guide', guideShort: 'Guide', guideByline: 'This is the f-ck.co guide to sex work, shown here by {club}.', guideSource: 'Read it on f-ck.co' },
+  de: { poweredBy: 'Läuft mit', guide: 'Der f-ck.co-Guide', guideShort: 'Guide', guideByline: 'Das ist der f-ck.co-Guide zur Sexarbeit, hier gezeigt von {club}.', guideSource: 'Auf f-ck.co lesen' },
+  fr: { poweredBy: 'Propulsé par', guide: 'Le guide f-ck.co', guideShort: 'Guide', guideByline: 'Ceci est le guide f-ck.co du travail du sexe, présenté ici par {club}.', guideSource: 'Le lire sur f-ck.co' },
+  it: { poweredBy: 'Realizzato con', guide: 'La guida f-ck.co', guideShort: 'Guida', guideByline: 'Questa è la guida f-ck.co al lavoro sessuale, presentata qui da {club}.', guideSource: 'Leggila su f-ck.co' },
 };
 
 export function platformWords(locale: string): PlatformWords {

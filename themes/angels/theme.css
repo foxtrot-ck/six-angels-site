@@ -270,6 +270,14 @@
 }
 
 
+/* f-ck.co's guide (components/company/guide, skin "club") on the studio: its plain ground is clear, so the sweep behind
+ * every page shows through, and its sticky chapter bar is the same glass as the site's own bars */
+:root[data-theme="angels"] {
+  --guide-ground: transparent;
+  --guide-bar: var(--a-bar);
+  --guide-bar-filter: blur(20px) saturate(1.4);
+}
+
 /* the primary action's hover: REKKI's lighter blue */
 :root[data-theme="angels"] [data-slot="button"].bg-primary:hover {
   background-color: #2b8eff;

@@ -1643,7 +1643,8 @@
  * place of f-ck.co's black, pink and acid, so it reads as a page of that site. Everything above draws from the tokens
  * set here; nothing else changes. The floods take the theme's primary colour and a deeper shade of it, both under the
  * primary's own foreground; a theme may set --guide-flood, --guide-flood-2, --guide-on-flood and --guide-flood-card
- * where those defaults do not suit it.
+ * where those defaults do not suit it. A club whose chrome paints a ground of its own behind every page sets
+ * --guide-ground: transparent to let it through, and --guide-bar for the sticky chapter bar pages scroll under.
  */
 .club {
   --hot: var(--guide-flood, var(--primary));
@@ -1659,8 +1660,20 @@
   --nav-h: var(--club-bar-h, 0px);
   --mono: var(--typeface-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-family: var(--typeface-sans, ui-sans-serif, system-ui, sans-serif);
-  background: var(--g-bg);
+  background: var(--guide-ground, var(--g-bg));
   color: var(--g-text);
+}
+/* what stands on the plain ground takes the page's; cards and the ink and colour floods stay solid */
+.club .hero.tGround,
+.club .intro.tGround,
+.club .chapter.tGround,
+.club .index {
+  background: var(--guide-ground, var(--g-bg));
+}
+.club .phoneBar {
+  background: var(--guide-bar, var(--g-bg));
+  -webkit-backdrop-filter: var(--guide-bar-filter, none);
+  backdrop-filter: var(--guide-bar-filter, none);
 }
 /* the giant words in the club's own display type: its weight and case, not f-ck.co's black capitals */
 .club .giant,
