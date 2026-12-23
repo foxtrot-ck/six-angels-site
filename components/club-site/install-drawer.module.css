@@ -1,0 +1,35 @@
+/* The install drawer (install-drawer.tsx): a small sheet at the foot of a phone screen. Colours are the active
+   theme's shared tokens, so it follows light and dark. */
+.drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: grid;
+  gap: 16px;
+  padding: 20px max(20px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  border-radius: 28px 28px 0 0;
+  background: var(--card, var(--background));
+  color: var(--foreground);
+  font-family: var(--typeface-sans, system-ui, sans-serif);
+  box-shadow: 0 -16px 48px -16px rgb(0 0 0 / .45), inset 0 1px 0 var(--border);
+  transform: translateY(105%);
+  transition: transform .5s cubic-bezier(.22, .94, .26, 1);
+}
+.drawer[data-up] { transform: none; }
+.head { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding-right: 40px; }
+.icon { display: block; width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 0 0 1px var(--border); }
+.title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+.sub { margin: 3px 0 0; font-size: 14px; line-height: 1.35; color: var(--muted-foreground); }
+.close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; border-radius: 50%; background: none; color: var(--muted-foreground); cursor: pointer; }
+.close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.later, .install { height: 50px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.later { background: none; color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border); }
+.install { background: var(--accent); color: var(--accent-foreground); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; font-size: 15px; line-height: 1.35; }
+.glyph { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); color: var(--accent); }
+.glyph svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .drawer { transition-duration: 1ms; } }

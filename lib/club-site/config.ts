@@ -45,6 +45,8 @@ export interface ClubSiteConfig {
    * Moving or Still is the visitor's. Nothing changes from 900px up. Unknown or missing: sheet, with a build warning.
    */
   phoneProfile?: PhoneLayout;
+  /** on a phone, offer once to put the site on the home screen (components/club-site/install-drawer.tsx); off unless true */
+  installPrompt?: boolean;
   /** the colour scheme a first visit gets (the visitor's switch wins afterwards) */
   defaultScheme: 'light' | 'dark' | 'system';
   /** page languages, the first is the default (only the default is rendered for now) */

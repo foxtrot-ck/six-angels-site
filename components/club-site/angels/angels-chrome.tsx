@@ -7,6 +7,8 @@ import { angelsWords } from '@/clubs/six-angels/words';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { phoneText, telHref } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
+import { InstallDrawer } from '../install-drawer';
+import { installWords } from '../install-words';
 import { PhoneFooter, schemeLabels } from './angels-footer';
 import { DeskBar } from './desk-bar';
 import { AppTabs } from './app-shell';
@@ -54,6 +56,7 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
           labels: { more: w.footer.more, settings: w.footer.settings, language: w.footer.language, legal: w.footer.legal, close: w.nav.close, scheme: schemeLabels(locale) },
         }}
       />
+      {config.installPrompt && <InstallDrawer icon={`/icons/app-club-${config.id}-192.png`} words={installWords(locale, config.name)} />}
       {entry}
       {layer}
     </div>

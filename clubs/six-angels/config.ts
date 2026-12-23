@@ -10,6 +10,8 @@ const config: ClubSiteConfig = {
   theme: 'angels',
   // her page on phones: 'sheet' (one sheet grows over her) or 'tabs' (her profile and Write a swipe to each side)
   phoneProfile: 'sheet',
+  // a first visit on a phone is offered the site as an app on the home screen (a test, this club first)
+  installPrompt: true,
   defaultScheme: 'dark',
   languages: ['de', 'en', 'fr', 'it'],
   // the main number on 6angels.ch ("Hauptnummer"); TODO(owner): the WhatsApp number behind the site's button
