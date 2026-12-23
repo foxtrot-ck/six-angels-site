@@ -65,3 +65,5 @@
 
 /* 768–1023: the tools shrink to what matters */
 @media (max-width: 1023.98px) { .callLink { display: none; } .barIn { gap: 16px; } .link { padding: 0 9px; } }
+/* a tablet upright: six links and the tools fit in the longest language (French) */
+@media (max-width: 859.98px) { .barIn { gap: 10px; --desk-edge: 20px; } .link { padding: 0 5px; } }

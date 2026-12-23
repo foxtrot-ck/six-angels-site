@@ -1,6 +1,6 @@
 'use client';
-// 6 Angels' top bar from 768px up, after the directory's: slim, the wordmark left, the phone app's five tabs in the
-// middle (the same words and order: Heute, Frauen, Häuser, So läuft's, Nachrichten), and on the right the language
+// 6 Angels' top bar from 768px up, after the directory's: slim, the wordmark left, the site's pages in
+// the middle (Heute, Frauen, Standorte, So läuft's, Preise, f-ck.co's guide), and on the right the language
 // (a small menu, language-menu.tsx), light or dark (one icon: the sun in the dark, the moon in the light), the call and
 // "Schreiben". Clear over the page at the top, glass once the page scrolls under it. Below
 // 768px the phone's tab bar (app-shell.tsx) takes its place.

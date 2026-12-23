@@ -1,7 +1,7 @@
 'use client';
 // 6 Angels on a phone (below 768px; app.module.css hides all of it from 768px up): the floating glass tab bar with
 // the club's four sections (Today, Women, Houses, Prices) and a round key beside it for the primary contact (a
-// call to the club's central number), a "more" corner at the top right (language, light or dark, the legal page),
+// call to the club's central number), a "more" corner at the top right (language, light or dark, the guide, the legal page),
 // and, on the pages that have no phone layout of their own (legal, manifesto …), a slim bar with a way back: clear
 // over the studio ground at the top of the page, glass once the page scrolls under it. Her page and a message thread hide the tabs, as an app's pushed screen does.
 //
@@ -58,7 +58,7 @@ export interface AppTabsProps {
   /** tel: of the club's central number; without it, no round key */
   call: string | null;
   name: string;
-  /** the "more" corner: the language, light or dark, the legal page */
+  /** the "more" corner: the language, light or dark, the guide, the legal page */
   more: { languages: string[]; locale: string; labels: MoreLabels };
 }
 
@@ -66,12 +66,13 @@ export interface MoreLabels {
   more: string;
   settings: string;
   language: string;
+  guide: string;
   legal: string;
   close: string;
   scheme: SchemeLabels;
 }
 
-/** the top bar's "more" corner on a phone: the same three controls as the footer (language, light or dark, the legal
+/** the top bar's "more" corner on a phone: the footer's controls (language, light or dark, the guide, the legal
  *  page) in a small glass panel. Escape, a tap outside, Back or a link closes it. */
 function AppMore({ languages, locale, labels }: AppTabsProps['more']) {
   const [open, setOpen] = useState(false);
@@ -105,6 +106,10 @@ function AppMore({ languages, locale, labels }: AppTabsProps['more']) {
         <p className={cn(a.mono, a.dim)}>{labels.scheme.label}</p>
         <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
         <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
+        <Link href="/guide" className={a.moreLink} onClick={close}>
+          {labels.guide}
+          <ChevronIcon size={16} />
+        </Link>
         <Link href="/legal" className={a.moreLink} onClick={close}>
           {labels.legal}
           <ChevronIcon size={16} />
