@@ -9,8 +9,9 @@
 //   /girls, /girls/<slug>                          permanent redirect to /women… (the dignity rename, fix pack §8)
 //   /for-the-house    → /club-site/for-the-house  the owner layer of a pitch preview (pitch mode only; else 404)
 //   /today            → /club-site/today          who is in today (the panel chrome's Today tab; else 404)
-//   /houses           → /club-site/houses         the club's houses (6 Angels: clubs/<id>/houses.ts)
-//   /houses/<id>      → /club-site/houses/<id>    one house
+//   /venues           → /club-site/houses         the club's venues (6 Angels: clubs/<id>/houses.ts; the folder keeps its old name)
+//   /venues/<id>      → /club-site/houses/<id>    one venue
+//   /houses, /houses/<id>                          permanent redirect to /venues… (most of them are flats, not houses)
 //   /club             → /club-site/club           the club page (it replaces the console's /club; 6 Angels: a redirect to /how-it-works)
 //   /how-it-works     → /club-site/how-it-works   6 Angels' "So läuft's": prices, the 6th-visit bonus, how a visit works
 //   /messages         → /club-site/messages       the messages preview (6 Angels; a mock, nothing is sent)
@@ -56,9 +57,10 @@ const GUEST_CHAT = '/api/guest-chat';
 
 const SLUG = /^\/women\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const OLD_SLUG = /^\/girls\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
-const HOUSE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
+const VENUE = /^\/venues\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
+const OLD_VENUE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const THREAD = /^\/messages\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
-const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/houses': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/settings': '/settings', '/prototype': '/prototype' };
+const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/settings': '/settings', '/prototype': '/prototype' };
 
 /** an address inside one of the apps: path segments of letters, digits, `-` and `_` (an invite token is base64url) */
 const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
@@ -75,12 +77,15 @@ export function clubRoute(pathname: string, adminOn = false): ClubRoute {
   if (clean === '/girls') return { kind: 'redirect', to: '/women' };
   const oldSlug = OLD_SLUG.exec(pathname);
   if (oldSlug) return { kind: 'redirect', to: `/women/${oldSlug[1]}` };
+  if (clean === '/houses') return { kind: 'redirect', to: '/venues' };
+  const oldVenue = OLD_VENUE.exec(pathname);
+  if (oldVenue) return { kind: 'redirect', to: `/venues/${oldVenue[1]}` };
   const page = PAGES[clean];
   if (page !== undefined) return { kind: 'rewrite', to: CLUB_SITE_PREFIX + page };
   const slug = SLUG.exec(pathname);
   if (slug) return { kind: 'rewrite', to: `${CLUB_SITE_PREFIX}/girls/${slug[1]}` };
-  const house = HOUSE.exec(pathname);
-  if (house) return { kind: 'rewrite', to: `${CLUB_SITE_PREFIX}/houses/${house[1]}` };
+  const venue = VENUE.exec(pathname);
+  if (venue) return { kind: 'rewrite', to: `${CLUB_SITE_PREFIX}/houses/${venue[1]}` };
   const thread = THREAD.exec(pathname);
   if (thread) return { kind: 'rewrite', to: `${CLUB_SITE_PREFIX}/messages/${thread[1]}` };
   return { kind: 'notFound', api: /^\/api(?:\/|$)/.test(pathname) };

@@ -164,7 +164,7 @@ export function AppHow({ data }: { data: ClubPageData }) {
           {c.pricesTitle}
           <ChevronIcon size={16} />
         </Link>
-        <Link href="/houses" className={k.more}>
+        <Link href="/venues" className={k.more}>
           {w.how.housesLink}
           <ChevronIcon size={16} />
         </Link>

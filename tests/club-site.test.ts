@@ -341,14 +341,19 @@ describe('club-mode routes', () => {
     expect(clubRoute('/login')).toEqual({ kind: 'rewrite', to: '/club-site/login' });
   });
 
-  it("rewrites the houses, one house and \"So läuft's\" (the pages themselves answer 404 without the angels chrome)", () => {
-    expect(clubRoute('/houses')).toEqual({ kind: 'rewrite', to: '/club-site/houses' });
-    expect(clubRoute('/houses/zug')).toEqual({ kind: 'rewrite', to: '/club-site/houses/zug' });
-    expect(clubRoute('/houses/wohlen-ag/')).toEqual({ kind: 'rewrite', to: '/club-site/houses/wohlen-ag' });
+  it("rewrites the venues, one venue and \"So läuft's\" (the pages themselves answer 404 without the angels chrome)", () => {
+    expect(clubRoute('/venues')).toEqual({ kind: 'rewrite', to: '/club-site/houses' });
+    expect(clubRoute('/venues/zug')).toEqual({ kind: 'rewrite', to: '/club-site/houses/zug' });
+    expect(clubRoute('/venues/wohlen-ag/')).toEqual({ kind: 'rewrite', to: '/club-site/houses/wohlen-ag' });
+    // the old addresses keep working
+    expect(clubRoute('/houses')).toEqual({ kind: 'redirect', to: '/venues' });
+    expect(clubRoute('/houses/')).toEqual({ kind: 'redirect', to: '/venues' });
+    expect(clubRoute('/houses/zug')).toEqual({ kind: 'redirect', to: '/venues/zug' });
+    expect(clubRoute('/houses/wohlen-ag/')).toEqual({ kind: 'redirect', to: '/venues/wohlen-ag' });
     expect(clubRoute('/how-it-works')).toEqual({ kind: 'rewrite', to: '/club-site/how-it-works' });
     expect(clubRoute('/how-it-works/')).toEqual({ kind: 'rewrite', to: '/club-site/how-it-works' });
     expect(clubRoute('/prices')).toEqual({ kind: 'rewrite', to: '/club-site/prices' });
-    for (const p of ['/how-it-works/x', '/houses/a/b', '/houses/Zug', '/club-site/how-it-works']) expect(clubRoute(p), p).toEqual({ kind: 'notFound', api: false });
+    for (const p of ['/how-it-works/x', '/venues/a/b', '/venues/Zug', '/houses/a/b', '/houses/Zug', '/club-site/how-it-works']) expect(clubRoute(p), p).toEqual({ kind: 'notFound', api: false });
   });
 
   it("lets the visitors' chat through behind the password, and no other API path", () => {

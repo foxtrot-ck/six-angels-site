@@ -112,7 +112,7 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
     },
     {
       id: 'house',
-      chapter: 'House',
+      chapter: 'Venue',
       look: robe,
       slots: {
         a: (

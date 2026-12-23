@@ -75,7 +75,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
   const others = [all.at(at - 1), all[(at + 1) % all.length]]
     .filter((o): o is (typeof all)[number] => !!o && o.name !== ex.name)
     .map(o => ({ name: o.name, href: `/prototype?who=${slugOf(o)}`, status: 'In today', ground: o.ground, figure: exampleLooks(o.name, W, AI)?.find(l => l.id === 'dress')?.src, photo: { src: examplePhoto(o, 1, 800), alt: '', aiLabel: AI } }));
-  const rooms = [...(house ? [house] : []), ...HOUSES.filter(h => h.id !== ex.house)].slice(0, 3).map(h => ({ src: housePhotoSrc(h, 800), alt: `A room at the house in ${h.town} (example picture)` }));
+  const rooms = [...(house ? [house] : []), ...HOUSES.filter(h => h.id !== ex.house)].slice(0, 3).map(h => ({ src: housePhotoSrc(h, 800), alt: `A room at the ${h.town} venue (example picture)` }));
   const write = whatsappHref(whatsapp ?? undefined, `Hello, I would like to see ${ex.name}.`);
   return {
     name: ex.name,
@@ -86,7 +86,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     control: `This page is written and controlled by ${ex.name}. She sets her offers, boundaries and hours, and can pause or remove it at any time. Photos are shown only with her consent.`,
     status: 'In today · hours to be confirmed',
     endLine: `${ex.name} is in today. Write or call to arrange a visit.`,
-    house: house ? { town: house.town, href: `/houses/${house.id}` } : undefined,
+    house: house ? { town: house.town, href: `/venues/${house.id}` } : undefined,
     brief: { from: country(ex.nationality), languages: ex.languages.map(l => lang(l.code)).join(' · ') },
     facts: [
       { k: 'Languages', v: ex.languages.map(l => `${lang(l.code)} (${LEVEL[l.level]})`).join(', ') },

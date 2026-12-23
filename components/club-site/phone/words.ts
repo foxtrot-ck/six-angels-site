@@ -29,7 +29,7 @@ export interface PhoneWords {
 }
 
 const en: PhoneWords = {
-  sections: { about: 'About', offers: 'Offers', limits: 'Limits', visit: 'Visit', house: 'House' },
+  sections: { about: 'About', offers: 'Offers', limits: 'Limits', visit: 'Visit', house: 'Venue' },
   herPage: 'Her page',
   openPage: 'Open her page',
   closePage: 'Close her page',
@@ -52,7 +52,7 @@ const en: PhoneWords = {
 };
 
 const de: PhoneWords = {
-  sections: { about: 'Über sie', offers: 'Angebot', limits: 'Grenzen', visit: 'Besuch', house: 'Haus' },
+  sections: { about: 'Über sie', offers: 'Angebot', limits: 'Grenzen', visit: 'Besuch', house: 'Standort' },
   herPage: 'Ihre Seite',
   openPage: 'Ihre Seite öffnen',
   closePage: 'Ihre Seite schliessen',
@@ -75,7 +75,7 @@ const de: PhoneWords = {
 };
 
 const fr: PhoneWords = {
-  sections: { about: 'À propos', offers: 'Offres', limits: 'Limites', visit: 'Visite', house: 'Maison' },
+  sections: { about: 'À propos', offers: 'Offres', limits: 'Limites', visit: 'Visite', house: 'Lieu' },
   herPage: 'Sa page',
   openPage: 'Ouvrir sa page',
   closePage: 'Fermer sa page',
@@ -98,7 +98,7 @@ const fr: PhoneWords = {
 };
 
 const it: PhoneWords = {
-  sections: { about: 'Su di lei', offers: 'Offerte', limits: 'Limiti', visit: 'Visita', house: 'Casa' },
+  sections: { about: 'Su di lei', offers: 'Offerte', limits: 'Limiti', visit: 'Visita', house: 'Sede' },
   herPage: 'La sua pagina',
   openPage: 'Apri la sua pagina',
   closePage: 'Chiudi la sua pagina',

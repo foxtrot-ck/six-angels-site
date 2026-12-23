@@ -28,7 +28,7 @@ export interface EveningWords {
 
 const en: EveningWords = {
   back: '← All the women',
-  house: town => `House ${town}`,
+  house: town => `${town} venue`,
   write: name => `Write to ${name}`,
   call: 'Call',
   offers: { title: 'What she offers', lead: 'Her whole list, as she set it. Everything is agreed with her before the visit.', show: 'All {n} she offers', hide: 'Fewer' },
@@ -38,7 +38,7 @@ const en: EveningWords = {
   houseText: 'She receives in a private flat. The address comes with her confirmation, never online.',
   week: 'Her next days',
   noWeek: 'Hours to be confirmed',
-  houseLink: 'The house →',
+  houseLink: 'The venue →',
   reach: name => `Reach ${name}`,
   others: 'Also here',
   figure: 'Placeholder figure',
@@ -57,7 +57,7 @@ const en: EveningWords = {
 
 const de: EveningWords = {
   back: '← Alle Frauen',
-  house: town => `Haus ${town}`,
+  house: town => `Standort ${town}`,
   write: name => `${name} schreiben`,
   call: 'Anrufen',
   offers: { title: 'Was sie anbietet', lead: 'Ihre ganze Liste, so wie sie sie gesetzt hat. Alles wird vor dem Besuch mit ihr abgesprochen.', show: 'Alle {n} Angebote', hide: 'Weniger' },
@@ -67,7 +67,7 @@ const de: EveningWords = {
   houseText: 'Sie empfängt in einer privaten Wohnung. Die Adresse kommt mit ihrer Bestätigung, nie online.',
   week: 'Ihre nächsten Tage',
   noWeek: 'Zeiten folgen',
-  houseLink: 'Zum Haus →',
+  houseLink: 'Zum Standort →',
   reach: name => `${name} erreichen`,
   others: 'Auch hier',
   figure: 'Platzhalter-Figur',
@@ -86,7 +86,7 @@ const de: EveningWords = {
 
 const fr: EveningWords = {
   back: '← Toutes les femmes',
-  house: town => `Maison ${town}`,
+  house: town => `Lieu : ${town}`,
   write: name => `Écrire à ${name}`,
   call: 'Appeler',
   offers: { title: 'Ce qu’elle propose', lead: 'Toute sa liste, telle qu’elle l’a fixée. Tout est convenu avec elle avant la visite.', show: 'Ses {n} propositions', hide: 'Moins' },
@@ -96,7 +96,7 @@ const fr: EveningWords = {
   houseText: 'Elle reçoit dans un appartement privé. L’adresse vient avec sa confirmation, jamais en ligne.',
   week: 'Ses prochains jours',
   noWeek: 'Horaires à confirmer',
-  houseLink: 'La maison →',
+  houseLink: 'Le lieu →',
   reach: name => `Joindre ${name}`,
   others: 'Aussi ici',
   figure: 'Silhouette provisoire',
@@ -115,7 +115,7 @@ const fr: EveningWords = {
 
 const it: EveningWords = {
   back: '← Tutte le donne',
-  house: town => `Casa ${town}`,
+  house: town => `Sede di ${town}`,
   write: name => `Scrivi a ${name}`,
   call: 'Chiama',
   offers: { title: 'Cosa offre', lead: 'Tutta la sua lista, come l’ha impostata lei. Tutto si concorda con lei prima della visita.', show: 'Tutte le {n} offerte', hide: 'Meno' },
@@ -125,7 +125,7 @@ const it: EveningWords = {
   houseText: 'Riceve in un appartamento privato. L’indirizzo arriva con la sua conferma, mai online.',
   week: 'I suoi prossimi giorni',
   noWeek: 'Orari da confermare',
-  houseLink: 'La casa →',
+  houseLink: 'La sede →',
   reach: name => `Contatta ${name}`,
   others: 'Anche qui',
   figure: 'Figura provvisoria',

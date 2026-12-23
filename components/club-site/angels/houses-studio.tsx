@@ -1,5 +1,5 @@
 'use client';
-// The houses (/houses) as one studio: the grey ground is the map itself, only the lakes and faint borders drawn on it,
+// The houses (/venues) as one studio: the grey ground is the map itself, only the lakes and faint borders drawn on it,
 // and the women stand small at the town where they are that day (Matthew, 21 Dec 2026). The days along the bottom move
 // each woman to the house she is at then (docs/HOUSES.md in the gateway repository: a shift says where, never her
 // profile). A house opens in place, as her own cover does: the town's name behind the women, the chosen woman's words

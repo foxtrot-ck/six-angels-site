@@ -98,7 +98,7 @@ function AngelsStage({ data, girl }: { data: ClubPageData; girl: ClubPageData['g
   // her house, linking to the house's page
   const house = appGirls(data, [girl])[0]?.house;
   const tags = house && (
-    <Link href={`/houses/${house.id}`} className="inline-flex h-8 items-center rounded-pill border px-3 text-small font-medium transition-colors duration-1 hover:bg-muted">
+    <Link href={`/venues/${house.id}`} className="inline-flex h-8 items-center rounded-pill border px-3 text-small font-medium transition-colors duration-1 hover:bg-muted">
       {w.houses.house(house.town)}
     </Link>
   );
