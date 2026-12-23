@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import Script from 'next/script';
 import { ClubChrome } from '@/components/club-site/club-chrome';
 import { GuestChat } from '@/components/club-site/guest-chat';
+import { AppLock, AppLockBoot } from '@/components/club-site/lock/app-lock';
 import { InstallBoot, InstallDrawer } from '@/components/club-site/install/install-drawer';
 import { ClubEntry, ClubEntryBoot } from '@/components/club-site/intro/club-entry';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -12,7 +13,9 @@ import { APP_HEADER } from '@/lib/club-site/admin/flag';
 import { appLocale } from '@/lib/club-site/admin/app-locale';
 import { guestChat } from '@/lib/club-site/gateway';
 import { clubLocale } from '@/lib/club-site/locale';
+import { LOOK_HEADER, LOOK_PARAM, lookIcon, readLook } from '@/lib/club-site/looks';
 import { requireClubConfig } from '@/lib/club-site/mode';
+import { CLUB_ICONS } from '@/lib/club-site/routes';
 import { effectiveConfig } from '@/lib/club-site/settings';
 import { isSandbox } from '@/lib/realm';
 import { activeTheme } from '@/themes';
@@ -21,13 +24,26 @@ import './globals.css';
 // this deployment is one club's site (CLUB_SITE): its own chrome, never indexed
 const club = requireClubConfig();
 
-export const metadata: Metadata = {
-  title: { default: club.name, template: `%s · ${club.name}` },
-  robots: { index: false, follow: false, nocache: true },
-  other: { rating: 'adult' },
-  // the phone layout is an app shell: added to the home screen it runs full screen under a dark status bar
-  appleWebApp: { capable: true, title: club.name, statusBarStyle: 'black-translucent' },
-};
+/** the visitor's home-screen look, when they chose one (proxy.ts passes it on) */
+const homeScreenLook = async () => (club.installPrompt ? readLook((await headers()).get(LOOK_HEADER)) : null);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const look = await homeScreenLook();
+  const own = CLUB_ICONS.includes(club.id);
+  return {
+    // with a look, every page has the look's name, so the tab and the app switcher say nothing either
+    title: look ? { default: look.name, template: look.name } : { default: club.name, template: `%s · ${club.name}` },
+    robots: { index: false, follow: false, nocache: true },
+    other: { rating: 'adult' },
+    // the phone layout is an app shell: added to the home screen it runs full screen under a dark status bar. The
+    // name, icon and manifest are what the phone puts there (lib/club-site/looks.ts)
+    appleWebApp: { capable: true, title: look?.name ?? club.name, statusBarStyle: 'black-translucent' },
+    manifest: look ? `/manifest.webmanifest?${LOOK_PARAM}=${look.token}` : '/manifest.webmanifest',
+    icons: look
+      ? { icon: { url: lookIcon(look.id, 192), type: 'image/png', sizes: '192x192' }, apple: { url: lookIcon(look.id, 180), sizes: '180x180' } }
+      : { icon: own ? { url: `/icons/app-club-${club.id}-192.png`, type: 'image/png', sizes: '192x192' } : { url: '/icon.svg', type: 'image/svg+xml' }, apple: { url: own ? `/icons/app-club-${club.id}-180.png` : '/apple-icon.png', sizes: '180x180' } },
+  };
+}
 
 // the club's theme (themes/<name>): its tokens apply under <html data-theme>, its fonts through next/font classes
 const theme = activeTheme();
@@ -62,10 +78,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const applied = await effectiveConfig();
   const lockLight = applied.pitch.scheme === 'light';
   const locale = await clubLocale();
+  const look = await homeScreenLook();
   return (
     <html lang={locale} data-theme={theme.name} data-club-site={club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col font-sans text-body">
         <ClubEntryBoot config={applied} />
+        {applied.installPrompt && <AppLockBoot />}
         {applied.installPrompt && <InstallBoot />}
         <ThemeProvider defaultTheme={applied.defaultScheme} forcedTheme={lockLight ? 'light' : undefined}>
           <ClubChrome config={applied} schemeLocked={lockLight} disguise={applied.pitch.disguise} locale={locale} pitchSandbox={isSandbox()} entry={<ClubEntry config={applied} locale={locale} />}>
@@ -73,7 +91,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </ClubChrome>
         </ThemeProvider>
         {guestChat() && <GuestChat locale={locale} />}
-        {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.id}-192.png`} locale={locale} />}
+        {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.id}-192.png`} locale={locale} look={look?.id ?? null} />}
+        {applied.installPrompt && <AppLock icon={look ? lookIcon(look.id, 192) : `/icons/app-club-${applied.id}-192.png`} name={look?.name ?? applied.name} locale={locale} />}
         {/* Vercel Web Analytics while the pitch links go out (visits, countries, referrers; no cookies): CLUB_ANALYTICS=on */}
         {process.env.CLUB_ANALYTICS === 'on' && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}
       </body>

@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { FooterLanguage } from '../footer-language';
+import { PinRow } from '../lock/pin-row';
 import { useBackClose } from '../use-back-close';
 import { BackIcon, ChevronIcon, ClubIcon, MoreIcon, PhoneIcon, PricesIcon, TonightIcon, WomenIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
@@ -103,6 +104,7 @@ function AppMore({ languages, locale, labels }: AppTabsProps['more']) {
         <FooterLanguage languages={languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
         <p className={cn(a.mono, a.dim)}>{labels.scheme.label}</p>
         <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
+        <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
         <Link href="/legal" className={a.moreLink} onClick={close}>
           {labels.legal}
           <ChevronIcon size={16} />
