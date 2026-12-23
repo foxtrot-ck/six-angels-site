@@ -82,6 +82,15 @@ export const houseById = (id: string) => HOUSES.find(h => h.id === id);
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+/** how a town is written without the rest of a house's name (the club has one house in the city of Zürich) */
+const SHORT: Record<string, string> = { wilen: 'wilen', wohlen: 'wohlen-ag', zurich: 'zuerich-seebach', seebach: 'zuerich-seebach' };
+
+/** the house in a town, by the town's whole name: Wil is not Wilen */
+export function houseOfTown(city: string): House | undefined {
+  const name = fold(city.trim());
+  return HOUSES.find(h => fold(h.town) === name) ?? houseById(SHORT[name] ?? '');
+}
+
 /** where the women who are the club's own receive (their profile's `location.venues`, which the club adapter does not carry yet) */
 const RECEIVES_AT: Record<string, string> = { mia: 'waedenswil', pamela: 'staefa', kassy: 'zug' };
 
@@ -110,8 +119,7 @@ export function houseAssignment(girls: { profile: ClubProfile }[], example: bool
       out.set(profile.profileId, known);
       continue;
     }
-    const city = profile.view.location?.city ? fold(profile.view.location.city) : '';
-    const own = city ? HOUSES.find(h => fold(h.town).startsWith(city) || city.startsWith(fold(h.town).split(' ')[0] ?? '#')) : undefined;
+    const own = houseOfTown(profile.view.location?.city ?? '');
     if (own) out.set(profile.profileId, own);
     else if (example) out.set(profile.profileId, HOUSES[spread[k++ % spread.length]!]!);
   }

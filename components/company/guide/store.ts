@@ -17,59 +17,76 @@ interface State {
 const KEY = 'fckco-guide:v1';
 const SERVER: State = { picks: {}, country: 'ch' };
 let state: State = SERVER;
-let loaded = false;
+/** the changes storage refused, in order: made again on whatever it holds, until a write works */
+let unsaved: ((now: State) => State)[] = [];
 const listeners = new Set<() => void>();
 
 function load() {
-  if (loaded) return;
-  loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw) as Partial<State>;
+    const parsed = JSON.parse(raw ?? '{}') as Partial<State>;
     const picks: Record<string, string> = {};
     if (parsed.picks && typeof parsed.picks === 'object') for (const [k, v] of Object.entries(parsed.picks)) if (typeof v === 'string') picks[k] = v;
     const country = parsed.country === 'de' || parsed.country === 'at' ? parsed.country : 'ch';
-    state = { picks, country };
+    state = unsaved.reduce<State>((now, change) => change(now), { picks, country });
   } catch {
-    // storage blocked or garbled: start empty
+    // storage blocked or garbled: keep what the page has
   }
 }
 
-function set(next: State) {
-  state = next;
+/** changes the state as it is stored now, so that an answer given in another tab stays */
+function set(change: (now: State) => State) {
+  load();
+  state = change(state);
+  unsaved.push(change);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(state));
+    unsaved = [];
   } catch {
     // storage blocked: the answers live as long as the page
   }
   for (const l of listeners) l();
 }
 
-function subscribe(listener: () => void) {
+function onStorage(event: StorageEvent) {
+  // a null key: the whole storage was cleared
+  if (event.key !== KEY && event.key !== null) return;
   load();
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  for (const l of listeners) l();
 }
 
-const snapshot = () => state;
+export function subscribeGuide(listener: () => void) {
+  if (!listeners.size) {
+    load();
+    window.addEventListener('storage', onStorage);
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) window.removeEventListener('storage', onStorage);
+  };
+}
+
+export const guideNow = () => state;
 const serverSnapshot = () => SERVER;
 
 export function useGuideState(): State {
-  return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  return useSyncExternalStore(subscribeGuide, guideNow, serverSnapshot);
 }
 
 export function pick(questionId: string, optionId: string) {
-  set({ ...state, picks: { ...state.picks, [questionId]: optionId } });
+  set(now => ({ ...now, picks: { ...now.picks, [questionId]: optionId } }));
 }
 
 export function clearPicks(questionIds?: readonly string[]) {
-  if (!questionIds) return set({ ...state, picks: {} });
-  const picks = { ...state.picks };
-  for (const id of questionIds) delete picks[id];
-  set({ ...state, picks });
+  set(now => {
+    if (!questionIds) return { ...now, picks: {} };
+    const picks = { ...now.picks };
+    for (const id of questionIds) delete picks[id];
+    return { ...now, picks };
+  });
 }
 
 export function setCountry(country: GuideCountry) {
-  set({ ...state, country });
+  set(now => ({ ...now, country }));
 }

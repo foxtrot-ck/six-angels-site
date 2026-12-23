@@ -1,7 +1,7 @@
 // 6 Angels' landing ("/"), one page for the phone and the desktop: on a phone it is the Today tab of the app (the hero
 // collapses into the slim "Heute" bar as it scrolls away, the tab bar stays), from 768px up the same sections sit under
 // the desktop header. Held to the directory's calm: one idea per section, one ground, hairlines rather than boxes, the
-// blue only on the one WhatsApp action. In order: the hero (a PLACEHOLDER interior moving slowly, the name, "Acht
+// blue only on "Schreiben" and the WhatsApp action. In order: the hero (a PLACEHOLDER interior moving slowly, the name, "Acht
 // private Wohnungen. Eine Nummer.", "Wer ist heute da" and "Schreiben"; nothing else), who is in today (the face strip
 // and the first three cards), the houses (plain photo cards with live counts, sideways), how it works as three numbered
 // lines, four short reasons as plain lines, and the closing "Schreib uns" with WhatsApp and a call. The footer follows

@@ -816,7 +816,9 @@ export function toClubView(input: ClubProjection | ServedClubProjection, options
   const aboutBlocks = markdownLite(text('about'));
   const philosophy = markdownLite(text('philosophy'));
   const manifesto = markdownLite(text('manifesto'));
-  const fromLocal = ['tagline', 'about', 'philosophy', 'manifesto'].some(f => str(local?.[f as TextField]));
+  // the language of the text a reader mostly sees here: "about", or the first of the others there is
+  const shownField = (['about', 'philosophy', 'manifesto', 'tagline'] as const).find(f => text(f));
+  const fromLocal = !!shownField && !!str(local?.[shownField]);
   const about: ClubView['about'] = tagline || aboutBlocks || philosophy || manifesto
     ? compact({ tagline, about: aboutBlocks, philosophy, manifesto, copyLocale: fromLocal ? local?.locale : truth?.locale })
     : undefined;

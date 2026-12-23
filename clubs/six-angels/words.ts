@@ -1247,7 +1247,7 @@ const fr: AngelsWords = {
     photoOfName: 'Photo {i} de {name}',
     showAllPhotos: 'Voir les {n} photos',
     photosOf: 'Photos de {name}',
-    viewerHelp: 'Les flèches passent d’une photo à l’autre, Échap ferme. Sur grand écran, choisissez une photo pour l’agrandir.',
+    viewerHelp: 'Les flèches passent d’une photo à l’autre, Échap ferme. Sur grand écran, choisis une photo pour l’agrandir.',
     zoomIn: 'Agrandir',
     zoomOut: 'Réduire',
     slideOf: '{i} sur {n}',

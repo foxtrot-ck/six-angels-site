@@ -117,6 +117,7 @@ export function AppThread({ thread, labels, timeZone, locale }: { thread: MockTh
   const list = useRef<HTMLOListElement>(null);
   const timers = useRef<number[]>([]);
   const seq = useRef(0);
+  const answering = useRef(false);
 
   useEffect(() => {
     markRead(thread.id);
@@ -138,11 +139,14 @@ export function AppThread({ thread, labels, timeZone, locale }: { thread: MockTh
     if (!words) return;
     setLog(l => [...l, { id: `me-${++seq.current}`, me: true, text: words, time: clock(), fresh: true }]);
     setText('');
-    if (typing) return;
+    // one scripted answer at a time, also before the dots show
+    if (answering.current) return;
+    answering.current = true;
     // MOCK: a scripted answer, so the preview shows how a reply arrives
     timers.current.push(window.setTimeout(() => setTyping(true), 700));
     timers.current.push(
       window.setTimeout(() => {
+        answering.current = false;
         setTyping(false);
         setLog(l => [...l, { id: `them-${++seq.current}`, me: false, text: labels.reply, time: clock(), fresh: true }]);
       }, 2300),

@@ -138,12 +138,13 @@ export function slugOf(stageName: string): string {
 
 /** unique slugs within one club, in the order given (the second "Mia" is "mia-2") */
 export function assignClubSlugs(names: string[]): string[] {
-  const seen = new Map<string, number>();
+  const taken = new Set<string>();
   return names.map(name => {
     const base = slugOf(name);
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    return n === 1 ? base : `${base}-${n}`;
+    let slug = base;
+    for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+    taken.add(slug);
+    return slug;
   });
 }
 
@@ -417,9 +418,9 @@ export function toClubProfile(file: ProfileFile, slug: string, locale: string, g
     slug,
     name,
     view,
-    ...(file.disclosure?.ai_generated_media && items.some(i => i.aiLabel) ? { disclosure: file.disclosure.label_text?.trim() || aiLabel } : {}),
+    ...(file.disclosure?.ai_generated_media && items.some(i => i.aiLabel) ? { disclosure: aiLabel } : {}),
     ...(usual ? { usual } : {}),
-    ...(copy.translatedFrom && copy.bio ? { translatedFrom: copy.translatedFrom } : {}),
+    ...(copy.translatedFrom && (copy.bio || copy.headline) ? { translatedFrom: copy.translatedFrom } : {}),
     rates: file.rates ?? [],
     ...(taglineFor(file, locale) ? { tagline: taglineFor(file, locale) } : {}),
     ...(figure ? { figure } : {}),

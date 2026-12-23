@@ -233,7 +233,7 @@ export function GuidePage({ guide: g, locale, links = [], first = 'ch', chrome =
             answer: c.answer,
             verdict: t(c.verdict),
             why: t(c.why),
-            source: { name: c.source.name, url: c.source.url },
+            source: { name: c.draft ? `${c.source.name} (${w.draft})` : c.source.name, url: c.source.url },
           }))}
           words={{ card: w.card, right: w.right, wrong: w.wrong, again: w.again, score: w.score, left: w.left, reset: w.reset, source: w.source, scores: { all: t(g.quiz.scores.all), most: t(g.quiz.scores.most), few: t(g.quiz.scores.few) } }}
         />
@@ -301,7 +301,7 @@ export function GuidePage({ guide: g, locale, links = [], first = 'ch', chrome =
                       <li key={c.id}>
                         <p className={s.flagItem}>{t(c.text)}</p>
                         <p className={s.flagWhy}>{t(c.why)}</p>
-                        {c.source && <SourceNote source={c.source} more={c.more} w={w} locale={locale} />}
+                        {c.source && <SourceNote source={c.source} more={c.more} w={w} locale={locale} draft={c.draft} />}
                       </li>
                     ))}
                 </ul>
@@ -348,7 +348,7 @@ export function GuidePage({ guide: g, locale, links = [], first = 'ch', chrome =
                   {w.fact} · {scopeText(m.country, w)}
                 </span>
                 {t(m.fact)}
-                <SourceNote source={m.source} more={m.more} w={w} locale={locale} />
+                <SourceNote source={m.source} more={m.more} w={w} locale={locale} draft={m.draft} />
               </p>
             </li>
           ))}

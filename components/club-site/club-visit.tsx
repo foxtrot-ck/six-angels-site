@@ -37,16 +37,17 @@ export function ClubVisit({ data }: { data: ClubPageData }) {
   const transit = site.view.location?.access?.transit?.map(x => x.text) ?? [];
   const payment = site.view.prices?.paymentMethods?.map(m => m.label) ?? [];
   const house = CLUB_HOUSES[site.config.id];
-  const hasVisit = !!(hours?.summary?.length || data.address || payment.length);
+  const hasVisit = !!(hours?.summary?.length || hours?.note || data.address || payment.length);
   return (
     <>
       {hasVisit && (
         <Section id="visit" title={w.visit} intro={hours?.status?.text}>
           <div className="grid gap-8">
-            {!!hours?.summary?.length && (
+            {!!(hours?.summary?.length || hours?.note) && (
               <div>
                 <h3 className="mb-1 text-small text-muted-foreground">{t.hours}</h3>
-                <Rows items={hours.summary.map(r => ({ label: r.daysText, value: r.spansText }))} />
+                {!!hours.summary?.length && <Rows items={hours.summary.map(r => ({ label: r.daysText, value: r.spansText }))} />}
+                {hours.note && <p className="mt-1 text-ui text-muted-foreground">{hours.note}</p>}
               </div>
             )}
             {data.address && (

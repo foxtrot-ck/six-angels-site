@@ -64,6 +64,7 @@ export interface GuideQuizCard {
   why: Said;
   source: GuideSource;
   more?: GuideSource[];
+  draft?: boolean;
 }
 
 /** a card of the sorter: a thing you might notice, green or red, and why */
@@ -75,6 +76,7 @@ export interface GuideFlag {
   /** where the sign comes from; a few are plain manners and name none */
   source?: GuideSource;
   more?: GuideSource[];
+  draft?: boolean;
 }
 
 /** a number worth remembering */
@@ -101,6 +103,7 @@ export interface GuideMyth {
   fact: Said;
   source: GuideSource;
   more?: GuideSource[];
+  draft?: boolean;
 }
 
 /** how a country treats sex work, for the Europe overview */
@@ -192,39 +195,34 @@ export interface Guide {
 
 /** every source the guide cites, once each (by address), in the order of first use */
 export function guideSources(g: Guide): GuideSource[] {
-  const all: GuideSource[] = [
-    ...g.quiz.cards.map(c => c.source),
-    ...g.numbers.items.map(f => f.source),
-    ...g.law.facts.map(f => f.source),
-    ...g.flags.cards.flatMap(f => (f.source ? [f.source] : [])),
-    ...g.rules.items.flatMap(r => (r.source ? [r.source] : [])),
-    ...g.safer.facts.map(f => f.source),
-    ...g.myths.items.map(m => m.source),
-    ...g.money.facts.map(f => f.source),
-    ...g.act.steps.map(f => f.source),
-    ...g.workers.facts.map(f => f.source),
-    ...g.europe.models.map(m => m.source),
-    ...g.resources.items.map(r => r.source),
+  const cited: { source?: GuideSource; more?: GuideSource[] }[] = [
+    ...g.quiz.cards, ...g.numbers.items, ...g.law.facts, ...g.flags.cards, ...g.rules.items, ...g.safer.facts, ...g.myths.items,
+    ...g.money.facts, ...g.act.steps, ...g.workers.facts, ...g.europe.models, ...g.resources.items,
   ];
-  const more = [g.quiz.cards, g.numbers.items, g.law.facts, g.flags.cards, g.rules.items, g.safer.facts, g.myths.items, g.money.facts, g.act.steps, g.workers.facts, g.europe.models].flatMap(list => list.flatMap((x: { more?: GuideSource[] }) => x.more ?? []));
-  all.push(...more);
+  const all = cited.flatMap(x => [...(x.source ? [x.source] : []), ...(x.more ?? [])]);
+  // unique sources, not citations: the same work cited for several facts (or reached at two addresses,
+  // e.g. a law on RIS and on the city's site) counts once
   const seen = new Set<string>();
-  return all.filter(s => (seen.has(s.url) ? false : (seen.add(s.url), true)));
+  return all.filter(s => (seen.has(sourceKey(s)) ? false : (seen.add(sourceKey(s)), true)));
 }
+
+/** what makes two sources the same work: the name without parentheticals or page references ("p. 64", "pp. 17–18") */
+export const sourceKey = (s: GuideSource) => s.name.toLowerCase().replace(/\([^)]*\)/g, '').replace(/,?\s*\bpp?\.?\s*\d[\d–-]*/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** every fact-like entry with its place in the guide: for the tests and for anyone auditing the sources */
 export function guideFacts(g: Guide): { at: string; claim: Said; country: GuideScope; source: GuideSource; draft: boolean }[] {
   const of = (at: string, f: GuideFact) => ({ at: `${at}/${f.id}`, claim: f.claim, country: f.country, source: f.source, draft: Boolean(f.draft) });
   return [
-    ...g.quiz.cards.map(c => ({ at: `quiz/${c.id}`, claim: c.why, country: c.country, source: c.source, draft: false })),
+    ...g.quiz.cards.map(c => ({ at: `quiz/${c.id}`, claim: c.why, country: c.country, source: c.source, draft: Boolean(c.draft) })),
     ...g.numbers.items.map(f => of('numbers', f)),
     ...g.law.facts.map(f => of('law', f)),
-    ...g.flags.cards.flatMap(f => (f.source ? [{ at: `flags/${f.id}`, claim: f.why, country: 'all' as const, source: f.source, draft: false }] : [])),
+    ...g.flags.cards.flatMap(f => (f.source ? [{ at: `flags/${f.id}`, claim: f.why, country: 'all' as const, source: f.source, draft: Boolean(f.draft) }] : [])),
     ...g.safer.facts.map(f => of('safer', f)),
-    ...g.myths.items.map(m => ({ at: `myths/${m.id}`, claim: m.fact, country: m.country, source: m.source, draft: false })),
+    ...g.myths.items.map(m => ({ at: `myths/${m.id}`, claim: m.fact, country: m.country, source: m.source, draft: Boolean(m.draft) })),
     ...g.money.facts.map(f => of('money', f)),
     ...g.act.steps.map(f => of('act', f)),
     ...g.workers.facts.map(f => of('workers', f)),
     ...g.europe.models.map(m => ({ at: `europe/${m.id}`, claim: m.text, country: 'eu' as const, source: m.source, draft: Boolean(m.draft) })),
+    ...g.resources.items.map(r => ({ at: `resources/${r.id}`, claim: r.what, country: r.country, source: r.source, draft: Boolean(r.draft) })),
   ];
 }

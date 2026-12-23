@@ -66,11 +66,15 @@ export function clubContactOf(config: ClubPageData['site']['config']): { phone: 
 }
 
 /**
- * the club record's own note (prices, hours) only when the record has copy in the page language: the record view falls
+ * the club record's own note (prices, hours) only when the record's copy in the page language holds it: the record view falls
  * back to its language of truth, and an English sentence on a German page reads as a mistake (else the site's words)
  */
 export function clubNote(data: ClubPageData, note: string | undefined): string | undefined {
   const lang = data.locale.slice(0, 2).toLowerCase();
   const copy = (data.site.club.record as { copy?: { locale?: unknown }[] }).copy ?? [];
-  return note && copy.some(c => typeof c.locale === 'string' && c.locale.slice(0, 2).toLowerCase() === lang) ? note : undefined;
+  const holds = (c: object) => Object.values(c).some(v => typeof v === 'string' && v.trim() === note?.trim());
+  return note && copy.some(c => typeof c.locale === 'string' && c.locale.slice(0, 2).toLowerCase() === lang && holds(c)) ? note : undefined;
 }
+
+/** every opening time of a day, said in full (the tile has room for the first one only) */
+export const spansText = (spans: readonly { text: string }[]) => spans.map(s => s.text).join(', ');

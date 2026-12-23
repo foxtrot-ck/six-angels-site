@@ -28,15 +28,28 @@ async function readRaw(config: ClubSiteConfig): Promise<unknown> {
     const r = await (await clubPool(url)).query<{ data: unknown }>("SELECT data FROM club_content WHERE club_id = $1 AND kind = 'settings' AND key = 'pitch'", [config.id]);
     return r.rows[0]?.data ?? {};
   } catch (e) {
-    if (!isMissingTable(e)) console.warn('[club-site] settings read failed:', (e as Error)?.message?.split('\n')[0]);
-    return {};
+    if (isMissingTable(e)) return {};
+    throw e;
   }
 }
 
+/** the last settings read, per club: a failed read keeps the look the site had, not its default */
+const lastGood = new Map<string, PitchSettings>();
+
 /** the stored settings (invalid or missing: none) */
 export const getSettings = cache(async (): Promise<PitchSettings> => {
-  const parsed = PitchSettings.safeParse(await readRaw(requireClubConfig()).catch(() => ({})));
-  return parsed.success ? parsed.data : {};
+  const config = requireClubConfig();
+  let raw: unknown;
+  try {
+    raw = await readRaw(config);
+  } catch (e) {
+    console.warn('[club-site] settings read failed:', (e as Error)?.message?.split('\n')[0]);
+    return lastGood.get(config.id) ?? {};
+  }
+  const parsed = PitchSettings.safeParse(raw);
+  const settings = parsed.success ? parsed.data : {};
+  lastGood.set(config.id, settings);
+  return settings;
 });
 
 /** the active club's config with the stored settings over it */

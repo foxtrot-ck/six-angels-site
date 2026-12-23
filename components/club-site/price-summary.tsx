@@ -31,8 +31,8 @@ export function PriceSummary({ prices, locale, id, placeholder = false }: { pric
         </p>
       )}
       <dl className="mt-6 grid gap-x-10 sm:grid-cols-2">
-        {rows.map(row => (
-          <div key={row.label} className="flex items-baseline justify-between gap-6 border-b border-rule py-3 text-ui">
+        {rows.map((row, i) => (
+          <div key={i} className="flex items-baseline justify-between gap-6 border-b border-rule py-3 text-ui">
             <dt className="text-muted-foreground">{row.label}</dt>
             <dd className="font-medium tabular-nums">{row.price}</dd>
           </div>

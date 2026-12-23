@@ -4,3 +4,6 @@ import type { Guide } from '@/lib/guide/types';
 
 export const CLUB_GUIDES: Readonly<Record<string, Guide>> = {
 };
+
+/** the address of a club's guide, where it has one */
+export const guideHref = (clubId: string): string | undefined => (CLUB_GUIDES[clubId] ? '/straight-talk' : undefined);

@@ -11,6 +11,7 @@ import { clubStrings } from '@/lib/club-site/i18n';
 import { DISGUISE_BOOT, DisguiseButton, DisguiseLayer } from './disguise/disguise';
 import { AngelsChrome } from './angels/angels-chrome';
 import { FckCredit } from './fck-credit';
+import { guideHref } from '@/clubs/guides';
 import { PitchFrame } from './pitch-frame';
 
 function Wordmark({ name, large = false }: { name: string; large?: boolean }) {
@@ -44,7 +45,7 @@ export function ClubChrome({ config, children, schemeLocked = false, disguise = 
   const frame = isPitchSite(config) ? <PitchFrame club={config.name} locale={locale} /> : null;
   if (config.chrome === 'angels') {
     return (
-      <AngelsChrome config={config} locale={locale} entry={entry} layer={layer} pitchSandbox={pitchSandbox}>
+      <AngelsChrome config={config} locale={locale} entry={entry} layer={layer} pitchSandbox={pitchSandbox} flowers={disguise ? t.flowers : undefined}>
         {children}
       </AngelsChrome>
     );
@@ -91,7 +92,7 @@ export function ClubChrome({ config, children, schemeLocked = false, disguise = 
           </div>
           <div className="mt-16 flex flex-col gap-5 border-t border-surface-inverted-foreground/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-small text-surface-inverted-foreground/70">{t.adultsOnly}</p>
-            <FckCredit className="text-small text-surface-inverted-foreground/70 underline-offset-4 hover:underline" />
+            <FckCredit href={guideHref(config.id)} className="text-small text-surface-inverted-foreground/70 underline-offset-4 hover:underline" />
             {!schemeLocked && (
               <div className="self-start sm:self-auto">
                 <ThemeToggle inverted />

@@ -168,7 +168,7 @@ export default async function ForTheHousePage() {
               ))}
             </dl>
           </section>
-          <section aria-label={w.cta} className="border-t border-rule pt-8">
+          <section aria-label={owner ? w.cta : undefined} className="border-t border-rule pt-8">
             {owner ? (
               <a href={owner} className="inline-flex min-h-12 items-center rounded-pill bg-primary px-6 text-ui font-semibold text-primary-foreground">
                 {w.cta}

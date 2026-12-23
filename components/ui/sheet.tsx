@@ -3,11 +3,8 @@
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useRef, type ComponentProps, type PointerEvent } from 'react';
 import { cn } from '@/lib/utils';
+import { closesSheet } from './control-moves';
 import { DialogCloseButton, DialogOverlay, DialogPortal } from './dialog';
-
-/** how far (px) or how fast (px/ms) a downward drag of the handle has to go to close the sheet */
-const CLOSE_DISTANCE = 120;
-const CLOSE_VELOCITY = 0.5;
 
 type SheetContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   /** called when the handle is dragged down far or fast enough */
@@ -38,10 +35,9 @@ export function SheetContent({ className, children, onDragClose, showClose = tru
     const start = drag.current;
     drag.current = null;
     if (!start || !panel.current) return;
-    const distance = event.clientY - start.y;
-    const velocity = distance / Math.max(1, event.timeStamp - start.t);
     panel.current.style.transition = '';
-    if (distance > CLOSE_DISTANCE || velocity > CLOSE_VELOCITY) onDragClose();
+    // the system took the pointer away: that is no decision to close
+    if (event.type !== 'pointercancel' && closesSheet(event.clientY - start.y, event.timeStamp - start.t)) onDragClose();
     else move(0);
   };
 

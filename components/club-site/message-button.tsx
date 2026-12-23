@@ -2,7 +2,7 @@
 // The club's "Message" button: one place for it, on every club site. It opens the visitors' chat (./guest-chat.tsx).
 // While the club has that switched off, it opens a small sheet saying so, with the club's number as the way to reach it.
 // TODO(chat): `context` as the prefilled first message.
-import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { openGuestChat } from '@f-ck/sitekit/guest-open';
 import { demoSafeTelHref, phoneText } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
@@ -24,6 +24,7 @@ export interface MessageButtonProps extends Omit<ComponentPropsWithoutRef<'butto
 
 export function MessageButton({ locale, phone, context, to = 'her', demo = false, children, className, onClick, ...rest }: MessageButtonProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const title = useId();
   const w = messageWords(locale);
   return (
     <>
@@ -47,13 +48,13 @@ export function MessageButton({ locale, phone, context, to = 'her', demo = false
       </button>
       <dialog
         ref={ref}
-        aria-labelledby="message-sheet-title"
+        aria-labelledby={title}
         onClick={e => e.target === ref.current && ref.current?.close()}
         className="m-auto w-[min(92vw,420px)] rounded-2xl border border-border bg-popover p-6 text-popover-foreground shadow-lg backdrop:bg-black/70 backdrop:backdrop-blur-sm"
         style={{ color: 'var(--popover-foreground, #fff)', background: 'var(--popover, #1f1f1f)' }}
       >
         <form method="dialog" style={{ display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'left' }}>
-          <h2 id="message-sheet-title" style={{ margin: 0, fontSize: 24, lineHeight: 1.1, fontWeight: 500, letterSpacing: '-0.03em' }}>
+          <h2 id={title} style={{ margin: 0, fontSize: 24, lineHeight: 1.1, fontWeight: 500, letterSpacing: '-0.03em' }}>
             {w.title}
           </h2>
           <p style={{ margin: 0, fontSize: 16, lineHeight: '24px', opacity: 0.7 }}>{demo ? clubStrings(locale).demoContact : w.text}</p>

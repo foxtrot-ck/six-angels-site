@@ -278,7 +278,8 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
           if (typeof x.id !== 'string' || typeof x.name !== 'string') return [];
           let site: string | null = null;
           try {
-            site = typeof x.origin === 'string' ? new URL(x.origin).origin : null;
+            const url = typeof x.origin === 'string' ? new URL(x.origin) : null;
+            site = url && /^https?:$/.test(url.protocol) ? url.origin : null; // any other kind has the origin "null"
           } catch {
             site = null;
           }

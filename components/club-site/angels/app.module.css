@@ -18,7 +18,7 @@
   /* the room under the last row for the floating bar */
   .mainPad { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   /* a page without its own phone layout sits under the slim solid bar */
-  :global(html):has(.top[data-plain]) .mainPad { padding-top: 24px; }
+  :global(html):has(.top[data-plain]) .mainPad { padding-top: calc(24px + env(safe-area-inset-top)); }
 }
 
 .app {

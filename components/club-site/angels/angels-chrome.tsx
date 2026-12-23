@@ -15,7 +15,7 @@ import { angels as s } from './kit';
 import { SchemeColor } from './scheme-switch';
 import app from './app.module.css';
 
-export function AngelsChrome({ config, locale, children, entry, layer, pitchSandbox }: { config: ClubSiteConfig; locale: string; children: ReactNode; entry?: ReactNode; layer?: ReactNode; pitchSandbox?: boolean }) {
+export function AngelsChrome({ config, locale, children, entry, layer, pitchSandbox, flowers }: { config: ClubSiteConfig; locale: string; children: ReactNode; entry?: ReactNode; layer?: ReactNode; pitchSandbox?: boolean; /** the way to the flower shop, where the disguise is on */ flowers?: string }) {
   const w = angelsWords(locale);
   const t = clubStrings(locale);
   const guide = platformWords(locale).guideShort;
@@ -54,6 +54,7 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
         more={{
           languages,
           locale,
+          flowers,
           labels: { more: w.footer.more, settings: w.footer.settings, language: w.footer.language, guide, legal: w.footer.legal, close: w.nav.close, scheme: schemeLabels(locale) },
         }}
       />

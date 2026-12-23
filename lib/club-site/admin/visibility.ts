@@ -95,6 +95,8 @@ export function mediaShown(m: Obj, all: Obj[], raw: unknown, policy: VisibilityP
   const c = adminExt(raw).consent;
   if (m.generated !== true) return !c?.photos || allowed(c.photos, policy.privatePreview);
   if (c && !allowed(c.ai, policy.privatePreview)) return false;
+  // rejected itself: never shown, whatever it was made from
+  if (reviewOf(m) === 'rejected') return false;
   if (typeof m.from === 'string' && depth < 4) {
     const src = all.find(x => x.id === m.from);
     // made from something no longer there: shown only as its own picture would be
@@ -115,7 +117,7 @@ export function publicRaw(raw: unknown, policy: VisibilityPolicy): unknown | nul
 
 /** the policy from the environment (the reader asks once per request) */
 export function visibilityPolicy(consentVersion: string, env: Record<string, string | undefined> = process.env): VisibilityPolicy {
-  const flag = (v: string | undefined, dflt: boolean) => (v === 'off' ? false : v === 'on' ? true : dflt);
+  const flag = (v: string | undefined, dflt: boolean) => (/^(?:off|false|0|no)$/i.test(v?.trim() ?? '') ? false : /^(?:on|true|1|yes)$/i.test(v?.trim() ?? '') ? true : dflt);
   return {
     pendingVisible: flag(env.CLUB_REVIEW_PENDING_VISIBLE, true),
     // a pitch's call (the owner and a lawyer decide); live, nothing is shown without her own signed consent

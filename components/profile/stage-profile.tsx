@@ -17,6 +17,7 @@ import { fillLabel, PROFILE_LABELS, type ProfileLabels } from '@/lib/directory/p
 import type { ProfileMedia } from '@/lib/directory/profile-view';
 import { cn } from '@/lib/utils';
 import s from './stage-profile.module.css';
+import { sentFrom } from './motion';
 import { useSheet } from './use-sheet';
 
 /** the width from which the stage is a column beside the profile, not a sheet */
@@ -56,6 +57,10 @@ export function StageProfile({ photos, name, age, line, call, back, note, dock, 
   const onStageDown = (e: PointerEvent<HTMLDivElement>) => {
     tap.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
   };
+  // a press that leaves the stage is over: its release elsewhere is never heard
+  const onStageLeave = () => {
+    tap.current.id = -1;
+  };
   const onStageUp = (e: PointerEvent<HTMLDivElement>) => {
     if (tap.current.id !== e.pointerId) return;
     tap.current.id = -1;
@@ -79,7 +84,7 @@ export function StageProfile({ photos, name, age, line, call, back, note, dock, 
 
   const onBack = (e: MouseEvent<HTMLAnchorElement>) => {
     // came from a page of this site: go back to it (the list keeps its place and its filter); else the link's address
-    if (document.referrer.startsWith(window.location.origin) && window.history.length > 1) {
+    if (sentFrom(document.referrer, window.location.origin) && window.history.length > 1) {
       e.preventDefault();
       router.back();
     }
@@ -91,7 +96,7 @@ export function StageProfile({ photos, name, age, line, call, back, note, dock, 
   return (
     <div ref={root} className={s.root} data-raised={raised || undefined} data-stage-profile="">
       <noscript dangerouslySetInnerHTML={{ __html: noScript }} />
-      <div className={s.stage} role="group" aria-roledescription="carousel" aria-label={fillLabel(t.photosOf, { name })} tabIndex={0} onPointerDown={onStageDown} onPointerUp={onStageUp} onKeyDown={onStageKey}>
+      <div className={s.stage} role="group" aria-roledescription="carousel" aria-label={fillLabel(t.photosOf, { name })} tabIndex={0} onPointerDown={onStageDown} onPointerUp={onStageUp} onPointerLeave={onStageLeave} onPointerCancel={onStageLeave} onKeyDown={onStageKey}>
         {n === 0 && (
           // no photo: her typographic monogram holds the stage (the pitch image treatment), never a substituted picture
           <div className={s.photo} data-on data-testid="profile-monogram" role="img" aria-label={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--viewer, rgba(127,127,127,0.18))' }}>

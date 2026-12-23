@@ -24,6 +24,8 @@ interface Entry {
 }
 
 const stack: Entry[] = [];
+/** entries of overlays that closed under another one: they could not be taken off then, so Back steps over them */
+const left = new Set<string>();
 /** a Back of ours that has not arrived yet: an overlay opening meanwhile waits for it, or it would pop the new entry */
 let settling: Promise<void> | null = null;
 /** a link followed while an overlay was open: where to go once the overlays' entries are off */
@@ -34,7 +36,7 @@ let installed = false;
 const tokenNow = () => (history.state as Record<string, unknown> | null)?.[KEY];
 
 function onPop() {
-  const now = tokenNow();
+  const now = tokenNow() as string | undefined;
   // close every open overlay above the one whose entry we are now on (all of them, on a plain page entry)
   for (let i = stack.length - 1; i >= 0; i--) {
     const e = stack[i]!;
@@ -43,6 +45,10 @@ function onPop() {
     stack.splice(i, 1);
     e.popped = true;
     e.close();
+  }
+  if (now && left.delete(now)) {
+    goBack();
+    return;
   }
   if (pendingNav && !stack.some(e => e.pushed)) {
     const href = pendingNav;
@@ -62,7 +68,8 @@ function onClick(e: MouseEvent) {
   e.preventDefault();
   e.stopImmediatePropagation();
   pendingNav = url.pathname + url.search + url.hash;
-  history.go(-open);
+  history.go(-(open + left.size));
+  left.clear();
 }
 
 function install() {
@@ -73,19 +80,20 @@ function install() {
 }
 
 function goBack() {
-  settling = new Promise<void>(resolve => {
+  const mine = new Promise<void>(resolve => {
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
       window.removeEventListener('popstate', finish);
-      settling = null;
+      if (settling === mine) settling = null;
       resolve();
     };
     window.addEventListener('popstate', finish);
     // should the popstate never come, do not hold the next overlay for ever
     setTimeout(finish, 600);
   });
+  settling = mine;
   history.back();
 }
 
@@ -108,14 +116,17 @@ export function useBackClose(active: boolean, onBack: () => void) {
       history.pushState({ ...((history.state as object | null) ?? {}), [KEY]: entry.token }, '');
       entry.pushed = true;
     };
-    if (settling) void settling.then(push);
-    else push();
+    // a Back can be followed by another (an entry left under it)
+    const whenStill = (): void => void (settling ? settling.then(whenStill) : push());
+    whenStill();
     return () => {
       entry.alive = false;
       const i = stack.indexOf(entry);
       if (i >= 0) stack.splice(i, 1);
       // closed by Close, the veil or Escape: take its entry off again
-      if (entry.pushed && !entry.popped && tokenNow() === entry.token) goBack();
+      if (!entry.pushed || entry.popped) return;
+      if (tokenNow() === entry.token) goBack();
+      else if (stack.some(e => e.pushed)) left.add(entry.token);
     };
   }, [active]);
 }

@@ -96,13 +96,19 @@ function Card({ card, n, words, pick, onPick }: { card: QuizCardText; n: number;
 
 export function GuideQuiz({ cards, words }: { cards: QuizCardText[]; words: QuizWords }) {
   const [picks, setPicks] = useState<Record<string, boolean | undefined>>({});
+  const list = useRef<HTMLOListElement>(null);
+  const reset = () => {
+    setPicks({});
+    // the button goes with the score; the first card takes the focus, once it is turned back and no longer inert
+    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('button')?.focus());
+  };
   const done = cards.filter(c => picks[c.id] !== undefined);
   const right = done.filter(c => picks[c.id] === c.answer).length;
   const all = done.length === cards.length;
   const verdict = right === cards.length ? words.scores.all : right >= cards.length * 0.6 ? words.scores.most : words.scores.few;
   return (
     <div className={s.quiz}>
-      <ol className={s.cards}>
+      <ol ref={list} className={s.cards}>
         {cards.map((card, i) => (
           <Card key={card.id} card={card} n={i + 1} words={words} pick={picks[card.id]} onPick={v => setPicks(p => ({ ...p, [card.id]: v }))} />
         ))}
@@ -111,7 +117,7 @@ export function GuideQuiz({ cards, words }: { cards: QuizCardText[]; words: Quiz
         <span className={s.scoreNum}>{put(words.score, { right, done: done.length })}</span>
         <span className={s.scoreText}>{all ? verdict : put(words.left, { n: cards.length - done.length })}</span>
         {done.length > 0 && (
-          <button type="button" className={s.again} onClick={() => setPicks({})}>
+          <button type="button" className={s.again} onClick={reset}>
             {words.reset}
           </button>
         )}

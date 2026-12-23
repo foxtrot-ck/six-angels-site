@@ -17,6 +17,7 @@ export function FooterLanguage({ languages, current, label, className, activeCla
           type="button"
           lang={l}
           aria-pressed={l === current}
+          disabled={pending}
           className={cn(l === current && activeClass)}
           onClick={() =>
             l !== current &&
