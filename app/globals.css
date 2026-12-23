@@ -399,6 +399,16 @@ html.disguised body > :not([data-disguise-shop]) {
   }
 }
 
+/* her page: only there with an unread answer, over the phone layout's own layer and above its resting row (phone.module.css) */
+[data-guest-chat][data-her-page] {
+  --guest-chat-z: 61;
+}
+@media (max-width: 899.98px) {
+  [data-guest-chat][data-her-page] {
+    --guest-chat-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+
 /* never behind the age question, where the keyboard could still reach it */
 html.club-intro-wait [data-guest-chat],
 body:has([data-club-intro]) [data-guest-chat] {

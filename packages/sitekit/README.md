@@ -62,12 +62,17 @@ const unmount = mountGuestChat({ lang: 'de' }); // en, de, fr, it
 Never cache the route. It reads the visitor's address from `x-forwarded-for` (the last one in it,
 which the nearest proxy wrote; on Vercel the only one); behind more than one proxy pass `visitorIp`. Without an address messages are refused, because no limit or block could
 hold. The address does not leave the site: the gateway gets a code that changes
-every day. Colours, font and position are CSS properties on `[data-guest-chat]`, listed at the top of
+every day.
+
+On a woman's own page, pass her `profile` (her `profile_id`): the chat goes to her when the club chose that, else to the
+club, and its first line says which. The site's own buttons open the chat with `openGuestChat()` from
+`@f-ck/sitekit/guest-open`; it returns false when there is no chat to open, so the button can do what it did before.
+With `quiet: true` the corner button appears only while an answer is unread.
+
+Colours, font and position are CSS properties on `[data-guest-chat]`, listed at the top of
 `src/guest-bubble.ts`. If the site has a bar fixed to the top, set `--guest-chat-open-z` above the bar: on a small
 phone the open chat reaches up there, and the bar would cover its close button. `--guest-chat-bottom` lifts the button
-over a tab bar. If the site has a fixed bar at the top, set `--guest-chat-open-z` above it: on a small phone the
-open chat reaches that far up, and the bar would cover its close button. `--guest-chat-bottom` lifts the button over a
-tab bar.
+over a tab bar.
 
 The package ships TypeScript source (Node 22+ with type stripping, or any bundler; in Next.js it needs
 `transpilePackages: ['@f-ck/sitekit']` when installed from a registry). After a profile schema change, run

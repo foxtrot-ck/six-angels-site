@@ -1,7 +1,9 @@
 // The contact actions of her page on a phone: Write and Call, and one line on cost beside them. One part for both
 // layouts; a layout only chooses the shape: "row" (the cost line left, Call round, Write a pill: the foot of the
 // sheet) or "stack" (full-width buttons under the cost line: the Write screen). Write is the only filled accent
-// control on the page. Both are plain links (WhatsApp and tel:), so this is a server component.
+// control on the page. Write opens the chat where there is one,
+// else WhatsApp (../chat-link.tsx); Call is a plain tel: link.
+import { ChatLink } from '../chat-link';
 import type { EveningProfile } from '../evening/evening-page';
 import type { EveningWords } from '../evening/words';
 import type { PhoneWords } from './words';
@@ -24,9 +26,9 @@ export function ContactActions({ p, w, pw, shape }: { p: EveningProfile; w: Even
           </a>
         )}
         {p.write && (
-          <a href={p.write} className={c.write} data-action="write" aria-label={w.write(p.name)}>
+          <ChatLink href={p.write} className={c.write} data-action="write" aria-label={w.write(p.name)}>
             {shape === 'stack' ? w.write(p.name) : pw.write}
-          </a>
+          </ChatLink>
         )}
       </div>
     </div>

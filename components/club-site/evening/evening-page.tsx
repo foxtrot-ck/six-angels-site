@@ -25,6 +25,7 @@ import Link from 'next/link';
 import { EveningStage } from './evening-stage';
 import { Silhouette } from './silhouettes';
 import { Backdrop } from './backdrop';
+import { ChatLink } from '../chat-link';
 import { EncoreCurtain } from './encore-curtain';
 import { Highlights, Offers, Questions, type EveningPhoto } from './evening-parts';
 import type { StageLook } from './evening-stage';
@@ -75,9 +76,9 @@ export function Actions({ p, w, large = false }: { p: EveningProfile; w: Evening
   return (
     <div className={s.actions} data-large={large ? '' : undefined}>
       {p.write && (
-        <a href={p.write} className={s.primary}>
+        <ChatLink href={p.write} className={s.primary}>
           {w.write(p.name)}
-        </a>
+        </ChatLink>
       )}
       {p.call && (
         <a href={p.call} className={s.secondary}>
