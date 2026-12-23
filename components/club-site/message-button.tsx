@@ -1,9 +1,9 @@
 'use client';
-// The club's "Message" button: one place for it, on every club site. The private chat is not built yet, so the button
-// opens a small sheet saying so, with the club's number as the way to reach it meanwhile. When the chat exists, this
-// component opens it instead (same props), and no call site changes.
-// TODO(chat): replace the sheet with the club's own private messaging; `context` is the prefilled first message.
+// The club's "Message" button: one place for it, on every club site. It opens the visitors' chat (./guest-chat.tsx).
+// While the club has that switched off, it opens a small sheet saying so, with the club's number as the way to reach it.
+// TODO(chat): `context` as the prefilled first message.
 import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { openGuestChat } from '@f-ck/sitekit/guest-open';
 import { demoSafeTelHref, phoneText } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { messageWords } from '@/lib/club-site/message-words';
@@ -40,7 +40,7 @@ export function MessageButton({ locale, phone, context, to = 'her', demo = false
         style={{ cursor: 'pointer', ...rest.style }}
         onClick={e => {
           onClick?.(e);
-          if (!e.defaultPrevented) ref.current?.showModal();
+          if (!e.defaultPrevented && !openGuestChat()) ref.current?.showModal();
         }}
       >
         {children ?? (to === 'club' ? w.club : w.message)}

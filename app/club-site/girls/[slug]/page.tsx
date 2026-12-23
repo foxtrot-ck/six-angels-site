@@ -16,6 +16,7 @@ import { ClubProfilePage } from '@/components/club-site/club-profile-page';
 import { ClubVisit } from '@/components/club-site/club-visit';
 import { EveningPage } from '@/components/club-site/evening/evening-page';
 import { eveningFromClub } from '@/components/club-site/evening/from-club';
+import { GuestChat } from '@/components/club-site/guest-chat';
 import { eveningWords } from '@/components/club-site/evening/words';
 import sc from '@/components/club-site/evening/scrub.module.css';
 import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
@@ -25,6 +26,7 @@ import { DirectoryParts } from '@/components/club-site/directory-parts';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
 import { angelsWords } from '@/clubs/six-angels/words';
+import { guestChat } from '@/lib/club-site/gateway';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
@@ -52,17 +54,20 @@ export default async function GirlPage({ params }: Props) {
   if (!girl) notFound();
   const page = data.site.config.profilePage;
   return (
-    <PageTransition>
-      {page === 'evening' ? (
-        <AngelsEvening data={data} girl={girl} />
-      ) : page === 'angels' ? (
-        <AngelsStage data={data} girl={girl} />
-      ) : page === 'stage' ? (
-        <ClubStage data={data} girl={girl} />
-      ) : (
-        <ClubProfilePage data={data} profile={girl.profile} line={girl.line} />
-      )}
-    </PageTransition>
+    <>
+      <PageTransition>
+        {page === 'evening' ? (
+          <AngelsEvening data={data} girl={girl} />
+        ) : page === 'angels' ? (
+          <AngelsStage data={data} girl={girl} />
+        ) : page === 'stage' ? (
+          <ClubStage data={data} girl={girl} />
+        ) : (
+          <ClubProfilePage data={data} profile={girl.profile} line={girl.line} />
+        )}
+      </PageTransition>
+      {guestChat() && <GuestChat locale={data.locale} profile={girl.profile.profileId} />}
+    </>
   );
 }
 
