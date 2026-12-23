@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import Script from 'next/script';
 import { ClubChrome } from '@/components/club-site/club-chrome';
 import { GuestChat } from '@/components/club-site/guest-chat';
+import { InstallBoot, InstallDrawer } from '@/components/club-site/install/install-drawer';
 import { ClubEntry, ClubEntryBoot } from '@/components/club-site/intro/club-entry';
 import { ThemeProvider } from '@/components/theme-provider';
 import { themeFonts } from '@directory/theme-fonts';
@@ -65,12 +66,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} data-theme={theme.name} data-club-site={club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col font-sans text-body">
         <ClubEntryBoot config={applied} />
+        {applied.installPrompt && <InstallBoot />}
         <ThemeProvider defaultTheme={applied.defaultScheme} forcedTheme={lockLight ? 'light' : undefined}>
           <ClubChrome config={applied} schemeLocked={lockLight} disguise={applied.pitch.disguise} locale={locale} pitchSandbox={isSandbox()} entry={<ClubEntry config={applied} locale={locale} />}>
             {children}
           </ClubChrome>
         </ThemeProvider>
         {guestChat() && <GuestChat locale={locale} />}
+        {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.id}-192.png`} locale={locale} />}
         {/* Vercel Web Analytics while the pitch links go out (visits, countries, referrers; no cookies): CLUB_ANALYTICS=on */}
         {process.env.CLUB_ANALYTICS === 'on' && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}
       </body>

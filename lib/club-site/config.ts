@@ -108,6 +108,8 @@ export interface ClubSiteConfig {
   /** with exampleProfiles: say once, in the footer, that the profiles are invented and the pictures AI-generated,
    *  and leave the marks off every card, photo and profile page (owner, 2026-12-09: the marks get in the way of judging the design) */
   exampleNoticeOnce?: boolean;
+  /** on a phone, offer once to put the site on the home screen (components/club-site/install) */
+  installPrompt?: boolean;
 }
 
 export type GallerySource = 'source' | 'generated';

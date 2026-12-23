@@ -1,0 +1,44 @@
+/* The install drawer (install-drawer.tsx): a floating card at the thumb, over the tab bar, the chat button and her
+   resting card (z 55, 45, 60), under the entry screen and the flower shop. Clear of the home bar on every phone. */
+.veil { position: fixed; inset: 0; z-index: 70; background: rgb(0 0 0 / .45); }
+.drawer {
+  position: fixed;
+  z-index: 71;
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  max-width: 440px;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin-inline: auto;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--typeface-sans);
+  outline: none;
+}
+.veil[data-state='open'] { animation: veil 280ms ease both; }
+.veil[data-state='closed'] { animation: veil 200ms ease reverse both; }
+.drawer[data-state='open'] { animation: rise 420ms var(--ease-sheet) both; }
+.drawer[data-state='closed'] { animation: sink 220ms ease-in both; }
+@keyframes veil { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(calc(100% + 48px)); } }
+@keyframes sink { to { transform: translateY(calc(100% + 48px)); } }
+
+.head { display: flex; align-items: center; gap: 14px; }
+.icon { flex: none; width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 0 0 1px var(--border); }
+.title { margin: 0; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.04em; text-wrap: balance; }
+.lead { margin: 4px 0 0; font-size: 14px; line-height: 19px; color: var(--a-dim); text-wrap: pretty; }
+
+.steps { list-style: none; margin: 16px 0 0; padding: 0; }
+.step { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 16px; line-height: 21px; font-weight: 550; letter-spacing: -.2px; }
+.glyph { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgb(var(--a-rgb) / .08); }
+.hint { display: block; font-size: 13px; line-height: 17px; font-weight: 400; letter-spacing: 0; color: var(--a-dim); }
+
+.actions { display: flex; gap: 8px; margin-top: 16px; }
+.main, .quiet { flex: 1; min-height: 50px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.2px; cursor: pointer; }
+.main { background: var(--primary); color: var(--primary-foreground); }
+.quiet { background: rgb(var(--a-rgb) / .08); color: inherit; }
+.main:focus-visible, .quiet:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

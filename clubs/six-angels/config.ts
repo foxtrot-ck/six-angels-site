@@ -24,6 +24,8 @@ const config: ClubSiteConfig = {
   profilePage: 'evening',
   exampleProfiles: true,
   exampleNoticeOnce: true,
+  // the first club to try it (Matthew, 2026-12-23); the others follow once he has seen it on his phone
+  installPrompt: true,
 };
 
 export default config;

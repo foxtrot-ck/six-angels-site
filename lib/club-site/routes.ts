@@ -88,7 +88,7 @@ export function clubRoute(pathname: string, adminOn = false): ClubRoute {
 
 /** clubs with a home-screen icon of their own (public/icons/app-club-<id>-{180,192,512}.png: a plain monogram that
  *  names nothing), in place of the directory's "D." */
-export const CLUB_ICONS: readonly string[] = ['maxim'];
+export const CLUB_ICONS: readonly string[] = ['maxim', 'six-angels'];
 
 /** the club's own file for the root icons (/apple-icon.png, /icon.svg), or null: they are the directory's otherwise */
 export function clubIconFile(club: string | undefined, pathname: string): string | null {
