@@ -3,11 +3,12 @@
 // and grows over her to show her page. Everything inside it is server-rendered and handed in; this island only keeps
 // what is open.
 //
-//   at rest   `rest` (her name and status, the fact pills, the "Her page" row) over the pinned contact actions
+//   at rest   one row and nothing else, so her picture is as large as it can be: her name (it opens the sheet) and
+//             the contact actions
 //   open      a title, a row of section labels and the current section; her head and shoulders stay above the sheet
 //             (phone.module.css raises her). Each section shows one of her looks, behind the cover.
 //
-// Opened by the row, the grabber (a tap, or a drag up); closed by the close button, a tap on the dimmed area, a drag
+// Opened by her name, the grabber (a tap, or a drag up); closed by the close button, a tap on the dimmed area, a drag
 // down on the grabber, or Escape. While it is open the looks do not step on by themselves.
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { usePhone } from './phone-state';
@@ -23,15 +24,14 @@ export interface SheetSection {
 
 const DRAG_PX = 30;
 
-export function SheetShell({ rest, row, sections, actions, label, words }: {
-  rest: ReactNode;
-  /** the "Her page" row: its title and the line under it */
-  row: { title: string; sub: string };
+export function SheetShell({ name, sections, actions, label, words }: {
+  /** her name, the one thing the sheet says at rest; tapping it opens her page */
+  name: ReactNode;
   sections: SheetSection[];
   /** the contact actions, pinned at the foot in both states */
   actions: ReactNode;
   label: string;
-  words: { close: string; grab: string; sections: string };
+  words: { close: string; grab: string; sections: string; open: string };
 }) {
   const { go, hold } = usePhone();
   const [open, setOpenState] = useState(false);
@@ -123,19 +123,6 @@ export function SheetShell({ rest, row, sections, actions, label, words }: {
           }}
         />
 
-        <div className={c.sheetRest} inert={open}>
-          {rest}
-          <button ref={rowButton} type="button" className={c.pageRow} aria-expanded={open} onClick={() => setOpen(true)}>
-            <span>
-              <b>{row.title}</b>
-              <small>{row.sub}</small>
-            </span>
-            <svg className={c.chev} viewBox="0 0 24 24" aria-hidden>
-              <path d="m9.5 6 6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-
         <div className={c.sheetOpen} inert={!open}>
           <div className={c.sheetHead}>
             <h2>{cur?.title}</h2>
@@ -163,7 +150,17 @@ export function SheetShell({ rest, row, sections, actions, label, words }: {
           </div>
         </div>
 
-        <div className={c.sheetFoot}>{actions}</div>
+        <div className={c.sheetFoot}>
+          <h1 className={c.restName}>
+            <button ref={rowButton} type="button" aria-expanded={open} title={words.open} onClick={() => setOpen(true)}>
+              <span>{name}</span>
+              <svg className={c.chev} viewBox="0 0 24 24" aria-hidden>
+                <path d="m6 14.5 6-6 6 6" />
+              </svg>
+            </button>
+          </h1>
+          {actions}
+        </div>
       </section>
     </>
   );
