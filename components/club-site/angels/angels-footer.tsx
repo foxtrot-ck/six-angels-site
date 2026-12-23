@@ -28,7 +28,7 @@ export function PhoneFooter({ config, locale, shell, inSheet, pitchSandbox }: { 
   return (
     <footer className={cn(a.app, a.foot, shell && cn(a.phone, a.shellFoot))} style={inSheet ? { marginTop: 8, padding: '24px 0 8px', ['--edge' as string]: '0px' } : undefined}>
       <nav className={a.footRow} aria-label={w.footer.pages}>
-        <Link href="/houses">{w.nav.houses}</Link>
+        <Link href="/venues">{w.nav.houses}</Link>
         <Link href="/how-it-works">{w.nav.how}</Link>
         <Link href="/girls">{w.nav.women}</Link>
         <Link href="/guide">{p.guide}</Link>

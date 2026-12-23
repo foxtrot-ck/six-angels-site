@@ -1,4 +1,4 @@
-// The map behind a club site's real maps (6 Angels: /houses): OpenFreeMap's styles and tiles, fetched by this site's
+// The map behind a club site's real maps (6 Angels: /venues): OpenFreeMap's styles and tiles, fetched by this site's
 // own server (app/club-map/[...path]) so a visitor's browser talks to this site only. The privacy text stays true:
 // nothing is loaded from an outside host, and the map provider never sees who looks at the map.
 //

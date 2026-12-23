@@ -32,7 +32,7 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
         links={[
           { href: '/', label: w.app.tabs.today },
           { href: '/women', label: w.app.tabs.girls },
-          { href: '/houses', label: w.app.tabs.houses },
+          { href: '/venues', label: w.app.tabs.houses },
           { href: '/how-it-works', label: w.nav.how },
           { href: '/prices', label: w.club.pricesTitle },
         ]}

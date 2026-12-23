@@ -4,6 +4,9 @@ import type { ClubLanguage } from '@/lib/club-site/config';
 export interface InstallWords {
   title: (name: string) => string;
   lead: string;
+  /** the first step: which name and icon */
+  pick: string;
+  next: string;
   install: string;
   later: string;
   done: string;
@@ -15,6 +18,8 @@ export const INSTALL_WORDS: Record<ClubLanguage, InstallWords> = {
   en: {
     title: name => `Add ${name} to your phone`,
     lead: 'It opens full screen from your home screen, like an app.',
+    pick: 'Pick the name and icon for your home screen.',
+    next: 'Next',
     install: 'Install',
     later: 'Not now',
     done: 'Got it',
@@ -24,6 +29,8 @@ export const INSTALL_WORDS: Record<ClubLanguage, InstallWords> = {
   de: {
     title: name => `${name} auf dein Handy`,
     lead: 'Öffnet sich im Vollbild vom Home-Bildschirm, wie eine App.',
+    pick: 'Wähle Name und Symbol für deinen Home-Bildschirm.',
+    next: 'Weiter',
     install: 'Installieren',
     later: 'Nicht jetzt',
     done: 'Alles klar',
@@ -33,6 +40,8 @@ export const INSTALL_WORDS: Record<ClubLanguage, InstallWords> = {
   fr: {
     title: name => `${name} sur ton téléphone`,
     lead: 'S’ouvre en plein écran depuis l’écran d’accueil, comme une app.',
+    pick: 'Choisis le nom et l’icône pour ton écran d’accueil.',
+    next: 'Continuer',
     install: 'Installer',
     later: 'Plus tard',
     done: 'Compris',
@@ -42,6 +51,8 @@ export const INSTALL_WORDS: Record<ClubLanguage, InstallWords> = {
   it: {
     title: name => `${name} sul tuo telefono`,
     lead: 'Si apre a schermo intero dalla schermata Home, come un’app.',
+    pick: 'Scegli nome e icona per la schermata Home.',
+    next: 'Avanti',
     install: 'Installa',
     later: 'Non ora',
     done: 'Ho capito',

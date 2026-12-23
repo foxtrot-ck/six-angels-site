@@ -1,7 +1,7 @@
 # 6 Angels: a club site (pitch)
 
 6 Angels' site: a pitch, in the angels look (`themes/angels`, `components/club-site/angels`): a phone app shell, the
-houses on a map, "So läuft's", prices, a messages preview. In German, English, French and Italian.
+venues on a map, "So läuft's", prices, a messages preview. In German, English, French and Italian.
 
 Moved out of the gateway repository (`foxtrot-ck/directory`, branch `pitch/six-angels-roster`, `480b42a`) on 20 Dec
 2026: every site built on the gateway lives in its own repository and reads worker profiles only through the gateway's
@@ -27,7 +27,7 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **`proxy.ts`**: every request goes through the password gate (`lib/club-site/gate.ts`, `CLUB_SITE_PASSWORD`), then
   the club's routes (`lib/club-site/routes.ts`) rewrite into `app/club-site/**`. Everything else is 404; the old
   `/girls` addresses redirect to `/women`. Every answer is `noindex`; HTML is `private, no-store`.
-- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`), `/women`, `/women/<slug>`, `/houses`, `/houses/<town>`,
+- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
   `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`, `/settings` (pitch settings, linked
   from nowhere). `/club` redirects to `/how-it-works`.
 - **Content**: from Postgres (`CLUB_CONTENT_SOURCE=database`, table `club_content`, `CLUB_DATABASE_URL`), or a folder

@@ -37,6 +37,13 @@
 .glyph { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgb(var(--a-rgb) / .08); }
 .hint { display: block; font-size: 13px; line-height: 17px; font-weight: 400; letter-spacing: 0; color: var(--a-dim); }
 
+.looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
+.look { position: relative; display: grid; justify-items: center; gap: 7px; padding: 10px 2px 9px; border-radius: 18px; font-size: 13px; line-height: 16px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.look:has(:checked) { background: rgb(var(--a-rgb) / .1); font-weight: 600; box-shadow: inset 0 0 0 2px var(--primary); }
+.look:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.lookInput { position: absolute; opacity: 0; pointer-events: none; }
+.lookIcon { width: 60px; height: 60px; border-radius: 14px; box-shadow: 0 0 0 1px var(--border); }
+
 .actions { display: flex; gap: 8px; margin-top: 16px; }
 .main, .quiet { flex: 1; min-height: 50px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.2px; cursor: pointer; }
 .main { background: var(--primary); color: var(--primary-foreground); }

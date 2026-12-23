@@ -110,7 +110,7 @@ export function AngelsHouse({ data, house }: { data: ClubPageData; house: House 
             </p>
           }
           call={contact ? { href: telHref(contact.phone), label: w.app.call } : undefined}
-          back={{ href: '/houses', label: w.app.back }}
+          back={{ href: '/venues', label: w.app.back }}
           dock={
             contact && (
               <Button asChild size="lg" className="w-full">

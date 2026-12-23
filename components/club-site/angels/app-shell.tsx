@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { FooterLanguage } from '../footer-language';
+import { PinRow } from '../lock/pin-row';
 import { useBackClose } from '../use-back-close';
 import { BackIcon, ChevronIcon, ClubIcon, MoreIcon, PhoneIcon, PricesIcon, TonightIcon, WomenIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
@@ -36,20 +37,20 @@ export function markMessagesSeen() {
 export function tabOf(path: string): number {
   if (path === '/' || path === '') return 0;
   if (/^\/(?:girls|women)(?:\/|$)/.test(path)) return 1;
-  if (path === '/houses' || path.startsWith('/houses/')) return 2;
+  if (path === '/venues' || path.startsWith('/venues/')) return 2;
   if (path === '/prices') return 3;
   return -1;
 }
 
 /** pushed screens and the gates: no tab bar (a house has its sheet, as her page has) */
-const NO_TABS = /^\/(?:(?:girls|women)\/[^/]+|houses\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
+const NO_TABS = /^\/(?:(?:girls|women)\/[^/]+|venues\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
 /** the screens drawn for the phone: they bring their own large title */
-const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|houses(?:\/[^/]+)?|how-it-works|prices|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
+const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|venues(?:\/[^/]+)?|how-it-works|prices|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
 
 const TABS = [
   { href: '/', key: 'today', Icon: TonightIcon },
   { href: '/women', key: 'girls', Icon: WomenIcon },
-  { href: '/houses', key: 'houses', Icon: ClubIcon },
+  { href: '/venues', key: 'houses', Icon: ClubIcon },
   { href: '/prices', key: 'prices', Icon: PricesIcon },
 ] as const;
 
@@ -104,6 +105,7 @@ function AppMore({ languages, locale, labels, flowers }: AppTabsProps['more']) {
         <FooterLanguage languages={languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
         <p className={cn(a.mono, a.dim)}>{labels.scheme.label}</p>
         <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
+        <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
         <Link href="/legal" className={a.moreLink} onClick={close}>
           {labels.legal}
           <ChevronIcon size={16} />
@@ -111,7 +113,7 @@ function AppMore({ languages, locale, labels, flowers }: AppTabsProps['more']) {
         {flowers && (
           <button
             type="button"
-            className={a.moreLink}
+            className={cn(a.moreLink, a.moreButton)}
             onClick={() => {
               close();
               disguiseOn();

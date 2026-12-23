@@ -118,7 +118,7 @@ export function AngelsLanding({ data }: ClubHomeProps) {
             const n = counts[h.id] ?? 0;
             return (
               <li key={h.id}>
-                <Link href={`/houses/${h.id}`} className={cn(l.house, a.press)}>
+                <Link href={`/venues/${h.id}`} className={cn(l.house, a.press)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a PLACEHOLDER room photo (TODO(owner): real photo) */}
                   <img src={housePhotoSrc(h, 800)} alt="" loading="lazy" decoding="async" />
                   <span className={l.houseBody}>
@@ -133,7 +133,7 @@ export function AngelsLanding({ data }: ClubHomeProps) {
             );
           })}
         </ul>
-        <Link href="/houses" className={l.textLink}>
+        <Link href="/venues" className={l.textLink}>
           {w.houses.all}
           <ChevronIcon size={16} />
         </Link>
