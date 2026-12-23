@@ -48,7 +48,10 @@ export function realmOf(headers: { get(name: string): string | null }): string {
   return headers.get(REALM_HEADER)?.trim() || 'live';
 }
 
-/** what a request is for, so a site can attach its own caching to each kind (`requestInit`) */
+/**
+ * what a request is for, so a site can attach its own caching to each kind (`requestInit`). 'profile' is the question
+ * who may be shown right now, and nothing else: it is never cached, whatever the site sets for it
+ */
 export type RequestKind = 'profiles' | 'profile' | 'shown-at' | 'clubs' | 'roster' | 'shifts' | 'houses';
 
 /** caches that outlive one client: verified signatures, and profiles the gateway said to purge */
@@ -365,7 +368,7 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         const body = (await response.json()) as { clubs?: { projection: ClubEnvelope }[] };
         return verifyClubs((body.clubs ?? []).map(c => c.projection), audience, warn);
       } catch (e) {
-        warn(`clubs could not be read from the gateway: ${(e as Error).message}`);
+        if (!(e instanceof RealmMismatch)) warn(`clubs could not be read from the gateway: ${(e as Error).message}`);
         return [];
       }
     },
@@ -377,7 +380,7 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         const response = await request('roster', `/api/v1/clubs/${encodeURIComponent(clubId)}/roster${range(asked)}`);
         return response.ok ? ((await response.json()) as ClubRoster) : null;
       } catch (e) {
-        warn(`roster could not be read: ${(e as Error).message}`);
+        if (!(e instanceof RealmMismatch)) warn(`roster could not be read: ${(e as Error).message}`);
         return null;
       }
     },
