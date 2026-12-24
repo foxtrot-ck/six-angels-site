@@ -60,11 +60,16 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
   const [thinking, setThinking] = useState(false);
   const [reply, setReply] = useState<GlowReply | null>(null);
   const running = useRef<AbortController | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const answer = useRef<HTMLDivElement>(null);
   useEffect(() => () => running.current?.abort(), []);
-  // on a phone the keyboard and the prompt fill the screen: bring the answer into it
+  // the answer comes up under the prompt: on a phone the keyboard makes room for it, on a low screen the page moves to it
   useEffect(() => {
-    if (reply) answer.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const el = answer.current;
+    if (!reply || !el) return;
+    if (window.matchMedia('(pointer: coarse)').matches) input.current?.blur();
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.6) return;
+    el.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [reply]);
 
   const ready = !!question.trim() && !thinking;
@@ -103,6 +108,7 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
             <div className={s.light} aria-hidden />
             <div className={s.box}>
               <textarea
+                ref={input}
                 rows={1}
                 value={question}
                 maxLength={maxLength}

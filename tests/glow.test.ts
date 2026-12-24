@@ -53,19 +53,30 @@ describe('Glow for visitors', () => {
   });
 
   it('stops at anyone under age without asking the model', async () => {
-    for (const q of ['16 year old', '17-jährige', 'minderjährig', 'une fille de 16 ans', 'teen']) expect(soundsUnderAge(q), q).toBe(true);
-    for (const q of ['She has lived here for 10 years', 'a 35 year old', 'eine 41-jährige', 'mature, 40 ans', 'seit 10 Jahren hier']) expect(soundsUnderAge(q), q).toBe(false);
+    for (const q of ['I am 16, can I come?', 'ich bin 17', '16 year old', '17-jährige', 'minderjährig', 'une fille de 16 ans', 'teen']) expect(soundsUnderAge(q), q).toBe(true);
+    for (const q of ['I am 180 cm', 'I’m 45', 'She has lived here for 10 years', 'a 35 year old', 'eine 41-jährige', 'mature, 40 ans', 'seit 10 Jahren hier']) expect(soundsUnderAge(q), q).toBe(false);
     const send = sends('');
     expect(await askGlow('a teen', girls, 'en', undefined, env, send)).toEqual({ kind: 'stop' });
     expect(send).not.toHaveBeenCalled();
   });
 
   it('says so calmly when LU Labs refuses, and never logs the question', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(await askGlow('secret wish', girls, 'en', undefined, env, async () => new Response('', { status: 429 }))).toEqual({ kind: 'failed' });
     expect(await askGlow('secret wish', girls, 'en', undefined, env, async () => { throw new Error('secret wish'); })).toEqual({ kind: 'failed' });
     expect(JSON.stringify(warn.mock.calls)).not.toContain('secret');
     warn.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it('asks once more when LU Labs has too many questions at once', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
+    const send = sends(women(['w1', 'She speaks French.']));
+    send.mockResolvedValueOnce(new Response('', { status: 429 }));
+    expect(await askGlow('French', girls, 'en', undefined, env, send)).toMatchObject({ kind: 'women' });
+    expect(send).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 
   it('hears today in the four languages', () => {

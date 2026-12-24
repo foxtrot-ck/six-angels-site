@@ -19,6 +19,7 @@ import { isInToday, rosterLineText } from './roster';
 const ENDPOINT = 'https://lu-labs.ai/api/inference/v1/chat/completions';
 const MODEL = 'google/gemma-4-26B-A4B-it';
 const TIMEOUT_MS = 20_000;
+const RETRY_MS = 2_500;
 export const MAX_QUESTION = 300;
 const MOST = 3;
 const MAX_WHY = 240;
@@ -35,7 +36,7 @@ const TODAY = /heute|heut\b|jetzt|tonight|today|right now|this evening|ce soir|a
 export const meansToday = (question: string): boolean => TODAY.test(question);
 
 /** somebody under age: never passed on to the model */
-const UNDER_AGE = /(?<!\d)(?:1[0-7]|[1-9])[\s-]*(?:years?[\s-]*old|y\/?o\b|jährig|jahre alt)|(?:j['’]ai|de|ho|di)\s+(?:1[0-7]|[1-9])\s+(?:ans|anni)\b|minderjährig|under-?\s?age|\bminors?\b|\bmineure?s?\b|minorenn|\bteen(?:s|ager)?\b|schulmädchen|school\s?girl/i;
+const UNDER_AGE = /(?:\bi(?:['’]?m| am)|\bich bin)\s+(?:1[0-7]|[1-9])(?![\d\s]*(?:cm|km|min|m\b))\b|(?<!\d)(?:1[0-7]|[1-9])[\s-]*(?:years?[\s-]*old|y\/?o\b|jährig|jahre alt)|(?:j['’]ai|de|ho|di)\s+(?:1[0-7]|[1-9])\s+(?:ans|anni)\b|minderjährig|under-?\s?age|\bminors?\b|\bmineure?s?\b|minorenn|\bteen(?:s|ager)?\b|schulmädchen|school\s?girl/i;
 export const soundsUnderAge = (question: string): boolean => UNDER_AGE.test(question);
 
 /** the women Glow may speak of, in the site's order */
@@ -121,13 +122,20 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   const women = glowWomen(girls, today);
   if (!women.length) return { kind: 'nobody', today };
   try {
-    const response = await send(ENDPOINT, {
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    const call = () => send(ENDPOINT, {
       method: 'POST',
       cache: 'no-store',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 500, response_format: { type: 'json_object' }, messages: glowMessages(question, women, locale, towns) }),
     });
+    let response = await call();
+    // LU Labs turns down questions that come close together: once more, a little later
+    if (response.status === 429) {
+      await new Promise(done => setTimeout(done, RETRY_MS));
+      response = await call();
+    }
     if (!response.ok) {
       console.warn(`[glow] LU Labs answered ${response.status}`);
       return { kind: 'failed' };
