@@ -71,8 +71,13 @@ export interface AngelsWords {
     bonusLead: string;
     bonus: { key: string; title: string; sub?: string }[];
     pricesTitle: string;
+    /** the prices page without a price list: the club has none, each woman agrees her own (6angels.ch) */
+    ownPrices: { title: string; text: string };
     contactTitle: string;
-    hoursTodo: string;
+    /** the flats' hours while the club's record gives none: Matthew, 2026-12-24; the Girlshouse has its own (houses.ts) */
+    hoursFlats: string;
+    /** the same for the whole club, with the Girlshouse */
+    hoursAll: string;
     howTitle: string;
     howLead: string;
     how: { title: string; text: string }[];
@@ -387,13 +392,16 @@ const de: AngelsWords = {
     bonus: [
       { key: 'price', title: '50 % auf den Zeitpreis', sub: 'Extras sind nicht inbegriffen.' },
       { key: 'window', title: 'Fünf Besuche innert 12 Monaten', sub: 'Die fünf Besuche davor müssen in den letzten zwölf Monaten liegen.' },
-      { key: 'cap', title: 'Höchstens 2 Stunden', sub: 'Der Bonusbesuch ist auf zwei Stunden begrenzt.' },
-      { key: 'report', title: 'Innert 24 Stunden melden', sub: 'Jeden Besuch innert 24 Stunden melden; keine nachträgliche Erfassung.' },
+      { key: 'cap', title: 'Höchstens 2 Stunden', sub: 'So lang wie deine fünf Besuche davor im Durchschnitt, aber nie länger als zwei Stunden.' },
+      { key: 'report', title: 'Innert 24 Stunden melden', sub: 'Jeden Besuch innert 24 Stunden per WhatsApp an die Hauptnummer melden; keine nachträgliche Erfassung.' },
+      { key: 'before', title: 'Vor dem 6. Besuch melden', sub: 'Melde dich vorher über die Hauptnummer, damit der Club die Frau informieren kann.' },
       { key: 'combine', title: 'Nicht kombinierbar', sub: 'Gilt nicht zusammen mit anderen Rabatten.' },
     ],
     pricesTitle: 'Preise',
+    ownPrices: { title: 'Jede Frau macht ihren Preis selbst', text: 'Eine Preisliste gibt es nicht. Preis, Dauer und Extras vereinbarst du vor dem Besuch direkt mit ihr; sie ist deine Vertragspartnerin.' },
     contactTitle: 'Kontakt',
-    hoursTodo: 'Die Frauen empfangen täglich; feste Öffnungszeiten stehen nicht auf der Website.',
+    hoursFlats: 'Rund um die Uhr, an jedem Tag. Die Zeit vereinbarst du mit ihr.',
+    hoursAll: 'Private Wohnungen: rund um die Uhr, an jedem Tag. Girlshouse Wohlen: täglich von 11 bis ca. 01 Uhr. Die Zeit vereinbarst du mit ihr.',
     howTitle: 'In vier Schritten',
     howLead: 'Von der Nachricht bis zum Besuch.',
     how: [
@@ -407,7 +415,7 @@ const de: AngelsWords = {
       { key: 'how', category: 'Ablauf', colour: 0, q: 'Wie komme ich zu einem Termin?', a: ['Schreib dem Club oder ruf an. Zeit, Dauer und Preis vereinbarst du direkt mit ihr.'] },
       { key: 'where', category: 'Ablauf', colour: 0, q: 'Wo finde ich die Wohnungen?', a: ['In Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (Girlshouse), Schlieren und Zürich-Seebach; Zug ist in Vorbereitung und wird vom Club bestätigt. Die Adresse bekommst du mit der Bestätigung.'] },
       { key: 'price', category: 'Preise', colour: 1, q: 'Was kostet ein Besuch?', a: ['Jede Frau bestimmt ihre Preise selbst. In diesem Pitch-Konzept werden Preis, Zeit und Extras vor dem Besuch mit ihr vereinbart; Profilpreise folgen nach ihrer Freigabe. Du bezahlst sie direkt.'] },
-      { key: 'bonus', category: 'Preise', colour: 1, q: 'Wie funktioniert der 6.-Besuch-Bonus?', a: ['Melde jeden Besuch innert 24 Stunden. Nach fünf Besuchen innert zwölf Monaten kostet der sechste die Hälfte des Zeitpreises, ohne Extras und höchstens zwei Stunden.'] },
+      { key: 'bonus', category: 'Preise', colour: 1, q: 'Wie funktioniert der 6.-Besuch-Bonus?', a: ['Melde jeden Besuch innert 24 Stunden. Nach fünf Besuchen innert zwölf Monaten kostet der sechste die Hälfte des Zeitpreises, ohne Extras und höchstens zwei Stunden. Melde dich vor dem sechsten Besuch über die Hauptnummer.'] },
       { key: 'who', category: 'Der Club', colour: 2, q: 'Wer ist mein Vertragspartner?', a: ['Immer die Frau selbst. 6 Angels vermittelt die Wohnungen; die Frauen arbeiten selbständig.'] },
       { key: 'company', category: 'Der Club', colour: 2, q: 'Wer betreibt 6 Angels?', a: ['VUK Solutions GmbH, Seestrasse 179, 8712 Stäfa. E-Mail: info@6angels.ch.'] },
     ],
@@ -720,13 +728,16 @@ const en: AngelsWords = {
     bonus: [
       { key: 'price', title: '50% off the time price', sub: 'Extras are not included.' },
       { key: 'window', title: 'Five visits within 12 months', sub: 'The five visits before it must fall within the last twelve months.' },
-      { key: 'cap', title: 'Two hours at most', sub: 'The bonus visit is capped at two hours.' },
-      { key: 'report', title: 'Report within 24 hours', sub: 'Report each visit within 24 hours; visits cannot be added later.' },
+      { key: 'cap', title: 'Two hours at most', sub: 'As long as your five visits before it on average, but never more than two hours.' },
+      { key: 'report', title: 'Report within 24 hours', sub: 'Report each visit within 24 hours by WhatsApp to the main number; visits cannot be added later.' },
+      { key: 'before', title: 'Get in touch before the 6th', sub: 'Contact the main number beforehand, so the club can let her know.' },
       { key: 'combine', title: 'Not combinable', sub: 'Does not apply together with other discounts.' },
     ],
     pricesTitle: 'Prices',
+    ownPrices: { title: 'Each woman sets her own price', text: 'There is no price list. You agree the price, the length and any extras with her before the visit; your agreement is with her.' },
     contactTitle: 'Contact',
-    hoursTodo: 'The women receive every day; the site publishes no fixed opening hours.',
+    hoursFlats: 'Around the clock, every day. You agree the time with her.',
+    hoursAll: 'Private flats: around the clock, every day. The Girlshouse in Wohlen: daily from 11:00 to about 01:00. You agree the time with her.',
     howTitle: 'In four steps',
     howLead: 'From the first message to the visit.',
     how: [
@@ -740,7 +751,7 @@ const en: AngelsWords = {
       { key: 'how', category: 'How it works', colour: 0, q: 'How do I book a visit?', a: ['Message the club, or call. You agree the time, length and price with her directly.'] },
       { key: 'where', category: 'How it works', colour: 0, q: 'Where are the flats?', a: ['In Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (the Girlshouse), Schlieren and Zurich-Seebach; Zug is in preparation and is confirmed by the club. You get the address with the confirmation.'] },
       { key: 'price', category: 'Prices', colour: 1, q: 'What does a visit cost?', a: ['Each woman sets her own prices. In this pitch concept, price, time and extras are agreed with her before the visit; profile prices follow after worker approval. You pay her directly.'] },
-      { key: 'bonus', category: 'Prices', colour: 1, q: 'How does the 6th-visit bonus work?', a: ['Report each visit within 24 hours. After five visits within twelve months, the sixth costs half the time price, without extras and for two hours at most.'] },
+      { key: 'bonus', category: 'Prices', colour: 1, q: 'How does the 6th-visit bonus work?', a: ['Report each visit within 24 hours. After five visits within twelve months, the sixth costs half the time price, without extras and for two hours at most. Contact the main number before the sixth visit.'] },
       { key: 'who', category: 'The club', colour: 2, q: 'Who is my contracting party?', a: ['Always the woman herself. 6 Angels lists the flats; the women work independently.'] },
       { key: 'company', category: 'The club', colour: 2, q: 'Who runs 6 Angels?', a: ['VUK Solutions GmbH, Seestrasse 179, 8712 Stäfa. Email: info@6angels.ch.'] },
     ],
@@ -1053,13 +1064,16 @@ const fr: AngelsWords = {
     bonus: [
       { key: 'price', title: '50 % sur le prix du temps', sub: 'Les extras ne sont pas compris.' },
       { key: 'window', title: 'Cinq visites en 12 mois', sub: 'Les cinq visites précédentes doivent dater des douze derniers mois.' },
-      { key: 'cap', title: 'Deux heures au plus', sub: 'La visite bonus est limitée à deux heures.' },
-      { key: 'report', title: 'Annoncer dans les 24 heures', sub: 'Annonce chaque visite dans les 24 heures ; pas d’enregistrement après coup.' },
+      { key: 'cap', title: 'Deux heures au plus', sub: 'Aussi longue que tes cinq visites précédentes en moyenne, mais jamais plus de deux heures.' },
+      { key: 'report', title: 'Annoncer dans les 24 heures', sub: 'Annonce chaque visite dans les 24 heures par WhatsApp au numéro principal ; pas d’enregistrement après coup.' },
+      { key: 'before', title: 'Prévenir avant la 6e visite', sub: 'Contacte d’abord le numéro principal, pour que le club puisse prévenir la femme.' },
       { key: 'combine', title: 'Non cumulable', sub: 'Ne s’ajoute pas à d’autres rabais.' },
     ],
     pricesTitle: 'Prix',
+    ownPrices: { title: 'Chaque femme fixe son prix', text: 'Il n’y a pas de liste de prix. Le prix, la durée et les extras se règlent directement avec elle avant la visite ; c’est avec elle que tu conclus.' },
     contactTitle: 'Contact',
-    hoursTodo: 'Les femmes reçoivent tous les jours ; le site n’indique pas d’horaires fixes.',
+    hoursFlats: 'Jour et nuit, tous les jours. L’heure se règle avec elle.',
+    hoursAll: 'Appartements privés : jour et nuit, tous les jours. La Girlshouse de Wohlen : tous les jours de 11 h à 1 h environ. L’heure se règle avec elle.',
     howTitle: 'En quatre étapes',
     howLead: 'Du message à la visite.',
     how: [
@@ -1073,7 +1087,7 @@ const fr: AngelsWords = {
       { key: 'how', category: 'Déroulement', colour: 0, q: 'Comment obtenir un rendez-vous ?', a: ['Écris au club ou appelle. L’heure, la durée et le prix se règlent directement avec elle.'] },
       { key: 'where', category: 'Déroulement', colour: 0, q: 'Où sont les appartements ?', a: ['À Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (la Girlshouse), Schlieren et Zurich-Seebach ; Zoug est en préparation et sera confirmé par le club. Tu reçois l’adresse avec la confirmation.'] },
       { key: 'price', category: 'Prix', colour: 1, q: 'Combien coûte une visite ?', a: ['Chaque femme fixe ses prix. Dans ce concept pitch, prix, durée et extras sont convenus avec elle avant la visite ; les prix de profil suivront après son approbation. Tu la paies directement.'] },
-      { key: 'bonus', category: 'Prix', colour: 1, q: 'Comment marche le bonus de la 6e visite ?', a: ['Annonce chaque visite dans les 24 heures. Après cinq visites en douze mois, la sixième coûte la moitié du prix du temps, hors extras et deux heures au plus.'] },
+      { key: 'bonus', category: 'Prix', colour: 1, q: 'Comment marche le bonus de la 6e visite ?', a: ['Annonce chaque visite dans les 24 heures. Après cinq visites en douze mois, la sixième coûte la moitié du prix du temps, hors extras et deux heures au plus. Contacte le numéro principal avant la sixième visite.'] },
       { key: 'who', category: 'Le club', colour: 2, q: 'Avec qui est-ce que je conclus ?', a: ['Toujours avec la femme elle-même. 6 Angels met les appartements à disposition ; les femmes sont indépendantes.'] },
       { key: 'company', category: 'Le club', colour: 2, q: 'Qui exploite 6 Angels ?', a: ['VUK Solutions GmbH, Seestrasse 179, 8712 Stäfa. E-mail : info@6angels.ch.'] },
     ],
@@ -1386,13 +1400,16 @@ const it: AngelsWords = {
     bonus: [
       { key: 'price', title: '50% sul prezzo a tempo', sub: 'Gli extra non sono compresi.' },
       { key: 'window', title: 'Cinque visite in 12 mesi', sub: 'Le cinque visite precedenti devono rientrare negli ultimi dodici mesi.' },
-      { key: 'cap', title: 'Al massimo 2 ore', sub: 'La visita bonus è limitata a due ore.' },
-      { key: 'report', title: 'Segnalare entro 24 ore', sub: 'Segnala ogni visita entro 24 ore; non si registra a posteriori.' },
+      { key: 'cap', title: 'Al massimo 2 ore', sub: 'Lunga quanto la media delle cinque visite precedenti, ma mai più di due ore.' },
+      { key: 'report', title: 'Segnalare entro 24 ore', sub: 'Segnala ogni visita entro 24 ore via WhatsApp al numero principale; non si registra a posteriori.' },
+      { key: 'before', title: 'Avvisare prima della 6ª visita', sub: 'Contatta prima il numero principale, così il club può avvisare la donna.' },
       { key: 'combine', title: 'Non cumulabile', sub: 'Non vale insieme ad altri sconti.' },
     ],
     pricesTitle: 'Prezzi',
+    ownPrices: { title: 'Ogni donna fissa il suo prezzo', text: 'Non c’è un listino. Prezzo, durata ed extra li concordi direttamente con lei prima della visita; l’accordo è con lei.' },
     contactTitle: 'Contatto',
-    hoursTodo: 'Le donne ricevono ogni giorno; il sito non indica orari fissi.',
+    hoursFlats: 'A tutte le ore, ogni giorno. L’ora la concordi con lei.',
+    hoursAll: 'Appartamenti privati: a tutte le ore, ogni giorno. La Girlshouse di Wohlen: ogni giorno dalle 11 all’1 circa. L’ora la concordi con lei.',
     howTitle: 'In quattro passi',
     howLead: 'Dal messaggio alla visita.',
     how: [
@@ -1406,7 +1423,7 @@ const it: AngelsWords = {
       { key: 'how', category: 'Come funziona', colour: 0, q: 'Come prendo un appuntamento?', a: ['Scrivi al club o chiama. Ora, durata e prezzo li concordi direttamente con lei.'] },
       { key: 'where', category: 'Come funziona', colour: 0, q: 'Dove sono gli appartamenti?', a: ['A Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (la Girlshouse), Schlieren e Zurigo-Seebach; Zugo è in preparazione e sarà confermato dal club. L’indirizzo lo ricevi con la conferma.'] },
       { key: 'price', category: 'Prezzi', colour: 1, q: 'Quanto costa una visita?', a: ['Ogni donna fissa i suoi prezzi. In questo concept pitch, prezzo, tempo ed extra sono concordati con lei prima della visita; i prezzi di profilo seguiranno dopo la sua approvazione. Paghi lei direttamente.'] },
-      { key: 'bonus', category: 'Prezzi', colour: 1, q: 'Come funziona il bonus della 6ª visita?', a: ['Segnala ogni visita entro 24 ore. Dopo cinque visite in dodici mesi la sesta costa metà del prezzo a tempo, extra esclusi e al massimo due ore.'] },
+      { key: 'bonus', category: 'Prezzi', colour: 1, q: 'Come funziona il bonus della 6ª visita?', a: ['Segnala ogni visita entro 24 ore. Dopo cinque visite in dodici mesi la sesta costa metà del prezzo a tempo, extra esclusi e al massimo due ore. Contatta il numero principale prima della sesta visita.'] },
       { key: 'who', category: 'Il club', colour: 2, q: 'Con chi faccio l’accordo?', a: ['Sempre con la donna stessa. 6 Angels mette a disposizione gli appartamenti; le donne lavorano in modo indipendente.'] },
       { key: 'company', category: 'Il club', colour: 2, q: 'Chi gestisce 6 Angels?', a: ['VUK Solutions GmbH, Seestrasse 179, 8712 Stäfa. E-mail: info@6angels.ch.'] },
     ],

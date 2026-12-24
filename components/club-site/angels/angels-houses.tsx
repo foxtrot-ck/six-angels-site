@@ -143,7 +143,7 @@ export function AngelsHouse({ data, house }: { data: ClubPageData; house: House 
               </Section>
             )}
             <Section id="hours" title={h.hoursTitle} intro={!hours && clubHours.length ? h.clubHours : undefined}>
-              {hours ? <Para>{hours}</Para> : clubHours.length ? <Rows items={clubHours} /> : soon}
+              {hours ? <Para>{hours}</Para> : clubHours.length ? <Rows items={clubHours} /> : house.toConfirm ? soon : <Para>{w.club.hoursFlats}</Para>}
             </Section>
             <Section id="arrive" title={h.gettingThere}>
               <Rows

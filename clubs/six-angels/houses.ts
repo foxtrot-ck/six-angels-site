@@ -24,7 +24,7 @@ export interface House {
   /** the house's own facts, per page language; each one left out shows as "coming soon", never guessed.
    *  TODO(owner): hours, getting there, parking and the rooms, for every house */
   facts?: {
-    /** this flat's hours ("Mo–So 10:00–24:00"); without them the club record's hours apply, when it has any */
+    /** this flat's hours ("Mo–So 10:00–24:00"); without them the club record's hours apply, else words.ts hoursFlats */
     hours?: HouseText;
     transit?: HouseText;
     parking?: HouseText;
@@ -58,13 +58,15 @@ export const HOUSES_BOUNDS: [[number, number], [number, number]] = [
   [MAP_FRAME.west, MAP_FRAME.south],
   [MAP_FRAME.east, MAP_FRAME.north],
 ];
+/** the Girlshouse's own hours, as 6angels.ch gave them (read 2026-12-22) */
+const GIRLSHOUSE_HOURS: HouseText = { de: 'Täglich von 11 bis ca. 01 Uhr', en: 'Daily from 11:00 to about 01:00', fr: 'Tous les jours de 11 h à 1 h environ', it: 'Ogni giorno dalle 11 all’1 circa' };
 export const HOUSES: House[] = [
   { id: 'staefa', town: 'Stäfa', map: { x: 247, y: 150, label: 'right', raised: true }, photo: ph('room-a') },
   { id: 'waedenswil', town: 'Wädenswil', map: { x: 212, y: 170, label: 'left' }, photo: ph('room-b') },
   { id: 'zug', town: 'Zug', toConfirm: true, map: { x: 146, y: 212, label: 'left' }, photo: ph('room-c') },
   { id: 'wilen', town: 'Wilen bei Wollerau', map: { x: 252, y: 190, label: 'right' }, photo: ph('room-d') },
   { id: 'schindellegi', town: 'Schindellegi', map: { x: 236, y: 212, label: 'below' }, photo: ph('room-e') },
-  { id: 'wohlen-ag', town: 'Wohlen AG', girlshouse: true, map: { x: 40, y: 79, label: 'below' }, photo: ph('room-f') },
+  { id: 'wohlen-ag', town: 'Wohlen AG', girlshouse: true, map: { x: 40, y: 79, label: 'below' }, photo: ph('room-f'), facts: { hours: GIRLSHOUSE_HOURS } },
   { id: 'schlieren', town: 'Schlieren', map: { x: 114, y: 46, label: 'left', raised: true }, photo: ph('room-g') },
   { id: 'zuerich-seebach', town: 'Zürich-Seebach', map: { x: 159, y: 27, label: 'right' }, photo: ph('room-h') },
 ];
