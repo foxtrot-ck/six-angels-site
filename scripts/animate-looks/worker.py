@@ -281,7 +281,7 @@ def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
     from PIL import Image
     from transformers import Sam2Model, Sam2Processor, VitMatteForImageMatting, VitMatteImageProcessor, pipeline
 
-    from finish import as_looks, backdrop_of, line_up, own_colour, rough_mask
+    from finish import as_looks, backdrop_map, backdrop_of, line_up, own_colour, rough_mask, with_room
     from models import exposure, outline, refine
 
     began = time.monotonic()
@@ -296,14 +296,18 @@ def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
     cut, moved, uneven = {}, {}, {}
     first = next(iter(rgb))
     for look in rgb:
-        rough, back = rough_mask(rgb[look])
+        rough, _ = rough_mask(rgb[look])
         mask = outline(sam, sam_reader, rgb[look], rough, "cuda")
+        back = backdrop_map(rgb[look], mask)
         alpha = refine(matte, matte_reader, [rgb[look]], [mask], back, "cuda", torch.float32)[0]
-        real, uneven[look] = backdrop_of(rgb[look], alpha)
-        clean = own_colour(rgb[look], alpha, real)
-        if look != first:
-            clean, alpha, moved[look] = line_up(clean, alpha, *cut[first])
-        cut[look] = (clean, alpha)
+        uneven[look] = backdrop_of(rgb[look], alpha)[1]
+        clean = own_colour(rgb[look], alpha, back)
+        room = len(alpha) // 6
+        if look == first:
+            model, cut[look] = (clean, alpha), with_room(clean, alpha, room)
+        else:
+            clean, alpha, moved[look] = line_up(clean, alpha, *model, room)
+            cut[look] = (clean, alpha)
     # a picture that may not be fit to show does not leave the machine
     shown = {look: img for look, img in as_looks(cut).items() if scores[look] <= HOLD_BACK}
     files = {}

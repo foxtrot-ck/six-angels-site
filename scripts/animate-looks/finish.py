@@ -58,6 +58,21 @@ def backdrop_of(frame: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, float
     return mid, float(np.percentile(np.abs(seen - mid).max(axis=1), 95))
 
 
+def backdrop_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """the backdrop's colour at every spot, also behind her: a smooth surface through what is seen around her"""
+    h, w = rgb.shape[:2]
+    y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j].astype(np.float32)
+    terms = np.stack([x**i * y**j for i in range(5) for j in range(5 - i)], axis=-1)
+    empty = cv2.dilate(mask.astype(np.uint8), np.ones((61, 61), np.uint8)) == 0
+    a, b = terms[empty][::23], rgb[empty][::23].astype(np.float32)
+    keep = np.ones(len(a), bool)
+    for _ in range(3):  # leave out what is not backdrop, such as her shadow on the floor
+        fit = np.linalg.lstsq(a[keep], b[keep], rcond=None)[0]
+        off = np.abs(a @ fit - b).max(axis=1)
+        keep = off < max(4.0, 2.5 * float(np.median(off)))
+    return np.clip(terms @ fit, 0, 255).astype(np.float32)
+
+
 def steady(alphas: np.ndarray, frames: np.ndarray, still: float = 10.0) -> np.ndarray:
     """Edges shimmer when each frame is cut out on its own. Where the picture itself does not change from one frame to the
     next, average the mask with its neighbours; where she moves, leave it alone. The two end frames stay exact."""
@@ -218,9 +233,16 @@ def rough_mask(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return labels == 1 + int(stats[1:, cv2.CC_STAT_AREA].argmax()), back
 
 
-def line_up(rgb: np.ndarray, alpha: np.ndarray, onto_rgb: np.ndarray, onto_alpha: np.ndarray):
+def with_room(rgb: np.ndarray, alpha: np.ndarray, room: int) -> tuple[np.ndarray, np.ndarray]:
+    """the same picture with empty space around it"""
+    return (cv2.copyMakeBorder(rgb, room, room, room, room, cv2.BORDER_REPLICATE),
+            cv2.copyMakeBorder(alpha, room, room, room, room, cv2.BORDER_CONSTANT, value=0))
+
+
+def line_up(rgb: np.ndarray, alpha: np.ndarray, onto_rgb: np.ndarray, onto_alpha: np.ndarray, room: int = 0):
     """Edited pictures come back a little moved or zoomed. Find her head in both and move the whole picture so they match.
-    Returns the moved picture and mask, and what was done (None: no reliable match, left as it was)."""
+    Returns the moved picture and mask, and what was done (None: no reliable match, left as it was). `room` is the empty space
+    to put around it, so that enlarging her does not push her feet out of the picture."""
     def head(img, a):
         top = int(np.where((a > 127).any(axis=1))[0][0])
         zone = np.zeros_like(a)
@@ -230,20 +252,22 @@ def line_up(rgb: np.ndarray, alpha: np.ndarray, onto_rgb: np.ndarray, onto_alpha
 
     (k0, d0), (k1, d1) = head(rgb, alpha), head(onto_rgb, onto_alpha)
     if d0 is None or d1 is None or len(d1) < 2:
-        return rgb, alpha, None
+        return *with_room(rgb, alpha, room), None
     pairs = [m for m, *second in cv2.BFMatcher().knnMatch(d0, d1, k=2) if second and m.distance < 0.75 * second[0].distance]
     if len(pairs) < 12:
-        return rgb, alpha, None
+        return *with_room(rgb, alpha, room), None
     move, inliers = cv2.estimateAffinePartial2D(
         np.float32([k0[m.queryIdx].pt for m in pairs]), np.float32([k1[m.trainIdx].pt for m in pairs]), ransacReprojThreshold=3)
     if move is None or inliers.sum() < 12:
-        return rgb, alpha, None
+        return *with_room(rgb, alpha, room), None
     scale, turn = float(np.hypot(move[0, 0], move[1, 0])), float(np.degrees(np.arctan2(move[1, 0], move[0, 0])))
     if not 0.8 < scale < 1.25 or abs(turn) > 4:
-        return rgb, alpha, None
+        return *with_room(rgb, alpha, room), None
+    move[:, 2] += room
     h, w = alpha.shape
-    moved = cv2.warpAffine(rgb, move, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    mask = cv2.warpAffine(alpha, move, (w, h), flags=cv2.INTER_LINEAR)
+    size = (w + 2 * room, h + 2 * room)
+    moved = cv2.warpAffine(rgb, move, size, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    mask = cv2.warpAffine(alpha, move, size, flags=cv2.INTER_LINEAR)
     where = {"scale": round(scale, 3), "turn": round(turn, 2), "matches": int(inliers.sum())}
     return moved, mask, where
 

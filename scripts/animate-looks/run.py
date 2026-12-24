@@ -29,12 +29,12 @@ RATE = {
     "finish": 8 * CORE + 16 * GIB,
 }
 # Seconds each part may take before it is stopped (START to load, LIMIT to work), and what it is expected to take.
-# Pictures: measured on 16 of them on 2026-12-24. The rest are guesses until their first run; the film times come from the
-# Wan team's own 1041.5 s for 40 steps on one H100 (two passes a step; the quick way is 4 single passes).
-START = {"fetch": 60, "paint": 900, "film": 900, "cut": 300, "finish": 60}
-LIMIT = {"fetch": 3500, "paint": 900, "film-quick": 480, "film-fine": 2100, "cut": 900, "finish": 600}
-EXPECT = {"paint": 60, "film-quick": 90, "film-fine": 1080, "cut": 120, "finish": 90}
-EXPECT_START = {"paint": 45, "film": 240, "cut": 60, "finish": 15}
+# Measured on 2026-12-24, on 19 pictures and one quick clip. Only film-fine is still a guess: the Wan team's own 1041.5 s for
+# 40 steps on one H100.
+START = {"fetch": 60, "paint": 900, "film": 600, "cut": 300, "finish": 60}
+LIMIT = {"fetch": 3500, "paint": 900, "film-quick": 300, "film-fine": 2100, "cut": 900, "finish": 600}
+EXPECT = {"paint": 60, "film-quick": 100, "film-fine": 1080, "cut": 35, "finish": 50}
+EXPECT_START = {"paint": 45, "film": 60, "cut": 30, "finish": 5}
 LINGER = 30  # a machine stays up this long after its last job
 
 KINDS = {"picture": {"z-image", "qwen-image"}, "outfit": {"qwen-image-edit"}, "cutout": {"sam-2.1 + vitmatte"}, "clip": {"wan-2.2"}}
@@ -89,7 +89,7 @@ def read_recipe(path: Path) -> dict:
             need(not kinds, "a picture is made from words only")
             need("adult woman" in s["prompt"] and "invented" in s["prompt"], "say that she is an invented adult woman")
         if kind == "outfit":
-            need(kinds == ["picture"], "it needs exactly the base picture")
+            need(kinds in (["picture"], ["outfit"]), "it needs exactly one picture")
         if kind in ("picture", "outfit"):
             need("opaque" in s["prompt"], "say that her clothes are opaque")
         if kind == "cutout":

@@ -60,8 +60,13 @@ a canvas, because Safari and Chrome share no transparent video format.
 
 All models are Apache 2.0. MatAnyone 2 and VideoMaMa cut out well too, but their licences forbid commercial use.
 
-## Not tried yet
+## What real runs showed (2026-12-24)
 
-Real at Modal so far: base pictures and outfits ($0.08 to $0.09 each, $0.12 to $0.15 for the first). Cut-out and clips were
-checked on made-up shapes and on tiny models with random weights (`test_animate.py`). Clips were played in Chrome only, not in
-Safari or on a phone.
+- Pictures and outfits: $0.08 to $0.17 each. Four pictures cut out: about $0.05. One quick clip: about $0.34, all in.
+- **`quick` ignores the unwanted words** (it runs without guidance). So the prompt itself must say that she is fully clothed in
+  every frame, and the check on every frame matters.
+- Asked to let one outfit "ripple" into the next, the model faded between the two pictures in 0.2 s, with a double image. The
+  change is now a full turn on the spot; not proven yet.
+- Some light grey studio background stays between blonde curls after the cut-out.
+
+Not tried: `fine`, Safari, phones.
