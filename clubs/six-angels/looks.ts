@@ -9,6 +9,8 @@ export type LookName = 'coat' | 'dress' | 'robe';
 /** her looks by her name (lowercase), top first */
 export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
   vera: ['coat', 'dress', 'robe'],
+  // Zuzana, Wohlen (sandbox worker w27-zuzana): from an AI-generated picture Matthew supplied (2026-12-24)
+  zuzana: ['coat'],
 };
 
 /**
