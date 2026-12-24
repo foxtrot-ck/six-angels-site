@@ -15,12 +15,12 @@ from shots import BACKDROP, CROP_W, CROP_X, FIG_H, FIG_W, FRAME_H, FRAME_W, LEFT
 SETTLE = 8  # frames over which a clip slides from the original picture into the model's version of it, and back
 
 
-def load_still(source) -> tuple[np.ndarray, np.ndarray]:
+def load_still(source, backdrop=BACKDROP) -> tuple[np.ndarray, np.ndarray]:
     """her transparent cut-out as the frame the model gets, and its exact mask"""
     img = Image.open(source).convert("RGBA").convert("RGBa").resize((FIG_W, FIG_H), Image.LANCZOS)
     fig = np.asarray(img, dtype=np.float32)
     rgb = np.empty((FRAME_H, FRAME_W, 3), np.float32)
-    rgb[:] = BACKDROP
+    rgb[:] = backdrop
     alpha = np.zeros((FRAME_H, FRAME_W), np.uint8)
     box = np.s_[TOP:TOP + FIG_H, LEFT:LEFT + FIG_W]
     a = fig[..., 3:] / 255
@@ -148,7 +148,7 @@ def contact_sheet(stacked, path: Path, count: int = 9) -> None:
     Image.fromarray(row).save(path, quality=88)
 
 
-def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool, out: Path) -> dict:
+def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool, out: Path, backdrop=BACKDROP) -> dict:
     """frames with locked ends plus raw masks -> web clips, a strip to look at, and the measurements"""
     out.mkdir(parents=True, exist_ok=True)
     frames, alphas = np.asarray(frames), np.asarray(alphas)
@@ -166,7 +166,7 @@ def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool,
         clear.append(own_colour(f, a, back))
     stacked = [stack(f, a) for f, a in zip(crop(np.asarray(clear)), crop(alphas))]
 
-    ends = [stack(own_colour(rgb, a, np.array(BACKDROP, np.float32))[:, CROP_X:CROP_X + CROP_W], a[:, CROP_X:CROP_X + CROP_W])
+    ends = [stack(own_colour(rgb, a, np.array(backdrop, np.float32))[:, CROP_X:CROP_X + CROP_W], a[:, CROP_X:CROP_X + CROP_W])
             for rgb, a in (first, last)]
     seams = {}
     files = []
@@ -199,7 +199,7 @@ def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool,
     return report
 
 
-# --- still pictures (pictures.py) ---
+# --- still pictures ---
 
 LOOK_W, LOOK_H = 810, 2490  # the site's cut-outs
 LOOK_ROOM = 30  # clear space above her head and below her feet

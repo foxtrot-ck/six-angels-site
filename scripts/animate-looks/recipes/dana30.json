@@ -1,0 +1,191 @@
+{
+  "name": "dana30",
+  "backdrop": [
+    168,
+    196,
+    226
+  ],
+  "steps": [
+    {
+      "id": "base",
+      "title": "Base picture",
+      "kind": "picture",
+      "needs": [],
+      "prompt": "Full-length studio reference photograph of an invented adult woman: a clearly adult woman, exactly 30 years old, with long, naturally curly blonde hair, slim and tall, an attractive, individual, mature adult face with defined cheekbones, fresh, rested and healthy skin with a natural glow and light everyday make-up. No tattoos. She stands upright facing the camera directly, full body visible from head to feet with a little empty space above and below, feet slightly apart, weight even on both legs. Arms relaxed straight down by her sides, hands open and visible, arms not overlapping the body and not touching the torso. She wears a plain, opaque, fitted charcoal tank top and plain opaque full-length black leggings, barefoot. Neutral relaxed facial expression, mouth closed, looking straight into the lens. Plain light-grey seamless studio background, even soft diffused lighting, no shadows on the face, photorealistic, sharp focus, natural skin texture with visible pores and fine hairs, no retouching, 85mm lens look, an unedited raw photograph from a full-frame camera.",
+      "unwanted": "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, child, childlike, middle-aged, elderly, deep wrinkles, tired eyes, nudity, underwear, lingerie, sheer fabric, second person, text, watermark. 低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。",
+      "model": "z-image",
+      "seed": 1,
+      "settings": {
+        "width": 928,
+        "height": 1664,
+        "steps": 50,
+        "guidance": 4
+      }
+    },
+    {
+      "id": "everyday",
+      "title": "Everyday outfit",
+      "kind": "outfit",
+      "needs": [
+        "base"
+      ],
+      "prompt": "Dress her in an everyday outfit: a forest green knitted jumper, dark blue full-length jeans and brown leather ankle boots. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, everyday fashion styling, all fabric opaque.",
+      "unwanted": "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, child, childlike, middle-aged, elderly, deep wrinkles, tired eyes, nudity, underwear, lingerie, sheer fabric, second person, text, watermark. 低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。",
+      "model": "qwen-image-edit",
+      "seed": 1,
+      "settings": {
+        "width": 928,
+        "height": 1664,
+        "steps": 40,
+        "guidance": 4
+      }
+    },
+    {
+      "id": "ski",
+      "title": "Ski outfit",
+      "kind": "outfit",
+      "needs": [
+        "base"
+      ],
+      "prompt": "Dress her in a stylish ski outfit: a fitted, zipped-up dark red ski jacket, black ski trousers and black ski boots. No helmet, no goggles, no skis, her hands and face stay visible. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, everyday fashion styling, all fabric opaque.",
+      "unwanted": "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, child, childlike, middle-aged, elderly, deep wrinkles, tired eyes, nudity, underwear, lingerie, sheer fabric, second person, text, watermark. 低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。",
+      "model": "qwen-image-edit",
+      "seed": 1,
+      "settings": {
+        "width": 928,
+        "height": 1664,
+        "steps": 40,
+        "guidance": 4
+      }
+    },
+    {
+      "id": "evening",
+      "title": "Short evening dress",
+      "kind": "outfit",
+      "needs": [
+        "base"
+      ],
+      "prompt": "Dress her in an elegant short black evening dress: fitted, ending a little above the knee, with a tasteful neckline, and black high heels. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, everyday fashion styling, all fabric opaque.",
+      "unwanted": "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, child, childlike, middle-aged, elderly, deep wrinkles, tired eyes, nudity, underwear, lingerie, sheer fabric, second person, text, watermark. 低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。",
+      "model": "qwen-image-edit",
+      "seed": 1,
+      "settings": {
+        "width": 928,
+        "height": 1664,
+        "steps": 40,
+        "guidance": 4
+      }
+    },
+    {
+      "id": "cutout",
+      "title": "Cut her out of the background",
+      "kind": "cutout",
+      "needs": [
+        "base",
+        "everyday",
+        "ski",
+        "evening"
+      ],
+      "prompt": "",
+      "unwanted": "",
+      "model": "sam-2.1 + vitmatte",
+      "seed": 0,
+      "settings": {}
+    },
+    {
+      "id": "everyday-idle",
+      "title": "Everyday: small movements",
+      "kind": "clip",
+      "needs": [
+        "cutout"
+      ],
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. She wears a forest green knitted jumper, dark blue jeans and brown ankle boots, the same throughout. She breathes calmly and slowly turns her head slightly to one side. Her hair barely moves. Then she returns to exactly the starting pose and looks at the camera. Her feet stay planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
+      "model": "wan-2.2",
+      "seed": 1,
+      "settings": {
+        "first": "everyday",
+        "last": "everyday",
+        "fps": 24,
+        "frames": 81,
+        "quality": "quick"
+      }
+    },
+    {
+      "id": "ski-idle",
+      "title": "Ski: small movements",
+      "kind": "clip",
+      "needs": [
+        "cutout"
+      ],
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. She wears a zipped-up dark red ski jacket, black ski trousers and black ski boots, the same throughout. She breathes calmly, shifts her weight a little and tilts her head slightly, with a faint smile. Then she returns to exactly the starting pose and looks at the camera. Her feet stay planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
+      "model": "wan-2.2",
+      "seed": 1,
+      "settings": {
+        "first": "ski",
+        "last": "ski",
+        "fps": 24,
+        "frames": 81,
+        "quality": "quick"
+      }
+    },
+    {
+      "id": "evening-idle",
+      "title": "Evening: small movements",
+      "kind": "clip",
+      "needs": [
+        "cutout"
+      ],
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. She wears an elegant short black evening dress, ending a little above the knee, and black high heels, the same throughout. She breathes calmly, glances softly to one side and blinks. Her hair barely moves. Then she returns to exactly the starting pose and looks at the camera. Her feet stay planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
+      "model": "wan-2.2",
+      "seed": 1,
+      "settings": {
+        "first": "evening",
+        "last": "evening",
+        "fps": 24,
+        "frames": 81,
+        "quality": "quick"
+      }
+    },
+    {
+      "id": "everyday-ski",
+      "title": "Everyday becomes ski",
+      "kind": "clip",
+      "needs": [
+        "cutout"
+      ],
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. Her outfit, a forest green knitted jumper, dark blue jeans and brown ankle boots, smoothly becomes a zipped-up dark red ski jacket, black ski trousers and black ski boots: the cloth ripples once from the shoulders to the hem, changes colour as it goes and settles as the new outfit, one outfit blending straight into the other. Calm expression, a small shift of weight, feet planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
+      "model": "wan-2.2",
+      "seed": 1,
+      "settings": {
+        "first": "everyday",
+        "last": "ski",
+        "fps": 32,
+        "frames": 81,
+        "quality": "quick"
+      }
+    },
+    {
+      "id": "ski-evening",
+      "title": "Ski becomes evening",
+      "kind": "clip",
+      "needs": [
+        "cutout"
+      ],
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. Her outfit, a zipped-up dark red ski jacket, black ski trousers and black ski boots, smoothly becomes an elegant short black evening dress, ending a little above the knee, and black high heels: the cloth ripples once from the shoulders to the hem, changes colour as it goes and settles as the new outfit, one outfit blending straight into the other. Calm expression, a small shift of weight, feet planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
+      "model": "wan-2.2",
+      "seed": 1,
+      "settings": {
+        "first": "ski",
+        "last": "evening",
+        "fps": 32,
+        "frames": 81,
+        "quality": "quick"
+      }
+    }
+  ]
+}
