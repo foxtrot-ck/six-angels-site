@@ -31,13 +31,13 @@ RATE = {
 # Seconds each part may take before it is stopped (START to load, LIMIT to work), and what it is expected to take.
 # Measured on 2026-12-24, on 19 pictures and one quick clip. Only film-fine is still a guess: the Wan team's own 1041.5 s for
 # 40 steps on one H100.
-START = {"fetch": 60, "paint": 900, "film": 600, "cut": 300, "finish": 60}
-LIMIT = {"fetch": 3500, "paint": 900, "film-quick": 300, "film-fine": 2100, "cut": 900, "finish": 600}
+START = {"fetch": 60, "paint": 600, "film": 600, "cut": 300, "finish": 60}
+LIMIT = {"fetch": 3500, "paint": 300, "film-quick": 300, "film-fine": 2100, "cut": 900, "finish": 600}
 EXPECT = {"paint": 60, "film-quick": 100, "film-fine": 1080, "cut": 35, "finish": 50}
 EXPECT_START = {"paint": 45, "film": 60, "cut": 30, "finish": 5}
 LINGER = 30  # a machine stays up this long after its last job
 
-KINDS = {"picture": {"z-image", "qwen-image"}, "outfit": {"qwen-image-edit"}, "cutout": {"sam-2.1 + vitmatte"}, "clip": {"wan-2.2"}}
+KINDS = {"picture": {"z-image", "qwen-image"}, "outfit": {"qwen-image-edit"}, "cutout": {"sam-2.1 + vitmatte"}, "clip": {"wan-2.2"}, "change": {"cut"}}
 
 
 class LimitReached(Exception):
@@ -101,7 +101,10 @@ def read_recipe(path: Path) -> dict:
             need(s["settings"]["quality"] in ("quick", "fine"), "quality is quick or fine")
             need((s["settings"]["frames"] - 1) % 4 == 0, f"frames must be a multiple of 4, plus 1 ({FRAMES} is best)")
             need("adult woman" in s["prompt"] and "fully clothed in every frame" in s["prompt"], "say that she is an adult woman, fully clothed in every frame")
-        if kind != "cutout":
+        if kind == "change":
+            need(kinds == ["clip", "clip"], "it needs two clips: the same turn in the first and in the second outfit")
+            need(all(steps[n]["settings"]["first"] == steps[n]["settings"]["last"] for n in s["needs"]), "a turn starts and ends in the same look")
+        if kind not in ("cutout", "change"):
             need("nudity" in s["unwanted"] and "child" in s["unwanted"], "keep nudity and child among the unwanted words")
         steps[name] = s
     return {**recipe, "steps": steps}
@@ -111,6 +114,8 @@ def parts(step: dict) -> list[tuple[str, str]]:
     """the machines a step uses: (rate, limit)"""
     if step["kind"] == "clip":
         return [("film", f"film-{step['settings']['quality']}"), ("cut", "cut"), ("finish", "finish")]
+    if step["kind"] == "change":
+        return [("finish", "finish")]
     return [("cut", "cut")] if step["kind"] == "cutout" else [("paint", "paint")]
 
 
@@ -172,6 +177,9 @@ class AtModal:
     def finish(self, seconds, *args):
         return self._wait(self.worker.finish.spawn(*args), seconds)
 
+    def join(self, seconds, *args):
+        return self._wait(self.worker.join.spawn(*args), seconds)
+
 
 class Run:
     """one woman's folder: pictures/<step>-<seed>.png, looks/<look>.webp, clips/<step>-<quality>-<seed>/, log.jsonl"""
@@ -191,10 +199,16 @@ class Run:
     def look(self, name: str) -> Path:
         return self.out / "looks" / f"{name}.webp"
 
+    def film_file(self, name: str) -> Path:
+        s = self.steps[name]
+        return self.out / "clips" / f"{name}-{s['settings']['quality']}-{s['seed']}" / f"{name}.mp4"
+
     def missing(self, step: dict) -> list[Path]:
         """the files a step starts from that are not there yet"""
         if step["kind"] == "clip":
             files = [self.look(step["settings"][end]) for end in ("first", "last")]
+        elif step["kind"] == "change":
+            files = [self.film_file(n) for n in step["needs"]]
         else:
             files = [self.picture(n) for n in step["needs"]]
         return [f for f in files if not f.exists()]
@@ -257,6 +271,16 @@ class Run:
         if why:
             raise why
 
+    def change(self, step: dict):
+        """one outfit into the next: cut from her turn in the first to her turn in the second"""
+        turns = [self.film_file(n).read_bytes() for n in step["needs"]]
+        report, files = self.purse.run("finish", "finish", lambda t: self.backend.join(t, step["id"], step["settings"]["fps"], *turns), step["id"])
+        take = f"{step['id']}-{'-'.join(str(self.steps[n]['seed']) for n in step['needs'])}"
+        (self.out / "clips" / take).mkdir(parents=True, exist_ok=True)
+        for file, data in files.items():
+            (self.out / "clips" / take / Path(file).name).write_bytes(data)
+        self.log(step, step["seed"], {**report, "take": take})
+
     def preview(self) -> Path | None:
         """a page to try the chosen clips on"""
         rows = [json.loads(x) for x in (self.out / "log.jsonl").read_text().splitlines()]
@@ -266,7 +290,8 @@ class Run:
         page = self.out / "preview"
         page.mkdir(exist_ok=True)
         looks = [n for s in self.steps.values() if s["kind"] == "cutout" for n in s["needs"]]
-        used = {r["settings"][end] for r in clips.values() for end in ("first", "last")}
+        used = {self.steps[n]["settings"]["first"] for r in clips.values() for n in ([r["id"]] if r["kind"] == "clip" else r["needs"])}
+        used |= {r["settings"]["last"] for r in clips.values() if r["kind"] == "clip"}
         looks = [n for n in looks if n in used]
         for r in clips.values():
             for file in r["result"]["files"]:
@@ -336,6 +361,10 @@ def main(argv=None, backend=None) -> int:
                 _have(run, s)
             if clips:
                 run.clips([(s, seed) for s in clips for seed in a.seeds or [s["seed"]]])
+            for s in todo:
+                if s["kind"] == "change":
+                    _have(run, s)
+                    run.change(s)
     except LimitReached as why:
         print(f"Stopped before spending more: {why}. Raise --max-usd to go on.", file=sys.stderr)
         return 2
