@@ -20,11 +20,26 @@ def film(pipe, words, first, last, frames: int, steps: int, guidance: float, see
     from PIL import Image
 
     h, w = first.shape[:2]
-    made = pipe(
-        image=Image.fromarray(first), last_image=Image.fromarray(last), prompt_embeds=words[0], negative_prompt_embeds=words[1],
-        height=h, width=w, num_frames=frames, num_inference_steps=steps, guidance_scale=guidance,
-        generator=torch.Generator("cpu").manual_seed(seed), output_type="np",
-    ).frames[0]
+    # the two film models fill most of the card; they wait outside it while the frames are unpacked, which needs the room
+    nets, unpack = [n for n in (pipe.transformer, pipe.transformer_2) if n is not None], pipe.vae.decode
+    for net in nets:
+        net.to(pipe.vae.device)
+
+    def unpack_alone(*args, **more):
+        for net in nets:
+            net.to("cpu")
+        torch.cuda.empty_cache()
+        return unpack(*args, **more)
+
+    pipe.vae.decode = unpack_alone
+    try:
+        made = pipe(
+            image=Image.fromarray(first), last_image=Image.fromarray(last), prompt_embeds=words[0], negative_prompt_embeds=words[1],
+            height=h, width=w, num_frames=frames, num_inference_steps=steps, guidance_scale=guidance,
+            generator=torch.Generator("cpu").manual_seed(seed), output_type="np",
+        ).frames[0]
+    finally:
+        pipe.vae.decode = unpack
     return np.clip(np.asarray(made) * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
@@ -55,6 +70,13 @@ def edge_band(frame, mask, back) -> np.ndarray:
     hair = cv2.dilate(cv2.morphologyEx(differs, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) & near, np.ones((5, 5), np.uint8))
     band = np.where((outer | hair) > 0, 128, 0).astype(np.uint8)
     band[inner > 0] = 255
+    if np.ndim(back) == 3:  # a picture with a known backdrop: what looks like it, near her outline, may be a gap between curls
+        off = frame.astype(np.float32) - back
+        light = off.mean(axis=2)
+        same = ((np.abs(light) < 30) & (np.abs(off - light[..., None]).max(axis=2) < 7)).astype(np.uint8)  # its tint, lighter or darker
+        same = cv2.morphologyEx(same, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+        edge = cv2.dilate(1 - solid, np.ones((91, 91), np.uint8))
+        band[(cv2.dilate(same, np.ones((7, 7), np.uint8)) & edge & solid) > 0] = 128
     return band
 
 
