@@ -14,6 +14,7 @@
 //   /houses, /houses/<id>                          permanent redirect to /venues… (most of them are flats, not houses)
 //   /club             → /club-site/club           the club page (it replaces the console's /club; 6 Angels: a redirect to /how-it-works)
 //   /how-it-works     → /club-site/how-it-works   6 Angels' "So läuft's": prices, the 6th-visit bonus, how a visit works
+//   /glow             → /club-site/glow           say what you are looking for, Glow suggests (6 Angels; a try-out, linked from nowhere)
 //   /messages         → /club-site/messages       the messages preview (6 Angels; a mock, nothing is sent)
 //   /messages/<id>    → /club-site/messages/<id>  one conversation of it (her slug, or "club")
 //   /manifesto        → /club-site/manifesto      the club's manifesto (clubs/<id>/manifesto.ts)
@@ -26,6 +27,7 @@
 //   /club-map/…        the real map's style and tiles, fetched by this server (app/club-map, signed in only): as they are
 //   /disguise/flowers/…  the flower shop's photos (components/club-site/disguise), signed in only: as they are
 //   /club-balloons/…     the balloons' models (components/club-site/balloons), signed in only: as they are
+//   /api/glow          a visitor's question to Glow (app/api/glow), signed in only: as it is
 //   /api/guest-chat    visitors write to the club (app/api/guest-chat), signed in only: as it is
 //   with CLUB_ADMIN=on (lib/club-site/admin/flag.ts), the club's two apps, outside the site password:
 //   /console/…        → /club-site/console/…      the operator console (owner and managers)
@@ -54,19 +56,22 @@ const MAP_WORKER_FILE = /^\/club-map-worker\/maplibre-gl-worker-[0-9.]+\.mjs$/;
 /** the visitors' chat with the club (app/api/guest-chat): behind the password like every page */
 const GUEST_CHAT = '/api/guest-chat';
 
+/** a visitor's question to Glow (app/api/glow): behind the password like every page */
+const GLOW = '/api/glow';
+
 const SLUG = /^\/women\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const OLD_SLUG = /^\/girls\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const VENUE = /^\/venues\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const OLD_VENUE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const THREAD = /^\/messages\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
-const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/prototype': '/prototype' };
+const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/glow': '/glow', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/prototype': '/prototype' };
 
 /** an address inside one of the apps: path segments of letters, digits, `-` and `_` (an invite token is base64url) */
 const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
 
 export function clubRoute(pathname: string, adminOn = false): ClubRoute {
   if (ALWAYS_PUBLIC.test(pathname) || /^\/club-media\/[^?#]+$/.test(pathname) || /^\/club-map\/[^?#]+$/.test(pathname) || DISGUISE_PHOTO.test(pathname) || BALLOON_MODEL.test(pathname) || CLUB_ART.test(pathname) || MAP_WORKER_FILE.test(pathname)) return { kind: 'pass' };
-  if (pathname === GUEST_CHAT) return { kind: 'pass' };
+  if (pathname === GUEST_CHAT || pathname === GLOW) return { kind: 'pass' };
   if (adminOn) {
     if (/^\/admin-media\/[^?#]+$/.test(pathname)) return { kind: 'pass' };
     const app = APP.exec(pathname);

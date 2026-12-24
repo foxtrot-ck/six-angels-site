@@ -1,0 +1,16 @@
+/* Glow's orb (glow-orb.tsx). The whole turns slowly, three waves sway against each other in it. */
+.orb { position: relative; display: inline-block; flex: none; width: var(--size, 120px); height: var(--size, 120px); animation: orb-breathe 2.33s ease-in-out infinite alternate; }
+.orb > b { position: absolute; inset: -38%; border-radius: 50%; opacity: .5; transition: opacity .8s; background: radial-gradient(circle, #ffa62ecc 30%, #ffb03b66 50%, #ffb03b00 70%); }
+.orb[data-thinking] > b { opacity: .85; }
+.orb > span { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; animation: orb-turn 14s linear infinite; }
+.orb i { position: absolute; inset: 0; border-radius: 50%; }
+.orb i:nth-child(1) { background: radial-gradient(circle at 50% 50%, #ffb021 0, #ff9f1a 60%, #f78a00 100%); }
+.orb i:nth-child(2) { background: radial-gradient(circle at 50% 4%, #fff3b8 0, #ffdc5ecc 24%, #ffc93300 62%); }
+.orb i:nth-child(3) { --sway: 34deg; background: radial-gradient(circle at 50% 118%, #ff970a00 0, #ff970a00 34%, #ff9d14aa 66%, #ffd968ee 76%, #ffe99a88 79%, #ffd96800 90%); animation: orb-sway 7s ease-in-out -3.5s infinite alternate; }
+.orb i:nth-child(4) { --sway: 30deg; background: radial-gradient(circle at 46% 122%, #f5830000 0, #f27d00cc 38%, #fb920caa 52%, #ffe48ff2 60.5%, #fff4c8aa 63%, #ffdf6b00 74%); animation: orb-sway 3.5s ease-in-out -3.2s infinite alternate; }
+.orb i:nth-child(5) { --sway: 42deg; background: radial-gradient(circle at 56% 116%, #ffd24d 0, #ffb52ecc 24%, #ffa21c88 32%, #fff3c4f2 40%, #ffeaa088 43%, #ffdf6b00 54%); animation: orb-sway 7s ease-in-out -11.1s infinite alternate; }
+.orb i:nth-child(6) { background: radial-gradient(circle at 50% 50%, #e06f0000 0, #e06f0000 58%, #e8790077 68%, #d96b00 71%); }
+@keyframes orb-turn { to { transform: rotate(360deg); } }
+@keyframes orb-sway { from { transform: rotate(calc(-1 * var(--sway))); } to { transform: rotate(var(--sway)); } }
+@keyframes orb-breathe { from { transform: scale(.982); } to { transform: scale(1.018); } }
+@media (prefers-reduced-motion: reduce) { .orb, .orb > span, .orb i { animation: none; } .orb > span { transform: rotate(-20deg); } }

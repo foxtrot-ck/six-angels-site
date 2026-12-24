@@ -48,6 +48,10 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   account. The button appears once the club switches the chat on in its console (Messages → Guests). It needs
   `GATEWAY_URL`, `DIRECTORY_ID` and `DIRECTORY_TOKEN`; how it works is in the gateway's README, "Guest chat". What it
   stores is in the privacy text (`lib/club-site/i18n.ts`).
+- **Glow for visitors** (`/glow`, `app/api/glow`, `lib/club-site/glow.ts`): a try-out, linked from nowhere. A visitor
+  says what they are looking for and Glow, a language model at LU Labs, names two or three women with a reason each. It
+  needs `GLOW_API_KEY` and only runs in the sandbox realm with invented women: LU Labs has not agreed to handle real
+  people's data. Without the key the page says that Glow isn't available. Questions are neither kept nor logged here.
 
 ## Lube
 

@@ -1,0 +1,112 @@
+/*
+ * 6 Angels' /glow (glow.tsx): one screen, the question in its middle, behind the floating bar on a phone and under the
+ * 64px top bar from 768px up. With the suggestions it grows and the question moves up. The light is Glow's amber, never red.
+ */
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 72px) 16px calc(var(--tabs-room) + 16px);
+}
+@media (min-width: 768px) {
+  .page { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); padding: 6svh var(--desk-edge, 32px) 28px; }
+}
+
+.top { width: 100%; max-width: 672px; margin-top: auto; display: flex; flex-direction: column; align-items: center; }
+.page[data-answered] .top { margin-top: 0; }
+.orb { --size: 80px; margin-bottom: 36px; }
+.page[data-answered] .orb { --size: 56px; margin-bottom: 24px; }
+.title { font-size: clamp(28px, 4.4vw, 52px); line-height: 1.05; font-weight: 700; letter-spacing: -.04em; text-align: center; text-wrap: balance; }
+
+/* small phones: less air, so the question is on the first screen */
+@media (max-width: 767.98px) and (max-height: 640px) {
+  .page { padding-top: calc(env(safe-area-inset-top) + 40px); }
+  .orb { --size: 56px; margin-bottom: 24px; }
+}
+
+/* ---------------------------------------------------------------- the prompt ---------------------------------------------------------------- */
+
+.prompt { position: relative; isolation: isolate; width: 100%; margin-top: 32px; border-radius: 32px; }
+.light {
+  position: absolute;
+  z-index: -1;
+  inset: -40px -80px;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 50% at 14% 50%, rgb(255 154 60 / .55), transparent),
+    radial-gradient(38% 50% at 86% 50%, rgb(255 154 60 / .55), transparent),
+    radial-gradient(50% 42% at 50% 56%, rgb(255 201 77 / .5), transparent);
+  filter: blur(20px);
+  animation: breathe 4.5s ease-in-out infinite alternate;
+}
+.box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 7px 7px 7px 24px;
+  border: 1px solid color-mix(in oklab, #ff9a3c 45%, transparent);
+  border-radius: inherit;
+  /* solid: the light stays outside it */
+  background: linear-gradient(var(--surface), var(--surface)), var(--background);
+  transition: border-color .3s, box-shadow .3s;
+}
+.prompt:focus-within .box { border-color: #f08a24; box-shadow: 0 0 0 3px rgb(255 154 60 / .28); }
+.box textarea { field-sizing: content; flex: 1; min-width: 0; min-height: 48px; max-height: 168px; padding: 12px 0; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font: inherit; font-size: 17px; line-height: 24px; }
+.box textarea::placeholder { color: var(--dim); opacity: 1; }
+.box button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #ffb03b; color: #2b1400; cursor: pointer; transition: background-color .2s, opacity .2s; }
+.box button:disabled { background: transparent; color: var(--dim); cursor: default; }
+@media (hover: hover) { .box button:not(:disabled):hover { background: #ffc15f; } }
+
+.edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 5px #ff9a3c); opacity: 0; transition: opacity .45s; }
+.edge rect { x: .5px; y: .5px; width: calc(100% - 1px); height: calc(100% - 1px); rx: 32px; fill: none; stroke: #f57c00; stroke-width: 3px; stroke-opacity: .16; }
+.prompt[data-thinking] .edge { opacity: 1; }
+.prompt[data-thinking] .edge rect { animation: run 5s linear infinite; }
+@keyframes breathe { from { opacity: .45; } to { opacity: .9; } }
+@keyframes run { to { stroke-dashoffset: -100px; } }
+
+.who { margin-top: 28px; min-height: 48px; padding: 0 24px; border-radius: 24px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 600; letter-spacing: -.2px; box-shadow: inset 0 0 0 1px var(--hair); background: var(--surface); }
+@media (hover: hover) { .who:hover { background: var(--surface-2); } }
+
+/* ---------------------------------------------------------------- what Glow says ---------------------------------------------------------------- */
+
+.answer { width: 100%; max-width: 1080px; margin-bottom: auto; padding-top: 28px; scroll-margin-top: 64px; }
+.said { max-width: 44ch; margin: 0 auto !important; font-size: 17px; line-height: 1.45; text-align: center; text-wrap: pretty; }
+.top .said { margin-top: 20px !important; }
+.found { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; text-align: center; }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding-top: 18px !important; }
+.cards li { width: 100%; animation: come .5s var(--out) backwards; }
+.cards li:nth-child(2) { animation-delay: .08s; }
+.cards li:nth-child(3) { animation-delay: .16s; }
+@keyframes come { from { opacity: 0; transform: translateY(12px); } }
+
+.card { height: 100%; display: grid; grid-template-columns: 104px minmax(0, 1fr); overflow: hidden; border-radius: 24px; background: var(--surface); }
+.photo { position: relative; min-height: 148px; background: var(--surface-2); display: grid; place-items: center; overflow: hidden; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+/* the cut-out is three times as tall as wide: her upper half */
+.photo[data-kind='cutout'] img { object-position: 50% 0; }
+.photo b { font-size: 40px; font-weight: 700; color: var(--dim); }
+.photo small { position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 8px; background: rgb(0 0 0 / .6); color: #fff; font-size: 10px; line-height: 14px; }
+.text { display: flex; flex-direction: column; padding: 14px 16px 14px; }
+.name { font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; }
+.name small { margin-left: .4em; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+.when { margin-top: 2px; font-size: 14px; line-height: 1.35; color: var(--dim); }
+.why { margin: 10px 0 12px; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+.open { margin-top: auto; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
+@media (hover: hover) { .card:hover .open { text-decoration-color: currentColor; } }
+.terms { max-width: 60ch; margin: 18px auto 0 !important; font-size: 14px; line-height: 1.4; color: var(--dim); text-align: center; text-wrap: pretty; }
+
+@media (min-width: 768px) {
+  .cards li { flex: 1 1 0; max-width: 348px; }
+  .card { grid-template-columns: none; grid-template-rows: 200px 1fr; }
+}
+
+.notice { max-width: 62ch; padding-top: 28px !important; font-size: 13px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) {
+  .light { animation: none; opacity: .7; }
+  .prompt[data-thinking] .edge rect { animation: none; stroke-dasharray: none !important; }
+  .cards li { animation: none; }
+}
