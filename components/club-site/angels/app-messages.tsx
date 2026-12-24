@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type
 import { cn } from '@/lib/utils';
 import { ArrowUpIcon, BackIcon } from './app-icons';
 import { markMessagesSeen } from './app-shell';
+import { LogoSymbol } from './club-logo';
 import { AppTitle } from './app-title';
 import type { MockMessage, MockThread } from './messages-mock';
 import a from './app.module.css';
@@ -73,7 +74,7 @@ export function AppInbox({ threads, labels, current }: { threads: MockThread[]; 
               <Link href={`/messages/${t.id}`} className={m.rowLink} data-unread={unread || undefined} aria-current={t.id === current ? 'page' : undefined}>
                 <span className={m.avatar}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a 256 px copy of her cover */}
-                  {t.face ? <img src={t.face} alt="" /> : <span className={m.mark}>6</span>}
+                  {t.face ? <img src={t.face} alt="" /> : <span className={m.mark}><LogoSymbol /></span>}
                   {t.live && <span className={m.live} aria-hidden />}
                 </span>
                 <span className={m.rowText}>

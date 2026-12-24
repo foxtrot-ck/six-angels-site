@@ -35,8 +35,8 @@
 }
 @media (min-width: 1200px) { .barIn { --desk-edge: 48px; } }
 
-.mark { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 700; letter-spacing: -.4px; color: var(--a-text); text-decoration: none; white-space: nowrap; }
-.mark span { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--a-inv); color: var(--a-inv-fg); font-size: 14px; font-weight: 700; }
+.mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--a-text); }
+.mark svg { height: 38px; }
 
 .links { display: flex; align-items: center; gap: 4px; margin-inline: auto; }
 .link { min-height: 36px; padding: 0 12px; border-radius: 18px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--a-dim); text-decoration: none; white-space: nowrap; transition: color 160ms ease, background-color 160ms ease; }

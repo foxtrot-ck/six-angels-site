@@ -36,7 +36,8 @@
 li:last-child > .rowLink::after { display: none; }
 .avatar { position: relative; width: 54px; height: 54px; flex: none; }
 .avatar img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; display: block; background: var(--a-sunk); }
-.mark { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--a-inv); color: var(--a-inv-fg); font-weight: 800; font-size: 22px; letter-spacing: -.05em; }
+.mark { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--a-inv); color: var(--a-inv-fg); }
+.mark svg { height: 34px; }
 .avatar .live { position: absolute; right: 1px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--positive, #18936f); box-shadow: 0 0 0 3px var(--a-ground); }
 .rowText { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .rowTop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
