@@ -1,5 +1,5 @@
 // Guest chat: a visitor writes to the club from the chat button, without an account. The browser talks only to this
-// route; the kit passes it to the gateway with this site's token (packages/sitekit/src/guest-chat.ts). Behind the
+// route; the kit passes it to the gateway with this site's token (packages/lubekit/src/guest-chat.ts). Behind the
 // site's password like every page (proxy.ts). The club answers in its console on the gateway.
 import { guestChat } from '@/lib/club-site/gateway';
 

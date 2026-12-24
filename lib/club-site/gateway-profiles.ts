@@ -1,6 +1,6 @@
 // A club site that shows profiles from a gateway (CLUB_PROFILE_SOURCE=gateway): the club's site is one of the gateway's
 // directories (DIRECTORY_ID, DIRECTORY_TOKEN, GATEWAY_URL), and shows the profiles the workers have granted to it, as
-// any directory does (lib/club-site/gateway.ts through @f-ck/sitekit: each one fetched, its signature checked, its grant confirmed). The
+// any directory does (lib/club-site/gateway.ts through @f-ck/lubekit: each one fetched, its signature checked, its grant confirmed). The
 // same profile can then be on the directory and on the club's site at once, each in its own dress, and the worker
 // withdraws it from either on her own.
 //

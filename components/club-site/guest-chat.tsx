@@ -20,7 +20,7 @@ export function GuestChat({ locale, profile }: { locale: string; /** her profile
     if (off) return;
     let gone = false;
     let unmount: (() => void) | undefined;
-    import('@f-ck/sitekit/guest-bubble').then(
+    import('@f-ck/lubekit/guest-bubble').then(
       kit => {
         if (!gone) unmount = kit.mountGuestChat({ lang: locale, profile, quiet: !!profile });
       },

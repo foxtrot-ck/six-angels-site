@@ -5,7 +5,7 @@ venues on a map, "So läuft's", prices, a messages preview. In German, English, 
 
 Moved out of the gateway repository (`foxtrot-ck/directory`, branch `pitch/six-angels-roster`, `480b42a`) on 20 Dec
 2026: every site built on the gateway lives in its own repository and reads worker profiles only through the gateway's
-public API, with [`@f-ck/sitekit`](packages/sitekit/README.md).
+public API, with [`@f-ck/lubekit`](packages/lubekit/README.md).
 
 ```bash
 npm ci
@@ -54,10 +54,10 @@ Try it on the invented examples: `/prototype?v=roster` (add `&layout=tabs` or `&
 the placeholder figure, `&looks=1` for a woman with one look, `&panels=raised` for the Tabs side screens as raised
 panels).
 
-## The site kit
+## Lube
 
-`packages/sitekit` is a copy of `@f-ck/sitekit` from the gateway repository (`packages/sitekit/SOURCE` names the
-commit). Update it with `npm run sitekit:sync -- ../directory`. It becomes a normal dependency once the kit is
+`packages/lubekit` is a copy of `@f-ck/lubekit` from the gateway repository (`packages/lubekit/SOURCE` names the
+commit). Update it with `npm run lubekit:sync -- ../directory`. It becomes a normal dependency once the kit is
 published.
 
 ## Left behind on purpose

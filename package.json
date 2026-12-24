@@ -17,11 +17,11 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "sitekit:sync": "node scripts/sync-sitekit.mjs"
+    "lubekit:sync": "node scripts/sync-lubekit.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.16",
-    "@f-ck/sitekit": "0.1.0",
+    "@f-ck/lubekit": "0.1.0",
     "@fontsource-variable/inter-tight": "5.3.0",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@fontsource/instrument-serif": "5.3.1",

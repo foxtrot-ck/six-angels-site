@@ -4,7 +4,7 @@
 // point, photos, words, `clubs/<id>/houses.ts`); a gateway house is matched to it by town.
 //
 // Pure: content.ts reads the gateway and hands the answers in; the tests feed them directly.
-import type { DirectoryHouse, ClubRoster } from '@f-ck/sitekit';
+import type { DirectoryHouse, ClubRoster } from '@f-ck/lubekit';
 import { addDays, localDayRange, wallClock } from '@/lib/directory/roster-view';
 import type { ClubShift } from './roster';
 
