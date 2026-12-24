@@ -11,7 +11,7 @@ import { Section } from '@/components/profile/section';
 import { StageFooter } from '@/components/profile/stage-footer';
 import { StageProfile } from '@/components/profile/stage-profile';
 import { Button } from '@/components/ui/button';
-import { HOUSES, houseAssignment, housePhotoSrc, houseText, type House } from '@/clubs/six-angels/houses';
+import { HOUSES, housesOfPage, housePhotoSrc, houseText, type House } from '@/clubs/six-angels/houses';
 import { housesToday } from '@/lib/club-site/gateway-houses';
 import { localDayRange, wallClock } from '@/lib/directory/roster-view';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -32,7 +32,7 @@ type Girl = ClubPageData['girls'][number];
  * only those whose shift today is at this house. Without them (the site's own content) each woman has one house.
  */
 export function houseGroups(data: ClubPageData) {
-  const assign = houseAssignment(data.girls, !!data.site.config.exampleProfiles, data.site.shifts, data.now);
+  const assign = housesOfPage(data);
   const todayIds = new Set(orderGirls(data.girls).today.map(g => g.profile.profileId));
   const ordered = [...orderGirls(data.girls).today, ...orderGirls(data.girls).rest];
   const byHouse = new Map<string, { all: Girl[]; today: Girl[] }>();

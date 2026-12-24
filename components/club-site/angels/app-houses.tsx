@@ -3,7 +3,7 @@
 // (lib/club-site/gateway-houses.ts), a woman's figure as on the women page (clubs/six-angels/looks.ts
 // womenFigures: her own full-length cut-out, else a borrowed one). Who is where is never invented: a house
 // with nobody listed says so. One house (/venues/<id>) is in angels-houses.tsx.
-import { HOUSES, houseAssignment, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
+import { HOUSES, housesOfPage, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
 import { womenFigures } from '@/clubs/six-angels/looks';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { houseDays } from '@/lib/club-site/gateway-houses';
@@ -39,7 +39,7 @@ export function studioDays(data: ClubPageData): StudioDay[] {
   const names = new Map(data.girls.map(g => [g.profile.profileId, g.profile.name]));
   // rosters that name the houses decide alone; only the site's own content falls back to each woman's one house
   const named = site.shifts.some(s => s.houseId);
-  const assigned = named ? null : houseAssignment(data.girls, !!site.config.exampleProfiles, site.shifts, now);
+  const assigned = named ? null : housesOfPage(data);
   const days = houseDays(site.shifts, now, site.timezone, DAYS, assigned ? id => assigned.get(id)?.id : undefined).map(d => ({
     date: d.date,
     at: [...d.at].filter(([id]) => names.has(id)),

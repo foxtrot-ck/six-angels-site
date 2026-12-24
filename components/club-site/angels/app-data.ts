@@ -1,6 +1,6 @@
 // What the phone app's cards need of a woman (6 Angels, below 768px), as plain data a client component can take: her
 // name, first photo, roster line, house. Only what the site already has; nothing invented. Pure.
-import { houseAssignment } from '@/clubs/six-angels/houses';
+import { housesOfPage } from '@/clubs/six-angels/houses';
 import { angelsWords } from '@/clubs/six-angels/words';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { isInToday, rosterLineText } from '@/lib/club-site/roster';
@@ -25,7 +25,7 @@ type Girl = ClubPageData['girls'][number];
 
 export function appGirls(data: ClubPageData, girls: Girl[]): AppGirl[] {
   // pitch sandbox: assignments come from the club, never guessed (houses.ts) — only confirmed ones show
-  const houses = houseAssignment(data.girls, !!data.site.config.exampleProfiles, data.site.shifts, data.now);
+  const houses = housesOfPage(data);
   const w = angelsWords(data.locale).app;
   return girls.map(({ profile, line }) => {
     const photo = profile.view.media?.items.find(m => m.kind === 'photo');
