@@ -50,7 +50,7 @@
 .figure[data-kind='photo'] img { width: calc(100% - 16px); aspect-ratio: 4 / 5; object-fit: cover; }
 .figure[data-kind='none'] b { font-size: calc(var(--fig) * .3); line-height: 1; font-weight: 700; color: rgb(var(--a-rgb) / .24); }
 
-.caption { flex: none; display: grid; align-content: start; justify-items: center; gap: 3px; height: var(--cap); padding: 10px 6px 0; text-align: center; transition: opacity var(--duration-4) var(--ease-out), filter var(--duration-4) var(--ease-out); }
+.caption { flex: none; display: grid; align-content: start; justify-items: center; gap: 3px; height: var(--cap); padding: 10px 6px 0; text-align: center; transition: opacity var(--duration-4) var(--ease-out); }
 .name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; line-height: 24px; font-weight: 750; letter-spacing: -.04em; }
 .name small { margin-left: 5px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--a-dim); }
 .when, .line { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; line-height: 16px; font-weight: 500; letter-spacing: -.005em; color: var(--a-dim); }
@@ -67,7 +67,9 @@
 
 @media (min-width: 768px) {
   .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100svh - 64px); padding-bottom: 10px; }
-  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-top: 14px; padding-bottom: 10px; }
+  .head { display: block; padding-top: 8px; padding-bottom: 8px; }
+  /* the tab in the bar above says where this is; the heading stays for a screen reader */
+  .heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .name { font-size: 22px; }
 }
 @media (min-width: 1200px) { .screen { --side: max(48px, calc((100vw - 1280px) / 2)); } }
@@ -79,9 +81,12 @@
   .woman { scroll-snap-align: center; }
 }
 
-/* a mouse or the keyboard: the facts beside her, the others blur and step back; not while the row is moving */
+/* a mouse or the keyboard: her name under her and the facts beside her, the others blur and step back; not while the row
+   is moving. Out of sight a caption is still read out: it is the link's name */
 @media (hover: hover) {
   .touch { display: none; }
+  .caption { opacity: 0; }
+  .row[data-on]:not([data-moving]) .woman[data-on] .caption { opacity: 1; }
   .aside {
     position: absolute;
     z-index: 2;
@@ -99,7 +104,6 @@
   .row[data-on]:not([data-moving]) .woman[data-on] { z-index: 2; }
   .row[data-on]:not([data-moving]) .woman[data-on] .aside { visibility: visible; opacity: 1; transform: none; transition-delay: 90ms, 90ms, 0s; }
   .row[data-on]:not([data-moving]) .woman:not([data-on]) .figure { opacity: .34; filter: blur(9px); }
-  .row[data-on]:not([data-moving]) .woman:not([data-on]) .caption { opacity: .4; filter: blur(3px); }
 }
 .age { margin-bottom: 10px; font-size: 76px; line-height: .84; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
 .said { margin-bottom: 14px; font-family: var(--serif); font-style: italic; font-size: 25px; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
