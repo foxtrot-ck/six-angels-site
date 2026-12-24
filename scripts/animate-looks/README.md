@@ -34,7 +34,7 @@ of the quick one, and costs about 12 times the filming.
 ```
 python pictures.py base                                  # the plan, the words and the price
 python pictures.py base --go                             # four neutral base pictures of an invented woman, to choose from
-python pictures.py outfits --base pictures-out/base/dana-1.png --go
+python pictures.py outfits --base pictures-out/base/eva-1.png --go
 ```
 
 Qwen-Image-2512 (or Z-Image, with `--model zimage`) invents her, Qwen-Image-Edit-2511 changes only the outfit (ski, evening), then she is cut out and the outfits

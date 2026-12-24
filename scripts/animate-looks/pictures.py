@@ -3,7 +3,7 @@
     python pictures.py base                                   the plan, the words and the price; contacts nobody
     python pictures.py base --go                              four base pictures of an invented woman, to choose from
     python pictures.py base --reference a.jpg b.jpg --go      a base picture from reference pictures instead
-    python pictures.py outfits --base pictures-out/base/dana-1.png --go
+    python pictures.py outfits --base pictures-out/base/eva-1.png --go
 
 Qwen-Image-2512 (or Z-Image, --model zimage) invents her; Qwen-Image-Edit-2511 works from references and changes the outfits (all Apache 2.0; the newer
 Qwen-Image-2.1 has a research licence). Outfits are lined up with the base picture, so she stays in place.
@@ -23,6 +23,8 @@ SIZE = (928, 1664)
 
 # invented; the names are only file names
 WOMEN = {
+    "eva": "a woman of 30 with long, naturally curly blonde hair, slim and tall, with an individual, attractive adult face and "
+    "healthy, even skin",
     "dana": "a woman of 32 with long, naturally curly blonde hair, slim and tall, with an individual, slightly asymmetrical face, "
     "fine lines around the eyes and small natural marks on her skin",
     "ada": "a woman of 34 with shoulder-length wavy chestnut hair, hazel eyes, fair warm skin with light freckles, slim and tall",
@@ -62,7 +64,7 @@ OUTFITS = {
 NEGATIVE = (
     "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in "
     "pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic "
-    "skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, young-looking, teenager, "
+    "skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, minor, elderly, wrinkles, "
     "nudity, underwear, lingerie, sheer fabric, second person, text, watermark. "
     # the model's own recommended words against waxy, over-smooth, artificial pictures (Qwen-Image README)
     "低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。"
@@ -136,7 +138,7 @@ def outfits(studio, purse: Purse, picture: Path, names: list[str], seed: int, ou
 def main(argv=None, studio=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("step", choices=("base", "outfits"))
-    p.add_argument("--women", nargs="+", choices=list(WOMEN), default=["dana"])
+    p.add_argument("--women", nargs="+", choices=list(WOMEN), default=["eva"])
     p.add_argument("--model", choices=list(MODELS), default="qwen", help="for base: which model invents her")
     p.add_argument("--reference", nargs="+", type=Path, default=[], help="for base: pictures of one AI-made woman that we may use")
     p.add_argument("--base", type=Path, help="for outfits: the chosen base picture")
