@@ -61,6 +61,9 @@ export function SheetShell({ name, sections, actions, label, words }: {
     [at, hold, show],
   );
 
+  // the pitch's switch can take this shell away while it is open
+  useEffect(() => () => hold('sheet', false), [hold]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

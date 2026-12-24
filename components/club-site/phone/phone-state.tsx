@@ -1,6 +1,6 @@
 'use client';
-// What the phone profile's small islands share (components/club-site/phone): which of her looks is showing, whether
-// the visitor chose Moving or Still, and what is holding the looks from stepping on by themselves. It renders one
+// What the phone profile's small islands share (components/club-site/phone): which of her looks is showing, which
+// layout is on show, whether the device asks for less motion, and what is holding the looks from stepping on by themselves. It renders one
 // plain wrapper and her page inside it stays server-rendered; the islands (figure-stage.tsx, looks.tsx, the two
 // shells) read this context.
 //
@@ -8,46 +8,31 @@
 // she stops on her last. Anything can hold the looks (a finger on her, the open sheet, another tab). A look never
 // changes in view: the cover drops, the look swaps behind it, the cover lifts (COVER_MS, the swap at half).
 //
-// Still (the visitor's switch, kept on this device, or the system's reduced-motion setting): looks do not advance by
+// Still (the system's reduced-motion setting): looks do not advance by
 // themselves, the cover does not play, ambient motion stops and no clip is loaded. Every look stays reachable by tap
 // and by the arrow keys.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import type { PhoneChoice } from '@/lib/club-site/phone-layout';
+import { usePhoneChoice } from './layout-switch';
 
 export const LOOK_SECONDS = 6;
 export const COVER_MS = 600;
 
-/** the visitor's choice, the same key as the desktop stage (her-stage.tsx) */
-const MOTION_KEY = 'evening-motion';
-const MOTION_EVENT = 'evening-motion-change';
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
-function subscribeMotion(change: () => void) {
+function subscribeReduce(change: () => void) {
   const mq = window.matchMedia(REDUCE);
   mq.addEventListener('change', change);
-  window.addEventListener(MOTION_EVENT, change);
-  window.addEventListener('storage', change);
-  return () => {
-    mq.removeEventListener('change', change);
-    window.removeEventListener(MOTION_EVENT, change);
-    window.removeEventListener('storage', change);
-  };
-}
-/** 'reduced': the system asks for no motion (Still, whatever was chosen); else the visitor's choice, Moving at first */
-function readMotion(): 'reduced' | 'still' | 'moving' {
-  if (window.matchMedia(REDUCE).matches) return 'reduced';
-  try {
-    return window.localStorage.getItem(MOTION_KEY) === 'still' ? 'still' : 'moving';
-  } catch {
-    return 'moving';
-  }
+  return () => mq.removeEventListener('change', change);
 }
 
 interface PhoneState {
   look: number;
   count: number;
+  /** the system's reduced-motion setting is on */
   still: boolean;
-  /** the system's reduced-motion setting is on: Still, and the switch cannot change it */
-  reduced: boolean;
+  /** the layout on show */
+  choice: PhoneChoice;
   /** nothing holds the looks: they may step on, and taps and arrow keys on her change the look */
   free: boolean;
   /** counts up each time the cover plays (its key, so the animation restarts) */
@@ -57,7 +42,6 @@ interface PhoneState {
   step: (by: number) => void;
   /** hold the looks for a reason, or let that reason go */
   hold: (reason: string, on: boolean) => void;
-  setStill: (still: boolean) => void;
 }
 
 const Ctx = createContext<PhoneState | null>(null);
@@ -68,10 +52,10 @@ export function usePhone(): PhoneState {
   return v;
 }
 
-export function PhoneRoot({ looks, layout, panels, className, children }: { /** how many looks she has */ looks: number; layout: string; panels?: string; className?: string; children: ReactNode }) {
+export function PhoneRoot({ looks, start, switchable, className, children }: { /** how many looks she has */ looks: number; /** the layout her page opens in */ start: PhoneChoice; /** the pitch's switch is on her page (layout-switch.tsx) */ switchable: boolean; className?: string; children: ReactNode }) {
   const count = Math.max(1, looks);
-  const motion = useSyncExternalStore(subscribeMotion, readMotion, () => 'moving' as const);
-  const still = motion !== 'moving';
+  const choice = usePhoneChoice(start, switchable);
+  const still = useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
   const [look, setLook] = useState(0);
   const [coverRun, setCoverRun] = useState(0);
   const [holds, setHolds] = useState<readonly string[]>([]);
@@ -104,20 +88,14 @@ export function PhoneRoot({ looks, layout, panels, className, children }: { /** 
   const hold = useCallback((reason: string, on: boolean) => {
     setHolds(prev => (on === prev.includes(reason) ? prev : on ? [...prev, reason] : prev.filter(r => r !== reason)));
   }, []);
-  const setStill = useCallback((v: boolean) => {
-    try {
-      window.localStorage.setItem(MOTION_KEY, v ? 'still' : 'moving');
-    } catch {}
-    window.dispatchEvent(new Event(MOTION_EVENT));
-  }, []);
 
   const value = useMemo<PhoneState>(
-    () => ({ look, count, still, reduced: motion === 'reduced', free: holds.length === 0, coverRun, go, step, hold, setStill }),
-    [look, count, still, motion, holds, coverRun, go, step, hold, setStill],
+    () => ({ look, count, still, choice, free: holds.length === 0, coverRun, go, step, hold }),
+    [look, count, still, choice, holds, coverRun, go, step, hold],
   );
   return (
     <Ctx.Provider value={value}>
-      <div className={className} data-layout={layout} data-panels={panels} data-still={still ? '' : undefined} data-phone-profile="">
+      <div className={className} data-layout={choice === 'sheet' ? 'sheet' : 'tabs'} data-panels={choice === 'raised' ? 'raised' : undefined} data-still={still ? '' : undefined} data-phone-profile="">
         {children}
       </div>
     </Ctx.Provider>

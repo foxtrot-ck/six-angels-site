@@ -8,6 +8,7 @@
 // an evening after Esther's rum page (components/club-site/evening), her figure pinned while the page passes; below
 // 900px her page is the phone layout the club chose, Sheet or Tabs (components/club-site/phone, config `phoneProfile`).
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { faceSrc, appGirls } from '@/components/club-site/angels/app-data';
@@ -21,7 +22,7 @@ import { eveningWords } from '@/components/club-site/evening/words';
 import sc from '@/components/club-site/evening/scrub.module.css';
 import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
 import { phoneWords } from '@/components/club-site/phone/words';
-import { phoneLayout } from '@/lib/club-site/phone-layout';
+import { isPhoneChoice, PHONE_CHOICE_COOKIE, phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -72,14 +73,16 @@ export default async function GirlPage({ params }: Props) {
 }
 
 /** 6 Angels: her page as an evening (components/club-site/evening), her own profile in the page language */
-function AngelsEvening({ data, girl }: { data: ClubPageData; girl: ClubPageData['girls'][number] }) {
+async function AngelsEvening({ data, girl }: { data: ClubPageData; girl: ClubPageData['girls'][number] }) {
   const w = eveningWords(data.locale);
   const p = eveningFromClub(data, girl, w);
-  // below 900px: the layout the club chose (lib/club-site/phone-layout.ts); from there up the page is the same either way
+  const { phoneProfile, phoneLayoutSwitch = false } = data.site.config;
+  const kept = phoneLayoutSwitch ? (await cookies()).get(PHONE_CHOICE_COOKIE)?.value : undefined;
+  // below 900px: the layout the club chose (lib/club-site/phone-layout.ts), or the visitor's pick in the pitch; from there up the page is the same either way
   return (
     <>
       <div className={sc.phoneOnly}>
-        <PhoneProfile p={p} w={w} pw={phoneWords(data.locale)} layout={phoneLayout(data.site.config.phoneProfile)} />
+        <PhoneProfile p={p} w={w} pw={phoneWords(data.locale)} start={isPhoneChoice(kept) ? kept : phoneChoice(phoneLayout(phoneProfile))} switchable={phoneLayoutSwitch} />
       </div>
       <div className={sc.deskOnly}>
         <EveningPage p={p} w={w} />

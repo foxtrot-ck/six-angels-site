@@ -2,7 +2,7 @@
 // that the pitch settings can switch it without touching anything that is hers.
 import { describe, expect, it, vi } from 'vitest';
 import sixAngels from '../clubs/six-angels/config';
-import { DEFAULT_PHONE_LAYOUT, PHONE_LAYOUTS, phoneLayout } from '../lib/club-site/phone-layout';
+import { DEFAULT_PHONE_LAYOUT, isPhoneChoice, PHONE_LAYOUTS, phoneChoice, phoneLayout } from '../lib/club-site/phone-layout';
 import { applySettings, PitchSettings } from '../lib/club-site/settings-schema';
 import { clubPhoneProfile } from '../themes';
 
@@ -47,5 +47,14 @@ describe('phone layout', () => {
     const kept = applySettings({ ...sixAngels, phoneProfile: 'tabs' }, PitchSettings.parse({}));
     expect(kept.phoneProfile).toBe('tabs');
     expect(() => PitchSettings.parse({ phoneProfile: 'drawer' })).toThrow();
+  });
+
+  it('opens the layout the club chose in the pitch switch, and takes only a known pick from the cookie', () => {
+    expect(phoneChoice('sheet', true)).toBe('sheet');
+    expect(phoneChoice('tabs')).toBe('flat');
+    expect(phoneChoice('tabs', true)).toBe('raised');
+    expect(['sheet', 'flat', 'raised'].every(isPhoneChoice)).toBe(true);
+    expect(isPhoneChoice('tabs')).toBe(false);
+    expect(isPhoneChoice(undefined)).toBe(false);
   });
 });

@@ -9,9 +9,14 @@
 // profile, 0 her, 1 Write), on the phone root; the stylesheet moves her, the screens and the bar from it
 // (phone.module.css). The three screens' content is server-rendered and handed in.
 //
+// Raised (the pitch's switch, phone-state.tsx `choice`): the same three screens in depth, after the Claude app's side
+// panel. Her screen is a sheet with round corners lying over the other two; it slides aside to show one of them and
+// stays in view as a strip at the edge (--strip), where a tap brings her back.
+//
 // Gestures: sideways moves between screens; up and down belongs to a screen's own scroll (touch-action: pan-y);
 // her looks change by tap only, so nothing competes with the sideways swipe.
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { StudioRoom } from '../studio-room';
 import { usePhone } from './phone-state';
 import c from './phone.module.css';
 
@@ -35,7 +40,8 @@ export function TabsShell({ her, profile, write, tabs, label }: {
   tabs: [string, string, string];
   label: string;
 }) {
-  const { hold } = usePhone();
+  const { hold, choice } = usePhone();
+  const raised = choice === 'raised';
   const [page, setPage] = useState(HER);
   const pager = useRef<HTMLDivElement>(null);
   const live = useRef({ page: HER, pd: null as null | { x: number; y: number; dx: number; lock: boolean; id: number; width: number }, dragged: false });
@@ -61,8 +67,15 @@ export function TabsShell({ her, profile, write, tabs, label }: {
   );
 
   useEffect(() => {
+    const el = root();
     place(live.current.page - HER, false);
-  }, [place]);
+    // the pitch's switch can take this shell away on a side screen: she goes back to the middle, her looks go on
+    return () => {
+      el?.style.removeProperty('--pos');
+      if (el) delete el.dataset.drag;
+      hold('screen', false);
+    };
+  }, [hold, place]);
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -125,9 +138,10 @@ export function TabsShell({ her, profile, write, tabs, label }: {
           if (live.current.dragged) {
             e.preventDefault();
             e.stopPropagation();
-          }
+          } else if (raised && page !== HER && e.target === e.currentTarget) go(HER); // a tap on the strip of her sheet
         }}
       >
+        {raised && <StudioRoom className={c.plate} />}
         <section className={c.screen} data-screen="her" aria-label={tabs[1]} inert={page !== 1}>
           {her}
         </section>

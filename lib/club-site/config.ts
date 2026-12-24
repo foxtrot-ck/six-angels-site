@@ -41,10 +41,12 @@ export interface ClubSiteConfig {
   theme: string;
   /**
    * her page on phones (lib/club-site/phone-layout.ts): one sheet that grows over her ("sheet", the default), or three
-   * screens under a floating tab bar ("tabs"). The club's only say about her page: her looks and their order are hers,
-   * Moving or Still is the visitor's. Nothing changes from 900px up. Unknown or missing: sheet, with a build warning.
+   * screens under a floating tab bar ("tabs"). The club's only say about her page: her looks and their order are hers.
+   * Nothing changes from 900px up. Unknown or missing: sheet, with a build warning.
    */
   phoneProfile?: PhoneLayout;
+  /** for the pitch: a switch at the top of her page on phones that shows every phone layout; `phoneProfile` comes first */
+  phoneLayoutSwitch?: boolean;
   /** the colour scheme a first visit gets (the visitor's switch wins afterwards) */
   defaultScheme: 'light' | 'dark' | 'system';
   /** page languages, the first is the default (only the default is rendered for now) */
