@@ -19,7 +19,10 @@ import { directoryId } from './gateway';
 
 export const CONTENT_TAG = 'gateway-content';
 
-function siteFiles(): SiteFiles | null {
+const TEXTS = 'club.json';
+const uncachedFiles = () => siteFiles(false);
+
+function siteFiles(cached = true): SiteFiles | null {
   const gatewayUrl = process.env.GATEWAY_URL?.trim();
   const token = process.env.DIRECTORY_TOKEN?.trim();
   if (!gatewayUrl || !token || !directoryId()) return null;
@@ -27,16 +30,40 @@ function siteFiles(): SiteFiles | null {
     gatewayUrl, token, directoryId: directoryId(), realm: realm(),
     warn: m => console.warn(`[club-site] ${m}`),
     // a picture's name is the hash of its bytes: one that was read never changes
-    requestInit: kind => (kind === 'list' ? { next: { tags: [CONTENT_TAG], revalidate: 60 } } : { cache: 'force-cache' }),
+    requestInit: kind => (!cached ? { cache: 'no-store' } : kind === 'list' ? { next: { tags: [CONTENT_TAG], revalidate: 60 } } : { cache: 'force-cache' }),
   });
 }
 
 /** the last answer: a sandbox that does not answer leaves the site as it was */
 let last: SiteFile[] | null = null;
 const keptFiles = cache(async (): Promise<SiteFile[]> => {
-  last = (await siteFiles()?.list()) ?? last;
+  const files = siteFiles();
+  const kept = await files?.list();
+  last = (kept && files ? await withFirstTexts(files, kept) : kept) ?? last;
   return last ?? [];
 });
+
+/**
+ * The club's first texts, given once in CLUB_CONTENT_FIRST (club.json as text; real club content is never in git): sent
+ * to the sandbox while it keeps none, so the club's console can open them. What the club saved there is never replaced.
+ */
+async function withFirstTexts(files: SiteFiles, kept: SiteFile[]): Promise<SiteFile[]> {
+  const text = process.env.CLUB_CONTENT_FIRST?.trim();
+  if (!text || kept.some(f => f.name === TEXTS)) return kept;
+  try {
+    const parsed = ClubFile.safeParse(JSON.parse(text));
+    if (!parsed.success) throw new Error(problems(parsed.error));
+    // the list may be a minute old: ask again, so texts saved since are not replaced
+    const now = await uncachedFiles()?.list();
+    if (!now || now.some(f => f.name === TEXTS)) return now ?? kept;
+    await files.put(TEXTS, new TextEncoder().encode(text));
+    return (await uncachedFiles()?.list()) ?? kept;
+  } catch (e) {
+    // a JSON error quotes the text it stopped at: only its kind is logged
+    console.warn('[club-site] CLUB_CONTENT_FIRST not sent:', e instanceof SyntaxError ? 'not JSON' : (e as Error).message);
+    return kept;
+  }
+}
 
 /** the content of one text kept at the sandbox; undefined when there is none */
 export async function keptJson(name: 'club.json' | 'settings.json'): Promise<unknown> {

@@ -130,7 +130,24 @@ describe('the looks and pictures', () => {
     expect(await site.clubMedia(await site.getClubSite(), `v/${'a'.repeat(64)}.jpg`)).toBeNull();
   });
 
-  it('never writes to the sandbox', async () => {
+  it("sends the club's first texts once, and never over texts it keeps", async () => {
+    vi.stubEnv('CLUB_CONTENT_FIRST', JSON.stringify(renamed('First Name')));
+    expect((await (await load()).getClubSite()).name).toBe('First Name');
+    expect(calls.filter(c => c.startsWith('PUT'))).toEqual(['PUT club.json']);
+    kept.set('club.json', bytes(renamed('Saved Since')));
+    vi.resetModules();
+    expect((await (await load()).getClubSite()).name).toBe('Saved Since');
+    expect(calls.filter(c => c.startsWith('PUT'))).toHaveLength(1);
+  });
+
+  it.each(['{ broken "secret words"', '{"nonsense":true}'])('sends no first texts a page could not use', async text => {
+    vi.stubEnv('CLUB_CONTENT_FIRST', text);
+    expect((await (await load()).getClubSite()).name).toBe('6 Angels');
+    expect(calls.some(c => c.startsWith('PUT'))).toBe(false);
+    expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain('secret words');
+  });
+
+  it('writes nothing to the sandbox otherwise', async () => {
     await (await load()).getClubSite();
     expect(calls.every(c => c.startsWith('GET'))).toBe(true);
   });
