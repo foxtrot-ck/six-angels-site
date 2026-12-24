@@ -35,7 +35,8 @@ import { assignClubSlugs, figureOf, galleryOf, profileMediaName, refusal, toClub
 import { clampShiftsToOpeningHours, rosterShifts, rosterWindow, type ClubShift, type RosterWindow } from './roster';
 import { consentVersionFor } from './admin/consent-text';
 import { publicRaw, visibilityPolicy, type VisibilityPolicy } from './admin/visibility';
-import { EXAMPLE_PHOTO, exampleFor, examplePhoto, withExample } from '../../clubs/six-angels/examples';
+import { BORROWED_PICTURES } from '../../clubs/six-angels/looks';
+import { EXAMPLE_PHOTO, exampleFor, exampleNamed, examplePhoto, withExample, type ExampleProfile } from '../../clubs/six-angels/examples';
 import { gatewayHouseRosters, grantedProfiles } from './gateway';
 import { keptClub } from './gateway-content';
 import { houseShifts, matchHouses } from './gateway-houses';
@@ -188,6 +189,20 @@ function withExamplePhotos(profile: ClubProfile, ex: NonNullable<ReturnType<type
   return { ...profile, view, disclosure: profile.disclosure ?? aiLabel };
 }
 
+/**
+ * the sandbox women who borrow an example's pictures (clubs/six-angels/looks.ts), with her three photos in place of
+ * their own; the descriptions carry the borrower's name. Everyone else, and every real profile, is left as she is.
+ */
+export function withBorrowedPictures(profiles: ClubProfile[], locale: string): ClubProfile[] {
+  return profiles.map(p => {
+    const from = p.example ? BORROWED_PICTURES[p.profileId] : undefined;
+    const ex = from ? exampleNamed(from) : undefined;
+    if (!ex) return p;
+    const named = (alt: ExampleProfile['photos'][number]) => Object.fromEntries(Object.entries(alt).map(([l, text]) => [l, text.replaceAll(ex.name, p.name)])) as typeof alt;
+    return withExamplePhotos(p, { ...ex, photos: [named(ex.photos[0]), named(ex.photos[1]), named(ex.photos[2])] }, locale);
+  });
+}
+
 /** the parsed site from raw content (exported for tests) */
 export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string, now: Date, policy: VisibilityPolicy = visibilityPolicy(consentVersionFor(config.id))): ClubSite {
   let files = validProfiles(raw, policy, config);
@@ -288,7 +303,7 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
     // never goes blank (docs/PITCH-PROFILES.md in the gateway repository): when the gateway does not answer or grants
     // nobody, its own examples stay.
     const granted = clubProfilesFromGateway(await grantedProfiles(), locale, { example: isSandbox() || Boolean(config.pitchMode) });
-    if (granted.length || !isSandbox()) site.profiles = granted;
+    if (granted.length || !isSandbox()) site.profiles = config.id === 'six-angels' && isSandbox() ? withBorrowedPictures(granted, locale) : granted;
     // where each woman is, from the houses' rosters: her day's shift says which house (docs/HOUSES.md in the gateway
     // repository). The houses receive around the clock (owner, 2026-12-11): the sandbox's days at them are whole days.
     // The content's own roster names the content's women, so with the gateway's women it is replaced, never mixed.
