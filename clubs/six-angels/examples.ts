@@ -238,6 +238,9 @@ const numberOf = (profileId: string) => Number(/-example-(\d+)$/.exec(profileId)
 /** the invented woman for an example profile id, if this file has one */
 export const exampleFor = (profileId: string): ExampleProfile | undefined => EXAMPLES[numberOf(profileId)];
 
+/** the invented woman of that name */
+export const exampleNamed = (name: string): ExampleProfile | undefined => Object.values(EXAMPLES).find(ex => ex.name === name);
+
 /** her photo's file name (slug from her name: these are fixed, ASCII) */
 export const examplePhoto = (ex: ExampleProfile, n: 1 | 2 | 3, w?: 800) => `${EXAMPLE_PHOTO_DIR}/${ex.name.toLowerCase()}-${n}${w ? `-${w}` : ''}.webp`;
 

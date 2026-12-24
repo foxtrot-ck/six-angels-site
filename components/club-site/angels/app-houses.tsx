@@ -6,7 +6,7 @@ import { HOUSES, houseAssignment, houseGround, houseText, type House } from '@/c
 import { angelsWords } from '@/clubs/six-angels/words';
 import { houseDays } from '@/lib/club-site/gateway-houses';
 import type { ClubPageData } from '@/lib/club-site/page-data';
-import { exampleLooks } from '../evening/from-club';
+import { looksOf } from '../evening/from-club';
 import { eveningWords } from '../evening/words';
 import { houseGroups } from './angels-houses';
 import { HousesStudio, type StudioDay, type StudioWoman } from './houses-studio';
@@ -74,7 +74,7 @@ function studioWomen(data: ClubPageData): StudioWoman[] {
   const looks = eveningWords(data.locale);
   const ai = angelsWords(data.locale).tonight.ai;
   return data.girls.map(({ profile }) => {
-    const example = profile.example ? exampleLooks(profile.name, looks, ai)?.[0] : undefined;
+    const example = looksOf(profile, looks, ai)?.[0];
     const figure = example?.src ? { src: example.src, aiLabel: example.aiLabel } : profile.figure ? { src: profile.figure.url, aiLabel: profile.figure.aiLabel } : undefined;
     const tagline = profile.tagline && !profile.tagline.draft ? profile.tagline.text : undefined;
     return { id: profile.profileId, name: profile.name, href: `/women/${profile.slug}`, said: tagline ?? profile.view.identity.headline ?? undefined, figure };
