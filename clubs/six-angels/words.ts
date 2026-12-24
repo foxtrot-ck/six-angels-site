@@ -49,15 +49,11 @@ export interface AngelsWords {
     entry: string;
     included: string;
     housesLink: string;
-    /** "One visit, two sides": the same moments as a guest and as her (components/club-site/angels/two-sides.tsx) */
-    twoSides: {
-      guestTab: string;
-      herTab: string;
-      guest: { title: string; text: string }[];
-      her: { title: string; text: string }[];
-      guarantees: { title: string; text: string }[];
-      practicalTitle: string;
-    };
+    /** the visit, step by step, as the guest lives it */
+    visit: { title: string; text: string }[];
+    /** the one thing a guest is told about her side (Matthew, 2026-12-24) */
+    herTerms: string;
+    practicalTitle: string;
   };
   club: {
     kicker: string;
@@ -213,6 +209,8 @@ export interface AngelsWords {
     nobodyToday: string;
     seeAll: string;
     open: string;
+    /** the phone's one filter button, and the title of what it opens */
+    filter: string;
     filters: string;
     filterToday: string;
     filterAll: string;
@@ -339,7 +337,7 @@ const de: AngelsWords = {
   },
   how: {
     title: 'So läuft’s',
-    lead: 'Ein Besuch, zwei Seiten: derselbe Ablauf als Gast — und als sie. Darunter das Praktische, mit Preisen und dem Bonus für jeden 6. Besuch.',
+    lead: 'Dein Besuch Schritt für Schritt. Darunter das Praktische: Diskretion, Öffnungszeiten und Kontakt.',
     steps: [
       { title: 'Schreiben', text: 'Per WhatsApp oder Anruf: Sag, wen du sehen möchtest und wann.' },
       { title: 'Bestätigung', text: 'Sie sagt zu. Mit der Bestätigung bekommst du die Adresse der Wohnung.' },
@@ -356,29 +354,14 @@ const de: AngelsWords = {
     entry: 'Eintritt',
     included: 'Inklusive',
     housesLink: 'Zu den Standorten',
-    twoSides: {
-      guestTab: 'Als Gast',
-      herTab: 'Als sie',
-      guest: [
-        { title: 'Einen Standort auf der Karte finden', text: 'Die Punkte zeigen die Orte, nicht die Wohnungen. So siehst du die Distanz, ohne dass eine Adresse öffentlich wird.' },
-        { title: 'Sehen, wer da ist', text: 'Profile in deiner Sprache — Deutsch, Englisch, Französisch und Italienisch, in zwei Tippern.' },
-        { title: 'Dem Club schreiben', text: 'Anfragen gehen an den Club, nicht an ihre private Nummer. Preise und Zeiten sind vorher klar.' },
-        { title: 'Diskret ankommen', text: 'Die Adresse bekommst du in der Bestätigung, nachdem sie dem Besuch zugestimmt hat.' },
-      ],
-      her: [
-        { title: 'Sie gibt diesen Text frei', text: 'Dies ist ein privates Pitch-Konzept. Bevor operativ etwas entsteht, gibt sie jedes Wort frei, ändert es oder lehnt es ab. Ein Entwurf wird nie ohne sie zu ihrem Profil.' },
-
-        { title: 'Sie setzt die Grenzen', text: 'Leistungen, Sichtbarkeit pro Feld — und sie kann sich mit einem Tippen unsichtbar machen.' },
-        { title: 'Anfragen kommen zum Club', text: 'Nie an ihre private Nummer. Sie bestimmt, was wo gezeigt wird.' },
-        { title: 'Ihr Profil gehört ihr', text: 'Von ihr unterschrieben, pro Verzeichnis freigegeben, jederzeit widerrufbar — mit Löschung.' },
-      ],
-      guarantees: [
-        { title: 'Ihre Worte', text: 'Sie gibt jedes Wort frei, bevor irgendetwas Verbindliches existiert.' },
-        { title: 'Ihre Zustimmung', text: 'Unterschrieben, pro Verzeichnis, widerrufbar — mit Löschung.' },
-        { title: 'Kein Abzug', text: 'Keine bezahlte Platzierung, kein Datenverkauf, keine Sternbewertungen.' },
-      ],
-      practicalTitle: 'Das Praktische',
-    },
+    visit: [
+      { title: 'Einen Standort auf der Karte finden', text: 'Die Punkte zeigen die Orte, nicht die Wohnungen. So siehst du die Distanz, ohne dass eine Adresse öffentlich wird.' },
+      { title: 'Sehen, wer da ist', text: 'Profile in deiner Sprache — Deutsch, Englisch, Französisch und Italienisch, in zwei Tippern.' },
+      { title: 'Dem Club schreiben', text: 'Anfragen gehen an den Club, nicht an ihre private Nummer. Preise und Zeiten sind vorher klar.' },
+      { title: 'Diskret ankommen', text: 'Die Adresse bekommst du in der Bestätigung, nachdem sie dem Besuch zugestimmt hat.' },
+    ],
+    herTerms: 'Jede Frau hier macht ihre Preise selbst und entscheidet selbst, wann sie da ist, was sie anbietet und wen sie empfängt.',
+    practicalTitle: 'Das Praktische',
   },
   club: {
     kicker: '6 Angels',
@@ -529,6 +512,7 @@ const de: AngelsWords = {
     nobodyToday: 'Für heute ist noch niemand eingetragen.',
     seeAll: 'Alle Frauen',
     open: 'Profil ansehen',
+    filter: 'Filter',
     filters: 'Filter',
     filterToday: 'Heute da',
     filterAll: 'Alle',
@@ -675,7 +659,7 @@ const en: AngelsWords = {
   },
   how: {
     title: 'How it works',
-    lead: 'One visit, two sides: the same moments as a guest — and as her. Below, the practical part, with prices and the bonus on every 6th visit.',
+    lead: 'Your visit, step by step. Below it, the practical part: discretion, opening hours and contact.',
     steps: [
       { title: 'Write', text: 'By WhatsApp or a call: say who you would like to see, and when.' },
       { title: 'Confirmation', text: 'She says yes. With the confirmation you get the address of the flat.' },
@@ -692,29 +676,14 @@ const en: AngelsWords = {
     entry: 'Entry',
     included: 'Included',
     housesLink: 'See the venues',
-    twoSides: {
-      guestTab: 'As a guest',
-      herTab: 'As her',
-      guest: [
-        { title: 'Find a venue on the map', text: 'The pins show the towns, never the flats. You can judge the distance without any address becoming public.' },
-        { title: 'See who is in', text: 'Profiles in your language — German, English, French and Italian, in two taps.' },
-        { title: 'Message the club', text: 'Enquiries go to the club, not her private number. Prices and times are clear upfront.' },
-        { title: 'Arrive discreetly', text: 'You get the address in the confirmation, after she has agreed to the visit.' },
-      ],
-      her: [
-        { title: 'She will approve this text', text: 'This is a private pitch concept. Before anything operational exists, every word is hers to approve, change, or refuse. A draft never becomes her profile without her.' },
-
-        { title: 'She sets the boundaries', text: 'Services, visibility per field — and she can hide herself in one tap.' },
-        { title: 'Enquiries come to the club', text: 'Never her private number. She controls what is shown, and where.' },
-        { title: 'Her profile is portable', text: 'Signed by her, granted per directory, withdrawable at any time — with purge.' },
-      ],
-      guarantees: [
-        { title: 'Her words', text: 'She approves every word before anything operational exists.' },
-        { title: 'Her consent', text: 'Signed, per directory, withdrawable — with purge.' },
-        { title: 'No cut', text: 'No paid placement, no data sale, no star ratings.' },
-      ],
-      practicalTitle: 'The practical part',
-    },
+    visit: [
+      { title: 'Find a venue on the map', text: 'The pins show the towns, never the flats. You can judge the distance without any address becoming public.' },
+      { title: 'See who is in', text: 'Profiles in your language — German, English, French and Italian, in two taps.' },
+      { title: 'Message the club', text: 'Enquiries go to the club, not her private number. Prices and times are clear upfront.' },
+      { title: 'Arrive discreetly', text: 'You get the address in the confirmation, after she has agreed to the visit.' },
+    ],
+    herTerms: 'Every woman here sets her own prices and decides for herself when she is in, what she offers and which clients she sees.',
+    practicalTitle: 'The practical part',
   },
   club: {
     kicker: '6 Angels',
@@ -865,6 +834,7 @@ const en: AngelsWords = {
     nobodyToday: 'Nobody is on the roster for today yet.',
     seeAll: 'All women',
     open: 'See her profile',
+    filter: 'Filter',
     filters: 'Filters',
     filterToday: 'In today',
     filterAll: 'All',
@@ -1011,7 +981,7 @@ const fr: AngelsWords = {
   },
   how: {
     title: 'Comment ça marche',
-    lead: 'Une visite, deux côtés : les mêmes moments comme invité — et comme elle. Ci-dessous, le côté pratique, avec les prix et le bonus de la 6e visite.',
+    lead: 'Ta visite, étape par étape. Ensuite, le côté pratique : discrétion, horaires et contact.',
     steps: [
       { title: 'Écrire', text: 'Par WhatsApp ou par téléphone : dis qui tu aimerais voir, et quand.' },
       { title: 'Confirmation', text: 'Elle accepte. Avec la confirmation, tu reçois l’adresse de l’appartement.' },
@@ -1028,29 +998,14 @@ const fr: AngelsWords = {
     entry: 'Entrée',
     included: 'Inclus',
     housesLink: 'Voir les lieux',
-    twoSides: {
-      guestTab: 'Comme invité',
-      herTab: 'Comme elle',
-      guest: [
-        { title: 'Trouver un lieu sur la carte', text: 'Les points montrent les localités, jamais les appartements. Tu juges la distance sans qu’aucune adresse devienne publique.' },
-        { title: 'Voir qui est là', text: 'Des profils dans ta langue — allemand, anglais, français et italien, en deux touches.' },
-        { title: 'Écrire au club', text: 'Les demandes vont au club, pas à son numéro privé. Prix et horaires sont clairs d’avance.' },
-        { title: 'Arriver en discrétion', text: 'Tu reçois l’adresse avec la confirmation, une fois qu’elle a accepté la visite.' },
-      ],
-      her: [
-        { title: 'Elle approuvera ce texte', text: 'Ceci est un concept pitch privé. Avant que quoi que ce soit d’opérationnel existe, chaque mot est à elle d’approuver, de changer ou de refuser. Un brouillon ne devient jamais son profil sans elle.' },
-
-        { title: 'Elle fixe les limites', text: 'Prestations, visibilité par champ — et elle peut se rendre invisible en une touche.' },
-        { title: 'Les demandes arrivent au club', text: 'Jamais à son numéro privé. Elle décide ce qui est montré, et où.' },
-        { title: 'Son profil lui appartient', text: 'Signé par elle, accordé par annuaire, révocable à tout moment — avec suppression.' },
-      ],
-      guarantees: [
-        { title: 'Ses mots', text: 'Elle approuve chaque mot avant que quoi que ce soit d’opérationnel existe.' },
-        { title: 'Son consentement', text: 'Signé, par annuaire, révocable — avec suppression.' },
-        { title: 'Aucune commission', text: 'Aucun placement payé, aucune vente de données, aucune note en étoiles.' },
-      ],
-      practicalTitle: 'Le côté pratique',
-    },
+    visit: [
+      { title: 'Trouver un lieu sur la carte', text: 'Les points montrent les localités, jamais les appartements. Tu juges la distance sans qu’aucune adresse devienne publique.' },
+      { title: 'Voir qui est là', text: 'Des profils dans ta langue — allemand, anglais, français et italien, en deux touches.' },
+      { title: 'Écrire au club', text: 'Les demandes vont au club, pas à son numéro privé. Prix et horaires sont clairs d’avance.' },
+      { title: 'Arriver en discrétion', text: 'Tu reçois l’adresse avec la confirmation, une fois qu’elle a accepté la visite.' },
+    ],
+    herTerms: 'Ici, chaque femme fixe ses prix et décide elle-même quand elle est là, ce qu’elle propose et qui elle reçoit.',
+    practicalTitle: 'Le côté pratique',
   },
   club: {
     kicker: '6 Angels',
@@ -1201,6 +1156,7 @@ const fr: AngelsWords = {
     nobodyToday: 'Personne n’est encore inscrite pour aujourd’hui.',
     seeAll: 'Toutes les femmes',
     open: 'Voir son profil',
+    filter: 'Filtrer',
     filters: 'Filtres',
     filterToday: 'Là aujourd’hui',
     filterAll: 'Toutes',
@@ -1347,7 +1303,7 @@ const it: AngelsWords = {
   },
   how: {
     title: 'Come funziona',
-    lead: 'Una visita, due lati: gli stessi momenti come ospite — e come lei. Sotto, la parte pratica, con i prezzi e il bonus della 6ª visita.',
+    lead: 'La tua visita, passo per passo. Sotto, la parte pratica: discrezione, orari e contatto.',
     steps: [
       { title: 'Scrivi', text: 'Via WhatsApp o con una chiamata: di’ chi vorresti vedere e quando.' },
       { title: 'Conferma', text: 'Lei accetta. Con la conferma ricevi l’indirizzo dell’appartamento.' },
@@ -1364,29 +1320,14 @@ const it: AngelsWords = {
     entry: 'Ingresso',
     included: 'Incluso',
     housesLink: 'Vai alle sedi',
-    twoSides: {
-      guestTab: 'Come ospite',
-      herTab: 'Come lei',
-      guest: [
-        { title: 'Trova una sede sulla mappa', text: 'I punti mostrano i luoghi, mai gli appartamenti. Valuti la distanza senza che nessun indirizzo diventi pubblico.' },
-        { title: 'Vedi chi c’è', text: 'Profili nella tua lingua — tedesco, inglese, francese e italiano, in due tocchi.' },
-        { title: 'Scrivi al club', text: 'Le richieste vanno al club, non al suo numero privato. Prezzi e orari sono chiari in anticipo.' },
-        { title: 'Arriva con discrezione', text: 'Ricevi l’indirizzo con la conferma, dopo che lei ha accettato la visita.' },
-      ],
-      her: [
-        { title: 'Approverà questo testo', text: 'Questo è un concept pitch privato. Prima che esista qualsiasi cosa di operativo, ogni parola è sua da approvare, cambiare o rifiutare. Una bozza non diventa mai il suo profilo senza di lei.' },
-
-        { title: 'Lei fissa i limiti', text: 'Servizi, visibilità per campo — e può rendersi invisibile con un tocco.' },
-        { title: 'Le richieste arrivano al club', text: 'Mai al suo numero privato. Decide lei cosa viene mostrato, e dove.' },
-        { title: 'Il suo profilo è suo', text: 'Firmato da lei, concesso per elenco, revocabile in qualsiasi momento — con cancellazione.' },
-      ],
-      guarantees: [
-        { title: 'Le sue parole', text: 'Approva ogni parola prima che esista qualsiasi cosa di operativo.' },
-        { title: 'Il suo consenso', text: 'Firmato, per elenco, revocabile — con cancellazione.' },
-        { title: 'Nessuna trattenuta', text: 'Nessun posizionamento a pagamento, nessuna vendita di dati, nessuna valutazione a stelle.' },
-      ],
-      practicalTitle: 'La parte pratica',
-    },
+    visit: [
+      { title: 'Trova una sede sulla mappa', text: 'I punti mostrano i luoghi, mai gli appartamenti. Valuti la distanza senza che nessun indirizzo diventi pubblico.' },
+      { title: 'Vedi chi c’è', text: 'Profili nella tua lingua — tedesco, inglese, francese e italiano, in due tocchi.' },
+      { title: 'Scrivi al club', text: 'Le richieste vanno al club, non al suo numero privato. Prezzi e orari sono chiari in anticipo.' },
+      { title: 'Arriva con discrezione', text: 'Ricevi l’indirizzo con la conferma, dopo che lei ha accettato la visita.' },
+    ],
+    herTerms: 'Qui ogni donna fissa i suoi prezzi e decide da sola quando c’è, cosa offre e chi riceve.',
+    practicalTitle: 'La parte pratica',
   },
   club: {
     kicker: '6 Angels',
@@ -1537,6 +1478,7 @@ const it: AngelsWords = {
     nobodyToday: 'Per oggi non c’è ancora nessuna in calendario.',
     seeAll: 'Tutte le donne',
     open: 'Vedi il profilo',
+    filter: 'Filtra',
     filters: 'Filtri',
     filterToday: 'Oggi qui',
     filterAll: 'Tutte',

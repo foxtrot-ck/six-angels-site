@@ -61,7 +61,6 @@
   margin: 0 auto;
   overflow: hidden;
   container-type: size;
-  background: linear-gradient(var(--a-band), var(--a-ground) 60%);
 }
 
 /* ------------------------------------------------------------------ where each layout stands her */

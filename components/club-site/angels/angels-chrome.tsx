@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { angelsWords } from '@/clubs/six-angels/words';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
+import { StudioRoom } from '@/components/club-site/studio-room';
 import { phoneText, telHref } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { platformWords } from '@/lib/club-site/platform';
@@ -24,6 +25,7 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
   return (
     <div className={s.page} style={{ paddingBottom: 0, minHeight: '100dvh' }}>
       <SchemeColor />
+      <StudioRoom fixed />
       <a href="#main" className="sr-only rounded-full bg-primary px-5 py-3 text-ui font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70]">
         {t.skip}
       </a>

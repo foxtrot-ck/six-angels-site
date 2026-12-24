@@ -1,13 +1,13 @@
 /*
- * The ground of every page is the studio of her stage (Slip, in the kit's names): a grey sweep in the light scheme, the
- * same room with the lights down in the dark one. The --a-* tokens further down hold its greys; the sweep itself is
- * --a-sweep, painted once behind the whole page by the chrome (components/club-site/angels/angels.module.css .page).
+ * The ground of every page is the studio of her stage (Slip, in the kit's names): a grey room in the light scheme, the
+ * same room with the lights down in the dark one. The --room-* tokens further down hold its greys; the chrome paints it
+ * once behind the whole page (components/club-site/studio-room.tsx).
  *
  * angels: 6 Angels' theme, after rekki.com (the rebuild in ~/Documents/GitHub/rekki-rebuild): a black ground, white
  * type, white cards with ink text, hairlines at 12% white, muted text at 52% white, REKKI's blue (#0063e1) as the one
  * primary action in pills, round 24px cards, and uppercase mono labels. Inter Tight stands in for Diatype.
  *
- * Two schemes. Dark is the club's default (config defaultScheme); light is a warm white ground (#f7f5f2), near-black
+ * Two schemes. Dark is the club's default (config defaultScheme); light is the grey studio, near-black
  * type, white cards, hairlines at 10% black and the same blue. The visitor switches in the footer or the phone's "more"
  * corner (next-themes keeps the choice in localStorage, "system" follows the device). The base block below is light,
  * `.dark` is dark. The 6 Angels components draw from the --a-* tokens; a photo with type on it is a dark island
@@ -23,9 +23,9 @@
   --popover-foreground: #110f0e;
   --primary: #0063e1;
   --primary-foreground: #ffffff;
-  --secondary: #ebe7e2;
+  --secondary: #d8d9db;
   --secondary-foreground: #110f0e;
-  --muted: #ebe7e2;
+  --muted: #d8d9db;
   --muted-foreground: rgb(17 15 14 / 0.58);
   --accent: #0063e1;
   --accent-foreground: #ffffff;
@@ -57,10 +57,10 @@
   --info-soft: rgb(0 99 225 / 0.18);
 
   /* the studio and operator surfaces (gateway/ui) */
-  --subtle: #efebe6;
+  --subtle: #ebeced;
   --field: #ffffff;
   --field-border: rgb(0 0 0 / 0.12);
-  --pill: #ebe7e2;
+  --pill: #e3e4e5;
   --switch-on: #0063e1;
   --switch-thumb: #ffffff;
 
@@ -192,7 +192,7 @@
   --a-card-2: #f7f7f8;
   --a-sunk: #d8d9db;
   --a-hair: rgb(0 0 0 / 0.1);
-  --a-dim: rgb(20 21 23 / 0.66);
+  --a-dim: rgb(20 21 23 / 0.74);
   --a-faint: rgb(20 21 23 / 0.4);
   --a-inv: #141517;
   --a-inv-fg: #ffffff;
@@ -205,12 +205,19 @@
   --a-door: #dfe0e1;
   --a-sheet: 236 237 238;
   --a-blue-soft: rgb(0 99 225 / 0.1);
-  /* the studio sweep: the wall darker at the top, the bright band where it curves into the floor, the corners
-     falling off. --a-sweep-top is its top edge, for the browser's own bars (scheme-switch.tsx SchemeColor) */
-  --a-sweep-top: #c9cbce;
-  --a-sweep:
-    radial-gradient(130% 95% at 50% 52%, transparent 52%, rgb(0 0 0 / 0.16) 100%),
-    linear-gradient(180deg, #c9cbce 0%, #d6d8da 38%, #e1e2e4 58%, #ebeced 68%, #e6e7e8 80%, #dcdddf 100%);
+  /* the studio room behind every page (components/club-site/studio-room.module.css). --room-wall-top is also the colour of
+     the browser's own bars (scheme-switch.tsx SchemeColor, themes/index.ts) */
+  --room-wall-top: #b9bbbf;
+  --room-wall-mid: #cdcfd2;
+  --room-wall-low: #dedfe1;
+  --room-cove: #eeeff0;
+  --room-floor-far: #e9eaeb;
+  --room-floor-mid: #d9dadc;
+  --room-floor-near: #bfc1c4;
+  --room-lamp: rgb(255 255 255 / 0.6);
+  --room-pool: rgb(255 255 255 / 0.75);
+  --room-fall: rgb(0 0 0 / 0.16);
+  --room-corner: rgb(0 0 0 / 0.2);
 }
 
 /* the 6 Angels tokens, dark: the dark scheme, and a dark island in either (a photo with type on it, the hero) */
@@ -263,14 +270,21 @@
   --a-floor: rgb(14 15 16 / 0.6);
   --a-door: #232427;
   --a-sheet: 26 27 29;
-  --a-sweep-top: #0d0e0f;
-  --a-sweep:
-    radial-gradient(130% 95% at 50% 52%, transparent 52%, rgb(0 0 0 / 0.42) 100%),
-    linear-gradient(180deg, #0d0e0f 0%, #141517 38%, #1c1d20 58%, #26282b 68%, #212225 80%, #17181a 100%);
+  --room-wall-top: #0c0d0e;
+  --room-wall-mid: #151618;
+  --room-wall-low: #1f2023;
+  --room-cove: #2d2f33;
+  --room-floor-far: #2a2c30;
+  --room-floor-mid: #1b1c1f;
+  --room-floor-near: #0e0f10;
+  --room-lamp: rgb(255 255 255 / 0.075);
+  --room-pool: rgb(255 255 255 / 0.11);
+  --room-fall: rgb(0 0 0 / 0.5);
+  --room-corner: rgb(0 0 0 / 0.6);
 }
 
 
-/* f-ck.co's guide (components/company/guide, skin "club") on the studio: its plain ground is clear, so the sweep behind
+/* f-ck.co's guide (components/company/guide, skin "club") on the studio: its plain ground is clear, so the room behind
  * every page shows through, and its sticky chapter bar is the same glass as the site's own bars */
 :root[data-theme="angels"] {
   --guide-ground: transparent;
@@ -290,7 +304,7 @@
  * the tokens above. */
 :root[data-theme="angels"] [data-parts="directory"] {
   --primary: #110f0e;
-  --muted-foreground: #625d59;
+  --muted-foreground: #54575b;
   --destructive: #d93b2f;
   --destructive-contrast: #ffffff;
   --destructive-foreground: #b3261c;

@@ -35,6 +35,7 @@ import { PhoneRoot } from './phone-state';
 import { SheetShell } from './sheet-shell';
 import { TabsShell } from './tabs-shell';
 import type { PhoneWords } from './words';
+import { StudioRoom } from '../studio-room';
 import c from './phone.module.css';
 
 /** she shows at most this many looks on a phone, in her own order */
@@ -98,6 +99,7 @@ export function PhoneProfile({ p: given, w, pw, layout, back = '/women', panels 
   return (
     <PhoneRoot looks={p.looks.length} layout={layout} panels={layout === 'tabs' ? panels : undefined} className={c.root}>
       <Arrived />
+      <StudioRoom />
       <div className={c.frame}>
         {stage}
         {layout === 'tabs' ? (

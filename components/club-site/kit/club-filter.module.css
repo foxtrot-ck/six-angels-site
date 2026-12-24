@@ -1,0 +1,87 @@
+/* The filter over a list (club-filter.tsx). Clear pills with a fine ink line on the studio's grey, the chosen one ink:
+   no fill of their own, so they take the ground's colour in both schemes. */
+
+.row, .list { list-style: none; margin: 0; padding: 0; }
+.row button, .list button, .open { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.count { color: var(--a-dim); font-variant-numeric: tabular-nums; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--positive, #18936f); }
+
+/* ------------------------------------------------------------------ from 768px: the row */
+
+.row { display: none; }
+@media (min-width: 768px) { .row { display: flex; flex-wrap: wrap; gap: 6px; } .bar { display: none; } }
+.row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(var(--a-rgb) / .2);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  transition: background-color var(--duration-2) ease, color var(--duration-2) ease, box-shadow var(--duration-2) ease;
+}
+.row .count { font-size: 13px; }
+@media (hover: hover) { .row button:hover { box-shadow: inset 0 0 0 1px var(--a-text); } }
+.row button[aria-pressed='true'] { background: var(--a-inv); color: var(--a-inv-fg); box-shadow: none; }
+
+/* ------------------------------------------------------------------ on a phone: one button and its sheet */
+
+@media (max-width: 767.98px) {
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+}
+.now { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.nowLabel { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.now .count { font-weight: 400; }
+.open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: var(--a-inv);
+  color: var(--a-inv-fg);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  transition: transform var(--duration-2) var(--ease-out);
+}
+.open:active { transform: scale(.96); }
+
+.sheet { background: rgb(var(--a-sheet)); color: var(--a-text); font-family: var(--typeface-sans); }
+.head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 12px 8px 24px; }
+.title { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 750; letter-spacing: -.045em; }
+.close { width: 44px; height: 44px; }
+.list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px; }
+.list li + li[data-gap] { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--a-hair); }
+.list button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  border-radius: 26px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  text-align: left;
+}
+.list .count { font-size: 15px; }
+.list button:active { background: rgb(var(--a-rgb) / .08); }
+.list button[aria-pressed='true'] { background: var(--a-inv); color: var(--a-inv-fg); font-weight: 600; }
+[aria-pressed='true'] .count { color: inherit; opacity: .7; }
+:is(.row, .list) button:focus-visible, .open:focus-visible { outline: 2px solid var(--a-text); outline-offset: 2px; }
+.list button:focus-visible { outline-offset: -3px; }
+.list button[aria-pressed='true']:focus-visible { outline-color: var(--a-inv-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .open, .row button { transition: none; }
+  .sheet { animation-duration: 1ms !important; }
+}

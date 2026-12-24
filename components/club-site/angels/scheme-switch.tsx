@@ -39,8 +39,8 @@ export function SchemeColor() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (!resolvedTheme) return;
-    // the top edge of the studio sweep (themes/angels/theme.css --a-sweep-top), so the ground runs up into the status bar
-    const colour = resolvedTheme === 'light' ? '#c9cbce' : '#0d0e0f';
+    // the top of the studio's wall (themes/angels/theme.css --room-wall-top), so the ground runs up into the status bar
+    const colour = resolvedTheme === 'light' ? '#b9bbbf' : '#0c0d0e';
     for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) m.content = colour;
   }, [resolvedTheme]);
   return null;

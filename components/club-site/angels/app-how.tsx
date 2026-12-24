@@ -1,5 +1,5 @@
-// "So läuft's" (6 Angels; /how-it-works, what the old club tab held): the large title, a visit from both sides, how
-// it works in three numbered rows, discretion, the opening hours as rows, the number with WhatsApp and a call, and the
+// "So läuft's" (6 Angels; /how-it-works, what the old club tab held): the large title, the visit in four numbered
+// rows with one sentence on what the women decide themselves, the practical part in three, discretion, the opening hours as rows, the number with WhatsApp and a call, and the
 // questions. Slip's rows on hairlines throughout (kit/slip.module.css): no boxes. The prices, the bonus and paying have a page of their own (/prices, app-prices.tsx).
 // Everything from the club's record and words; a part without data is left out. No booking
 // and no payment here.
@@ -12,7 +12,6 @@ import { MessageButton } from '../message-button';
 import { clubContactOf, clubNote } from './app-data';
 import { ChevronIcon, PhoneIcon, WriteIcon } from './app-icons';
 import { AppTitle } from './app-title';
-import { TwoSides } from './two-sides';
 import a from './app.module.css';
 import k from '../kit/slip.module.css';
 
@@ -46,11 +45,23 @@ export function AppHow({ data }: { data: ClubPageData }) {
         sub={w.how.lead}
       />
 
-      <TwoSides words={w.how.twoSides} />
+      <section className={k.sec} aria-label={w.how.title}>
+        <ol className={k.steps}>
+          {w.how.visit.map(s => (
+            <li key={s.title}>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className={k.say}>{w.how.herTerms}</p>
+      </section>
 
       <section className={k.sec} aria-labelledby="app-steps">
         <h2 id="app-steps" className={k.kicker}>
-          {w.how.twoSides.practicalTitle}
+          {w.how.practicalTitle}
         </h2>
         <ol className={k.steps}>
           {w.how.steps.map(s => (

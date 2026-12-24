@@ -33,13 +33,10 @@ export interface TryWords {
   today: string;
   all: string;
   ai: string;
-  guestTab: string;
-  herTab: string;
-  guest: Step[];
-  her: Step[];
+  visit: Step[];
+  herTerms: string;
   practicalTitle: string;
   steps: Step[];
-  guarantees: Step[];
   discretionTitle: string;
   discretion: string[];
   faqTitle: string;
@@ -103,7 +100,6 @@ export function KitTryout({ girls, w, write, call, start }: { girls: TryGirl[]; 
   const [card, setCard] = useState(pick(CARDS, start.card, 'under'));
   const [page, setPage] = useState(pick(PAGES, start.page, 'women'));
   const [filter, setFilter] = useState('all');
-  const [side, setSide] = useState<'guest' | 'her'>('guest');
 
   const keep = (key: string, value: string) => {
     try {
@@ -170,17 +166,8 @@ export function KitTryout({ girls, w, write, call, start }: { girls: TryGirl[]; 
           <p className={k.statement}>{w.lead}</p>
 
           <section className={k.section}>
-            <div className={k.chips} role="group" aria-label={`${w.guestTab} / ${w.herTab}`}>
-              <button type="button" className={k.chip} aria-pressed={side === 'guest'} onClick={() => setSide('guest')}>
-                {w.guestTab}
-              </button>
-              <button type="button" className={k.chip} aria-pressed={side === 'her'} onClick={() => setSide('her')}>
-                {w.herTab}
-              </button>
-            </div>
-            {/* her side of the visit is in her voice: the serif */}
-            <ol className={k.steps} data-her={side === 'her' ? '' : undefined} key={side}>
-              {(side === 'guest' ? w.guest : w.her).map(s => (
+            <ol className={k.steps}>
+              {w.visit.map(s => (
                 <li key={s.title}>
                   <div>
                     <h3>{s.title}</h3>
@@ -230,14 +217,7 @@ export function KitTryout({ girls, w, write, call, start }: { girls: TryGirl[]; 
           </section>
 
           <section className={`${k.section} ${k.cols}`}>
-            <ul className={k.rows}>
-              {w.guarantees.map(g => (
-                <li key={g.title}>
-                  {g.title}
-                  <small>{g.text}</small>
-                </li>
-              ))}
-            </ul>
+            <p className={k.statement}>{w.herTerms}</p>
             <div>
               <p className={k.kicker}>{w.faqTitle}</p>
               <Answers items={w.faq} />
