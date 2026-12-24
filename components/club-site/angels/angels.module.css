@@ -13,8 +13,8 @@
   --grey-200: #e0e0e0;
   --white-52: var(--a-dim);
   --white-12: var(--a-hair);
-  --blue: #0063e1;
-  --blue-hover: #2b8eff;
+  --blue: var(--a-action, #0063e1);
+  --blue-hover: var(--a-action-hover, #2b8eff);
   --gutter: 16px;
   --column: 1600px;
   background: var(--a-ground);

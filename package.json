@@ -23,6 +23,7 @@
     "@electric-sql/pglite": "0.5.16",
     "@f-ck/lubekit": "0.1.0",
     "@fontsource-variable/inter-tight": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.2",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@fontsource/instrument-serif": "5.3.1",
     "class-variance-authority": "0.7.1",

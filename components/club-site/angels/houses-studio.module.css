@@ -3,12 +3,12 @@
    the lines below it (houses-layout.ts WIDE). */
 
 .studio {
-  --a-ground: #e3e4e5;
-  --a-text: #141517;
-  --a-dim: rgb(20 21 23 / .66);
-  --a-hair: rgb(0 0 0 / .12);
+  --a-ground: var(--studio-ground, #e3e4e5);
+  --a-text: var(--studio-text, #141517);
+  --a-dim: var(--studio-dim, rgb(20 21 23 / .66));
+  --a-hair: var(--studio-hair, rgb(0 0 0 / .12));
   --faint: rgb(20 21 23 / .42);
-  --lake: rgb(255 255 255 / .72);
+  --lake: var(--studio-lake, rgb(255 255 255 / .72));
   --shore: rgb(20 21 23 / .16);
   --border-line: rgb(20 21 23 / .055);
   --glass: color-mix(in srgb, #fff 62%, transparent);
@@ -36,12 +36,12 @@
   color: var(--a-text);
 }
 :global(html.dark) .studio {
-  --a-ground: #1c1d1f;
-  --a-text: #f2f3f4;
-  --a-dim: rgb(242 243 244 / .68);
-  --a-hair: rgb(255 255 255 / .15);
+  --a-ground: var(--studio-ground, #1c1d1f);
+  --a-text: var(--studio-text, #f2f3f4);
+  --a-dim: var(--studio-dim, rgb(242 243 244 / .68));
+  --a-hair: var(--studio-hair, rgb(255 255 255 / .15));
   --faint: rgb(242 243 244 / .45);
-  --lake: rgb(0 0 0 / .42);
+  --lake: var(--studio-lake, rgb(0 0 0 / .42));
   --shore: rgb(255 255 255 / .17);
   --border-line: rgb(255 255 255 / .05);
   --glass: rgb(30 31 33 / .62);

@@ -12,6 +12,8 @@ const config: ClubSiteConfig = {
   phoneProfile: 'sheet',
   // for the pitch, until the club has chosen: a switch on her page between the phone layouts
   phoneLayoutSwitch: true,
+  // and one in the menu between the grey studio and the warm look (Matthew, 2026-12-24)
+  skinSwitch: true,
   defaultScheme: 'dark',
   languages: ['de', 'en', 'fr', 'it'],
   // the main number on 6angels.ch ("Hauptnummer"); TODO(owner): the WhatsApp number behind the site's button
