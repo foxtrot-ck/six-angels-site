@@ -11,7 +11,7 @@ const girl = (id: string, name: string, line: object | null, example = true) =>
 const now = { kind: 'now', from: '10:00', to: '20:00' };
 const next = { kind: 'next', date: '2026-12-26', inDays: 2, from: '10:00', to: '20:00' };
 const girls = [girl('a', 'Ada', now), girl('b', 'Bea', now), girl('c', 'Cleo', next), girl('d', 'Dora', next)];
-const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'k' };
+const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'k', GLOW_BASE_URL: 'https://example.test/v1/' };
 const women = (...picks: [string, string][]) => JSON.stringify({ kind: 'women', today: false, women: picks.map(([id, why]) => ({ id, why })) });
 const sends = (content: string) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content } }] }));
 const told = (send: ReturnType<typeof sends>) => String(send.mock.calls[0]![1]!.body);
@@ -20,12 +20,15 @@ describe('Glow for visitors', () => {
   it('is on only with a key and in the sandbox', () => {
     expect(glowKey(env)).toBe('k');
     expect(glowKey({ FCKCO_REALM: 'sandbox' })).toBeNull();
-    expect(glowKey({ GLOW_API_KEY: 'k' })).toBeNull();
+    expect(glowKey({ ...env, FCKCO_REALM: undefined })).toBeNull();
+    // a key without an address goes nowhere
+    expect(glowKey({ ...env, GLOW_BASE_URL: '' })).toBeNull();
   });
 
   it('is never told about a woman who is not invented', async () => {
     const send = sends(women(['w1', 'She speaks French.']));
     await askGlow('French', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, send);
+    expect(send.mock.calls[0]![0]).toBe('https://example.test/v1/chat/completions');
     expect(told(send)).toContain('Ada');
     expect(told(send)).not.toContain('Realname');
   });
@@ -60,7 +63,7 @@ describe('Glow for visitors', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('says so calmly when LU Labs refuses, and never logs the question', async () => {
+  it('says so calmly when Modal refuses, and never logs the question', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(await askGlow('secret wish', girls, 'en', undefined, env, async () => new Response('', { status: 429 }))).toEqual({ kind: 'failed' });
@@ -70,7 +73,7 @@ describe('Glow for visitors', () => {
     vi.useRealTimers();
   });
 
-  it('asks once more when LU Labs has too many questions at once', async () => {
+  it('asks once more when Modal has too many questions at once', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
     const send = sends(women(['w1', 'She speaks French.']));
     send.mockResolvedValueOnce(new Response('', { status: 429 }));

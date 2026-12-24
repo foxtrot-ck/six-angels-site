@@ -1,12 +1,13 @@
 // Glow for visitors (/glow, a try-out on the 6 Angels pitch): a visitor says what they are looking for, and a language
 // model names two or three women whose profiles say so, with a reason each. Server-only.
 //
-//   GLOW_API_KEY   the key at LU Labs; without it the page says Glow isn't available
-//   GLOW_MODEL     another model of theirs (optional)
+//   GLOW_API_KEY   the proxy token at Modal, id.secret; without it, or without the address, Glow isn't available
+//   GLOW_BASE_URL  our endpoint at Modal, up to and including /v1
+//   GLOW_MODEL     another model there (optional)
 //
 // Held here, whatever the model answers:
-//   - only invented women are sent (profile.example), and only in the sandbox realm: LU Labs has not agreed to handle
-//     real people's data;
+//   - only invented women are sent (profile.example), and only in the sandbox realm: Modal has not agreed to this use
+//     with real people's data;
 //   - asked for today, it is only told about the women who are in today, so it can name nobody else;
 //   - an id it made up, a price, a number or a link in a reason: that suggestion is dropped;
 //   - the women come back in the site's own order, not the model's: nobody is ranked;
@@ -16,8 +17,7 @@ import { isSandbox } from '@/lib/realm';
 import type { ClubPageData } from './page-data';
 import { isInToday, rosterLineText } from './roster';
 
-const ENDPOINT = 'https://lu-labs.ai/api/inference/v1/chat/completions';
-const MODEL = 'google/gemma-4-26B-A4B-it';
+const MODEL = 'Qwen/Qwen4-35B-A3B';
 const TIMEOUT_MS = 20_000;
 const RETRY_MS = 2_500;
 export const MAX_QUESTION = 300;
@@ -29,7 +29,7 @@ type Girl = ClubPageData['girls'][number];
 
 export type GlowAnswer = { kind: 'women'; today: boolean; picks: { id: string; why: string }[] } | { kind: 'nobody'; today: boolean } | { kind: 'stop' } | { kind: 'failed' };
 
-export const glowKey = (env: Env = process.env): string | null => (isSandbox(env) && env.GLOW_API_KEY?.trim()) || null;
+export const glowKey = (env: Env = process.env): string | null => (isSandbox(env) && env.GLOW_BASE_URL?.trim() && env.GLOW_API_KEY?.trim()) || null;
 
 /** the visitor means today, in the site's four languages (the model says so too, for any other wording) */
 const TODAY = /heute|heut\b|jetzt|tonight|today|right now|this evening|ce soir|aujourd|maintenant|stasera|oggi|adesso/i;
@@ -123,21 +123,21 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   if (!women.length) return { kind: 'nobody', today };
   try {
     const signal = AbortSignal.timeout(TIMEOUT_MS);
-    const call = () => send(ENDPOINT, {
+    const call = () => send(`${env.GLOW_BASE_URL!.trim().replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
       cache: 'no-store',
       signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 500, response_format: { type: 'json_object' }, messages: glowMessages(question, women, locale, towns) }),
+      body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 500, response_format: { type: 'json_object' }, chat_template_kwargs: { enable_thinking: false }, messages: glowMessages(question, women, locale, towns) }),
     });
     let response = await call();
-    // LU Labs turns down questions that come close together: once more, a little later
+    // Modal turns down questions that come close together: once more, a little later
     if (response.status === 429) {
       await new Promise(done => setTimeout(done, RETRY_MS));
       response = await call();
     }
     if (!response.ok) {
-      console.warn(`[glow] LU Labs answered ${response.status}`);
+      console.warn(`[glow] Modal answered ${response.status}`);
       return { kind: 'failed' };
     }
     const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };
