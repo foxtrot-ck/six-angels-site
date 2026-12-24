@@ -45,10 +45,10 @@ export function AngelsLanding({ data }: ClubHomeProps) {
     <div className={cn(a.app, l.landing)}>
       <LandingBar title={w.app.today} watch="landing-name" />
 
-      <header className={l.hero} data-dark="">
+      <header className={l.hero} data-dark="" data-screen-photo="">
         <div className={l.heroPhoto} aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element -- a PLACEHOLDER interior (HERO_PHOTO; TODO(owner): real photo) */}
-          <img src={HERO_PHOTO.src} srcSet={HERO_PHOTO.srcSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
+          <img src={HERO_PHOTO.src} srcSet={HERO_PHOTO.srcSet} sizes="(max-width: 767.98px) 150vh, 100vw" alt="" fetchPriority="high" decoding="async" />
         </div>
         <div className={l.heroText}>
           <h1 id="landing-name" className={l.name}>

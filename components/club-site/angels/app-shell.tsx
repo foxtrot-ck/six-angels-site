@@ -1,7 +1,7 @@
 'use client';
 // 6 Angels on a phone (below 768px; app.module.css hides all of it from 768px up): the floating glass tab bar with
 // the club's four sections (Today, Women, Houses, Prices) and a round key beside it for the primary contact (a
-// call to the club's central number), a "more" corner at the top right (language, light or dark, the guide, the legal page),
+// call to the club's central number), a menu button at the top right (language, light or dark, the guide, the legal page),
 // and, on the pages that have no phone layout of their own (legal, manifesto …), a slim bar with a way back: clear
 // over the studio ground at the top of the page, glass once the page scrolls under it. Her page and a message thread hide the tabs, as an app's pushed screen does.
 //
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { FooterLanguage } from '../footer-language';
 import { PinRow } from '../lock/pin-row';
 import { useBackClose } from '../use-back-close';
-import { BackIcon, ChevronIcon, ClubIcon, MoreIcon, PhoneIcon, PricesIcon, TonightIcon, WomenIcon } from './app-icons';
+import { BackIcon, ChevronIcon, ClubIcon, MenuIcon, PhoneIcon, PricesIcon, TonightIcon, WomenIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
 import { disguiseOn } from '../disguise/disguise';
 import a from './app.module.css';
@@ -59,7 +59,7 @@ export interface AppTabsProps {
   /** tel: of the club's central number; without it, no round key */
   call: string | null;
   name: string;
-  /** the "more" corner: the language, light or dark, the guide, the legal page */
+  /** the menu at the top right: the language, light or dark, the guide, the legal page */
   more: { languages: string[]; locale: string; labels: MoreLabels; /** the flower shop's name, where the disguise is on */ flowers?: string };
 }
 
@@ -73,7 +73,7 @@ export interface MoreLabels {
   scheme: SchemeLabels;
 }
 
-/** the top bar's "more" corner on a phone: the footer's controls (language, light or dark, the guide, the legal
+/** the menu on a phone (three lines, top right): the footer's controls (language, light or dark, the guide, the legal
  *  page) in a small glass panel. Escape, a tap outside, Back or a link closes it. */
 function AppMore({ languages, locale, labels, flowers }: AppTabsProps['more']) {
   const [open, setOpen] = useState(false);
@@ -99,7 +99,7 @@ function AppMore({ languages, locale, labels, flowers }: AppTabsProps['more']) {
   return (
     <>
       <button ref={button} type="button" className={cn(a.moreKey, a.glass)} aria-label={labels.more} aria-expanded={open} aria-controls="app-more" onClick={() => setOpen(o => !o)}>
-        <MoreIcon size={22} />
+        <MenuIcon size={24} on={open} />
       </button>
       <div ref={panel} id="app-more" className={a.morePanel} data-open={open || undefined} role="dialog" aria-label={labels.settings} hidden={!open}>
         <p className={cn(a.mono, a.dim)}>{labels.language}</p>
@@ -157,6 +157,20 @@ export function AppTabs({ labels, call, name, more }: AppTabsProps) {
     return () => window.removeEventListener('scroll', on);
   }, [plain, path]);
 
+  // the home page's photo fills the screen and runs behind the bar (angels-landing.tsx, `data-screen-photo`)
+  const home = fromPath === 0;
+  const [photo, setPhoto] = useState(true);
+  useEffect(() => {
+    if (!home) return;
+    const el = document.querySelector('[data-screen-photo]');
+    if (!el) return;
+    // the strip of the screen the bar floats in
+    const io = new IntersectionObserver(([e]) => setPhoto(!!e?.isIntersecting), { rootMargin: '-90% 0px 0px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [home, path]);
+  const overPhoto = home && photo;
+
   return (
     <>
       {!hidden && <AppMore {...more} />}
@@ -170,7 +184,7 @@ export function AppTabs({ labels, call, name, more }: AppTabsProps) {
           </Link>
         </div>
       )}
-      <nav className={a.tabs} aria-label={labels.sections} data-hidden={hidden || undefined}>
+      <nav className={a.tabs} aria-label={labels.sections} data-hidden={hidden || undefined} data-photo={overPhoto || undefined} data-dark={overPhoto ? '' : undefined}>
         <div className={cn(a.tabPill, a.glass)}>
           <span className={a.loz} data-dir={dir} data-off={active < 0 || undefined} style={{ ['--i' as string]: Math.max(0, active) }} aria-hidden />
           {TABS.map(({ href, key, Icon }, i) => {

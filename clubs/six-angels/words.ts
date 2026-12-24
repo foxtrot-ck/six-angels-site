@@ -193,6 +193,7 @@ export interface AngelsWords {
     dark: string;
     light: string;
     system: string;
+    /** the phone's menu button (three lines), for screen readers */
     more: string;
     settings: string;
   };
@@ -602,7 +603,7 @@ const de: AngelsWords = {
     dark: 'Dunkel',
     light: 'Hell',
     system: 'System',
-    more: 'Mehr',
+    more: 'Menü',
     settings: 'Einstellungen',
   },
 };
@@ -924,7 +925,7 @@ const en: AngelsWords = {
     dark: 'Dark',
     light: 'Light',
     system: 'System',
-    more: 'More',
+    more: 'Menu',
     settings: 'Settings',
   },
 };
@@ -1246,7 +1247,7 @@ const fr: AngelsWords = {
     dark: 'Sombre',
     light: 'Clair',
     system: 'Système',
-    more: 'Plus',
+    more: 'Menu',
     settings: 'Réglages',
   },
 };
@@ -1568,7 +1569,7 @@ const it: AngelsWords = {
     dark: 'Scuro',
     light: 'Chiaro',
     system: 'Sistema',
-    more: 'Altro',
+    more: 'Menu',
     settings: 'Impostazioni',
   },
 };
