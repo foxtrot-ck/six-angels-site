@@ -49,8 +49,13 @@ def fetch_models() -> dict:
     import torch
     from diffusers import WanImageToVideoPipeline
     from huggingface_hub import HfApi, snapshot_download
+    from transformers import VitMatteForImageMatting
 
     done = MODELS / "ready.json"
+    # this one is published only in the older .bin format, which the download below leaves out
+    if not (MODELS / "vitmatte" / "model.safetensors").exists():
+        VitMatteForImageMatting.from_pretrained(OTHERS["vitmatte"]).save_pretrained(MODELS / "vitmatte")
+        models_volume.commit()
     if done.exists():
         return json.loads(done.read_text())
     versions = {repo: HfApi().model_info(repo).sha for repo in (WAN, LIGHTNING, *OTHERS.values())}
@@ -59,6 +64,9 @@ def fetch_models() -> dict:
     snapshot_download(LIGHTNING, revision=versions[LIGHTNING], local_dir=MODELS / "lightning", allow_patterns=[f"{LIGHTNING_DIR}/*.safetensors"])
     models_volume.commit()
     WanImageToVideoPipeline.from_pretrained(WAN, revision=versions[WAN], torch_dtype=torch.bfloat16).save_pretrained(MODELS / "wan")
+    missing = [name for name in OTHERS if not (MODELS / name / "model.safetensors").exists()]
+    if missing:
+        raise RuntimeError(f"no weights came for {', '.join(missing)}")
     done.write_text(json.dumps(versions))
     models_volume.commit()
     return versions
