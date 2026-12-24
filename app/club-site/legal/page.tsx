@@ -9,6 +9,8 @@ import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
 import { clubPageData } from '@/lib/club-site/page-data';
+import { isSandbox } from '@/lib/realm';
+import { angelsWords } from '@/clubs/six-angels/words';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +29,12 @@ export default async function LegalPage() {
     <PageTransition>
       <main className="page-width max-w-[calc(48rem+2*var(--gutter))] pt-10 md:pt-16">
         <h1 className="mb-10 font-display text-title">{t.legalTitle}</h1>
+        {/* the pitch notice in the open: the site has no footer, elsewhere it is in the menu (angels/site-menu.tsx) */}
+        {(isSandbox() || (site.config.exampleProfiles && site.config.exampleNoticeOnce)) && (
+          <p className="mb-10 max-w-prose text-body text-foreground/85" data-testid="pitch-notice">
+            {angelsWords(locale).footer.sandbox}
+          </p>
+        )}
         <div className="grid gap-12">
           <Part id="imprint" title={t.imprint}>
             {imprint ? (

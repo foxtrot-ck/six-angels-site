@@ -27,8 +27,11 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **`proxy.ts`**: every request goes through the password gate (`lib/club-site/gate.ts`, `CLUB_SITE_PASSWORD`), then
   the club's routes (`lib/club-site/routes.ts`) rewrite into `app/club-site/**`. Everything else is 404; the old
   `/girls` addresses redirect to `/women`. Every answer is `noindex`; HTML is `private, no-store`.
-- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
+- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`: the hero alone, one screen tall; its picture is `HERO_PHOTO` in
+  `clubs/six-angels/houses.ts`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
   `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`. `/club` redirects to `/how-it-works`.
+- **No footer**: the legal page, the club's number, the pitch notice and "Powered by" are in the menu
+  (`components/club-site/angels/site-menu.tsx`).
 - **Content**: from the sandbox (`CLUB_CONTENT_SOURCE=gateway`, `lib/club-site/gateway-content.ts`): the club's texts,
   its pictures and the looks are this site's private files at the sandbox gateway, which the club's owners and managers
   change in its console there (Site, Edit), without a deploy. What the sandbox does not have, or while it does not

@@ -1,9 +1,10 @@
 'use client';
-// 6 Angels' top bar from 768px up, after the directory's: slim, the wordmark left, the site's pages in
-// the middle (Heute, Frauen, Standorte, So läuft's, Preise, f-ck.co's guide), and on the right the language
-// (a small menu, language-menu.tsx), light or dark (one icon: the sun in the dark, the moon in the light), the call and
-// "Schreiben". Clear over the page at the top, glass once the page scrolls under it. Below
-// 768px the phone's tab bar (app-shell.tsx) takes its place.
+// 6 Angels' top bar from 768px up, after the directory's: slim, the wordmark left (the way home), the site's pages in
+// the middle (Frauen, Standorte, So läuft's, Preise, f-ck.co's guide), and on the right the language
+// (a small menu, language-menu.tsx), light or dark (one icon: the sun in the dark, the moon in the light), the call,
+// "Schreiben" and the menu (three lines, site-menu.tsx: the legal page and the fine print; the site has no footer).
+// Clear over the page at the top, glass once the page scrolls under it. Below 768px the phone's tab bar (app-shell.tsx)
+// takes its place.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -11,6 +12,7 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
 import { LanguageMenu } from './language-menu';
+import { SiteMenu, type SiteMenuProps } from './site-menu';
 import d from './desk.module.css';
 
 export interface DeskBarProps {
@@ -20,14 +22,15 @@ export interface DeskBarProps {
   links: { href: string; label: string }[];
   phone: string | null;
   call: string | null;
+  menu: SiteMenuProps;
   labels: { sections: string; language: string; write: string; call: string; dark: string; light: string; scheme: string };
 }
 
 const subscribe = () => () => {};
 
-const isOn = (href: string, path: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+const isOn = (href: string, path: string) => path === href || path.startsWith(`${href}/`);
 
-export function DeskBar({ name, locale, languages, links, phone, call, labels }: DeskBarProps) {
+export function DeskBar({ name, locale, languages, links, phone, call, menu, labels }: DeskBarProps) {
   const path = usePathname() ?? '/';
   const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
@@ -82,6 +85,9 @@ export function DeskBar({ name, locale, languages, links, phone, call, labels }:
               </MessageButton>
             )}
           </span>
+          <div className={d.menu}>
+            <SiteMenu {...menu} desk className={cn(d.scheme)} />
+          </div>
         </div>
       </div>
     </header>

@@ -79,7 +79,7 @@ export interface ClubSiteConfig {
   /**
    * the header and footer: a bar across the top and a large inverted footer ("bar", the default), or small floating
    * white panels and one row of small capitals after becaneparis.com ("panels", components/club-site/panel-chrome.tsx),
-   * or rekki.com's black header with the pill call to action and its mono footer ("angels", components/club-site/angels)
+   * or rekki.com's black header with the pill call to action and no footer, its contents in a menu ("angels", components/club-site/angels)
    */
   chrome?: 'bar' | 'panels' | 'angels';
   /**
@@ -107,7 +107,7 @@ export interface ClubSiteConfig {
   ownerContact?: string;
   /** label every profile "Example profile" (a pitch that shows invented women in place of the club's own) */
   exampleProfiles?: boolean;
-  /** with exampleProfiles: say once, in the footer, that the profiles are invented and the pictures AI-generated,
+  /** with exampleProfiles: say once, in the footer (6 Angels: in the menu and on the legal page), that the profiles are invented and the pictures AI-generated,
    *  and leave the marks off every card, photo and profile page (owner, 2026-12-09: the marks get in the way of judging the design) */
   exampleNoticeOnce?: boolean;
   /** on a phone, offer once to put the site on the home screen (components/club-site/install) */
