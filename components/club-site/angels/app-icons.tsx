@@ -88,13 +88,11 @@ export function ArrowUpIcon({ size, ...rest }: P) {
   );
 }
 
-/** the top bar's "more" corner: three dots */
-export function MoreIcon({ size, ...rest }: P) {
+/** the menu: three lines, a cross while it is open */
+export function MenuIcon({ on, size, ...rest }: P) {
   return (
     <svg {...base(size)} {...rest}>
-      <circle cx="5.6" cy="12" r="1.9" fill="currentColor" />
-      <circle cx="12" cy="12" r="1.9" fill="currentColor" />
-      <circle cx="18.4" cy="12" r="1.9" fill="currentColor" />
+      <path d={on ? 'M6 6l12 12M18 6 6 18' : 'M4 6.5h16M4 12h16M4 17.5h16'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

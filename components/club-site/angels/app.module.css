@@ -32,6 +32,8 @@
   --ink: #110f0e;
   --blue: var(--primary, #0063e1);
   --edge: 16px;
+  /* what the floating bar takes from the bottom of the screen (.tabs: the pill and the room under it) */
+  --tabs-room: calc(62px + max(10px, calc(env(safe-area-inset-bottom) - 6px)));
   color: var(--a-text);
   font-family: var(--typeface-sans);
   font-feature-settings: 'case' on;
@@ -71,7 +73,9 @@
   .tabs { display: flex; }
 }
 /* a soft dark floor so the glass never sits on a bright photo edge alone */
-.tabs::before { content: ''; position: absolute; inset: -28px 0 0; background: linear-gradient(180deg, transparent, var(--a-floor) 70%); pointer-events: none; z-index: -1; }
+.tabs::before { content: ''; position: absolute; inset: -28px 0 0; background: linear-gradient(180deg, transparent, var(--a-floor) 70%); pointer-events: none; z-index: -1; transition: opacity 240ms ease; }
+/* over the home page's full-screen photo, which has its own scrim, the floor would only fog the picture */
+.tabs[data-photo]::before { opacity: 0; }
 .tabs[data-hidden] { display: none; }
 
 .glass {
@@ -318,15 +322,15 @@
 .langs button { min-height: 44px; min-width: 44px; border: 0; border-radius: 22px; background: none; color: var(--dim); font-family: var(--typeface-mono); font-size: 12px; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
 .langOn { color: var(--a-text) !important; box-shadow: inset 0 0 0 1px var(--hair); }
 
-/* ---------------------------------------------------------------- the "more" corner (top right) ---------------------------------------------------------------- */
+/* ---------------------------------------------------------------- the menu button and its panel (top right) ---------------------------------------------------------------- */
 
 .moreKey {
   position: fixed;
   z-index: 56;
-  top: calc(env(safe-area-inset-top) + 4px);
+  top: calc(env(safe-area-inset-top) + 2px);
   right: 10px;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 0;
   padding: 0;
   border-radius: 50%;
@@ -336,7 +340,7 @@
   cursor: pointer;
   transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1);
 }
-.moreKey::after { content: ''; position: absolute; inset: -4px; }
+.moreKey::after { content: ''; position: absolute; inset: -2px; }
 .moreKey:active { transform: scale(.88); transition-duration: 90ms; }
 .moreKey svg { display: block; }
 .morePanel {
