@@ -6,8 +6,9 @@ const PAD = 20;
 describe('the heads on a phone’s line', () => {
   for (const [width, height] of [[390, 844], [360, 640], [320, 568]] as const) {
     const size = { width, height, top: 0, bottom: 76 };
-    const line = lineOf(size, 5, 8);
-    it(`fill the line and leave room for the names at ${width}px`, () => {
+    // every venue on the page, and a day with only three of them, where the lines are taller
+    it.each([[5, 8], [2, 3]])(`fill the line and leave room for the names at ${width}px (line %i of %i)`, (i, of) => {
+      const line = lineOf(size, i, of);
       for (const n of [1, 2, 5]) {
         const all = Array.from({ length: n }, (_, j) => standOnLine(size, line, j, n, PAD));
         for (const w of all) {

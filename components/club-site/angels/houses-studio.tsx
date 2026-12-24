@@ -247,6 +247,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
       style={{ '--n': shown.length, '--line': `${LINE}px` } as CSSProperties}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
+      data-one-screen=""
       data-testid="houses-studio"
     >
       {view && (

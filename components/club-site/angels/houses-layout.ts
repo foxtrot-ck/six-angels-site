@@ -74,20 +74,25 @@ export const HEAD = 0.187;
 /** the head's width, as a part of her height */
 const HEAD_WIDE = 0.19;
 
-/** her height on a phone line, so that her head alone fills the line; and how far apart the heads are */
-function headsOnLine(s: Size, line: { height: number }, n: number) {
-  const h = (Math.min(84, line.height) * 0.94) / HEAD;
-  return { h, step: Math.min(h * HEAD_WIDE * 0.72, (s.width * 0.46) / Math.max(1, n)) };
+/** what the longest name beside a full house needs ("Wohlen AG" in its type) */
+const NAME = 106;
+
+/** her height on a phone line, so that her head alone fills the line; and how far apart the heads are: on a tall line
+ *  (a day with few houses) the heads are larger, and close up before they reach the name */
+function headsOnLine(s: Size, line: { height: number }, n: number, pad: number) {
+  const h = (Math.min(84, line.height, s.width * 0.2) * 0.94) / HEAD;
+  const room = s.width - 2 * pad - h * HEAD_WIDE - 6 - NAME;
+  return { h, step: Math.min(h * HEAD_WIDE * 0.72, (s.width * 0.46) / Math.max(1, n), room / Math.max(1, n - 1)) };
 }
 /** the j-th of n women on a phone line: her head, cut off at the line, the last at the right edge */
 export function standOnLine(s: Size, line: { top: number; height: number }, j: number, n: number, pad: number): Stand {
-  const { h, step } = headsOnLine(s, line, n);
+  const { h, step } = headsOnLine(s, line, n, pad);
   return { x: s.width - pad - (h * HEAD_WIDE) / 2 - (n - 1 - j) * step, y: line.top + line.height - 1 + h * (1 - HEAD), h, head: true };
 }
 /** the room left of n heads for the venue's name and the women's */
 export function nameOnLine(s: Size, line: { height: number }, n: number, pad: number): number {
   if (!n) return s.width - 2 * pad;
-  const { h, step } = headsOnLine(s, line, n);
+  const { h, step } = headsOnLine(s, line, n, pad);
   return s.width - 2 * pad - h * HEAD_WIDE - (n - 1) * step - 6;
 }
 
