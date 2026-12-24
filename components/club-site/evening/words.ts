@@ -19,7 +19,7 @@ export interface EveningWords {
   control: (name: string) => string;
   questions: { title: string; body: (name: string) => string }[];
   endLine: (name: string, when: string | null) => string;
-  looks: { coat: string; dress: string; robe: string; own: string };
+  looks: { coat: string; dress: string; robe: string; ski: string; everyday: string; own: string };
   factLooks: string;
   /** the stage (her-stage-page.tsx): its tabs and small controls */
   stage: { nav: string; photos: string; about: string; visit: string; more: string; next: string; backTo: (name: string) => string; moving: string; still: string; today: string };
@@ -48,7 +48,7 @@ const en: EveningWords = {
     { title: 'Is there something for coming back?', body: () => 'Every 6th visit is half the time price: five visits within twelve months, then the sixth at 50%. Extras not included, two hours at most.' },
   ],
   endLine: (name, when) => (when ? `${name}: ${when}. Write or call to arrange a visit.` : `Write or call to arrange a visit with ${name}.`),
-  looks: { coat: 'Coat', dress: 'Evening dress', robe: 'Silk robe', own: 'Her picture' },
+  looks: { coat: 'Coat', dress: 'Evening dress', robe: 'Silk robe', ski: 'Ski outfit', everyday: 'Everyday', own: 'Her picture' },
   factLooks: 'Looks',
   stage: { nav: 'Her pages', photos: 'Photos', about: 'About', visit: 'Visit', more: 'More women', next: 'Next', backTo: name => `Back to ${name}`, moving: 'Moving', still: 'Still', today: 'Also in today' },
 };
@@ -76,7 +76,7 @@ const de: EveningWords = {
     { title: 'Gibt es etwas fürs Wiederkommen?', body: () => 'Jeder 6. Besuch zum halben Zeitpreis: fünf Besuche innert zwölf Monaten, dann der sechste zu 50 %. Ohne Extras, höchstens zwei Stunden.' },
   ],
   endLine: (name, when) => (when ? `${name}: ${when}. Schreib oder ruf an, um einen Besuch abzumachen.` : `Schreib oder ruf an, um einen Besuch mit ${name} abzumachen.`),
-  looks: { coat: 'Mantel', dress: 'Abendkleid', robe: 'Seidenmantel', own: 'Ihr Bild' },
+  looks: { coat: 'Mantel', dress: 'Abendkleid', robe: 'Seidenmantel', ski: 'Skianzug', everyday: 'Alltag', own: 'Ihr Bild' },
   factLooks: 'Aussehen',
   stage: { nav: 'Ihre Seiten', photos: 'Fotos', about: 'Über sie', visit: 'Besuch', more: 'Weitere Frauen', next: 'Weiter', backTo: name => `Zurück zu ${name}`, moving: 'Bewegt', still: 'Ruhig', today: 'Heute auch da' },
 };
@@ -104,7 +104,7 @@ const fr: EveningWords = {
     { title: 'Un avantage pour revenir ?', body: () => 'Chaque 6e visite à moitié prix : cinq visites en douze mois, puis la sixième à 50 %. Sans extras, deux heures au plus.' },
   ],
   endLine: (name, when) => (when ? `${name} : ${when}. Écris ou appelle pour convenir d’une visite.` : `Écris ou appelle pour convenir d’une visite avec ${name}.`),
-  looks: { coat: 'Manteau', dress: 'Robe du soir', robe: 'Peignoir de soie', own: 'Son image' },
+  looks: { coat: 'Manteau', dress: 'Robe du soir', robe: 'Peignoir de soie', ski: 'Tenue de ski', everyday: 'Au quotidien', own: 'Son image' },
   factLooks: 'Apparence',
   stage: { nav: 'Ses pages', photos: 'Photos', about: 'À propos', visit: 'Visite', more: 'Autres femmes', next: 'Suite', backTo: name => `Retour à ${name}`, moving: 'Animé', still: 'Fixe', today: 'Aussi là aujourd’hui' },
 };
@@ -132,7 +132,7 @@ const it: EveningWords = {
     { title: 'C’è qualcosa per chi torna?', body: () => 'Ogni 6ª visita a metà prezzo: cinque visite in dodici mesi, poi la sesta al 50%. Extra esclusi, al massimo due ore.' },
   ],
   endLine: (name, when) => (when ? `${name}: ${when}. Scrivi o chiama per concordare una visita.` : `Scrivi o chiama per concordare una visita con ${name}.`),
-  looks: { coat: 'Cappotto', dress: 'Abito da sera', robe: 'Vestaglia di seta', own: 'La sua immagine' },
+  looks: { coat: 'Cappotto', dress: 'Abito da sera', robe: 'Vestaglia di seta', ski: 'Tenuta da sci', everyday: 'Tutti i giorni', own: 'La sua immagine' },
   factLooks: 'Aspetto',
   stage: { nav: 'Le sue pagine', photos: 'Foto', about: 'Su di lei', visit: 'Visita', more: 'Altre donne', next: 'Avanti', backTo: name => `Torna a ${name}`, moving: 'In movimento', still: 'Fermo', today: 'Oggi anche qui' },
 };

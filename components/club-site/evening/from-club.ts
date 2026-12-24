@@ -7,7 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -27,7 +27,7 @@ export const placeholderLooks = (w: EveningWords): StageLook[] => [
 /** an invented example woman's generated looks (clubs/six-angels/looks.ts), when she has them */
 export function exampleLooks(name: string, w: EveningWords, aiLabel: string): StageLook[] | null {
   const list = EXAMPLE_LOOKS[name.toLowerCase()];
-  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), aiLabel, ...(l === 'coat' ? { ambient: 'snow' as const } : {}) })) : null;
+  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), spin: spinSrc(name, l), aiLabel, ...(l === 'coat' || l === 'ski' ? { ambient: 'snow' as const } : {}) })) : null;
 }
 
 /** the generated looks an invented woman of the club's site wears: the example's she borrows, else her own by name */

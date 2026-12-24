@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
 
@@ -34,6 +34,15 @@ describe('the cut-out each woman stands in', () => {
   it('finds the looks worn under a picture, outermost first', () => {
     expect(looksFrom(lookSrc('Vera', 'dress')).map(l => l.look)).toEqual(['dress', 'robe']);
     expect(looksFrom('/club-media/mila.webp')).toEqual([]);
+  });
+
+  it('has both files of every look’s turn, and turns nobody without one', () => {
+    for (const [name, looks] of Object.entries(EXAMPLE_LOOKS)) for (const l of looks) {
+      const spin = spinSrc(name, l);
+      if (spin) for (const end of ['av1.mp4', 'mp4']) expect(existsSync(`public${spin}.${end}`)).toBe(true);
+    }
+    expect(spinSrc('Tilda', 'dress')).toBe('/club-art/six-angels/spins/tilda-dress');
+    expect(spinSrc('Vera', 'dress')).toBeUndefined();
   });
 
   it('has a file for every look', () => {
