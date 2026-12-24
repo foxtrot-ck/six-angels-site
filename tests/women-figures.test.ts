@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_LOOKS, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
 
@@ -20,6 +20,11 @@ describe('the cut-out each woman stands in', () => {
     const f = womenFigures([woman('a', 'Mila', { figure: { url: '/club-media/mila.webp' } }), woman('b', 'Vera')], 'de');
     expect(f.get('a')).toEqual({ src: '/club-media/mila.webp', aiLabel: undefined, borrowed: false });
     expect(f.get('b')).toEqual({ src: lookSrc('Vera', 'coat'), aiLabel: 'KI-generiert', borrowed: false });
+  });
+
+  it('shows a woman who borrows pictures as her own page does', () => {
+    const [id, lender] = Object.entries(BORROWED_PICTURES)[0]!;
+    expect(womenFigures([...club, woman(id, 'Marisol')], 'en').get(id)).toMatchObject({ src: lookSrc(lender, EXAMPLE_LOOKS[lender.toLowerCase()]![0]!), borrowed: true });
   });
 
   it('never dresses a real woman in somebody else’s picture', () => {
