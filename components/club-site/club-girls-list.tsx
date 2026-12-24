@@ -1,13 +1,12 @@
 'use client';
-// The women list of a club with houses (6 Angels' /women): the filter ("In today", "All", each house, with counts; kit/club-filter.tsx: one slim bar with the venues in a list, one button on a phone)
-// over the card grid, two columns on phones, the name and her roster line on the photo. It filters in place; "In today" first when anybody is.
+// The women list as a card grid (Club Maxim's config `girlsList: "directory"`): the filter ("In today", "All", each house, with counts; kit/club-filter.tsx: one slim bar with the venues in a list, one button on a phone)
+// over the cards, two columns on phones, the name and her roster line on the photo. It filters in place; "In today" first when anybody is.
+// The filter's own logic (useGirlFilter) is shared with 6 Angels' row of cut-outs (angels/women-row.tsx).
 import { useState } from 'react';
 import { ProfileGrid } from '@/components/directory/profile-grid';
 import type { ProfileCard } from '@/lib/directory/listing';
-import { mediaSrcSet } from '@/lib/club-site/sizes';
 import { cn } from '@/lib/utils';
 import { ClubFilter, type ClubFilterLabels } from './kit/club-filter';
-import { WomanCard, WomanGrid } from './kit/woman-card';
 import type { CardLabels } from '@/lib/directory/profile-labels';
 
 export interface ClubGirl {
@@ -43,51 +42,38 @@ export interface ClubListLabels extends ClubFilterLabels {
   exampleProfile?: string;
 }
 
-/** `open`: the filter the list starts on. "today" (default) starts on who is in today when anybody is; "all" starts on everyone
- *  (pass the girls with those in today first), for a club whose list is short enough to show whole. */
-/** `cards`: "directory" (default) is the directory's overlay card with its photo strip; "slip" is the kit's card, one
- *  photo with the name on it (kit/woman-card.tsx; 6 Angels). */
-export function ClubGirlsList({ girls, base, labels, open = 'today', cards = 'directory' }: { girls: ClubGirl[]; base: string; labels: ClubListLabels; open?: 'today' | 'all'; cards?: 'directory' | 'slip' }) {
+/** what the filter needs to know of a woman */
+export interface Filterable {
+  today: boolean;
+  house?: { id: string; town: string };
+}
+
+/** the filter over a list of women: who is in today, everyone, or one venue. "today" as a start holds only when anybody is. */
+export function useGirlFilter<T extends Filterable>(girls: T[], labels: ClubListLabels, start: string) {
   const inToday = girls.filter(g => g.today).length;
-  const [filter, setFilter] = useState(open === 'today' && inToday ? 'today' : 'all');
   const houses = [...new Map(girls.filter(g => g.house).map(g => [g.house!.id, g.house!.town])).entries()];
+  const known = (id: string) => (id === 'today' ? inToday > 0 : houses.some(([h]) => h === id));
+  const [filter, setFilter] = useState(known(start) ? start : 'all');
   const items = [
     { id: 'today', label: labels.today, count: inToday, dot: inToday > 0 },
     { id: 'all', label: labels.all, count: girls.length },
   ];
   const venues = houses.map(([id, town]) => ({ id, label: town, count: girls.filter(g => g.house?.id === id).length }));
   const shown = girls.filter(g => (filter === 'all' ? true : filter === 'today' ? g.today : g.house?.id === filter));
+  return { filter, setFilter, shown, bar: { labels, items, group: { label: labels.venues, items: venues }, selected: filter } };
+}
+
+/** `open`: the filter the list starts on. "today" (default) starts on who is in today when anybody is; "all" starts on everyone
+ *  (pass the girls with those in today first), for a club whose list is short enough to show whole. */
+export function ClubGirlsList({ girls, base, labels, open = 'today' }: { girls: ClubGirl[]; base: string; labels: ClubListLabels; open?: 'today' | 'all' }) {
+  const { filter, setFilter, shown, bar } = useGirlFilter(girls, labels, open);
   const by = new Map(girls.map(g => [g.card.profileId, g]));
   return (
     <>
       <div className="mb-5 md:mb-8">
-        <ClubFilter labels={labels} items={items} group={{ label: labels.venues, items: venues }} selected={filter} onSelect={setFilter} />
+        <ClubFilter {...bar} onSelect={setFilter} />
       </div>
-      {shown.length && cards === 'slip' ? (
-        <WomanGrid>
-          {shown.map((g, i) => {
-            const photo = g.card.cover ?? g.card.photos[0];
-            const notes = [
-              ...(g.example && labels.exampleProfile ? [{ text: labels.exampleProfile, testId: 'example-profile-badge' }] : []),
-              ...(photo?.aiLabel ? [{ text: photo.aiLabel }] : []),
-            ];
-            return (
-              <li key={g.card.profileId}>
-                <WomanCard
-                  href={`${base}/${g.card.slug}`}
-                  name={g.card.name}
-                  photo={photo ? { url: photo.url, srcSet: mediaSrcSet(photo.url, photo.width), alt: photo.alt } : null}
-                  when={g.when}
-                  today={g.today}
-                  town={g.house?.town}
-                  notes={notes}
-                  eager={i < 4}
-                />
-              </li>
-            );
-          })}
-        </WomanGrid>
-      ) : shown.length ? (
+      {shown.length ? (
         <ProfileGrid
           cards={shown.map(g => g.card)}
           phoneColumns={2}

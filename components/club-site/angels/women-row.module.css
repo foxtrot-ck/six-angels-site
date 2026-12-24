@@ -1,0 +1,111 @@
+/* The women page as a row of cut-outs (women-row.tsx). One screen tall on every size; the studio behind it is the
+   chrome's (studio-room.tsx), the colours the theme's --a-* tokens. A cut-out is 810 × 2490, so a figure is about a
+   third as wide as tall: every measure across comes from the figure's height. */
+
+.screen {
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --mono: var(--typeface-mono);
+  --side: 16px;
+  /* the name, her roster line and, on a touch screen, one line about her */
+  --cap: 58px;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 500px;
+  max-width: none;
+  margin: 0;
+  /* the room of the floating tab bar */
+  padding: 0 0 var(--tabs-room);
+}
+/* without a footer under it the page ends with this screen */
+:global(html):has(.screen):not(:has(footer)) :global(#main) { padding-bottom: 0; }
+
+.head { flex: none; display: grid; gap: 14px; padding: calc(env(safe-area-inset-top) + 20px) var(--side) 0; }
+
+.row {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar { display: none; }
+.women { display: flex; width: max-content; min-width: 100%; height: 100%; justify-content: safe center; padding-inline: var(--side); }
+
+.woman { --fig: calc(100cqh - var(--cap)); position: relative; flex: none; width: calc(var(--fig) * .4); min-width: 148px; animation: stand 700ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes stand { from { opacity: 0; transform: translateX(36px); } }
+.link { position: relative; display: flex; flex-direction: column; height: 100%; -webkit-user-drag: none; }
+.link:focus-visible { outline-offset: -4px; }
+.figure { position: relative; display: flex; justify-content: center; align-items: flex-end; height: var(--fig); transition: opacity var(--duration-4) var(--ease-out); }
+.figure[data-kind='cutout'] img { width: auto; height: 100%; max-width: none; aspect-ratio: 810 / 2490; }
+/* her shadow on the floor */
+.figure[data-kind='cutout']::before { content: ''; position: absolute; inset: auto 6% -6px; height: 28px; background: radial-gradient(closest-side, rgb(0 0 0 / .32), rgb(0 0 0 / .11) 45%, transparent); }
+.figure[data-kind='cutout'] img { position: relative; }
+:global(html.dark) .figure[data-kind='cutout']::before { background: radial-gradient(closest-side, rgb(0 0 0 / .66), rgb(0 0 0 / .28) 45%, transparent); }
+
+.figure[data-turned] img { transform: scaleX(-1); }
+/* no cut-out: her own photo as a print, or her initial */
+.figure[data-kind='photo'] img { width: calc(100% - 16px); aspect-ratio: 4 / 5; object-fit: cover; }
+.figure[data-kind='none'] b { font-size: calc(var(--fig) * .3); line-height: 1; font-weight: 700; color: rgb(var(--a-rgb) / .24); }
+
+.caption { flex: none; display: grid; align-content: start; justify-items: center; gap: 3px; height: var(--cap); padding: 10px 6px 0; text-align: center; transition: opacity var(--duration-4) var(--ease-out); }
+.name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; line-height: 24px; font-weight: 750; letter-spacing: -.04em; }
+.name small { margin-left: 5px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--a-dim); }
+.when, .line { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 10.5px/16px var(--mono); letter-spacing: .03em; text-transform: uppercase; color: var(--a-dim); }
+.when i { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--positive); vertical-align: 1px; }
+.when i[data-off] { background: rgb(var(--a-rgb) / .3); }
+.nobody { padding: 40px var(--side); color: var(--a-dim); font-size: 16px; }
+
+.aside { display: none; }
+.foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 28px; padding: 0 var(--side); }
+.progress { position: relative; flex: 1; max-width: 220px; height: 2px; overflow: hidden; background: var(--a-hair); }
+.progress[data-whole] { visibility: hidden; }
+.progress span { position: absolute; inset: 0 auto 0 calc(var(--at, 0) * (1 - var(--part, 1)) * 100%); width: calc(var(--part, 1) * 100%); background: var(--a-text); }
+.note { flex: none; font: 500 9.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--a-dim); }
+
+@media (min-width: 768px) {
+  .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100svh - 64px); padding-bottom: 10px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-top: 14px; padding-bottom: 10px; }
+  .name { font-size: 22px; }
+}
+@media (min-width: 1200px) { .screen { --side: max(48px, calc((100vw - 1280px) / 2)); } }
+
+/* a finger: her age and one line stand under her name, and the row comes to rest with a woman in the middle */
+@media not all and (hover: hover) {
+  .screen { --cap: 78px; }
+  .row { scroll-snap-type: x proximity; }
+  .woman { scroll-snap-align: center; }
+}
+
+/* a mouse or the keyboard: the facts beside her, the others step back; not while the row is moving */
+@media (hover: hover) {
+  .touch { display: none; }
+  .aside {
+    position: absolute;
+    z-index: 2;
+    top: 14%;
+    left: calc(100% - 6px);
+    display: grid;
+    width: 220px;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity var(--duration-3) var(--ease-out), transform var(--duration-4) var(--ease-out), visibility 0s linear var(--duration-3);
+  }
+  .aside[data-side='left'] { left: auto; right: calc(100% - 6px); transform: translateX(10px); text-align: right; }
+  .row[data-on]:not([data-moving]) .woman[data-on] { z-index: 2; }
+  .row[data-on]:not([data-moving]) .woman[data-on] .aside { visibility: visible; opacity: 1; transform: none; transition-delay: 90ms, 90ms, 0s; }
+  .row[data-on]:not([data-moving]) .woman:not([data-on]) .figure { opacity: .13; }
+  .row[data-on]:not([data-moving]) .woman:not([data-on]) .caption { opacity: .35; }
+}
+.age { margin-bottom: 10px; font-size: 76px; line-height: .84; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.said { margin-bottom: 14px; font-family: var(--serif); font-style: italic; font-size: 25px; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+.fact { padding: 8px 0; border-top: 1px solid var(--a-hair); font-size: 15px; line-height: 1.3; font-weight: 500; }
+.open { padding-top: 10px; border-top: 1px solid var(--a-hair); font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  .woman { animation: none; }
+  .figure, .caption, .aside { transition-duration: 0s; transition-delay: 0s !important; }
+}
