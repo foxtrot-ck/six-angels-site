@@ -8,6 +8,7 @@
 // stage's size, nor the cover, nor the bars. Still never mounts a <video>, so no clip is loaded.
 import { Silhouette } from '../evening/silhouettes';
 import type { StageLook } from '../evening/evening-stage';
+import { Spin } from '../evening/spin';
 import { usePhone } from './phone-state';
 import c from './phone.module.css';
 
@@ -21,7 +22,9 @@ function Layers({ looks, look, moving, label }: { looks: StageLook[]; look: numb
             {l.clip && moving && on ? (
               <video className={c.lookMedia} src={l.clip} poster={l.src} autoPlay muted loop playsInline aria-label={label} />
             ) : l.src ? (
-              <img className={c.lookMedia} src={l.src} alt={on && label ? label : ''} draggable={false} />
+              <Spin src={moving ? l.spin : undefined} on={on} wait={1000}>
+                <img className={c.lookMedia} src={l.src} alt={on && label ? label : ''} draggable={false} />
+              </Spin>
             ) : (
               <Silhouette look={l.silhouette ?? 'dress'} />
             )}

@@ -4,14 +4,23 @@
 // pictures, never from here.
 export const LOOKS_DIR = '/club-art/six-angels/looks';
 
-export type LookName = 'coat' | 'dress' | 'robe';
+export type LookName = 'coat' | 'dress' | 'robe' | 'ski' | 'everyday';
 
 /** her looks by her name (lowercase), top first */
 export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
   vera: ['coat', 'dress', 'robe'],
   // Zuzana, Wohlen (sandbox worker w27-zuzana): from an AI-generated picture Matthew supplied (2026-12-24)
   zuzana: ['coat'],
+  // Tilda, coming soon (sandbox worker w30-tilda): an invented woman made at Modal (scripts/animate-looks, dana30).
+  // Three outfits, not layers of one, and she turns once in each (SPINS)
+  tilda: ['dress', 'ski', 'everyday'],
 };
+
+/** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */
+const SPINS: readonly string[] = ['tilda'];
+
+/** the clip of her turning in this look, without its ending (.av1.mp4 and .mp4; components/club-site/evening/spin.tsx) */
+export const spinSrc = (name: string, look: LookName) => (SPINS.includes(name.toLowerCase()) ? `/club-art/six-angels/spins/${name.toLowerCase()}-${look}` : undefined);
 
 /**
  * Sandbox women who wear an example woman's pictures (her three photos and her looks) in place of their own: the

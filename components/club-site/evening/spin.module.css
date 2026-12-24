@@ -1,0 +1,9 @@
+/* Her turn over her still picture (spin.tsx). The clip's frame is wider than the picture (room for her arms and hair as
+   she turns), so the canvas is a little larger than the picture, which stands in its middle with 16 of the clip's
+   1280 rows free under her (scripts/animate-looks/shots.py: a 560 x 1280 frame, the 406 x 1248 picture at 77, 16). Both
+   hang on her height and the middle of the box, as the picture does (object-fit: contain, at the bottom). */
+.spin { position: relative; width: 100%; height: 100%; }
+.canvas { position: absolute; left: 50%; bottom: calc(-16 / 1248 * 100%); height: calc(1280 / 1248 * 100%); aspect-ratio: 560 / 1280; max-width: none; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 200ms linear; }
+/* while she turns the picture steps aside: her outline is narrower from the side, and it would show behind her */
+.spin[data-turning] > img { visibility: hidden; }
+.spin[data-turning] > .canvas { opacity: 1; transition: none; }

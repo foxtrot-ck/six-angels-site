@@ -27,6 +27,8 @@ export interface StageLook {
   silhouette?: LookId;
   /** a short silent clip of this look (the phone figure stage plays it while Moving; Still never loads it) */
   clip?: string;
+  /** a clip of her turning once in this look, without its ending (spin.tsx); Still never loads it */
+  spin?: string;
   /** ambient motion over this look on the phone figure stage (Still stops it) */
   ambient?: 'snow';
 }

@@ -56,6 +56,8 @@
   color: var(--a-text);
 }
 :global(html.dark) .stage { --glass: rgb(255 255 255 / .08); }
+/* different outfits, not layers of one: a short change, so two outfits are not seen through each other for long */
+.stage[data-outfits] { --t-look: 400ms; }
 .backdrop { position: absolute; inset: 0; z-index: 0; }
 /* the room itself is studio-room.tsx, the one behind every page; .backdrop is only for a photographed studio */
 /* her shadow on the floor: close and dark under her feet, wide and soft around them */
