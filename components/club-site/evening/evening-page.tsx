@@ -42,6 +42,8 @@ export interface EveningProfile {
   /** the control note: she writes and controls this page */
   control: string;
   status: string;
+  /** false: she is not in today, so no green light beside her status on the stage */
+  today?: boolean;
   /** the closing line over the door */
   endLine: string;
   house?: { town: string; href: string };

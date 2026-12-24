@@ -23,7 +23,7 @@ const config: ClubSiteConfig = {
   gallery: 'source',
   clubPage: 'angels',
   chrome: 'angels',
-  // her page as an evening (components/club-site/evening): her figure pinned while the page passes; 'angels' is the
+  // her page with no page scroll (components/club-site/evening/her-stage-page.tsx): four pages around her; 'angels' is the
   // stage layout it replaced
   profilePage: 'evening',
   exampleProfiles: true,

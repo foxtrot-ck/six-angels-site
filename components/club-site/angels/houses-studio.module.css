@@ -79,11 +79,16 @@
 
 /* ------------------------------------------------------------------ the women */
 
-.figure { position: absolute; left: 0; top: 0; width: 248px; height: 600px; margin: -600px 0 0 -124px; transform-origin: 50% 100%; cursor: pointer; transition: transform var(--t-walk) var(--ease-in-out), opacity var(--t-in) ease; }
+.figure { position: absolute; left: 0; top: 0; width: 248px; height: 600px; margin: -600px 0 0 -124px; transform-origin: 50% 100%; cursor: pointer; clip-path: inset(-5% 0); transition: transform var(--t-walk) var(--ease-in-out), clip-path var(--t-walk) var(--ease-in-out), opacity var(--t-in) ease, filter var(--t-in) ease; }
+/* on a phone's line only her head shows, cut off at the line (houses-layout.ts HEAD: 18.7% of her picture) */
+.figure[data-head] { clip-path: inset(-5% 0 81.3%); }
 .figure::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: -14px; height: 42px; background: radial-gradient(closest-side, var(--shadow), transparent); }
 .figure > :is(svg, img) { position: relative; display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; }
 .figure > img[data-mirrored] { transform: scaleX(-1); }
 .figure[data-dimmed] { opacity: .28; }
+/* in her own size, before the scale: about 2px on the map, 5px in an open house */
+.figure[data-blurred] { filter: blur(11px); }
+.studio[data-view='house'] .figure[data-blurred] { filter: blur(6px); }
 .studio[data-view='house'] .figure[data-dimmed]:not([data-off]) { opacity: .5; }
 .figure[data-off] { opacity: 0; pointer-events: none; }
 
@@ -94,8 +99,8 @@
 .studio .town { padding-bottom: 8px; border-bottom: 1px solid var(--a-hair); }
 .town strong { font-size: 21px; font-weight: 650; letter-spacing: -.025em; }
 .town small { font-size: 13px; color: var(--a-dim); }
-/* a line of names ends before the women */
-.town small, .town strong { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a line of names ends before the heads (houses-layout.ts nameOnLine) */
+.town small, .town strong { max-width: var(--names, 58%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .town[data-empty] strong { font-weight: 500; color: var(--a-dim); }
 .town[data-empty] small { max-width: 100%; }
 .dot { display: none; }
@@ -103,7 +108,7 @@
 
 /* ------------------------------------------------------------------ one house */
 
-.big { position: absolute; z-index: 0; inset: calc(var(--top) + 60px) 0 auto; text-align: center; white-space: nowrap; font-size: min(19vw, calc(136vw / var(--chars))); font-weight: 800; line-height: .86; letter-spacing: -.055em; text-transform: uppercase; opacity: 0; transform: scale(.975); pointer-events: none; transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
+.big { position: absolute; z-index: 0; inset: calc(var(--top) + 60px) 0 auto; text-align: center; white-space: nowrap; font-size: min(24vw, calc(166vw / var(--chars))); font-weight: 600; line-height: 1; letter-spacing: -.065em; opacity: 0; transform: scale(.975); pointer-events: none; transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-out); }
 .studio[data-view='house'] .big { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
 .back, .name, .side, .next { animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
 @keyframes come { from { opacity: 0; } }
@@ -155,7 +160,7 @@ a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(va
   .town[data-hover] strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   .dot { position: absolute; left: 0; top: 0; display: block; width: 9px; height: 9px; margin: -4.5px; border: 1.5px solid var(--faint); border-radius: 50%; }
 
-  .big { inset: calc(var(--top) + 5svh) 0 auto; font-size: min(21vw, calc(138vw / var(--chars)), 34svh); }
+  .big { inset: calc(var(--top) + 1.5svh) 0 auto; font-size: min(23vw, calc(168vw / var(--chars)), 34svh); }
   .studio .back { top: auto; bottom: 22px; }
   .studio .next { bottom: 22px; padding: 0 18px; border: 1px solid var(--a-text); border-radius: 999px; }
   .side { top: 46%; bottom: auto; }

@@ -1,7 +1,7 @@
 // Where everything on the houses page stands (houses-studio.tsx), worked out from the size of the stage. Pure.
 //
 //   wide, all houses    the ground is the map: the towns fitted between the title and the days, the women at their towns
-//   phone, all houses   one line per house, the women standing on the lines at the right edge
+//   phone, all houses   one line per house, the women's heads on the lines at the right edge
 //   one house           the women of that house side by side in the middle, on both
 
 /** from this width the ground is a map; below it the houses are lines (houses-studio.module.css has the same number) */
@@ -15,8 +15,8 @@ export interface Size {
   bottom: number;
 }
 export interface Point { x: number; y: number }
-/** a woman's feet, and how tall she stands */
-export interface Stand extends Point { h: number }
+/** a woman's feet, and how tall she stands; `head`: only her head shows, the rest of her is clipped away */
+export interface Stand extends Point { h: number; head?: boolean }
 export interface Ground extends Point { scale: number }
 
 /** the row of days with the air around it */
@@ -66,11 +66,28 @@ export const standAtTown = (s: Size, at: Point, j: number, n: number): Stand => 
 /** half the width a town's women take, for its name beside them */
 export const halfGroup = (s: Size, n: number) => (n ? ((n - 1) * townStep(s, n) + mapFigure(s) * APART) / 2 : 5);
 
-/** the j-th of n women on a phone line, the last at the right edge; closer together when they would reach the name */
+/** how much of a full-length cut-out is her head, hair and neck, from the top of the picture down to where the shoulders
+ *  begin (measured on the outline of the pictures in public/club-art/six-angels/looks); the clip in
+ *  houses-studio.module.css has the same number */
+export const HEAD = 0.187;
+/** the head's width, as a part of her height */
+const HEAD_WIDE = 0.19;
+
+/** her height on a phone line, so that her head alone fills the line; and how far apart the heads are */
+function headsOnLine(s: Size, line: { height: number }, n: number) {
+  const h = (Math.min(84, line.height) * 0.94) / HEAD;
+  return { h, step: Math.min(h * HEAD_WIDE * 0.72, (s.width * 0.46) / Math.max(1, n)) };
+}
+/** the j-th of n women on a phone line: her head, cut off at the line, the last at the right edge */
 export function standOnLine(s: Size, line: { top: number; height: number }, j: number, n: number, pad: number): Stand {
-  const h = Math.min(78, line.height * 0.9);
-  const step = Math.min(h * 0.4, (s.width * 0.42) / Math.max(1, n));
-  return { x: s.width - pad - h * 0.2 - (n - 1 - j) * step, y: line.top + line.height - 1, h };
+  const { h, step } = headsOnLine(s, line, n);
+  return { x: s.width - pad - (h * HEAD_WIDE) / 2 - (n - 1 - j) * step, y: line.top + line.height - 1 + h * (1 - HEAD), h, head: true };
+}
+/** the room left of n heads for the venue's name and the women's */
+export function nameOnLine(s: Size, line: { height: number }, n: number, pad: number): number {
+  if (!n) return s.width - 2 * pad;
+  const { h, step } = headsOnLine(s, line, n);
+  return s.width - 2 * pad - h * HEAD_WIDE - (n - 1) * step - 6;
 }
 
 /** the j-th of n women in an open house */
