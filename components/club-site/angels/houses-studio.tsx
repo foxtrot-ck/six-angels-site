@@ -6,6 +6,8 @@
 // beside them. Below 900px there is no map (four of the towns stand too close together): one line per house on one
 // screen, the women standing on the lines, and an open house turns to the next with a swipe.
 //
+// A house nobody is at on the chosen day opens on the women who come there next, faint, with the day they come.
+//
 // The towns are approximate places, never a flat. A woman without a full-length cut-out is a plain grey stand-in.
 /* eslint-disable @next/next/no-img-element -- cut-outs behind the site password, as her stage */
 import '@fontsource/instrument-serif/latin-400-italic.css';
@@ -35,8 +37,8 @@ export interface StudioWoman {
   href: string;
   /** her own line, when she wrote one */
   said?: string;
-  /** her full-length cut-out */
-  figure?: { src: string; aiLabel?: string };
+  /** her full-length cut-out; `borrowed`: a stand-in's until she has her own (clubs/six-angels/looks.ts) */
+  figure?: { src: string; aiLabel?: string; borrowed?: boolean };
 }
 export interface StudioDay {
   date: string;
@@ -49,9 +51,10 @@ export interface StudioDay {
   none: string;
   /** woman id → house id */
   at: Record<string, string>;
-  /** the line under each house with nobody in, and under an open one: who comes next */
+  /** house id → "3 in today"; none for a house with nobody in */
   counts: Record<string, string>;
-  nextHere: Record<string, string>;
+  /** a house with nobody in → the women who come there next: woman id → "Lea is here on Friday." */
+  nextHere: Record<string, Record<string, string>>;
 }
 export interface StudioWords {
   title: string;
@@ -110,7 +113,10 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
   const nextHouse = houses[(openAt + 1) % houses.length]!;
   const wide = size ? isWide(size) : true;
   const inHouse = (id: string) => women.filter(w => day.at[w.id] === id);
-  const here = open ? inHouse(open.id) : [];
+  const inNow = open ? inHouse(open.id) : [];
+  // nobody that day: the women who come next, faint
+  const waiting = !!open && !inNow.length;
+  const here = open && waiting ? women.filter(w => day.nextHere[open.id]?.[w.id]) : inNow;
   const her = here.find(w => w.id === chosen) ?? here[0];
 
   const show = (id: string | null) => {
@@ -165,6 +171,15 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
   const plan = size && wide ? groundOf(size, houses.map(h => h.at)) : null;
   const view = plan && size && open ? groundAt(size, plan, open.at) : plan;
 
+  // two women side by side in the same borrowed picture: the second is mirrored
+  const mirrored = new Set<string>();
+  for (const group of open ? [here] : houses.map(h => inHouse(h.id))) {
+    group.forEach((w, j) => {
+      const before = group[j - 1];
+      if (w.figure?.borrowed && before && before.figure?.src === w.figure.src && !mirrored.has(before.id)) mirrored.add(w.id);
+    });
+  }
+
   /** where she stands now; a woman who is not in view keeps no place and fades where she was */
   const standOf = (w: StudioWoman): Stand | null => {
     if (!size) return null;
@@ -198,7 +213,9 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
     },
     onPointerLeave: () => setHover(null),
   });
-  const ai = women.find(w => w.figure?.aiLabel && day.at[w.id])?.figure?.aiLabel;
+  // several women whose pictures say the same: said once under them all, where one each would run together on a phone
+  const sharedLabel = here.length > 1 && here.every(w => w.figure?.aiLabel === here[0]!.figure?.aiLabel) ? here[0]!.figure?.aiLabel : undefined;
+  const ai = women.find(w => w.figure?.aiLabel && (day.at[w.id] || here.includes(w)))?.figure?.aiLabel;
 
   return (
     <main
@@ -232,7 +249,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 
       {size &&
         women.map((w, i) => (
-          <Figure key={w.id} woman={w} look={i} stand={standOf(w)} dimmed={!open && !!hover && day.at[w.id] !== hover} onClick={() => (open ? setChosen(w.id) : show(day.at[w.id] ?? null))} {...enter(day.at[w.id])} />
+          <Figure key={w.id} woman={w} look={i} mirrored={mirrored.has(w.id)} stand={standOf(w)} dimmed={open ? waiting : !!hover && day.at[w.id] !== hover} onClick={() => (open ? setChosen(w.id) : show(day.at[w.id] ?? null))} {...enter(day.at[w.id])} />
         ))}
 
       <ul className={s.houses} inert={!!open}>
@@ -275,13 +292,19 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
             return (
               <button key={w.id} type="button" className={s.name} aria-pressed={w === her} style={{ transform: `translate(${p.x}px, ${p.y + 6}px) translateX(-50%)` }} onClick={() => setChosen(w.id)}>
                 <span>{w.name}</span>
-                {w.figure?.aiLabel && <small>{w.figure.aiLabel}</small>}
+                {!sharedLabel && w.figure?.aiLabel && <small>{w.figure.aiLabel}</small>}
               </button>
             );
           })}
+          {sharedLabel && (
+            <p className={s.shared} style={{ top: standInHouse(size, 0, here.length).y + 40 }}>
+              {sharedLabel}
+            </p>
+          )}
           <div className={cn(s.side, s.left)} aria-live="polite">
             {her ? (
               <>
+                {waiting && <p className={s.quiet}>{day.nextHere[open.id]?.[her.id]}</p>}
                 {her.said && <p className={s.said} data-long={her.said.length > 50 ? '' : undefined}>{her.said}</p>}
                 {her.said && <p className={s.by}>{words.ownWords[her.id]}</p>}
                 <Link href={her.href} className={s.link}>
@@ -290,11 +313,11 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
                 </Link>
               </>
             ) : (
-              <p className={s.quiet}>{open.soon ?? day.nextHere[open.id] ?? day.none}</p>
+              <p className={s.quiet}>{open.soon ?? day.none}</p>
             )}
           </div>
           <div className={cn(s.side, s.right)}>
-            <p className={s.live} data-none={here.length ? undefined : ''}>{day.counts[open.id] ?? day.none}</p>
+            <p className={s.live} data-none={waiting ? '' : undefined}>{day.counts[open.id] ?? day.none}</p>
             <p className={s.quiet}>{words.address}</p>
             <Link href={open.href} className={s.link}>
               {words.open}
@@ -329,14 +352,14 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 }
 
 /** one woman, the same element on the map, on a line and in the house, so she walks from one to the other */
-function Figure({ woman, look, stand, dimmed, ...on }: { woman: StudioWoman; look: number; stand: Stand | null; dimmed: boolean; onClick: () => void; onPointerMove: (e: { pointerType: string }) => void; onPointerLeave: () => void }) {
+function Figure({ woman, look, mirrored, stand, dimmed, ...on }: { woman: StudioWoman; look: number; mirrored: boolean; stand: Stand | null; dimmed: boolean; onClick: () => void; onPointerMove: (e: { pointerType: string }) => void; onPointerLeave: () => void }) {
   // out of view she keeps her last place, and fades there
   const [last, setLast] = useState<Stand | null>(stand);
   if (stand && (!last || last.x !== stand.x || last.y !== stand.y || last.h !== stand.h)) setLast(stand);
   const at = stand ?? last;
   return (
     <div className={s.figure} style={at ? feet(at) : STILL} data-off={stand ? undefined : ''} data-dimmed={dimmed ? '' : undefined} aria-hidden {...on}>
-      {woman.figure ? <img src={woman.figure.src} alt="" decoding="async" draggable={false} /> : <StandIn look={look} />}
+      {woman.figure ? <img src={woman.figure.src} data-mirrored={mirrored ? '' : undefined} alt="" decoding="async" draggable={false} /> : <StandIn look={look} />}
     </div>
   );
 }
