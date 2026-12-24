@@ -141,25 +141,20 @@ export function HouseBlock({ p, w, pw, heading }: BlockProps) {
           ))}
         </ul>
       )}
-      <dl className={c.facts}>
-        <div>
-          <dt>{w.week}</dt>
-          <dd>
-            {p.week.length ? (
+      {p.week.length > 0 && (
+        <dl className={c.facts}>
+          <div>
+            <dt>{w.week}</dt>
+            <dd>
               <ul className={c.days}>
                 {p.week.map(d => (
-                  <li key={d.day}>
-                    <span>{d.day}</span>
-                    <span>{d.time}</span>
-                  </li>
+                  <li key={d}>{d}</li>
                 ))}
               </ul>
-            ) : (
-              w.noWeek
-            )}
-          </dd>
-        </div>
-      </dl>
+            </dd>
+          </div>
+        </dl>
+      )}
       {p.house && (
         <Link href={p.house.href} className={c.textLink}>
           {w.houseLink}

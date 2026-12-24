@@ -85,7 +85,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     lead: ex.headline[L],
     quote,
     control: `This page is written and controlled by ${ex.name}. She sets her offers, boundaries and hours, and can pause or remove it at any time. Photos are shown only with her consent.`,
-    status: 'In today · hours to be confirmed',
+    status: 'In today',
     endLine: `${ex.name} is in today. Write or call to arrange a visit.`,
     house: house ? { town: house.town, href: `/venues/${house.id}` } : undefined,
     brief: { from: country(ex.nationality), languages: ex.languages.map(l => lang(l.code)).join(' · ') },

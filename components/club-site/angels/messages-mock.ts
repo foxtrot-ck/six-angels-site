@@ -5,8 +5,7 @@
 // file with the real inbox when the chat exists. Pure.
 import { angelsWords } from '@/clubs/six-angels/words';
 import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
-import { rosterLineText } from '@/lib/club-site/roster';
-import { appGirls, faceSrc } from './app-data';
+import { appGirls, faceSrc, whenText } from './app-data';
 
 export interface MockMessage {
   id: string;
@@ -41,7 +40,7 @@ export function mockThreads(data: ClubPageData): MockThread[] {
   const girls = appGirls(data, order);
   const hers: MockThread[] = girls.map((g, i) => {
     const at = 6 + i * 47;
-    const long = rosterLineText(order[i]!.line, data.locale, 'long');
+    const long = whenText(order[i]!.line, data.locale, 'long');
     return {
       id: g.slug,
       name: g.name,

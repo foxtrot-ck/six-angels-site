@@ -14,7 +14,7 @@ export interface RowWoman {
   headline?: string;
   /** where from, the languages, her height: one short line each */
   facts: string[];
-  /** her roster line, short ("Now · until 02:00") */
+  /** her roster line, short ("In today") */
   when: string | null;
   today: boolean;
   house?: { id: string; town: string };

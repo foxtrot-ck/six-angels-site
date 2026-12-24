@@ -58,9 +58,9 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
   const blocks: BlockProps = { p, w, pw };
   const placeholder = p.looks.some(l => l.src || l.clip) ? undefined : w.figure;
   const last = p.looks.length - 1;
-  const status = (
+  const status = p.status && (
     <p className={c.status}>
-      <span className={c.live} aria-hidden />
+      {p.today !== false && <span className={c.live} aria-hidden />}
       {p.status}
     </p>
   );

@@ -12,7 +12,6 @@ export interface EveningWords {
   ownWords: (name: string) => string;
   houseText: string;
   week: string;
-  noWeek: string;
   houseLink: string;
   reach: (name: string) => string;
   others: string;
@@ -37,7 +36,6 @@ const en: EveningWords = {
   ownWords: name => `${name}, in her own words`,
   houseText: 'She receives in a private flat. The address comes with her confirmation, never online.',
   week: 'Her next days',
-  noWeek: 'Hours to be confirmed',
   houseLink: 'The venue →',
   reach: name => `Reach ${name}`,
   others: 'Also here',
@@ -66,7 +64,6 @@ const de: EveningWords = {
   ownWords: name => `${name}, in ihren eigenen Worten`,
   houseText: 'Sie empfängt in einer privaten Wohnung. Die Adresse kommt mit ihrer Bestätigung, nie online.',
   week: 'Ihre nächsten Tage',
-  noWeek: 'Zeiten folgen',
   houseLink: 'Zum Standort →',
   reach: name => `${name} erreichen`,
   others: 'Auch hier',
@@ -95,7 +92,6 @@ const fr: EveningWords = {
   ownWords: name => `${name}, avec ses mots`,
   houseText: 'Elle reçoit dans un appartement privé. L’adresse vient avec sa confirmation, jamais en ligne.',
   week: 'Ses prochains jours',
-  noWeek: 'Horaires à confirmer',
   houseLink: 'Le lieu →',
   reach: name => `Joindre ${name}`,
   others: 'Aussi ici',
@@ -124,7 +120,6 @@ const it: EveningWords = {
   ownWords: name => `${name}, con le sue parole`,
   houseText: 'Riceve in un appartamento privato. L’indirizzo arriva con la sua conferma, mai online.',
   week: 'I suoi prossimi giorni',
-  noWeek: 'Orari da confermare',
   houseLink: 'La sede →',
   reach: name => `Contatta ${name}`,
   others: 'Anche qui',

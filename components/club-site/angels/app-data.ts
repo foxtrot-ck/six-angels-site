@@ -1,9 +1,9 @@
 // What the phone app's cards need of a woman (6 Angels, below 768px), as plain data a client component can take: her
 // name, first photo, roster line, house. Only what the site already has; nothing invented. Pure.
 import { housesOfPage } from '@/clubs/six-angels/houses';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubStrings } from '@/lib/club-site/i18n';
 import type { ClubPageData } from '@/lib/club-site/page-data';
-import { isInToday, rosterLineText } from '@/lib/club-site/roster';
+import { isInToday, type RosterLine, rosterLineText } from '@/lib/club-site/roster';
 
 export interface AppGirl {
   id: string;
@@ -12,7 +12,7 @@ export interface AppGirl {
   age?: string;
   headline?: string;
   photo?: { url: string; width?: number; alt: string; ai: boolean };
-  /** "In today until 02:00", "Next in: Fri" … */
+  /** "In today", "Next in: Fri" … (whenText) */
   when: string | null;
   live: boolean;
   today: boolean;
@@ -23,10 +23,16 @@ export interface AppGirl {
 
 type Girl = ClubPageData['girls'][number];
 
+/** her roster line without the hours: everyone at 6 Angels works around the clock (Matthew, 2026-12-24), so a woman whose
+ *  roster has her in today is simply in today, and the others keep their next day */
+export function whenText(line: RosterLine | null, locale: string, style: 'short' | 'long' = 'short'): string | null {
+  if (isInToday(line)) return clubStrings(locale).inToday;
+  return rosterLineText(line?.kind === 'usual' ? { kind: 'usual', weekdays: line.weekdays } : line, locale, style);
+}
+
 export function appGirls(data: ClubPageData, girls: Girl[]): AppGirl[] {
   // pitch sandbox: assignments come from the club, never guessed (houses.ts) — only confirmed ones show
   const houses = housesOfPage(data);
-  const w = angelsWords(data.locale).app;
   return girls.map(({ profile, line }) => {
     const photo = profile.view.media?.items.find(m => m.kind === 'photo');
     const house = houses.get(profile.profileId);
@@ -37,7 +43,7 @@ export function appGirls(data: ClubPageData, girls: Girl[]): AppGirl[] {
       age: profile.view.identity.age ?? undefined,
       headline: profile.tagline?.text ?? profile.view.identity.headline ?? undefined,
       photo: photo ? { url: photo.url, width: photo.width ?? undefined, alt: photo.alt, ai: !!photo.aiLabel } : undefined,
-      when: line?.kind === 'now' ? w.now(line.until) : line?.kind === 'later' ? w.later(line.from, line.until) : rosterLineText(line, data.locale),
+      when: whenText(line, data.locale),
       live: line?.kind === 'now',
       today: isInToday(line),
       next: line?.kind === 'next' ? { date: line.date, inDays: line.inDays } : undefined,
