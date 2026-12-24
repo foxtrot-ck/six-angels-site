@@ -102,7 +102,7 @@ export function AppHow({ data }: { data: ClubPageData }) {
           </>
         ) : (
           <p className={k.note} style={{ marginTop: 0 }}>
-            {c.hoursTodo}
+            {c.hoursAll}
           </p>
         )}
       </section>

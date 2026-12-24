@@ -1,5 +1,5 @@
 // The prices (6 Angels; /prices, a tab of its own): the club's prices as rows on hairlines (only as the club's record
-// gives them; Slip, kit/slip.module.css), the entry, what is included, the bonus for every 6th visit and its terms, and how to pay. Everything from the
+// gives them, else that each woman agrees her own; Slip, kit/slip.module.css), the entry, what is included, the bonus for every 6th visit and its terms, and how to pay. Everything from the
 // club's record and words; a part without data is left out. No booking and no payment here.
 import Link from 'next/link';
 import { angelsWords } from '@/clubs/six-angels/words';
@@ -20,6 +20,8 @@ export function AppPrices({ data }: { data: ClubPageData }) {
   const status = view.hours?.status;
   const prices = config.sections.prices && view.prices ? { ...view.prices, note: clubNote(data, view.prices.note) } : undefined;
   const rows = prices && !prices.setByEachWorker ? (prices.rateCard?.settings ?? []).flatMap(s => s.rows.map(r => ({ key: `${s.setting.value}-${r.key}`, label: (prices.rateCard?.settings.length ?? 0) > 1 ? `${r.label.label} · ${s.setting.label}` : r.label.label, price: r.price }))) : [];
+  // no price list of the club's: the page says so, unless the club's record has its own words for it
+  const ownPrices = rows.length === 0 && !prices?.note;
 
   return (
     <div className={cn(a.app, a.reading, k.slip)}>
@@ -38,7 +40,16 @@ export function AppPrices({ data }: { data: ClubPageData }) {
         sub={w.how.paymentText}
       />
 
-      {prices && (rows.length > 0 || prices.note || prices.setByEachWorker || prices.guestFees?.length) && (
+      {ownPrices && (
+        <section className={k.sec} aria-labelledby="app-own-prices">
+          <h2 id="app-own-prices" className={k.h2}>
+            {c.ownPrices.title}
+          </h2>
+          <p className={k.note}>{c.ownPrices.text}</p>
+        </section>
+      )}
+
+      {prices && (rows.length > 0 || prices.note || prices.guestFees?.length || prices.included?.length) && (
         <section className={k.sec} aria-labelledby="app-prices">
           <h2 id="app-prices" className={k.kicker}>
             {c.pricesTitle}
@@ -68,9 +79,9 @@ export function AppPrices({ data }: { data: ClubPageData }) {
               </ul>
             </>
           ) : null}
-          {(prices.note || (prices.setByEachWorker && !rows.length)) && (
+          {prices.note && (
             <p className={k.note} style={{ marginTop: rows.length || prices.guestFees?.length ? 12 : 0 }}>
-              {prices.note ?? w.profile.ratesNote}
+              {prices.note}
             </p>
           )}
           {prices.included?.length ? (
