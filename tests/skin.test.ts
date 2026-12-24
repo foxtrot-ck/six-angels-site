@@ -1,9 +1,9 @@
-// The pitch's two looks (lib/club-site/skin.ts): what counts as one, that the proxy passes a pick on and keeps it, that
+// The pitch's looks (lib/club-site/skin.ts): what counts as one, that the proxy passes a pick on and keeps it, that
 // nobody can set it past the proxy, and that type stays readable on the warm grounds (themes/angels/warm.css).
 import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isSkin, SKIN_BARS, SKIN_COOKIE, SKIN_HEADER } from '../lib/club-site/skin';
+import { isSkin, LOOK_SKIN, lookOf, LOOKS, SKIN_BARS, SKIN_COOKIE, SKIN_HEADER } from '../lib/club-site/skin';
 import { proxy } from '../proxy';
 
 const passed = (r: Response) => r.headers.get(`x-middleware-request-${SKIN_HEADER}`);
@@ -25,6 +25,12 @@ describe('skin', () => {
     expect(isSkin(null)).toBe(false);
   });
 
+  it('offers three looks, with one dark for both skins', () => {
+    for (const look of LOOKS) expect(lookOf(LOOK_SKIN[look] ?? 'studio', look === 'dark')).toBe(look);
+    expect(lookOf('warm', true)).toBe('dark');
+    expect(SKIN_BARS.studio.dark).toBe(SKIN_BARS.warm.dark);
+  });
+
   it('takes the address first, keeps it in the cookie, and reads the cookie after that', async () => {
     const picked = await ask('/women?skin=warm', { cookie: `${SKIN_COOKIE}=studio` });
     expect(passed(picked)).toBe('warm');
@@ -41,7 +47,7 @@ describe('skin', () => {
   });
 
   const css = readFileSync('themes/angels/warm.css', 'utf8');
-  const block = { light: css.split(':not(.dark) {')[1]!.split('\n}')[0]!, dark: css.split('"warm"].dark {')[1]!.split('\n}')[0]! };
+  const block = { light: css.split(':not(.dark) {')[1]!.split('\n}')[0]!, dark: css.split('[data-skin].dark {')[1]!.split('\n}')[0]! };
   const token = (s: 'light' | 'dark', name: string) => block[s].match(new RegExp(`${name}: (#[0-9a-f]{6});`))![1]!;
   const lum = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

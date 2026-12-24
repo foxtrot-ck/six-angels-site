@@ -184,8 +184,8 @@ export interface AngelsWords {
     dark: string;
     light: string;
     system: string;
-    /** the pitch's switch between the site's two looks (lib/club-site/skin.ts) */
-    skin: { label: string; studio: string; warm: string };
+    /** the pitch's light looks, offered beside `dark` (lib/club-site/skin.ts) */
+    look: { white: string; grey: string };
     /** the menu button (three lines), for screen readers */
     more: string;
   };
@@ -579,7 +579,7 @@ const de: AngelsWords = {
     dark: 'Dunkel',
     light: 'Hell',
     system: 'System',
-    skin: { label: 'Stil', studio: 'Studio', warm: 'App' },
+    look: { white: 'Weiss', grey: 'Grau' },
     more: 'Menü',
   },
 };
@@ -887,7 +887,7 @@ const en: AngelsWords = {
     dark: 'Dark',
     light: 'Light',
     system: 'System',
-    skin: { label: 'Look', studio: 'Studio', warm: 'App' },
+    look: { white: 'White', grey: 'Grey' },
     more: 'Menu',
   },
 };
@@ -1195,7 +1195,7 @@ const fr: AngelsWords = {
     dark: 'Sombre',
     light: 'Clair',
     system: 'Système',
-    skin: { label: 'Style', studio: 'Studio', warm: 'App' },
+    look: { white: 'Blanc', grey: 'Gris' },
     more: 'Menu',
   },
 };
@@ -1503,7 +1503,7 @@ const it: AngelsWords = {
     dark: 'Scuro',
     light: 'Chiaro',
     system: 'Sistema',
-    skin: { label: 'Stile', studio: 'Studio', warm: 'App' },
+    look: { white: 'Bianco', grey: 'Grigio' },
     more: 'Menu',
   },
 };

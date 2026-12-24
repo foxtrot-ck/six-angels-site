@@ -1,8 +1,10 @@
 'use client';
-// For the pitch: the site in its grey studio or in the warm look, at one tap in the menu (lib/club-site/skin.ts). The
-// choice sits on <html data-skin>, which the server sets from the cookie, so a page is never drawn in the other look first.
+// For the pitch: the site in white, grey or dark, at one tap in the menu (lib/club-site/skin.ts). Light or dark is
+// next-themes' (as in scheme-switch.tsx); which light one sits on <html data-skin>, which the server sets from the cookie,
+// so a page is never drawn in the other look first.
+import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
-import { DEFAULT_SKIN, isSkin, SKIN_COOKIE, SKIN_MAX_AGE, SKIN_PARAM, SKINS, type Skin } from '@/lib/club-site/skin';
+import { DEFAULT_SKIN, isSkin, LOOK_SKIN, lookOf, LOOKS, SKIN_COOKIE, SKIN_MAX_AGE, SKIN_PARAM, type Look, type Skin } from '@/lib/club-site/skin';
 import { cn } from '@/lib/utils';
 
 const listeners = new Set<() => void>();
@@ -30,18 +32,21 @@ function pick(skin: Skin) {
 /** the skin on show; null until the page is hydrated */
 export const useSkin = () => useSyncExternalStore<Skin | null>(subscribe, current, () => null);
 
-export interface SkinLabels {
-  label: string;
-  studio: string;
-  warm: string;
-}
+export type LookLabels = Record<Look, string> & { label: string };
 
-export function SkinSwitch({ labels, className, activeClass }: { labels: SkinLabels; className?: string; activeClass?: string }) {
+export function LookSwitch({ labels, className, activeClass }: { labels: LookLabels; className?: string; activeClass?: string }) {
   const skin = useSkin();
+  const { resolvedTheme, setTheme } = useTheme();
+  const on = skin && resolvedTheme ? lookOf(skin, resolvedTheme === 'dark') : null;
+  const choose = (look: Look) => {
+    const light = LOOK_SKIN[look];
+    if (light) pick(light);
+    setTheme(light ? 'light' : 'dark');
+  };
   return (
     <div role="radiogroup" aria-label={labels.label} className={className}>
-      {SKINS.map(v => (
-        <button key={v} type="button" role="radio" aria-checked={v === skin} className={cn(v === skin && activeClass)} onClick={() => pick(v)}>
+      {LOOKS.map(v => (
+        <button key={v} type="button" role="radio" aria-checked={v === on} className={cn(v === on && activeClass)} onClick={() => choose(v)}>
           {labels[v]}
         </button>
       ))}
