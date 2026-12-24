@@ -39,7 +39,8 @@ export interface WomanFigure {
  * The one full-length cut-out each woman stands in, the same on every page (the women row, the venues), by profile id:
  *  1. her own (her profile's media with the role "cutout");
  *  2. an invented woman's own look from EXAMPLE_LOOKS, by her name: the first one listed;
- *  3. an invented woman without one: the stand-in's looks in turn. The turn goes by profile id, so a filter, another day
+ *  3. the first look of the woman she borrows from (BORROWED_PICTURES), as her own page shows;
+ *  4. an invented woman without any: the stand-in's looks in turn. The turn goes by profile id, so a filter, another day
  *     or another page changes nobody's picture. Pass every woman of the club, not a filtered list.
  * A real woman without a cut-out has no entry: she is never shown with somebody else's picture.
  *
@@ -52,9 +53,13 @@ export function womenFigures(women: readonly { profileId: string; name: string; 
   let turn = 0;
   for (const w of [...women].sort((a, b) => a.profileId.localeCompare(b.profileId))) {
     const own = EXAMPLE_LOOKS[w.name.toLowerCase()]?.[0];
+    // the woman whose pictures she wears on her own page too
+    const lender = BORROWED_PICTURES[w.profileId];
+    const lent = lender && EXAMPLE_LOOKS[lender.toLowerCase()]?.[0];
     if (w.figure) out.set(w.profileId, { src: w.figure.url, aiLabel: w.figure.aiLabel, borrowed: false });
     else if (!w.example) continue;
     else if (own) out.set(w.profileId, { src: lookSrc(w.name, own), aiLabel, borrowed: false });
+    else if (lent) out.set(w.profileId, { src: lookSrc(lender, lent), aiLabel, borrowed: true });
     else {
       const looks = EXAMPLE_LOOKS[STAND_IN]!;
       out.set(w.profileId, { src: lookSrc(STAND_IN, looks[turn++ % looks.length]!), aiLabel, borrowed: true });
