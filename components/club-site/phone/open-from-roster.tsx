@@ -2,7 +2,7 @@
 // Her page opens from the roster as a circle growing out of the card that was tapped (after Kino in the Construct
 // Design library): 600 ms, cubic-bezier(.3, 1, .45, 1); the way back shrinks the same circle onto the card. Built on
 // the browser's view transitions (app/globals.css, "her page opens from the roster"): the roster stays underneath
-// while her page grows over it. A browser without them, Still, or reduced motion: a plain page change.
+// while her page grows over it. A browser without them, or reduced motion: a plain page change.
 //
 //   <RosterOpen prefixes />   on a roster page: a tap on any link to a woman's page starts the circle from that card
 //   <RosterBack />            on her page: the back control, which closes the circle onto where it opened
@@ -32,11 +32,7 @@ function sameAddress(a: string, b: string): boolean {
 function canAnimate(): boolean {
   if (typeof document.startViewTransition !== 'function') return false;
   if (window.innerWidth >= PHONE_BREAKPOINT_PX) return false;
-  if (window.matchMedia(REDUCE).matches) return false;
-  try {
-    if (window.localStorage.getItem('evening-motion') === 'still') return false;
-  } catch {}
-  return true;
+  return !window.matchMedia(REDUCE).matches;
 }
 
 function run(kind: 'her-open' | 'her-close', x: number, y: number, navigate: () => void) {

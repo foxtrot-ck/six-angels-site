@@ -9,10 +9,11 @@
 // The phone profile (components/club-site/phone) is tried here on sandbox data: below 900px `?v=stage` is her page in
 // the club's phone layout, and `?v=roster` is a small roster whose cards open it. `&layout=sheet|tabs` shows the other
 // layout without touching the club's setting; `&figure=standin` puts the placeholder figure in place of her generated
-// looks; `&looks=1` (to 4) cuts her looks, to see the page of a woman with one look; `&panels=raised` tries the
-// Tabs side screens as raised panels. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
+// looks; `&looks=1` (to 4) cuts her looks, to see the page of a woman with one look; `&panels=raised` opens
+// Tabs with her screen as a raised sheet. Linked from nowhere; behind the site password like every page. Not wired to the gateway: no real profile
 // is ever shown here.
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EveningPage, type EveningProfile } from '@/components/club-site/evening/evening-page';
@@ -24,7 +25,7 @@ import { RosterOpen } from '@/components/club-site/phone/open-from-roster';
 import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
 import { phoneWords } from '@/components/club-site/phone/words';
 import ph from '@/components/club-site/phone/phone.module.css';
-import { isPhoneLayout, phoneLayout } from '@/lib/club-site/phone-layout';
+import { isPhoneChoice, isPhoneLayout, PHONE_CHOICE_COOKIE, phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
 import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
@@ -190,8 +191,9 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
   // the stage's parts tried on the women grid and "How it works", with a ground switch
   if (v === 'kit') return <KitTryout girls={tryGirls()} w={tryWords()} write={whatsappHref(contact?.whatsapp ?? contact?.phone ?? undefined) ?? null} call={contact?.phone ? telHref(contact.phone) : null} start={{ ground, card, page }} />;
-  // the phone layout: the club's setting, or ?layout= to look at the other one
-  const layout = isPhoneLayout(asked) ? asked : phoneLayout(config.phoneProfile);
+  // the phone layout: ?layout= to look at one, else the pick kept by the switch on her page, else the club's setting
+  const kept = config.phoneLayoutSwitch ? (await cookies()).get(PHONE_CHOICE_COOKIE)?.value : undefined;
+  const start = isPhoneLayout(asked) ? phoneChoice(asked, panels === 'raised') : isPhoneChoice(kept) ? kept : phoneChoice(phoneLayout(config.phoneProfile));
   const standin = figure === 'standin';
   const cut = Math.min(4, Math.max(0, Number(looks) || 0));
   const query = `${isPhoneLayout(asked) ? `&layout=${asked}` : ''}${standin ? '&figure=standin' : ''}${cut ? `&looks=${cut}` : ''}${panels === 'raised' ? '&panels=raised' : ''}`;
@@ -209,7 +211,7 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
         w={W}
         back="/prototype?v=stage"
         p={{ ...p, others: p.others.map(o => ({ ...o, href: `${o.href}&v=stage` })) }}
-        phone={<PhoneProfile p={forPhone} w={W} pw={phoneWords(L)} layout={layout} panels={panels === 'raised' ? 'raised' : 'flat'} back={`/prototype?v=roster${query}`} />}
+        phone={<PhoneProfile p={forPhone} w={W} pw={phoneWords(L)} start={start} switchable={config.phoneLayoutSwitch} back={`/prototype?v=roster${query}`} />}
       />
     );
   }

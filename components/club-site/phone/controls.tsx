@@ -1,21 +1,10 @@
 'use client';
-// The phone profile's two small controls, shared by both layouts:
-//
-//   MotionSwitch   Moving or Still, the visitor's choice, remembered on this device (phone-state.tsx)
-//   AlbumButton    her photo album: a small pill that opens the gallery of all her photos (evening-parts.tsx)
+// Her photo album, shared by both phone layouts: a small pill that opens the gallery of all her photos
+// (evening-parts.tsx).
 import { useState } from 'react';
 import { Gallery, type EveningPhoto } from '../evening/evening-parts';
 import { usePhone } from './phone-state';
 import c from './phone.module.css';
-
-export function MotionSwitch({ moving, still: stillWord }: { moving: string; still: string }) {
-  const { still, reduced, setStill } = usePhone();
-  return (
-    <button type="button" className={`${c.glass} ${c.pill}`} aria-pressed={still} aria-disabled={reduced || undefined} onClick={() => !reduced && setStill(!still)}>
-      {still ? stillWord : moving}
-    </button>
-  );
-}
 
 export function AlbumButton({ photos, label, labels }: { photos: EveningPhoto[]; label: string; labels: { close: string; prev: string; next: string; gallery: string } }) {
   const [at, setAt] = useState<number | null>(null);

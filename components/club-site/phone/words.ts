@@ -2,6 +2,8 @@
 // profile and the page's shared words from evening/words.ts; these are only what the two phone layouts add. Swiss
 // conventions, no ß. TODO(owner): have a native speaker review fr and it.
 
+import type { PhoneChoice } from '@/lib/club-site/phone-layout';
+
 export interface PhoneWords {
   /** the five content blocks, in order */
   sections: { about: string; offers: string; limits: string; visit: string; house: string };
@@ -14,6 +16,8 @@ export interface PhoneWords {
   prevLook: string;
   nextLook: string;
   tabs: { nav: string; profile: string; write: string };
+  /** the pitch's switch between the phone layouts (layout-switch.tsx) */
+  layouts: { label: string; names: Record<PhoneChoice, string> };
   see: (name: string) => string;
   cost: { title: string; sub: string; note: string };
   write: string;
@@ -39,6 +43,7 @@ const en: PhoneWords = {
   prevLook: 'Previous look',
   nextLook: 'Next look',
   tabs: { nav: 'Her page', profile: 'Profile', write: 'Write' },
+  layouts: { label: 'Layout', names: { sheet: 'Sheet', flat: 'Flat', raised: 'Raised' } },
   see: name => `See ${name}`,
   cost: { title: 'Her prices', sub: 'Agreed before the visit', note: 'She sets them herself. Time, length and price are agreed with her before anything starts.' },
   write: 'Write',
@@ -62,6 +67,7 @@ const de: PhoneWords = {
   prevLook: 'Vorheriger Look',
   nextLook: 'Nächster Look',
   tabs: { nav: 'Ihre Seite', profile: 'Profil', write: 'Schreiben' },
+  layouts: { label: 'Ansicht', names: { sheet: 'Sheet', flat: 'Flach', raised: 'Erhöht' } },
   see: name => `${name} treffen`,
   cost: { title: 'Ihre Preise', sub: 'Vor dem Besuch abgemacht', note: 'Sie bestimmt sie selbst. Zeit, Dauer und Preis werden mit ihr abgemacht, bevor etwas beginnt.' },
   write: 'Schreiben',
@@ -85,6 +91,7 @@ const fr: PhoneWords = {
   prevLook: 'Tenue précédente',
   nextLook: 'Tenue suivante',
   tabs: { nav: 'Sa page', profile: 'Profil', write: 'Écrire' },
+  layouts: { label: 'Présentation', names: { sheet: 'Feuille', flat: 'À plat', raised: 'En relief' } },
   see: name => `Voir ${name}`,
   cost: { title: 'Ses prix', sub: 'Convenus avant la visite', note: 'Elle les fixe elle-même. L’heure, la durée et le prix sont convenus avec elle avant que quoi que ce soit ne commence.' },
   write: 'Écrire',
@@ -108,6 +115,7 @@ const it: PhoneWords = {
   prevLook: 'Look precedente',
   nextLook: 'Look successivo',
   tabs: { nav: 'La sua pagina', profile: 'Profilo', write: 'Scrivi' },
+  layouts: { label: 'Vista', names: { sheet: 'Foglio', flat: 'Piatta', raised: 'In rilievo' } },
   see: name => `Incontra ${name}`,
   cost: { title: 'I suoi prezzi', sub: 'Concordati prima della visita', note: 'Li stabilisce lei. Orario, durata e prezzo si concordano con lei prima che inizi qualsiasi cosa.' },
   write: 'Scrivi',

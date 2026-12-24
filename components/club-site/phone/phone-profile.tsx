@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- her photos come from the gated media routes; the optimizer would cache them */
-// Her page on a phone (below 900px), in the layout her club chose (lib/club-site/phone-layout.ts):
+// Her page on a phone (below 900px), in the layout her club chose (lib/club-site/phone-layout.ts), or, while the club is
+// still choosing, in the one picked with the switch at the top (layout-switch.tsx):
 //
 //   sheet   she fills the screen and never leaves it; one sheet rests low and grows over her (after Stay)
 //   tabs    she stands on the middle screen under a floating tab bar; her profile is a swipe to one side and Write a
-//           swipe to the other, and on those she has slid only partway (bar and slide after Beamline)
+//           swipe to the other, and on those she has slid only partway (bar and slide after Beamline); `raised` makes her
+//           screen a sheet lying over the other two
 //
 // Both are built from the same six parts and differ only in the outer shell:
 //
@@ -17,18 +19,19 @@
 // A new profile feature goes into a shared part once and is placed in both shells in the same change; a feature that
 // exists in one layout only does not ship. Her photo album (controls.tsx) is placed in both.
 //
-// Who chooses what: the club chooses `layout` and nothing else here. Her looks, their order and her last look are
-// `p.looks`, from her profile; with one look there are no bars and no cover. Moving or Still is the visitor's
-// (phone-state.tsx). A server component; the moving parts are small client islands.
+// Who chooses what: the club chooses the layout and nothing else here. Her looks, their order and her last look are
+// `p.looks`, from her profile; with one look there are no bars and no cover. A server component; the
+// moving parts are small client islands.
 import type { CSSProperties } from 'react';
-import type { PhoneLayout } from '@/lib/club-site/phone-layout';
+import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import type { EveningProfile } from '../evening/evening-page';
 import { Silhouette } from '../evening/silhouettes';
 import type { EveningWords } from '../evening/words';
 import { AboutBlock, FactPills, HouseBlock, LimitsBlock, OffersBlock, VisitBlock, type BlockProps } from './blocks';
 import { ContactActions } from './contact-actions';
-import { AlbumButton, MotionSwitch } from './controls';
+import { AlbumButton } from './controls';
 import { FigureStage } from './figure-stage';
+import { LayoutShell, LayoutSwitch } from './layout-switch';
 import { LookBars, LookCover, LookTaps } from './looks';
 import { Arrived, RosterBack } from './open-from-roster';
 import { PhoneRoot } from './phone-state';
@@ -41,14 +44,15 @@ import c from './phone.module.css';
 /** she shows at most this many looks on a phone, in her own order */
 export const MAX_LOOKS = 4;
 
-export function PhoneProfile({ p: given, w, pw, layout, back = '/women', panels = 'flat' }: {
+export function PhoneProfile({ p: given, w, pw, start, switchable = false, back = '/women' }: {
   p: EveningProfile;
   w: EveningWords;
   pw: PhoneWords;
-  layout: PhoneLayout;
+  /** the layout her page opens in */
+  start: PhoneChoice;
+  /** the pitch's switch between the layouts is on the page */
+  switchable?: boolean;
   back?: string;
-  /** Tabs: the side screens flat on the ground (the default), or as raised panels with round inner corners (to try) */
-  panels?: 'flat' | 'raised';
 }) {
   const p = { ...given, looks: given.looks.slice(0, MAX_LOOKS) };
   const blocks: BlockProps = { p, w, pw };
@@ -87,7 +91,7 @@ export function PhoneProfile({ p: given, w, pw, layout, back = '/women', panels 
           <path d="M14.5 5.5 8 12l6.5 6.5" />
         </svg>
       </RosterBack>
-      <MotionSwitch moving={w.stage.moving} still={w.stage.still} />
+      {switchable && <LayoutSwitch {...pw.layouts} />}
     </header>
   );
   const face = (
@@ -97,92 +101,95 @@ export function PhoneProfile({ p: given, w, pw, layout, back = '/women', panels 
   );
 
   return (
-    <PhoneRoot looks={p.looks.length} layout={layout} panels={layout === 'tabs' ? panels : undefined} className={c.root}>
+    <PhoneRoot looks={p.looks.length} start={start} switchable={switchable} className={c.root}>
       <Arrived />
       <StudioRoom />
       <div className={c.frame}>
         {stage}
-        {layout === 'tabs' ? (
-          <TabsShell
-            label={pw.tabs.nav}
-            tabs={[pw.tabs.profile, p.name, pw.tabs.write]}
-            her={
-              <>
-                <LookTaps label={pw.looks} />
-                <LookCover />
-                <LookBars looks={p.looks} note={placeholder} />
-                <div className={c.nameplate}>
-                  <h1>{name}</h1>
-                  {status}
-                </div>
-                {album}
-              </>
-            }
-            profile={
-              <div className={c.scroll}>
-                <div className={c.strip}>
-                  {face}
-                  <div>
-                    <h2>{name}</h2>
-                    {where && <p className={c.where}>{where}</p>}
-                  </div>
-                </div>
-                <AboutBlock {...blocks} />
-                <OffersBlock {...blocks} heading />
-                <LimitsBlock {...blocks} heading />
-                <HouseBlock {...blocks} heading />
-              </div>
-            }
-            write={
-              <div className={c.scroll}>
-                <div className={c.strip}>
-                  {face}
-                  <div>
-                    <h2>{pw.see(p.name)}</h2>
+        <LayoutShell
+          tabs={
+            <TabsShell
+              label={pw.tabs.nav}
+              tabs={[pw.tabs.profile, p.name, pw.tabs.write]}
+              her={
+                <>
+                  <LookTaps label={pw.looks} />
+                  <LookCover />
+                  <LookBars looks={p.looks} note={placeholder} />
+                  <div className={c.nameplate}>
+                    <h1>{name}</h1>
                     {status}
                   </div>
+                  {album}
+                </>
+              }
+              profile={
+                <div className={c.scroll}>
+                  <div className={c.strip}>
+                    {face}
+                    <div>
+                      <h2>{name}</h2>
+                      {where && <p className={c.where}>{where}</p>}
+                    </div>
+                  </div>
+                  <AboutBlock {...blocks} />
+                  <OffersBlock {...blocks} heading />
+                  <LimitsBlock {...blocks} heading />
+                  <HouseBlock {...blocks} heading />
                 </div>
-                <ContactActions p={p} w={w} pw={pw} shape="stack" />
-                <VisitBlock {...blocks} />
-              </div>
-            }
-          />
-        ) : (
-          <>
-            <LookTaps label={pw.looks} swipe />
-            <LookCover />
-            <LookBars looks={p.looks} note={placeholder} />
-            {album}
-            <SheetShell
-              label={`${p.name}: ${pw.herPage}`}
-              words={{ close: pw.closePage, grab: pw.grab, sections: pw.sectionsNav, open: pw.herPage }}
-              name={name}
-              // sections drive her look: About her second, Offers, Limits and Visit her third, House her fourth
-              sections={[
-                {
-                  id: 'about',
-                  title: pw.sections.about,
-                  look: Math.min(1, last),
-                  node: (
-                    <>
-                      <div className={c.who}>
-                        {where && <p className={c.where}>{where}</p>}
-                        {status}
-                        <FactPills p={p} label={pw.sections.about} />
-                      </div>
-                      <AboutBlock {...blocks} />
-                    </>
-                  ),
-                },
-                { id: 'offers', title: pw.sections.offers, look: Math.min(2, last), node: <OffersBlock {...blocks} /> },
-                { id: 'limits', title: pw.sections.limits, look: Math.min(2, last), node: <LimitsBlock {...blocks} /> },
-                { id: 'visit', title: pw.sections.visit, look: Math.min(2, last), node: <VisitBlock {...blocks} /> },
-                { id: 'house', title: pw.sections.house, look: Math.min(3, last), node: <HouseBlock {...blocks} /> },
-              ]}
-              actions={<ContactActions p={p} w={w} pw={pw} shape="row" />}
+              }
+              write={
+                <div className={c.scroll}>
+                  <div className={c.strip}>
+                    {face}
+                    <div>
+                      <h2>{pw.see(p.name)}</h2>
+                      {status}
+                    </div>
+                  </div>
+                  <ContactActions p={p} w={w} pw={pw} shape="stack" />
+                  <VisitBlock {...blocks} />
+                </div>
+              }
             />
-          </>
-        )}
+          }
+          sheet={
+            <>
+              <LookTaps label={pw.looks} swipe />
+              <LookCover />
+              <LookBars looks={p.looks} note={placeholder} />
+              {album}
+              <SheetShell
+                label={`${p.name}: ${pw.herPage}`}
+                words={{ close: pw.closePage, grab: pw.grab, sections: pw.sectionsNav, open: pw.herPage }}
+                name={name}
+                // sections drive her look: About her second, Offers, Limits and Visit her third, House her fourth
+                sections={[
+                  {
+                    id: 'about',
+                    title: pw.sections.about,
+                    look: Math.min(1, last),
+                    node: (
+                      <>
+                        <div className={c.who}>
+                          {where && <p className={c.where}>{where}</p>}
+                          {status}
+                          <FactPills p={p} label={pw.sections.about} />
+                        </div>
+                        <AboutBlock {...blocks} />
+                      </>
+                    ),
+                  },
+                  { id: 'offers', title: pw.sections.offers, look: Math.min(2, last), node: <OffersBlock {...blocks} /> },
+                  { id: 'limits', title: pw.sections.limits, look: Math.min(2, last), node: <LimitsBlock {...blocks} /> },
+                  { id: 'visit', title: pw.sections.visit, look: Math.min(2, last), node: <VisitBlock {...blocks} /> },
+                  { id: 'house', title: pw.sections.house, look: Math.min(3, last), node: <HouseBlock {...blocks} /> },
+                ]}
+                actions={<ContactActions p={p} w={w} pw={pw} shape="row" />}
+              />
+            </>
+          }
+        />
         {top}
       </div>
     </PhoneRoot>

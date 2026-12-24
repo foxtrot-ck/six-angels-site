@@ -6,11 +6,22 @@
 //           (components/club-site/phone/tabs-shell.tsx)
 //
 // The club chooses this and nothing else about her page. Which looks she shows, their order and whether they change are
-// hers (her profile); Moving or Still is the visitor's. No club setting reaches those.
+// hers (her profile). No club setting reaches those.
 
 export const PHONE_LAYOUTS = ['sheet', 'tabs'] as const;
 export type PhoneLayout = (typeof PHONE_LAYOUTS)[number];
 export const DEFAULT_PHONE_LAYOUT: PhoneLayout = 'sheet';
+
+/** the layouts as the pitch's switch on her page offers them (components/club-site/phone/layout-switch.tsx): Tabs comes
+ *  in two versions, `flat` (three screens side by side) and `raised` (her screen is a sheet lying over the other two) */
+export const PHONE_CHOICES = ['sheet', 'flat', 'raised'] as const;
+export type PhoneChoice = (typeof PHONE_CHOICES)[number];
+/** where the switch keeps the visitor's pick */
+export const PHONE_CHOICE_COOKIE = 'pitch-phone-layout';
+
+export const isPhoneChoice = (value: unknown): value is PhoneChoice => typeof value === 'string' && (PHONE_CHOICES as readonly string[]).includes(value);
+
+export const phoneChoice = (layout: PhoneLayout, raised = false): PhoneChoice => (layout === 'sheet' ? 'sheet' : raised ? 'raised' : 'flat');
 
 /** the phone layouts apply below this width; from here up it is the desktop stage, whatever the club chose */
 export const PHONE_BREAKPOINT_PX = 900;
