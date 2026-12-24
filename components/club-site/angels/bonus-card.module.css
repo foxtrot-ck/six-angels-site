@@ -1,0 +1,240 @@
+/* The bonus card (bonus-card.tsx, tear-stub.tsx) in Slip: no round corners but on the buttons, hairlines, ink for what is
+ * done. The `ts-` part is the Tear Stub's own (sizes, curves and timings kept; the simulation writes --ts-t/x/y/r/o on
+ * the root); its paper is the theme's light card, its stub ink. */
+
+.wrap { margin: 0 0 28px; }
+.card { display: grid; gap: 28px; justify-items: start; padding: 24px 0 20px; border-top: 1px solid var(--a-hair); border-bottom: 1px solid var(--a-hair); }
+.visits { width: 100%; max-width: 420px; }
+.count { margin: 0 0 12px; font: 500 11px/1.4 var(--mono, var(--typeface-mono)); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
+.visits ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--a-hair); }
+.visits li { position: relative; display: flex; align-items: flex-end; aspect-ratio: 4 / 5; padding: 8px; overflow: hidden; color: var(--a-dim); font-size: clamp(24px, 6vw, 34px); line-height: .9; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; transition: color var(--duration-3, 280ms) ease; }
+.visits li + li { border-left: 1px solid var(--a-hair); }
+.visits li::before { content: ''; position: absolute; inset: 0; background: var(--a-inv); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--duration-4, 400ms) var(--ease-out, ease); }
+.visits li span { position: relative; }
+.visits li[data-on] { color: var(--a-inv-fg); }
+.visits li[data-on]::before { transform: none; }
+@media (min-width: 900px) { .card { grid-template-columns: minmax(0, 420px) auto; align-items: center; justify-content: space-between; } }
+
+.label { margin: 0; font: 500 11px/1.4 var(--mono, var(--typeface-mono)); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
+.figure { margin: 6px 0 0; font-size: 60px; line-height: .9; font-weight: 800; letter-spacing: -.06em; white-space: nowrap; }
+.on { margin: auto 0 0; padding-right: 76px; font-size: 14px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
+
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.demo button { min-height: 40px; padding: 0 16px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.demo button:disabled { color: var(--a-faint); cursor: default; }
+.demo button:focus-visible { outline: 2px solid var(--a-text); outline-offset: 3px; }
+.demo p { flex: 1 1 100%; margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--a-dim); }
+
+.ts {
+  --ts-t: 0;
+  --ts-x: 0px;
+  --ts-y: 0px;
+  --ts-r: 0deg;
+  --ts-o: 1;
+  --ts-spring: cubic-bezier(0.3, 1.6, 0.45, 1);
+  --ts-paper: var(--a-card-2);
+  --ts-ink: var(--a-text);
+  --ts-tone: var(--a-inv);
+  --ts-tone-ink: var(--a-inv-fg);
+  --ts-stamp: var(--a-text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 20px;
+  width: 348px;
+  max-width: 100%;
+}
+
+.ts-ticket {
+  display: flex;
+  width: 348px;
+  max-width: 100%;
+  height: 150px;
+}
+
+/* the wrappers carry the shadow: the paper itself is masked */
+.ts-main-wrap,
+.ts-stub-wrap {
+  filter: drop-shadow(0 1px 1px color-mix(in oklch, #000 7%, transparent)) drop-shadow(0 14px 14px color-mix(in oklch, #000 9%, transparent));
+}
+
+.ts-main-wrap {
+  /* 252px as designed; it gives a little on a phone, the stub never does */
+  flex: 0 1 252px;
+  min-width: 0;
+  transition: transform 620ms var(--ts-spring);
+}
+.ts[data-torn] .ts-main-wrap {
+  transform: translateX(48px);
+  animation: ts-recoil 420ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes ts-recoil {
+  0% { rotate: 0deg; }
+  30% { rotate: -2.4deg; }
+  100% { rotate: 0deg; }
+}
+
+.ts-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 150px;
+  padding: 18px 22px;
+  border-radius: 0;
+  background: var(--ts-paper);
+  color: var(--ts-ink);
+  mask: radial-gradient(circle 3.5px at 100% 50%, transparent 97%, #000) 0 0 / 100% 16.67px;
+}
+
+.ts-stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 17px;
+  padding: 5px 8px 4px;
+  border: 1.5px solid var(--ts-stamp);
+  border-radius: 0;
+  color: var(--ts-stamp);
+  font-family: var(--mono, var(--typeface-mono));
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: rotate(-9deg) scale(2);
+  transition: opacity 120ms, transform 160ms;
+  pointer-events: none;
+}
+.ts[data-torn] .ts-stamp {
+  opacity: 1;
+  transform: rotate(-9deg) scale(1);
+  transition: opacity 90ms ease 400ms, transform 300ms cubic-bezier(0.3, 1.9, 0.5, 1) 400ms;
+}
+
+.ts-stub-wrap {
+  flex: none;
+  width: 96px;
+  opacity: var(--ts-o);
+  transform-origin: 0 100%;
+  transform: translate(var(--ts-x), var(--ts-y)) rotate(calc(var(--ts-t) * 19deg + var(--ts-r)));
+  will-change: transform;
+}
+
+.ts-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 96px;
+  height: 150px;
+  padding: 18px 16px 18px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ts-tone);
+  color: var(--ts-tone-ink);
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  mask: radial-gradient(circle 3.5px at 0 50%, transparent 97%, #000) 0 0 / 100% 16.67px;
+}
+.ts-stub[data-held] {
+  cursor: grabbing;
+}
+.ts-stub:focus-visible {
+  outline: none;
+}
+.ts-stub:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 5px 5px 5px 9px;
+  border: 2px solid var(--ts-tone-ink);
+  border-radius: 0;
+}
+.ts-stub:disabled {
+  cursor: default;
+}
+
+.ts-seat-label {
+  font-family: var(--mono, var(--typeface-mono));
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.ts-seat {
+  margin-top: 2px;
+  font-family: var(--mono, var(--typeface-mono));
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ts-bars {
+  width: 60px;
+  height: 36px;
+  margin-top: auto;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 13px);
+  opacity: 0.88;
+}
+
+
+.ts-note {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  font-family: var(--mono, var(--typeface-mono));
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--a-dim);
+}
+.ts-note > span {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity 120ms, transform 200ms;
+}
+.ts-note > span[data-shown] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 240ms ease 260ms, transform 460ms cubic-bezier(0.3, 1.45, 0.45, 1) 260ms;
+}
+
+/* torn before it was seen (a claim from another visit): no recoil, no slide, no stamp flourish */
+.ts[data-still] .ts-main-wrap,
+.ts[data-still] .ts-stamp,
+.ts[data-still] .ts-note > span {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-main-wrap,
+  .ts-stamp,
+  .ts[data-torn] .ts-stamp,
+  .ts-note > span,
+  .ts-note > span[data-shown] {
+    transition: opacity 120ms;
+  }
+  .ts[data-torn] .ts-main-wrap {
+    animation: none;
+  }
+  .ts[data-torn] .ts-stamp {
+    transform: rotate(-9deg);
+  }
+}
+
+/* before the sixth: the figure reads, the stub waits as an outline */
+.ts[data-locked] .ts-stub { background: var(--ts-paper); color: var(--a-dim); }
+
+@media (prefers-reduced-motion: reduce) { .visits li, .visits li::before { transition: none; } }

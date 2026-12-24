@@ -21,7 +21,6 @@
 //   /guide            → /club-site/guide          f-ck.co's guide to sex work, in the club's theme (every club)
 //   /legal            → /club-site/legal          imprint, privacy, the report link
 //   /login            → /club-site/login          the password page (CLUB_SITE_PASSWORD)
-//   /settings         → /club-site/settings       the pitch settings (CLUB_SETTINGS_PASSWORD; linked from nowhere)
 //   /prototype        → /club-site/prototype      her page as an evening, a scroll prototype (6 Angels; invented examples, linked from nowhere)
 //   /club-media/…, /robots.txt, the icons, Next's own files: as they are
 //   /club-map/…        the real map's style and tiles, fetched by this server (app/club-map, signed in only): as they are
@@ -60,7 +59,7 @@ const OLD_SLUG = /^\/girls\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const VENUE = /^\/venues\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const OLD_VENUE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const THREAD = /^\/messages\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
-const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/settings': '/settings', '/prototype': '/prototype' };
+const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/prototype': '/prototype' };
 
 /** an address inside one of the apps: path segments of letters, digits, `-` and `_` (an invite token is base64url) */
 const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;

@@ -32,9 +32,8 @@ describe('when it comes back', () => {
     expect(installDue(INSTALLED, now)).toBe(false);
   });
 
-  it('not on the password page or the settings', () => {
+  it('not on the password page', () => {
     expect(installPath('/login')).toBe(false);
-    expect(installPath('/settings')).toBe(false);
     expect(installPath('/')).toBe(true);
     expect(installPath('/women/vera')).toBe(true);
   });

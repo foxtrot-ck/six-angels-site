@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "six-angels-example-4",
+  "status": "published",
+  "default_locale": "de",
+  "person": {
+    "stage_name": "Example 4"
+  },
+  "consent": {
+    "adult": true
+  },
+  "disclosure": {
+    "ai_generated_media": true
+  }
+}

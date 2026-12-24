@@ -4,6 +4,9 @@
 //   a local folder   with the folder content source (contentSource(), lib/club-site/content.ts): CLUB_MEDIA_DIR,
 //                    else the content folder itself (the exported profile folders as they are, photos/… beside
 //                    profile.json); every file's sha-256 is checked on read
+//   the sandbox      with the gateway content source: a picture the content folder does not have, from this site's private
+//                    files there (gateway-content.ts); its sha-256 is checked too
+//
 //   Postgres         with the database content source (the default in production): lib/club-site/db.ts, one row
 //                    per picture, filled by scripts/club-upload.mjs:
 //
@@ -19,6 +22,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { contentDir, contentSource, inside, type ClubSite } from './content';
 import { clubDatabaseUrl, clubPool, isMissingTable } from './db';
+import { keptPicture } from './gateway-content';
 import { MEDIA_WIDTHS } from './sizes';
 
 export interface ClubMediaBytes { bytes: Uint8Array; contentType: string }
@@ -28,9 +32,9 @@ const MAX_BYTES = 20 * 1024 * 1024;
 const TYPES: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif', webm: 'video/webm', mov: 'video/quicktime', mp4: 'video/mp4' };
 export const contentTypeOf = (name: string) => TYPES[name.slice(name.lastIndexOf('.') + 1)] ?? 'application/octet-stream';
 
-/** the local folder, only with the folder content source */
+/** the local folder, with the folder content source and under the gateway one */
 export function mediaFolder(site: ClubSite): string | null {
-  if (contentSource() !== 'folder') return null;
+  if (contentSource() === 'database') return null;
   const dir = process.env.CLUB_MEDIA_DIR?.trim();
   return dir ? path.resolve(dir) : contentDir(site.config);
 }
@@ -64,7 +68,12 @@ async function fromDatabase(url: string, clubId: string, name: string): Promise<
 export async function clubMedia(site: ClubSite, name: string): Promise<ClubMediaBytes | null> {
   if (!MEDIA_NAME.test(name) || !site.mediaNames.has(name)) return null;
   const folder = mediaFolder(site);
-  if (folder) return fromFolder(folder, site, name);
+  if (folder) {
+    const own = await fromFolder(folder, site, name);
+    if (own || contentSource() === 'folder') return own;
+    const bytes = await keptPicture(name);
+    return bytes && { bytes, contentType: contentTypeOf(name) };
+  }
   const url = clubDatabaseUrl();
   return url ? fromDatabase(url, site.config.id, name) : null;
 }

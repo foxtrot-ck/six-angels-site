@@ -28,11 +28,13 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   the club's routes (`lib/club-site/routes.ts`) rewrite into `app/club-site/**`. Everything else is 404; the old
   `/girls` addresses redirect to `/women`. Every answer is `noindex`; HTML is `private, no-store`.
 - **Pages**: `/` (home, `clubs/six-angels/Home.tsx`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
-  `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`, `/settings` (pitch settings, linked
-  from nowhere). `/club` redirects to `/how-it-works`.
-- **Content**: from Postgres (`CLUB_CONTENT_SOURCE=database`, table `club_content`, `CLUB_DATABASE_URL`), or a folder
-  in the intake export layout (`CLUB_CONTENT_SOURCE=folder`, `CLUB_CONTENT_DIR`). There is no content folder in this
-  repository: real club content is never committed.
+  `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`. `/club` redirects to `/how-it-works`.
+- **Content**: from the sandbox (`CLUB_CONTENT_SOURCE=gateway`, `lib/club-site/gateway-content.ts`): the club's texts,
+  its pictures and the looks are this site's private files at the sandbox gateway, which the club's owners and managers
+  change in its console there (Site, Edit), without a deploy. What the sandbox does not have, or while it does not
+  answer, comes from `clubs/six-angels/content/`, which holds the name and invented examples only: real club content is
+  never committed. Also from Postgres (`database`, table `club_content`, `CLUB_DATABASE_URL`) or a folder (`folder`,
+  `CLUB_CONTENT_DIR`).
 - **Consent**: a profile is shown only under the rules in `lib/club-site/admin/visibility.ts` (hidden, withdrawn, or
   a consent of an older text version: not shown; no signed consent at all: shown only in the sandbox realm).
 - **From the gateway**: with `CLUB_PROFILE_SOURCE=gateway` the profiles are the ones workers granted this site

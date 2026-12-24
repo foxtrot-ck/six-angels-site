@@ -442,7 +442,7 @@ describe('pitch settings', () => {
     expect(pickClubLocale('fr', ['de', 'en'])).toBe('de');
   });
 
-  it('the cover before the entry screen: the age question everywhere but the login and the settings, the lines on the home once', async () => {
+  it('the cover before the entry screen: the age question everywhere but the login, the lines on the home once', async () => {
     const { introBoot } = await import('@/components/club-site/intro/intro-boot');
     const showsSkip: boolean[] = [];
     const run = (age: boolean, lines: boolean, pathname: string, session: Record<string, string> = {}) => {
@@ -454,18 +454,17 @@ describe('pitch settings', () => {
     };
     expect(run(true, false, '/girls')).toBe(true);
     expect(run(true, true, '/login')).toBe(false);
-    expect(run(true, true, '/settings/')).toBe(false);
     expect(run(false, true, '/')).toBe(true);
     expect(run(false, true, '/', { 'club-intro': '1' })).toBe(false);
     expect(run(false, true, '/girls')).toBe(false);
     expect(run(true, true, '/', { 'club-disguise': '1' })).toBe(false);
     expect(run(false, false, '/')).toBe(false);
     // the cover shows "Skip" only where the lines are coming (QA 2026-12-02, P2-13)
-    expect(showsSkip).toEqual([false, false, false, true, false, false, false, false]);
+    expect(showsSkip).toEqual([false, false, true, false, false, false, false]);
   });
 
-  it('the settings page has its own address', () => {
-    expect(clubRoute('/settings')).toEqual({ kind: 'rewrite', to: '/club-site/settings' });
+  it('there is no settings page any more: the club changes its site in its console', () => {
+    expect(clubRoute('/settings')).toEqual({ kind: 'notFound', api: false });
   });
 });
 

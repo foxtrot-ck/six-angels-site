@@ -857,7 +857,7 @@ export function toProfileView(input: ProfileProjection | ServedProjection, optio
  *
  *   gatewayUrl   the gateway's origin (the club site's GATEWAY_URL: the directory deployment that hosts /report)
  *   profileId    view.profileId
- *   site         the club site's own directory id (dir_maxim, dir_erosworld): the report says where it came from
+ *   site         the club site's own directory id (GATEWAY_DIRECTORY_ID): the report says where it came from
  *   lang         en | fr | de (anything else: the reader's browser decides)
  *
  * The link carries only these ids, never anything about the visitor. Open it in the same tab or a new one; the page

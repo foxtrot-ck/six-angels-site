@@ -66,6 +66,8 @@ export interface AngelsWords {
     locationsTitle: string;
     bonusTitle: string;
     bonusFigure: string;
+    /** the bonus as a card (components/club-site/angels/bonus-card.tsx); {n} is a number of visits */
+    bonusCard: { count: string; done: string; open: string; visit: string; sixthVisit: string; on: string; tear: string; locked: string; used: string; after: string; mark: string; jump: string; reset: string; demo: string };
     bonusLead: string;
     bonus: { key: string; title: string; sub?: string }[];
     pricesTitle: string;
@@ -380,6 +382,7 @@ const de: AngelsWords = {
     locationsTitle: 'Die Standorte',
     bonusTitle: 'Jeder 6. Besuch 50 %',
     bonusFigure: '50 %',
+    bonusCard: { count: '{n} von 5 Besuchen', done: 'Besuch {n}: gezählt', open: 'Besuch {n}: noch offen', visit: 'Besuch', sixthVisit: 'Der 6. Besuch', on: 'auf den Zeitpreis', tear: 'Abreissen und einlösen', locked: 'Noch {n} bis zum Bonus', used: 'Eingelöst', after: 'Eingelöst. Es zählt wieder von vorn.', mark: 'Besuch zählen', jump: 'Zum 6. Besuch', reset: 'Zurücksetzen', demo: 'Zum Ausprobieren: Hier wird nichts gebucht oder gemeldet, der Stand bleibt in diesem Browser.' },
     bonusLead: 'Die Bedingungen, wie sie auf 6angels.ch stehen:',
     bonus: [
       { key: 'price', title: '50 % auf den Zeitpreis', sub: 'Extras sind nicht inbegriffen.' },
@@ -712,6 +715,7 @@ const en: AngelsWords = {
     locationsTitle: 'The venues',
     bonusTitle: 'Every 6th visit 50% off',
     bonusFigure: '50%',
+    bonusCard: { count: '{n} of 5 visits', done: 'Visit {n}: counted', open: 'Visit {n}: still open', visit: 'Visit', sixthVisit: 'The 6th visit', on: 'off the time price', tear: 'Tear off to use it', locked: '{n} to go until the bonus', used: 'Used', after: 'Used. The count starts again.', mark: 'Count a visit', jump: 'Jump to the 6th', reset: 'Start over', demo: 'Just to try: nothing is booked or reported here, and the count stays in this browser.' },
     bonusLead: 'The terms, as 6angels.ch states them:',
     bonus: [
       { key: 'price', title: '50% off the time price', sub: 'Extras are not included.' },
@@ -1044,6 +1048,7 @@ const fr: AngelsWords = {
     locationsTitle: 'Les lieux',
     bonusTitle: 'Chaque 6e visite à −50 %',
     bonusFigure: '50 %',
+    bonusCard: { count: '{n} visites sur 5', done: 'Visite {n} : comptée', open: 'Visite {n} : à venir', visit: 'Visite', sixthVisit: 'La 6e visite', on: 'sur le prix du temps', tear: 'Détacher pour l’utiliser', locked: 'Encore {n} avant le bonus', used: 'Utilisé', after: 'Utilisé. Le compte repart de zéro.', mark: 'Compter une visite', jump: 'Aller à la 6e', reset: 'Recommencer', demo: 'Pour essayer : rien n’est réservé ni annoncé ici, le compte reste dans ce navigateur.' },
     bonusLead: 'Les conditions, telles que 6angels.ch les indique :',
     bonus: [
       { key: 'price', title: '50 % sur le prix du temps', sub: 'Les extras ne sont pas compris.' },
@@ -1376,6 +1381,7 @@ const it: AngelsWords = {
     locationsTitle: 'Le sedi',
     bonusTitle: 'Ogni 6ª visita −50%',
     bonusFigure: '50%',
+    bonusCard: { count: '{n} visite su 5', done: 'Visita {n}: contata', open: 'Visita {n}: ancora aperta', visit: 'Visita', sixthVisit: 'La 6ª visita', on: 'sul prezzo a tempo', tear: 'Strappa per usarlo', locked: 'Ancora {n} al bonus', used: 'Usato', after: 'Usato. Il conto riparte da zero.', mark: 'Conta una visita', jump: 'Vai alla 6ª', reset: 'Ricomincia', demo: 'Solo per provare: qui non si prenota né si segnala nulla, il conto resta in questo browser.' },
     bonusLead: 'Le condizioni, come le indica 6angels.ch:',
     bonus: [
       { key: 'price', title: '50% sul prezzo a tempo', sub: 'Gli extra non sono compresi.' },
