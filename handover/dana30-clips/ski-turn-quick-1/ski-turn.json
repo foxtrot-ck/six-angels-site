@@ -1,0 +1,17 @@
+{
+  "clip": "ski-turn",
+  "fps": 32,
+  "frames": 81,
+  "files": [
+    "ski-turn.mp4",
+    "ski-turn.av1.mp4"
+  ],
+  "flicker_before": 8.06,
+  "flicker_after": 5.16,
+  "backdrop_uneven": 2.0,
+  "ends_off_by": {
+    "ski-turn.mp4": 0.84,
+    "ski-turn.av1.mp4": 0.7
+  },
+  "warnings": []
+}

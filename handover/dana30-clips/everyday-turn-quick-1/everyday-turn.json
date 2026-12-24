@@ -1,0 +1,19 @@
+{
+  "clip": "everyday-turn",
+  "fps": 32,
+  "frames": 81,
+  "files": [
+    "everyday-turn.mp4",
+    "everyday-turn.av1.mp4"
+  ],
+  "flicker_before": 7.19,
+  "flicker_after": 5.1,
+  "backdrop_uneven": 2.0,
+  "ends_off_by": {
+    "everyday-turn.mp4": 1.15,
+    "everyday-turn.av1.mp4": 0.98
+  },
+  "warnings": [
+    "she reaches the side of the clip and is cut off there"
+  ]
+}
