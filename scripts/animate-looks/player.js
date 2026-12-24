@@ -1,8 +1,8 @@
 // Plays her clips over her still pictures. A clip is an ordinary video with the colour in the top half and the
 // transparency in the bottom half (Safari and Chrome share no transparent video format); a small shader joins the two.
 //
-//   const p = new LooksPlayer(canvas, { base: '/clips/', clips, look: 'coat', onLook: (look) => swap the still picture });
-//   p.change('dress')  -> true: the clip plays and onLook('dress') comes at its end; false: no clip, fade as before
+//   const p = new LooksPlayer(canvas, { base: '/clips/', clips, look: 'ski', onLook: (look) => swap the still picture });
+//   p.change('evening')  -> true: the clip plays and onLook('evening') comes at its end; false: no clip, fade as before
 //
 // The canvas covers the clip's frame, not the still's: see FRAME for where the still stands inside it.
 

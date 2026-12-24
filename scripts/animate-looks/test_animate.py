@@ -4,6 +4,7 @@
 """
 import io
 import json
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -12,16 +13,16 @@ from PIL import Image
 
 import finish
 import run
-from shots import BACKDROP, FRAMES, FRAME_H, FRAME_W, LOOKS, NEGATIVE, SHOTS
+from shots import BACKDROP, FRAMES, FRAME_H, FRAME_W
 
-COLOURS = {"coat": (160, 116, 86), "dress": (10, 87, 69), "robe": (235, 228, 215)}
+COLOURS = {"base": (60, 60, 64), "everyday": (30, 80, 50), "ski": (120, 20, 30), "evening": (20, 20, 24)}
 
 
 def shape(look: str) -> bytes:
     """a peg with a soft edge, in the size of a real cut-out"""
     big = np.zeros((2490, 810), np.uint8)
     cv2.circle(big, (405, 250), 190, 255, -1)
-    cv2.rectangle(big, (170 if look == "coat" else 230, 430), (640 if look == "coat" else 580, 2440), 255, -1)
+    cv2.rectangle(big, (170 if look == "ski" else 230, 430), (640 if look == "ski" else 580, 2440), 255, -1)
     a = cv2.GaussianBlur(big, (0, 0), 5)
     rgb = np.zeros((2490, 810, 3), np.uint8)
     rgb[:] = COLOURS[look]
@@ -60,14 +61,17 @@ def shimmer(alphas):
 
 @pytest.fixture(scope="module")
 def stills():
-    return {look: shape(look) for look in LOOKS}
+    return {look: shape(look) for look in COLOURS}
+
+
+RECIPE = Path(__file__).parent / "recipes" / "dana30.json"
 
 
 class Pretend:
     """stands in for Modal: the same steps, on shapes"""
 
-    def __init__(self, tmp, exposure=0.01, clip_frames=FRAMES):
-        self.tmp, self.exposure, self.n, self.calls, self.work = tmp, exposure, clip_frames, [], {}
+    def __init__(self, exposed=False, clip_frames=FRAMES):
+        self.exposed, self.n, self.calls, self.work = exposed, clip_frames, [], {}
 
     def __enter__(self):
         return self
@@ -75,40 +79,77 @@ class Pretend:
     def __exit__(self, *_):
         return False
 
-    def fetch(self, seconds):
+    def fetch(self, seconds, pictures):
         self.calls.append("fetch")
-        return {"model": "none"}
 
-    def film(self, seconds, name, take, first, last, seed):
+    def paint(self, seconds, model, prompt, unwanted, seed, settings, pictures):
+        self.calls.append((model, seed, len(pictures)))
+        return {"seconds": 1.0, "exposure": 0.0}, b"picture"
+
+    def cut_pictures(self, seconds, raw):
+        self.calls.append(list(raw))
+        return {"held_back": []}, {look: shape(look) for look in raw}
+
+    def film(self, seconds, quality, prompt, unwanted, seed, frames, take, first, last, backdrop):
         self.calls.append("film")
-        a, b = (finish.load_still(io.BytesIO(x)) for x in (first, last))
-        frames, alphas = pretend_film(a, b, self.n)
-        self.work[take] = (finish.lock_ends(frames, a[0], b[0]), shimmer(alphas), a, b)
+        a, b = (finish.load_still(io.BytesIO(x), backdrop) for x in (first, last))
+        made, alphas = pretend_film(a, b, self.n)
+        self.work[take] = (finish.lock_ends(made, a[0], b[0]), shimmer(alphas), a, b)
         return {"seconds": 1.0}
 
-    def cut(self, seconds, take, first, last):
+    def cut(self, seconds, take, first, last, backdrop):
         self.calls.append("cut")
-        return {"exposure_pictures": 0.01, "exposure_clip": self.exposure}
+        return {"exposure_clip": 0.8, "held_back": "doubt"} if self.exposed else {"exposure_clip": 0.01}
 
-    def finish(self, seconds, name, take, first, last):
+    def finish(self, seconds, clip, take, fps, reverse, first, last, backdrop):
         self.calls.append("finish")
-        s = SHOTS[name]
         out = self.tmp / "machine" / take
-        report = finish.finish_clip(name, *self.work[take], s.fps, s.first != s.last, out)
+        report = finish.finish_clip(clip, *self.work[take], fps, reverse, out, backdrop)
         return report, {p.name: p.read_bytes() for p in out.iterdir()}
 
 
-def test_words_and_lengths():
-    assert (FRAMES - 1) % 4 == 0
-    for s in SHOTS.values():
-        assert "adult woman" in s.prompt and "fully clothed in every frame" in s.prompt
-        assert s.first in LOOKS and s.last in LOOKS
-    for word in ("undressing", "nudity", "young-looking"):
-        assert word in NEGATIVE
+@pytest.fixture
+def go(stills, tmp_path):
+    """run steps of the real recipe on shapes, with her base picture and cut-outs already there"""
+    her = tmp_path / "dana30"
+    (her / "pictures").mkdir(parents=True)
+    (her / "looks").mkdir()
+    (her / "pictures" / "base-1.png").write_bytes(b"base")
+    for look, data in stills.items():
+        (her / "looks" / f"{look}.webp").write_bytes(data)
+
+    def start(machine, *args, spend=True):
+        machine.tmp = tmp_path
+        return run.main([str(RECIPE), "--out", str(tmp_path), *args, *(["--go"] if spend else [])], machine)
+
+    start.her, start.out = her, tmp_path
+    return start
+
+
+def rows(go):
+    return [json.loads(x) for x in (go.her / "log.jsonl").read_text().splitlines()]
+
+
+def test_recipe_rules(tmp_path):
+    steps = run.read_recipe(RECIPE)["steps"]
+    assert list(steps)[:5] == ["base", "everyday", "ski", "evening", "cutout"]
+
+    def broken(change):
+        recipe = json.loads(RECIPE.read_text())
+        change({s["id"]: s for s in recipe["steps"]})
+        (tmp_path / "r.json").write_text(json.dumps(recipe))
+        with pytest.raises(SystemExit):
+            run.read_recipe(tmp_path / "r.json")
+
+    broken(lambda s: s["base"].update(prompt="a woman, opaque clothes"))
+    broken(lambda s: s["ski"].update(unwanted="blurry"))
+    broken(lambda s: s["ski-idle"].update(prompt="an adult woman"))
+    broken(lambda s: s["ski-idle"]["settings"].update(last="beach"))
+    broken(lambda s: s["ski"].update(model="z-image"))
 
 
 def test_ends_are_exactly_the_pictures(stills):
-    a, b = (finish.load_still(io.BytesIO(stills[x])) for x in ("coat", "dress"))
+    a, b = (finish.load_still(io.BytesIO(stills[x])) for x in ("ski", "evening"))
     frames, _ = pretend_film(a, b, 21)
     assert np.abs(frames[0].astype(int) - a[0]).max() > 3
     fixed = finish.lock_ends(frames, a[0], b[0])
@@ -119,7 +160,7 @@ def test_ends_are_exactly_the_pictures(stills):
 
 
 def test_steady_edges_and_no_blue_rim(stills):
-    a = finish.load_still(io.BytesIO(stills["dress"]))
+    a = finish.load_still(io.BytesIO(stills["evening"]))
     frames = np.repeat(a[0][None], 9, axis=0)
     rough = shimmer(np.repeat(a[1][None], 9, axis=0))
     calm = finish.steady(rough, frames)
@@ -127,51 +168,58 @@ def test_steady_edges_and_no_blue_rim(stills):
     clean = finish.own_colour(a[0], a[1], np.array(BACKDROP, np.float32)).astype(int)
     rim = (a[1] > 40) & (a[1] < 215)
     rim[:300] = False
-    assert np.abs(clean[rim] - COLOURS["dress"]).mean() < 6 < np.abs(a[0][rim].astype(int) - COLOURS["dress"]).mean()
+    assert np.abs(clean[rim] - COLOURS["evening"]).mean() < 6 < np.abs(a[0][rim].astype(int) - COLOURS["evening"]).mean()
 
 
-def test_whole_chain_makes_playable_clips(stills, tmp_path):
-    for look, data in stills.items():
-        (tmp_path / f"peg-{look}.webp").write_bytes(data)
-    out = tmp_path / "out"
-    args = ["--woman", "peg", "--looks-dir", str(tmp_path), "--out", str(out)]
-    machine = Pretend(tmp_path, clip_frames=25)
-    assert run.main([*args, "--shots", "coat-idle", "coat-dress", "--go"], machine) == 0
+def test_whole_chain_makes_playable_clips(go):
+    machine = Pretend(clip_frames=25)
+    assert go(machine, "--steps", "ski-idle", "ski-evening") == 0
     assert machine.calls == ["fetch", "film", "film", "cut", "cut", "finish", "finish"]
-    rows = [json.loads(x) for x in (out / "takes.jsonl").read_text().splitlines()]
-    for r in rows:
+    for r in (x["result"] for x in rows(go)):
         assert not r["warnings"], r["warnings"]
         assert max(r["ends_off_by"].values()) < 2 and r["flicker_after"] < r["flicker_before"]
-    names = {p.name for p in (out / "preview").iterdir()}
-    assert {"coat-idle.mp4", "coat-dress.av1.mp4", "coat-dress-back.mp4", "clips.json", "player.js", "coat.webp"} <= names
-    assert "coat-idle-back.mp4" not in names
+    names = {p.name for p in (go.her / "preview").iterdir()}
+    assert {"ski-idle.mp4", "ski-evening.av1.mp4", "ski-evening-back.mp4", "clips.json", "player.js", "ski.webp"} <= names
+    assert "ski-idle-back.mp4" not in names and "everyday.webp" not in names
 
 
-def test_nothing_runs_without_go(stills, tmp_path):
-    machine = Pretend(tmp_path)
-    assert run.main(["--out", str(tmp_path / "o")], machine) == 0 and machine.calls == []
+def test_pictures_and_cut_out(go):
+    machine = Pretend()
+    assert go(machine, "--steps", "everyday", "ski", "evening", "cutout") == 0
+    edit = ("qwen-image-edit", 1, 1)
+    assert machine.calls == ["fetch", edit, edit, edit, ["base", "everyday", "ski", "evening"]]
+    assert (go.her / "pictures" / "ski-1.png").exists() and (go.her / "looks" / "ski.webp").exists()
+    assert rows(go)[0]["prompt"].startswith("Dress her in an everyday outfit")
+    machine.calls.clear()
+    assert go(machine, "--steps", "base", "--seeds", "2", "3") == 0
+    assert machine.calls == ["fetch", ("z-image", 2, 0), ("z-image", 3, 0)]
 
 
-def test_spending_limit(stills, tmp_path):
-    (tmp_path / "o").mkdir()
-    machine = Pretend(tmp_path, clip_frames=5)
+def test_nothing_runs_without_go_or_without_what_it_needs(go):
+    machine = Pretend()
+    assert go(machine, spend=False) == 0
+    with pytest.raises(SystemExit):
+        go(machine)  # --go without --steps
+    with pytest.raises(SystemExit):
+        go(machine, "--steps", "cutout")  # the outfits are not painted yet
+    assert machine.calls == []
+
+
+def test_spending_limit(go):
+    machine = Pretend(clip_frames=5)
     # room for the download's worst case, not for a clip's on top
-    purse = run.Purse(tmp_path / "o" / "spent.json", 1.2)
-    assert run.make(machine, purse, stills, ["coat-idle"], [1], "quick", tmp_path / "o") is not None
-    assert machine.calls == ["fetch"]
+    assert go(machine, "--steps", "ski-idle", "--max-usd", "1.2") == 2 and machine.calls == ["fetch"]
     # a second run into the same folder still counts the first
-    purse.entries.append({"what": "earlier", "usd": 1.0})
-    purse.path.write_text(json.dumps(purse.entries))
-    again = Pretend(tmp_path)
-    assert run.make(again, run.Purse(purse.path, 1.2), stills, ["coat-idle"], [1], "quick", tmp_path / "o") is not None
-    assert again.calls == []
+    (go.out / "spent.json").write_text(json.dumps([{"what": "earlier", "usd": 1.0}]))
+    again = Pretend()
+    assert go(again, "--steps", "ski-idle", "--max-usd", "1.2") == 2 and again.calls == []
 
 
-def test_undressed_clip_is_held_back(stills, tmp_path):
-    machine = Pretend(tmp_path, exposure=0.8)
-    run.make(machine, run.Purse(tmp_path / "s.json", 50), stills, ["dress-robe"], [1], "quick", tmp_path)
+def test_undressed_clip_is_held_back(go):
+    machine = Pretend(exposed=True, clip_frames=5)
+    assert go(machine, "--steps", "ski-evening") == 0
     assert machine.calls == ["fetch", "film", "cut"]
-    assert "held_back" in json.loads((tmp_path / "takes.jsonl").read_text())
+    assert "held_back" in rows(go)[0]["result"] and not (go.her / "clips").exists()
 
 
 def test_four_step_schedule():
@@ -217,7 +265,7 @@ def test_tiny_cut_out_models():
     processor = transformers.Sam2VideoProcessor(transformers.Sam2ImageProcessor(), transformers.Sam2VideoVideoProcessor())
     frames = np.zeros((3, 128, 64, 3), np.uint8)
     frames[:] = BACKDROP
-    frames[:, 30:100, 20:44] = COLOURS["dress"]
+    frames[:, 30:100, 20:44] = COLOURS["evening"]
     mask = np.zeros((128, 64), np.uint8)
     mask[30:100, 20:44] = 255
     masks = follow(sam, processor, frames, mask, mask, "cpu", torch.float32)
@@ -243,7 +291,7 @@ def test_edited_pictures_line_up_again():
     a = np.zeros((1664, 928), np.uint8)
     cv2.circle(a, (464, 220), 120, 255, -1)
     cv2.rectangle(a, (344, 340), (584, 1560), 255, -1)
-    rgb[a > 0] = COLOURS["dress"]
+    rgb[a > 0] = COLOURS["evening"]
     face = a[70:370, 314:614] > 0
     rgb[70:370, 314:614][face] = speckle[:300, :300][face]
     zoom = np.float32([[1.04, 0, -30], [0, 1.04, -12]])
@@ -254,51 +302,11 @@ def test_edited_pictures_line_up_again():
     rgb2, a2, how = finish.line_up(off, off_a, rgb, a)
     assert how and abs(how["scale"] - 1 / 1.04) < 0.004
     assert np.abs(a2[:1500].astype(int) - a[:1500]).mean() < 1
-    looks = finish.as_looks({"dress": (rgb, a), "coat": (rgb2, a2)})
+    looks = finish.as_looks({"evening": (rgb, a), "ski": (rgb2, a2)})
     for img in looks.values():
         ys, _ = np.where(np.asarray(img)[..., 3] > 127)
         assert img.size == (810, 2490) and abs(ys.max() - 2460) < 6
     assert finish.line_up(np.full_like(rgb, 90), a, rgb, a)[2] is None
-
-
-def test_picture_run(tmp_path):
-    import pictures
-
-    class Studio:
-        calls = []
-
-        __enter__ = lambda self: self  # noqa: E731
-        __exit__ = lambda self, *_: False  # noqa: E731
-
-        def fetch(self, seconds):
-            self.calls.append("fetch")
-
-        def paint(self, seconds, kind, words, negative, seed, given):
-            assert "adult woman" in words or "Change only her clothes" in words
-            assert "opaque" in words and "nudity" in negative
-            assert (kind == "edit") == bool(given)
-            self.calls.append((kind, len(given)))
-            return b"picture"
-
-        def cut(self, seconds, raw):
-            assert list(raw) == ["base", "ski", "evening"]
-            return {"held_back": []}, {look: b"x" for look in raw}
-
-    out = ["--out", str(tmp_path)]
-    assert pictures.main(["base", *out], Studio()) == 0 and Studio.calls == []
-    assert pictures.main(["base", *out, "--women", "ada", "--seeds", "1", "2", "--go"], Studio()) == 0
-    assert Studio.calls == ["fetch", ("first", 0), ("first", 0)]
-    chosen = tmp_path / "base" / "ada-2.png"
-    Studio.calls.clear()
-    assert pictures.main(["base", *out, "--model", "zimage", "--seeds", "1", "--go"], Studio()) == 0
-    assert Studio.calls == ["fetch", ("zimage", 0)] and (tmp_path / "base" / "eva-zimage-1.png").exists()
-    Studio.calls.clear()
-    assert pictures.main(["base", *out, "--reference", str(chosen), str(chosen), "--seeds", "1", "--go"], Studio()) == 0
-    assert Studio.calls == ["fetch", ("edit", 2)]
-    Studio.calls.clear()
-    assert pictures.main(["outfits", *out, "--base", str(chosen), "--go"], Studio()) == 0
-    assert Studio.calls == ["fetch", ("edit", 1), ("edit", 1)]
-    assert (tmp_path / "looks" / "ada-2-evening.webp").exists()
 
 
 def test_tiny_outline():
