@@ -25,7 +25,9 @@ export function AppHow({ data }: { data: ClubPageData }) {
   // a holiday or a closure: the one that covers today replaces its hours, the next one is announced under them
   const todayIso = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: site.timezone }).format(now);
   const change = hours?.exceptions?.filter(e => (e.dateTo ?? e.date) >= todayIso).sort((x, y) => x.date.localeCompare(y.date))[0];
-  const changeText = change && `${change.datesText}: ${[change.label || change.kind.label, change.spans?.length && spansText(change.spans)].filter(Boolean).join(', ')}`;
+  // its own name where the club gave one, then its hours, else what it is (closed)
+  const changeParts = change && [change.label === change.kind.label ? '' : change.label, change.spans?.length ? spansText(change.spans) : change.kind.label];
+  const changeText = change && `${change.datesText}: ${changeParts?.filter(Boolean).join(', ')}`;
   const changedToday = !!change && change.date <= todayIso;
 
   return (
