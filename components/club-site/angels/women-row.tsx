@@ -8,8 +8,8 @@
 // it would run past everybody at once. The row glides after the wheel, never more than LEAD women behind it and never
 // faster than SPEED women a second.
 //
-// With a mouse (or the keyboard) her age and a few facts come up beside her while the others blur and step back. A touch screen
-// has no hover: there the main ones stand under every woman's name.
+// With a mouse (or the keyboard) the row is only the women: her name comes up under the one in focus and a few facts beside
+// her, while the others blur and step back. A touch screen has no hover: there the main ones stand under every woman.
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useGirlFilter, type ClubListLabels } from '../club-girls-list';
@@ -240,11 +240,11 @@ export function WomenRow({ title, kicker, women, labels, open, start }: WomenRow
   return (
     <main ref={area} className={`${app.app} ${s.screen}`}>
       <header className={s.head}>
-        <div>
+        <div className={s.heading}>
           {kicker && <p className={s.kicker}>{kicker}</p>}
           <h1 className={app.large}>{title}</h1>
         </div>
-        <ClubFilter {...bar} onSelect={select} />
+        <ClubFilter {...bar} onSelect={select} compact />
       </header>
       <div
         ref={row}
