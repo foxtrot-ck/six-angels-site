@@ -17,6 +17,7 @@ OTHERS = {
     "vitmatte": "hustvl/vitmatte-base-composition-1k",
     "check": "Falconsai/nsfw_image_detection",
 }
+PAINTERS = {"first": "Qwen/Qwen-Image-2512", "edit": "Qwen/Qwen-Image-Edit-2511"}  # for pictures.py; both Apache 2.0
 
 app = modal.App("six-angels-animate")
 models_volume = modal.Volume.from_name("six-angels-animate-models", create_if_missing=True)
@@ -164,4 +165,104 @@ def finish(shot: str, run: str, first: bytes, last: bytes) -> tuple[dict, dict[s
         files = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
     shutil.rmtree(WORK / run)
     work_volume.commit()
+    return report, files
+
+
+# --- still pictures (pictures.py) ---
+
+
+@app.function(image=image, volumes={MODELS: models_volume}, cpu=4, memory=32 * 1024, timeout=3600, retries=0, max_containers=1)
+def fetch_picture_models() -> dict:
+    """once: download the two picture models"""
+    import json
+
+    from huggingface_hub import HfApi, snapshot_download
+
+    done = MODELS / "ready-pictures.json"
+    if done.exists():
+        return json.loads(done.read_text())
+    if not (MODELS / "ready.json").exists():
+        raise RuntimeError("run fetch_models first: the cut-out models come with it")
+    versions = {repo: HfApi().model_info(repo).sha for repo in PAINTERS.values()}
+    for kind, repo in PAINTERS.items():
+        snapshot_download(repo, revision=versions[repo], local_dir=MODELS / f"qwen-{kind}",
+                          allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja"])
+        models_volume.commit()
+    done.write_text(json.dumps(versions))
+    models_volume.commit()
+    return versions
+
+
+@app.cls(
+    image=image, gpu="H100", volumes={MODELS: models_volume.read_only()}, cpu=4, memory=96 * 1024,
+    timeout=1200, startup_timeout=900, scaledown_window=30, max_containers=1, retries=0, block_network=True,
+)
+class Painter:
+    kind: str = modal.parameter()
+
+    @modal.enter()
+    def load(self):
+        import torch
+        from diffusers import QwenImageEditPlusPipeline, QwenImagePipeline
+
+        which = QwenImagePipeline if self.kind == "first" else QwenImageEditPlusPipeline
+        self.pipe = which.from_pretrained(MODELS / f"qwen-{self.kind}", torch_dtype=torch.bfloat16).to("cuda")
+
+    @modal.method()
+    def paint(self, words: str, negative: str, seed: int, width: int, height: int, picture: bytes | None) -> bytes:
+        import torch
+        from PIL import Image
+
+        given = {} if picture is None else {"image": [Image.open(io.BytesIO(picture)).convert("RGB")]}
+        with torch.inference_mode():
+            made = self.pipe(
+                prompt=words, negative_prompt=negative, width=width, height=height, true_cfg_scale=4.0,
+                num_inference_steps=50 if picture is None else 40, generator=torch.Generator("cpu").manual_seed(seed), **given,
+            ).images[0]
+        file = io.BytesIO()
+        made.save(file, "PNG")
+        return file.getvalue()
+
+
+@app.function(
+    image=image, gpu="L4", volumes={MODELS: models_volume.read_only()}, cpu=2, memory=16 * 1024,
+    timeout=900, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0, block_network=True,
+)
+def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
+    """one woman's pictures -> transparent, lined up with the dress picture, in the site's size"""
+    import numpy as np
+    import torch
+    from PIL import Image
+    from transformers import Sam2Model, Sam2Processor, VitMatteForImageMatting, VitMatteImageProcessor, pipeline
+
+    from finish import as_looks, backdrop_of, line_up, own_colour, rough_mask
+    from models import exposure, outline, refine
+
+    rgb = {look: np.asarray(Image.open(io.BytesIO(data)).convert("RGB")) for look, data in raw.items()}
+    check = pipeline("image-classification", model=str(MODELS / "check"), device="cuda")
+    scores = {look: round(exposure(check, [p], every=1), 3) for look, p in rgb.items()}
+    sam = Sam2Model.from_pretrained(MODELS / "sam").to("cuda").eval()
+    sam_reader = Sam2Processor.from_pretrained(MODELS / "sam")
+    matte = VitMatteForImageMatting.from_pretrained(MODELS / "vitmatte").to("cuda").eval()
+    matte_reader = VitMatteImageProcessor.from_pretrained(MODELS / "vitmatte")
+
+    cut, moved, uneven = {}, {}, {}
+    for look in sorted(rgb, key=lambda x: x != "dress"):  # the dress first: the others are lined up with it
+        rough, back = rough_mask(rgb[look])
+        mask = outline(sam, sam_reader, rgb[look], rough, "cuda")
+        alpha = refine(matte, matte_reader, [rgb[look]], [mask], back, "cuda", torch.float32)[0]
+        real, uneven[look] = backdrop_of(rgb[look], alpha)
+        clean = own_colour(rgb[look], alpha, real)
+        if look != "dress":
+            clean, alpha, moved[look] = line_up(clean, alpha, *cut["dress"])
+        cut[look] = (clean, alpha)
+    # a picture that may not be fit to show does not leave the machine
+    shown = {look: img for look, img in as_looks(cut).items() if scores[look] <= 0.5}
+    files = {}
+    for look, img in shown.items():
+        file = io.BytesIO()
+        img.save(file, "WEBP", quality=92, method=6)
+        files[look] = file.getvalue()
+    report = {"exposure": scores, "held_back": [x for x in scores if x not in shown], "moved": moved,
+              "backdrop_uneven": {k: round(v, 1) for k, v in uneven.items()}}
     return report, files

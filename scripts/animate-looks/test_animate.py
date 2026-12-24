@@ -232,3 +232,75 @@ def test_tiny_cut_out_models():
         hidden_size=16, fusion_hidden_sizes=[16, 16, 8, 4], convstream_hidden_sizes=[8, 8, 8])).eval()
     alphas = refine(small, transformers.VitMatteImageProcessor(), frames, np.repeat((mask > 0)[None], 3, 0), BACKDROP, "cpu", torch.float32)
     assert alphas.shape == (3, 128, 64) and alphas[0, 65, 32] == 255 and alphas[0, 2, 2] == 0
+
+
+def test_edited_pictures_line_up_again():
+    rng = np.random.default_rng(3)
+    speckle = cv2.GaussianBlur(rng.integers(0, 256, (400, 300, 3), dtype=np.uint8), (0, 0), 2)
+    speckle = cv2.normalize(speckle, None, 0, 255, cv2.NORM_MINMAX)
+    rgb = np.zeros((1664, 928, 3), np.uint8)
+    rgb[:] = BACKDROP
+    a = np.zeros((1664, 928), np.uint8)
+    cv2.circle(a, (464, 220), 120, 255, -1)
+    cv2.rectangle(a, (344, 340), (584, 1560), 255, -1)
+    rgb[a > 0] = COLOURS["dress"]
+    face = a[70:370, 314:614] > 0
+    rgb[70:370, 314:614][face] = speckle[:300, :300][face]
+    zoom = np.float32([[1.04, 0, -30], [0, 1.04, -12]])
+    off = cv2.warpAffine(rgb, zoom, (928, 1664), borderValue=BACKDROP)
+    off_a = cv2.warpAffine(a, zoom, (928, 1664))
+    found, back = finish.rough_mask(off)
+    assert np.abs(back - BACKDROP).max() < 2 and (found != (off_a > 127)).mean() < 0.01
+    rgb2, a2, how = finish.line_up(off, off_a, rgb, a)
+    assert how and abs(how["scale"] - 1 / 1.04) < 0.004
+    assert np.abs(a2[:1500].astype(int) - a[:1500]).mean() < 1
+    looks = finish.as_looks({"dress": (rgb, a), "coat": (rgb2, a2)})
+    for img in looks.values():
+        ys, _ = np.where(np.asarray(img)[..., 3] > 127)
+        assert img.size == (810, 2490) and abs(ys.max() - 2460) < 6
+    assert finish.line_up(np.full_like(rgb, 90), a, rgb, a)[2] is None
+
+
+def test_picture_run(tmp_path):
+    import pictures
+
+    class Studio:
+        calls = []
+
+        __enter__ = lambda self: self  # noqa: E731
+        __exit__ = lambda self, *_: False  # noqa: E731
+
+        def fetch(self, seconds):
+            self.calls.append("fetch")
+
+        def paint(self, seconds, words, negative, seed):
+            assert "adult woman" in words and "fully clothed" in words and "nudity" in negative
+            self.calls.append("paint")
+            return b"dress"
+
+        def edit(self, seconds, words, negative, seed, picture):
+            assert picture == b"dress" and "fully clothed" in words
+            self.calls.append("edit")
+            return b"edit"
+
+        def cut(self, seconds, raw):
+            assert set(raw) == set(LOOKS)
+            return {"held_back": []}, {look: b"x" for look in raw}
+
+    assert pictures.main(["--out", str(tmp_path)], Studio()) == 0 and Studio.calls == []
+    assert pictures.main(["--out", str(tmp_path), "--women", "ada", "bea", "--go"], Studio()) == 0
+    assert Studio.calls == ["fetch", "paint", "paint", "edit", "edit", "edit", "edit"]
+    assert (tmp_path / "looks" / "bea-robe.webp").exists()
+
+
+def test_tiny_outline():
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    from models import outline
+
+    sam = transformers.Sam2Model(transformers.Sam2Config()).eval()
+    picture = np.zeros((128, 64, 3), np.uint8)
+    rough = np.zeros((128, 64), bool)
+    rough[30:100, 20:44] = True
+    mask = outline(sam, transformers.Sam2Processor(transformers.Sam2ImageProcessor()), picture, rough, "cpu")
+    assert mask.shape == (128, 64) and mask.dtype == bool
