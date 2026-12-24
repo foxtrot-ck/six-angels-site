@@ -1,5 +1,5 @@
-// /houses of a club deployment: the club's houses as cards (6 Angels, clubs/six-angels/houses.ts). Only clubs with the
-// angels chrome have them; elsewhere the route answers 404.
+// /venues of a club deployment (the folder keeps its old name): the studio map, the one listing of the club's venues
+// (6 Angels, clubs/six-angels/houses.ts). Only clubs with the
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AngelsHouses } from '@/components/club-site/angels/angels-houses';
