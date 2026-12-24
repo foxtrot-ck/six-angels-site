@@ -23,6 +23,15 @@ export const BORROWED_PICTURES: Readonly<Record<string, string>> = {
 
 export const lookSrc = (name: string, look: LookName) => `${LOOKS_DIR}/${name.toLowerCase()}-${look}.webp`;
 
+/** the look in this picture and the ones worn under it, outermost first; empty: not one of the looks here */
+export function looksFrom(src: string): { look: LookName; src: string }[] {
+  for (const [name, looks] of Object.entries(EXAMPLE_LOOKS)) {
+    const at = looks.findIndex(l => lookSrc(name, l) === src);
+    if (at >= 0) return looks.slice(at).map(look => ({ look, src: lookSrc(name, look) }));
+  }
+  return [];
+}
+
 /** whose cut-outs stand in for an invented woman who has none of her own yet */
 export const STAND_IN = 'vera';
 
