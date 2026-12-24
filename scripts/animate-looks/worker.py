@@ -1,7 +1,8 @@
 """What runs at Modal. Nothing here starts on its own: run.py calls it, and only with --go.
 
 Models (all allow commercial use): Wan 2.2 I2V-A14B, its Lightning speed-up, SAM 2.1 and ViTMatte, and Falconsai's picture
-check. All Apache 2.0. The graphics-card steps have no internet access: the models are fetched once, by fetch_models.
+check. All Apache 2.0. The models are fetched once, by the fetch functions, and every other step can only read them. Those
+steps are not cut off from the internet: Modal passes anything over 2 MiB (a picture, a clip) through its storage host.
 """
 import io
 from pathlib import Path
@@ -17,7 +18,8 @@ OTHERS = {
     "vitmatte": "hustvl/vitmatte-base-composition-1k",
     "check": "Falconsai/nsfw_image_detection",
 }
-PAINTERS = {"first": "Qwen/Qwen-Image-2512", "edit": "Qwen/Qwen-Image-Edit-2511"}  # for pictures.py; both Apache 2.0
+# for pictures.py; all Apache 2.0
+PAINTERS = {"first": "Qwen/Qwen-Image-2512", "edit": "Qwen/Qwen-Image-Edit-2511", "zimage": "Tongyi-MAI/Z-Image"}
 
 app = modal.App("six-angels-animate")
 models_volume = modal.Volume.from_name("six-angels-animate-models", create_if_missing=True)
@@ -58,7 +60,7 @@ def fetch_models() -> dict:
 
 @app.cls(
     image=image, gpu="H100", volumes={MODELS: models_volume.read_only(), WORK: work_volume}, cpu=4, memory=96 * 1024,
-    timeout=3600, startup_timeout=900, scaledown_window=30, max_containers=1, retries=0, block_network=True,
+    timeout=3600, startup_timeout=900, scaledown_window=30, max_containers=1, retries=0,
 )
 class Camera:
     quality: str = modal.parameter(default="quick")
@@ -114,7 +116,7 @@ class Camera:
 
 @app.function(
     image=image, gpu="L4", volumes={MODELS: models_volume.read_only(), WORK: work_volume}, cpu=2, memory=16 * 1024,
-    timeout=1200, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0, block_network=True,
+    timeout=1200, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0,
 )
 def cut_out(run: str, first: bytes, last: bytes) -> dict:
     """her mask for every frame, and the check that she is dressed in all of them"""
@@ -144,7 +146,7 @@ def cut_out(run: str, first: bytes, last: bytes) -> dict:
     return {"exposure_pictures": round(ends, 3), "exposure_clip": round(clip, 3)}
 
 
-@app.function(image=image, volumes={WORK: work_volume}, cpu=8, memory=16 * 1024, timeout=1200, scaledown_window=30, max_containers=1, retries=0, block_network=True)
+@app.function(image=image, volumes={WORK: work_volume}, cpu=8, memory=16 * 1024, timeout=1200, scaledown_window=30, max_containers=1, retries=0)
 def finish(shot: str, run: str, first: bytes, last: bytes) -> tuple[dict, dict[str, bytes]]:
     """web clips, back to the computer that asked; the big working files are thrown away"""
     import shutil
@@ -173,29 +175,29 @@ def finish(shot: str, run: str, first: bytes, last: bytes) -> tuple[dict, dict[s
 
 @app.function(image=image, volumes={MODELS: models_volume}, cpu=4, memory=32 * 1024, timeout=3600, retries=0, max_containers=1)
 def fetch_picture_models() -> dict:
-    """once: download the two picture models"""
+    """once: download the picture models that are not there yet"""
     import json
 
     from huggingface_hub import HfApi, snapshot_download
 
     done = MODELS / "ready-pictures.json"
-    if done.exists():
-        return json.loads(done.read_text())
+    versions = json.loads(done.read_text()) if done.exists() else {}
     if not (MODELS / "ready.json").exists():
         raise RuntimeError("run fetch_models first: the cut-out models come with it")
-    versions = {repo: HfApi().model_info(repo).sha for repo in PAINTERS.values()}
     for kind, repo in PAINTERS.items():
+        if repo in versions:
+            continue
+        versions[repo] = HfApi().model_info(repo).sha
         snapshot_download(repo, revision=versions[repo], local_dir=MODELS / f"qwen-{kind}",
                           allow_patterns=["*.json", "*.safetensors", "*.txt", "*.jinja"])
+        done.write_text(json.dumps(versions))
         models_volume.commit()
-    done.write_text(json.dumps(versions))
-    models_volume.commit()
     return versions
 
 
 @app.cls(
     image=image, gpu="H100", volumes={MODELS: models_volume.read_only()}, cpu=4, memory=96 * 1024,
-    timeout=1200, startup_timeout=900, scaledown_window=30, max_containers=1, retries=0, block_network=True,
+    timeout=1200, startup_timeout=900, scaledown_window=30, max_containers=1, retries=0,
 )
 class Painter:
     kind: str = modal.parameter()
@@ -203,9 +205,9 @@ class Painter:
     @modal.enter()
     def load(self):
         import torch
-        from diffusers import QwenImageEditPlusPipeline, QwenImagePipeline
+        from diffusers import QwenImageEditPlusPipeline, QwenImagePipeline, ZImagePipeline
 
-        which = QwenImagePipeline if self.kind == "first" else QwenImageEditPlusPipeline
+        which = {"first": QwenImagePipeline, "edit": QwenImageEditPlusPipeline, "zimage": ZImagePipeline}[self.kind]
         self.pipe = which.from_pretrained(MODELS / f"qwen-{self.kind}", torch_dtype=torch.bfloat16).to("cuda")
 
     @modal.method()
@@ -214,9 +216,10 @@ class Painter:
         from PIL import Image
 
         given = {"image": [Image.open(io.BytesIO(p)).convert("RGB") for p in pictures]} if pictures else {}
+        strength = {"guidance_scale": 4.0} if self.kind == "zimage" else {"true_cfg_scale": 4.0}
         with torch.inference_mode():
             made = self.pipe(
-                prompt=words, negative_prompt=negative, width=width, height=height, true_cfg_scale=4.0,
+                prompt=words, negative_prompt=negative, width=width, height=height, **strength,
                 num_inference_steps=40 if pictures else 50, generator=torch.Generator("cpu").manual_seed(seed), **given,
             ).images[0]
         file = io.BytesIO()
@@ -226,7 +229,7 @@ class Painter:
 
 @app.function(
     image=image, gpu="L4", volumes={MODELS: models_volume.read_only()}, cpu=2, memory=16 * 1024,
-    timeout=900, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0, block_network=True,
+    timeout=900, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0,
 )
 def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
     """one woman's pictures -> transparent, lined up with the first one, in the site's size"""

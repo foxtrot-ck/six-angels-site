@@ -5,7 +5,7 @@
     python pictures.py base --reference a.jpg b.jpg --go      a base picture from reference pictures instead
     python pictures.py outfits --base pictures-out/base/dana-1.png --go
 
-Qwen-Image-2512 invents her; Qwen-Image-Edit-2511 works from references and changes the outfits (both Apache 2.0; the newer
+Qwen-Image-2512 (or Z-Image, --model zimage) invents her; Qwen-Image-Edit-2511 works from references and changes the outfits (all Apache 2.0; the newer
 Qwen-Image-2.1 has a research licence). Outfits are lined up with the base picture, so she stays in place.
 Only clearly adult, invented women, dressed in every picture. Never a real person's photo. References need a licence that
 allows this kind of site: Adobe Stock's does not (its terms, 7.1(E)), and never a watermarked preview.
@@ -75,6 +75,9 @@ run.LIMIT.update({"fetch-pictures": 3500, "paint": 900, "cut-pictures": 600})
 FETCH_S, LOAD_S, PICTURE_S, CUT_S = 1200, 240, 60, 60  # guesses until the first run
 
 
+MODELS = {"qwen": "first", "zimage": "zimage"}  # who may invent her: worker.PAINTERS
+
+
 def expected(pictures: int, cut: bool) -> float:
     """the models are downloaded once; that first time is counted here every time, so later runs cost less than this"""
     usd = FETCH_S * run.RATE["fetch-pictures"] + (LOAD_S + run.LINGER + pictures * PICTURE_S) * run.RATE["paint"]
@@ -97,17 +100,18 @@ class Studio(AtModal):
         return self._wait(self.worker.cut_pictures.spawn(pictures), seconds)
 
 
-def base(studio, purse: Purse, women: list[str], references: list[bytes], seeds: list[int], out: Path) -> list[Path]:
+def base(studio, purse: Purse, women: list[str], references: list[bytes], seeds: list[int], out: Path, model: str = "qwen") -> list[Path]:
     """neutral pictures to choose from: one per woman and seed, or one per seed from the references"""
     purse.run("fetch-pictures", "fetch-pictures", studio.fetch, "picture models")
     (out / "base").mkdir(parents=True, exist_ok=True)
     made = []
     for name in ["reference"] if references else women:
-        kind, words = ("edit", REFERENCED) if references else ("first", INVENTED.format(who=WOMEN[name]))
+        kind, words = ("edit", REFERENCED) if references else (MODELS[model], INVENTED.format(who=WOMEN[name]))
+        label = name if references or model == "qwen" else f"{name}-{model}"
         negative = NEGATIVE + TATTOOS if references else NEGATIVE
         for seed in seeds:
-            data = purse.run("paint", "paint", lambda t: studio.paint(t, kind, words, negative, seed, references), f"{name}-{seed}")
-            made.append(out / "base" / f"{name}-{seed}.png")
+            data = purse.run("paint", "paint", lambda t: studio.paint(t, kind, words, negative, seed, references), f"{label}-{seed}")
+            made.append(out / "base" / f"{label}-{seed}.png")
             made[-1].write_bytes(data)
     return made
 
@@ -133,6 +137,7 @@ def main(argv=None, studio=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("step", choices=("base", "outfits"))
     p.add_argument("--women", nargs="+", choices=list(WOMEN), default=["dana"])
+    p.add_argument("--model", choices=list(MODELS), default="qwen", help="for base: which model invents her")
     p.add_argument("--reference", nargs="+", type=Path, default=[], help="for base: pictures of one AI-made woman that we may use")
     p.add_argument("--base", type=Path, help="for outfits: the chosen base picture")
     p.add_argument("--outfits", nargs="+", choices=list(OUTFITS), default=list(OUTFITS))
@@ -159,7 +164,7 @@ def main(argv=None, studio=None) -> int:
     try:
         with studio or Studio() as there:
             if a.step == "base":
-                made = base(there, purse, a.women, [r.read_bytes() for r in a.reference], a.seeds, a.out)
+                made = base(there, purse, a.women, [r.read_bytes() for r in a.reference], a.seeds, a.out, a.model)
                 print("Base pictures:", *made)
             else:
                 outfits(there, purse, a.base, a.outfits, a.seeds[0], a.out)

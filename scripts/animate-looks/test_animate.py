@@ -290,6 +290,9 @@ def test_picture_run(tmp_path):
     assert Studio.calls == ["fetch", ("first", 0), ("first", 0)]
     chosen = tmp_path / "base" / "ada-2.png"
     Studio.calls.clear()
+    assert pictures.main(["base", *out, "--model", "zimage", "--seeds", "1", "--go"], Studio()) == 0
+    assert Studio.calls == ["fetch", ("zimage", 0)] and (tmp_path / "base" / "dana-zimage-1.png").exists()
+    Studio.calls.clear()
     assert pictures.main(["base", *out, "--reference", str(chosen), str(chosen), "--seeds", "1", "--go"], Studio()) == 0
     assert Studio.calls == ["fetch", ("edit", 2)]
     Studio.calls.clear()
