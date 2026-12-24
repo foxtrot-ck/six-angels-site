@@ -20,12 +20,12 @@ from shots import FRAMES
 HERE = Path(__file__).parent
 
 # Modal's prices per second, read on modal.com/pricing on 2026-12-24: card, processor core, GiB of memory
-H100, L4, CORE, GIB = 0.001192, 0.000206, 0.0000131, 0.00000222
+H100, A100, CORE, GIB = 0.001192, 0.000608, 0.0000131, 0.00000222
 RATE = {
     "fetch": 4 * CORE + 64 * GIB,
     "paint": H100 + 4 * CORE + 96 * GIB,
     "film": H100 + 4 * CORE + 96 * GIB,
-    "cut": L4 + 2 * CORE + 16 * GIB,
+    "cut": A100 + 2 * CORE + 16 * GIB,  # the dearest of worker.CUT_CARDS; usually it is an L4 at a third of that
     "finish": 8 * CORE + 16 * GIB,
 }
 # Seconds each part may take before it is stopped (START to load, LIMIT to work), and what it is expected to take.

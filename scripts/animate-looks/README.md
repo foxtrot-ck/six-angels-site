@@ -62,6 +62,6 @@ All models are Apache 2.0. MatAnyone 2 and VideoMaMa cut out well too, but their
 
 ## Not tried yet
 
-Real at Modal so far: only base pictures ($0.08 to $0.09 each, $0.12 to $0.15 for the first). Outfits, cut-out and clips were
+Real at Modal so far: base pictures and outfits ($0.08 to $0.09 each, $0.12 to $0.15 for the first). Cut-out and clips were
 checked on made-up shapes and on tiny models with random weights (`test_animate.py`). Clips were played in Chrome only, not in
 Safari or on a phone.

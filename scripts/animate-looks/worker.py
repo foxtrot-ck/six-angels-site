@@ -24,6 +24,7 @@ PAINTERS = {
     "qwen-image": ("Qwen/Qwen-Image-2512", "qwen-first"),
     "qwen-image-edit": ("Qwen/Qwen-Image-Edit-2511", "qwen-edit"),
 }
+CUT_CARDS = ["L4", "A10", "A100-40GB"]  # the first that is free: on 2026-12-24 no L4 came for 20 minutes
 HOLD_BACK = 0.5  # a picture or clip that scores above this in the "safe to show" check does not leave the machine
 
 app = modal.App("six-angels-animate")
@@ -127,7 +128,7 @@ class Camera:
 
 
 @app.function(
-    image=image, gpu="L4", volumes={MODELS: models_volume.read_only(), WORK: work_volume}, cpu=2, memory=16 * 1024,
+    image=image, gpu=CUT_CARDS, volumes={MODELS: models_volume.read_only(), WORK: work_volume}, cpu=2, memory=16 * 1024,
     timeout=1200, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0,
 )
 def cut_out(run: str, first: bytes, last: bytes, backdrop: list[int]) -> dict:
@@ -260,7 +261,7 @@ class Painter:
 
 
 @app.function(
-    image=image, gpu="L4", volumes={MODELS: models_volume.read_only()}, cpu=2, memory=16 * 1024,
+    image=image, gpu=CUT_CARDS, volumes={MODELS: models_volume.read_only()}, cpu=2, memory=16 * 1024,
     timeout=900, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0,
 )
 def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
