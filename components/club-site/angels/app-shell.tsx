@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { BackIcon, HomeIcon, PhoneIcon, PricesIcon, VenuesIcon, WomenIcon } from './app-icons';
+import { LogoName } from './club-logo';
 import { SiteMenu, type SiteMenuProps } from './site-menu';
 import a from './app.module.css';
 
@@ -98,7 +99,7 @@ export function AppTabs({ labels, call, name, menu, languages, flowers }: AppTab
             <BackIcon size={26} />
           </Link>
           <Link href="/" className={a.topMark} aria-label={name}>
-            <span aria-hidden>6</span>Angels
+            <LogoName />
           </Link>
         </div>
       )}

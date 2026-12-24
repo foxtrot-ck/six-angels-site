@@ -11,6 +11,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
+import { LogoName } from './club-logo';
 import { LanguageMenu } from './language-menu';
 import { SiteMenu, type SiteMenuProps } from './site-menu';
 import d from './desk.module.css';
@@ -48,7 +49,7 @@ export function DeskBar({ name, locale, languages, links, phone, call, menu, lab
     <header className={d.bar} data-scrolled={scrolled || undefined}>
       <div className={d.barIn}>
         <Link href="/" className={d.mark} aria-label={name}>
-          <span aria-hidden>6</span> Angels
+          <LogoName />
         </Link>
         <nav className={d.links} aria-label={labels.sections}>
           {links.map(l => (
