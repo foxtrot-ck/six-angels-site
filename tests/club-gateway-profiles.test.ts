@@ -1,6 +1,10 @@
 // A club site that shows a gateway's profiles (lib/club-site/gateway-profiles.ts): which source a deployment reads,
 // a granted profile as the club's pages want it, and the around-the-clock roster of a house that never closes.
 import { describe, expect, it } from 'vitest';
+import { BORROWED_PICTURES } from '@/clubs/six-angels/looks';
+import { looksOf } from '@/components/club-site/evening/from-club';
+import { eveningWords } from '@/components/club-site/evening/words';
+import { withBorrowedPictures } from '@/lib/club-site/content';
 import { RosterFile } from '@/lib/club-site/content-schema';
 import { aroundTheClock, clubProfileFromGateway, clubProfileSource, clubProfilesFromGateway } from '@/lib/club-site/gateway-profiles';
 import { isInToday, rosterLine, rosterShifts } from '@/lib/club-site/roster';
@@ -38,6 +42,35 @@ describe('a club site’s profile source', () => {
     expect(clubProfileFromGateway(granted('22222222-2222-4222-8222-222222222222', '  '), 'en')).toBeNull();
     const list = clubProfilesFromGateway([granted('c', 'Zoé'), granted('b', undefined), granted('a', 'Amara')], 'en');
     expect(list.map(p => p.name)).toEqual(['Amara', 'Zoé']);
+  });
+});
+
+describe('a sandbox woman with borrowed pictures', () => {
+  const id = Object.keys(BORROWED_PICTURES)[0]!;
+  const list = (example: boolean) => withBorrowedPictures(clubProfilesFromGateway([granted(id, 'Marisol'), granted('a', 'Amara')], 'en', { example }), 'en');
+
+  it('shows the example’s three photos under her own name, labelled as generated, and leaves the others alone', () => {
+    const [amara, marisol] = list(true);
+    expect(marisol!.view.media!.items.map(m => m.url)).toEqual([1, 2, 3].map(n => `/club-art/six-angels/examples/vera-${n}.webp`));
+    for (const m of marisol!.view.media!.items) {
+      expect(m.alt).toContain('Marisol');
+      expect(m.alt).not.toContain('Vera');
+      expect(m.aiLabel).toBe('AI-generated');
+    }
+    expect(marisol!.name).toBe('Marisol');
+    expect(amara!.view.media).toBeUndefined();
+  });
+
+  it('wears the example’s looks', () => {
+    const [amara, marisol] = list(true);
+    expect(looksOf(marisol!, eveningWords('en'), 'AI')?.map(l => l.src)).toEqual(['coat', 'dress', 'robe'].map(l => `/club-art/six-angels/looks/vera-${l}.webp`));
+    expect(looksOf(amara!, eveningWords('en'), 'AI')).toBeNull();
+  });
+
+  it('never touches a profile that is not an example', () => {
+    const marisol = list(false)[1]!;
+    expect(marisol.view.media).toBeUndefined();
+    expect(looksOf(marisol, eveningWords('en'), 'AI')).toBeNull();
   });
 });
 
