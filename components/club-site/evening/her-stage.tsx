@@ -149,7 +149,8 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     mq.addEventListener('change', pick);
 
     // a shared link or a reload: straight to that page
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    // (this runs again when the page's data is refreshed: a visitor already at the women after her stays there)
+    window.scrollTo({ top: end >= 0 && st.at === end ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
     const h = window.location.hash.slice(1);
     const from = h === 'next' && end >= 0 ? end : pages.findIndex(x => x.id === h);
     if (from > 0) go(from, { instant: true });
