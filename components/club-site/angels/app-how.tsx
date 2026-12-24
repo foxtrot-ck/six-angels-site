@@ -22,6 +22,11 @@ export function AppHow({ data }: { data: ClubPageData }) {
   const todayKey = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: site.timezone }).format(now).slice(0, 3).toLowerCase();
   const today = hours?.days?.find(d => d.day.value.slice(0, 3).toLowerCase() === todayKey);
   const note = clubNote(data, hours?.note);
+  // a holiday or a closure: the one that covers today replaces its hours, the next one is announced under them
+  const todayIso = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: site.timezone }).format(now);
+  const change = hours?.exceptions?.filter(e => (e.dateTo ?? e.date) >= todayIso).sort((x, y) => x.date.localeCompare(y.date))[0];
+  const changeText = change && `${change.datesText}: ${[change.label || change.kind.label, change.spans?.length && spansText(change.spans)].filter(Boolean).join(', ')}`;
+  const changedToday = !!change && change.date <= todayIso;
 
   return (
     <div className={cn(a.app, h.how)} data-one-screen="">
@@ -41,17 +46,17 @@ export function AppHow({ data }: { data: ClubPageData }) {
 
       <div className={h.foot}>
         {/* the club's own hours for today where its record has them */}
-        {today ? (
+        {today || changedToday ? (
           <p className={h.hours}>
-            <strong>
-              {today.day.label}: {today.closed || !today.spans.length ? w.app.closed : spansText(today.spans)}
-            </strong>
+            <strong>{changedToday ? changeText : today && `${today.day.label}: ${today.closed || !today.spans.length ? w.app.closed : spansText(today.spans)}`}</strong>
+            {!changedToday && changeText && <span>{changeText}</span>}
             {note && <span>{note}</span>}
           </p>
         ) : (
           <p className={h.hours}>
             <strong>{w.how.hours.flats}</strong>
             <span>{w.how.hours.girlshouse}</span>
+            {changeText && <span>{changeText}</span>}
           </p>
         )}
         {contact &&

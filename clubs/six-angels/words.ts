@@ -67,7 +67,6 @@ export interface AngelsWords {
     /** the flats' hours while the club's record gives none: Matthew, 2026-12-24; the Girlshouse has its own (houses.ts) */
     hoursFlats: string;
     /** the same for the whole club, with the Girlshouse */
-    hoursAll: string;
     howTitle: string;
     howLead: string;
     how: { title: string; text: string }[];
@@ -368,7 +367,6 @@ const de: AngelsWords = {
     ownPrices: { title: 'Jede Frau macht ihren Preis selbst', text: 'Eine Preisliste gibt es nicht. Preis, Dauer und Extras vereinbarst du vor dem Besuch direkt mit ihr; sie ist deine Vertragspartnerin.' },
     contactTitle: 'Kontakt',
     hoursFlats: 'Rund um die Uhr, an jedem Tag. Die Zeit vereinbarst du mit ihr.',
-    hoursAll: 'Private Wohnungen: rund um die Uhr, an jedem Tag. Girlshouse Wohlen: täglich von 11 bis ca. 01 Uhr. Die Zeit vereinbarst du mit ihr.',
     howTitle: 'In vier Schritten',
     howLead: 'Von der Nachricht bis zum Besuch.',
     how: [
@@ -679,7 +677,6 @@ const en: AngelsWords = {
     ownPrices: { title: 'Each woman sets her own price', text: 'There is no price list. You agree the price, the length and any extras with her before the visit; your agreement is with her.' },
     contactTitle: 'Contact',
     hoursFlats: 'Around the clock, every day. You agree the time with her.',
-    hoursAll: 'Private flats: around the clock, every day. The Girlshouse in Wohlen: daily from 11:00 to about 01:00. You agree the time with her.',
     howTitle: 'In four steps',
     howLead: 'From the first message to the visit.',
     how: [
@@ -990,7 +987,6 @@ const fr: AngelsWords = {
     ownPrices: { title: 'Chaque femme fixe son prix', text: 'Il n’y a pas de liste de prix. Le prix, la durée et les extras se règlent directement avec elle avant la visite ; c’est avec elle que tu conclus.' },
     contactTitle: 'Contact',
     hoursFlats: 'Jour et nuit, tous les jours. L’heure se règle avec elle.',
-    hoursAll: 'Appartements privés : jour et nuit, tous les jours. La Girlshouse de Wohlen : tous les jours de 11 h à 1 h environ. L’heure se règle avec elle.',
     howTitle: 'En quatre étapes',
     howLead: 'Du message à la visite.',
     how: [
@@ -1301,7 +1297,6 @@ const it: AngelsWords = {
     ownPrices: { title: 'Ogni donna fissa il suo prezzo', text: 'Non c’è un listino. Prezzo, durata ed extra li concordi direttamente con lei prima della visita; l’accordo è con lei.' },
     contactTitle: 'Contatto',
     hoursFlats: 'A tutte le ore, ogni giorno. L’ora la concordi con lei.',
-    hoursAll: 'Appartamenti privati: a tutte le ore, ogni giorno. La Girlshouse di Wohlen: ogni giorno dalle 11 all’1 circa. L’ora la concordi con lei.',
     howTitle: 'In quattro passi',
     howLead: 'Dal messaggio alla visita.',
     how: [
