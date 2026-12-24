@@ -81,3 +81,16 @@ def exposure(classifier, frames, every: int = 4) -> float:
 
     looked = [Image.fromarray(f) for f in list(frames[::every]) + [frames[-1]]]
     return max(next(x["score"] for x in found if x["label"].lower() == "nsfw") for found in classifier(looked, top_k=None))
+
+
+def outline(model, processor, picture, rough, device) -> np.ndarray:
+    """SAM 2.1 outlines her in one picture, told roughly where she is"""
+    import torch
+    from PIL import Image
+
+    ys, xs = np.where(rough)
+    box = [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+    given = processor(images=Image.fromarray(picture), input_boxes=[[box]], return_tensors="pt").to(device)
+    with torch.inference_mode():
+        seen = model(**given, multimask_output=False)
+    return processor.post_process_masks(seen.pred_masks.cpu(), given["original_sizes"].cpu())[0][0, 0].numpy().astype(bool)

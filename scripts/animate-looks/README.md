@@ -29,6 +29,19 @@ page**: the automatic check only catches the obvious, and nothing measures wheth
 `quick` (4 steps) is full size, so a good take is finished as it is. `fine` (40 steps) is a different take, not a better copy
 of the quick one, and costs about 12 times the filming.
 
+## Make her pictures first
+
+```
+python pictures.py                                      # the plan, the words and the price
+python pictures.py --women ada --go                     # one invented woman: dress, coat, robe
+python run.py --woman ada --looks-dir pictures-out/looks
+```
+
+Qwen-Image-2512 makes her in the dress, Qwen-Image-Edit-2511 changes only the outfit, then she is cut out and the coat and
+robe pictures are lined up with the dress one. `pictures-out/report-<seed>.json` says how far each had to be moved (`null`:
+no match found, look at it). Pictures the automatic check doubts are held back. Invented adults only, dressed, and never a
+real person's photo.
+
 ## How it works
 
 | Step | File | Where |
@@ -48,6 +61,6 @@ All models are Apache 2.0. MatAnyone 2 and VideoMaMa cut out well too, but their
 
 ## Not tried yet
 
-Nothing has run at Modal. `test_animate.py` checks the chain on made-up shapes, and the model steps on tiny models with random
+At Modal only the animation models were downloaded; nothing was filmed and no picture was made. `test_animate.py` checks the chain on made-up shapes, and the model steps on tiny models with random
 weights. Open until the first real clip: that the Lightning speed-up files load, real time and price, and how it looks. The
 clips were played in Chrome only, not in Safari or on a phone.

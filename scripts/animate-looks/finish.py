@@ -197,3 +197,70 @@ def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool,
     }
     (out / f"{name}.json").write_text(json.dumps(report, indent=2))
     return report
+
+
+# --- still pictures (pictures.py) ---
+
+LOOK_W, LOOK_H = 810, 2490  # the site's cut-outs
+LOOK_ROOM = 30  # clear space above her head and below her feet
+
+
+def rough_mask(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """her, roughly, against a flat backdrop: whatever differs from the colour at the picture's sides"""
+    h, w = rgb.shape[:2]
+    sides = np.concatenate([rgb[:, : w // 30].reshape(-1, 3), rgb[:, -(w // 30):].reshape(-1, 3)])
+    back = np.median(sides, axis=0).astype(np.float32)
+    differs = (np.abs(rgb.astype(np.float32) - back).max(axis=2) > 40).astype(np.uint8)
+    differs = cv2.morphologyEx(differs, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(differs)
+    if n < 2:
+        raise ValueError("nobody found against the backdrop")
+    return labels == 1 + int(stats[1:, cv2.CC_STAT_AREA].argmax()), back
+
+
+def line_up(rgb: np.ndarray, alpha: np.ndarray, onto_rgb: np.ndarray, onto_alpha: np.ndarray):
+    """Edited pictures come back a little moved or zoomed. Find her head in both and move the whole picture so they match.
+    Returns the moved picture and mask, and what was done (None: no reliable match, left as it was)."""
+    def head(img, a):
+        top = int(np.where((a > 127).any(axis=1))[0][0])
+        zone = np.zeros_like(a)
+        rows = slice(top, top + int(0.16 * len(a)))
+        zone[rows] = np.where(a[rows] > 127, 255, 0)
+        return cv2.SIFT_create(2000, contrastThreshold=0.02).detectAndCompute(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY), zone)
+
+    (k0, d0), (k1, d1) = head(rgb, alpha), head(onto_rgb, onto_alpha)
+    if d0 is None or d1 is None or len(d1) < 2:
+        return rgb, alpha, None
+    pairs = [m for m, *second in cv2.BFMatcher().knnMatch(d0, d1, k=2) if second and m.distance < 0.75 * second[0].distance]
+    if len(pairs) < 12:
+        return rgb, alpha, None
+    move, inliers = cv2.estimateAffinePartial2D(
+        np.float32([k0[m.queryIdx].pt for m in pairs]), np.float32([k1[m.trainIdx].pt for m in pairs]), ransacReprojThreshold=3)
+    if move is None or inliers.sum() < 12:
+        return rgb, alpha, None
+    scale, turn = float(np.hypot(move[0, 0], move[1, 0])), float(np.degrees(np.arctan2(move[1, 0], move[0, 0])))
+    if not 0.8 < scale < 1.25 or abs(turn) > 4:
+        return rgb, alpha, None
+    h, w = alpha.shape
+    moved = cv2.warpAffine(rgb, move, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    mask = cv2.warpAffine(alpha, move, (w, h), flags=cv2.INTER_LINEAR)
+    where = {"scale": round(scale, 3), "turn": round(turn, 2), "matches": int(inliers.sum())}
+    return moved, mask, where
+
+
+def as_looks(pictures: dict[str, tuple[np.ndarray, np.ndarray]]) -> dict[str, Image.Image]:
+    """the lined-up pictures of one woman as the site's cut-outs: one shared crop, so she stays in place between them"""
+    boxes = []
+    for _, a in pictures.values():
+        ys, xs = np.where(a > 12)
+        boxes.append((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    scale = min((LOOK_H - 2 * LOOK_ROOM) / (y1 - y0), (LOOK_W - 20) / (x1 - x0))
+    move = np.float32([[scale, 0, LOOK_W / 2 - scale * (x0 + x1) / 2], [0, scale, LOOK_H - LOOK_ROOM - scale * y1]])
+    out = {}
+    for look, (rgb, a) in pictures.items():
+        big = cv2.warpAffine(rgb, move, (LOOK_W, LOOK_H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+        mask = cv2.warpAffine(a, move, (LOOK_W, LOOK_H), flags=cv2.INTER_LINEAR)
+        out[look] = Image.fromarray(np.dstack([big, mask]))
+    return out
