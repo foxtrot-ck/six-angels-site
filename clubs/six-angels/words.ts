@@ -218,8 +218,6 @@ export interface AngelsWords {
     hoursTitle: string;
     contactTitle: string;
     /** a card's short roster line: in now, later today */
-    now: (until: string) => string;
-    later: (from: string, until: string) => string;
     messages: {
       title: string;
       preview: string;
@@ -508,8 +506,6 @@ const de: AngelsWords = {
     closed: 'zu',
     hoursTitle: 'Öffnungszeiten',
     contactTitle: 'Kontakt',
-    now: until => `Jetzt · bis ${until}`,
-    later: (from, until) => `Heute ${from}–${until}`,
     messages: {
       title: 'Nachrichten',
       preview: 'Vorschau: Nachrichten werden noch nicht gesendet.',
@@ -818,8 +814,6 @@ const en: AngelsWords = {
     closed: 'closed',
     hoursTitle: 'Opening hours',
     contactTitle: 'Contact',
-    now: until => `Now · until ${until}`,
-    later: (from, until) => `Today ${from}–${until}`,
     messages: {
       title: 'Messages',
       preview: 'Preview: messages are not sent yet.',
@@ -1128,8 +1122,6 @@ const fr: AngelsWords = {
     closed: 'fermé',
     hoursTitle: 'Horaires',
     contactTitle: 'Contact',
-    now: until => `Maintenant · jusqu’à ${until}`,
-    later: (from, until) => `Aujourd’hui ${from}–${until}`,
     messages: {
       title: 'Messages',
       preview: 'Aperçu : les messages ne sont pas encore envoyés.',
@@ -1438,8 +1430,6 @@ const it: AngelsWords = {
     closed: 'chiuso',
     hoursTitle: 'Orari',
     contactTitle: 'Contatto',
-    now: until => `Ora · fino alle ${until}`,
-    later: (from, until) => `Oggi ${from}–${until}`,
     messages: {
       title: 'Messaggi',
       preview: 'Anteprima: i messaggi non vengono ancora inviati.',

@@ -41,7 +41,7 @@ export interface EveningProfile {
   quote?: string;
   /** the control note: she writes and controls this page */
   control: string;
-  status: string;
+  status?: string;
   /** false: she is not in today, so no green light beside her status on the stage */
   today?: boolean;
   /** the closing line over the door */
@@ -57,8 +57,8 @@ export interface EveningProfile {
   /** her looks, top first: her own layered pictures, or placeholder silhouettes until she has them */
   looks: StageLook[];
   rooms: EveningPhoto[];
-  /** her next days (day, hours); empty: to be confirmed */
-  week: { day: string; time: string }[];
+  /** her next days; empty: not shown */
+  week: string[];
   /** the women before and after her (two, in that order); figure: her full-length cut-out, if she has one */
   /** ground: her own colour (a CSS colour), which the room at the end takes on around her */
   others: { name: string; href: string; photo?: EveningPhoto; figure?: string; status: string | null; ground?: string }[];
@@ -193,10 +193,12 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
             </div>
           </div>
           <div className={s.right}>
-            <p className={s.status}>
-              <span className={s.live} aria-hidden />
-              {p.status}
-            </p>
+            {p.status && (
+              <p className={s.status}>
+                <span className={s.live} aria-hidden />
+                {p.status}
+              </p>
+            )}
             {p.house && (
               <Link href={p.house.href} className={s.chip}>
                 {w.house(p.house.town)}
@@ -270,21 +272,16 @@ export function EveningPage({ p, w, back = '/women' }: { p: EveningProfile; w: E
           <div className={s.left}>
             {p.house && <p className={s.kicker}>{w.house(p.house.town)}</p>}
             <p className={s.houseText}>{w.houseText}</p>
-            <div className={s.week}>
-              <strong>{w.week}</strong>
-              {p.week.length ? (
+            {p.week.length > 0 && (
+              <div className={s.week}>
+                <strong>{w.week}</strong>
                 <ul>
                   {p.week.map(d => (
-                    <li key={d.day}>
-                      <span>{d.day}</span>
-                      <span>{d.time}</span>
-                    </li>
+                    <li key={d}>{d}</li>
                   ))}
                 </ul>
-              ) : (
-                <span> {w.noWeek}</span>
-              )}
-            </div>
+              </div>
+            )}
             {p.house && (
               <Link href={p.house.href} className={s.textButton}>
                 {w.houseLink}

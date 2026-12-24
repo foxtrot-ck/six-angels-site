@@ -48,10 +48,12 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
         ),
         d: (
         <>
-          <p className={s.status}>
-            <span className={s.live} aria-hidden />
-            {p.status}
-          </p>
+          {p.status && (
+            <p className={s.status}>
+              <span className={s.live} aria-hidden />
+              {p.status}
+            </p>
+          )}
           {p.house && (
             <Link href={p.house.href} className={s.chip}>
               {w.house(p.house.town)}
@@ -123,21 +125,16 @@ export function EveningScrubPage({ p, w, back = '/women' }: { p: EveningProfile;
         ),
         b: (
         <>
-          <div className={s.week}>
-            <strong>{w.week}</strong>
-            {p.week.length ? (
+          {p.week.length > 0 && (
+            <div className={s.week}>
+              <strong>{w.week}</strong>
               <ul>
                 {p.week.map(d => (
-                  <li key={d.day}>
-                    <span>{d.day}</span>
-                    <span>{d.time}</span>
-                  </li>
+                  <li key={d}>{d}</li>
                 ))}
               </ul>
-            ) : (
-              <span> {w.noWeek}</span>
-            )}
-          </div>
+            </div>
+          )}
           {p.house && (
             <Link href={p.house.href} className={s.textButton}>
               {w.houseLink}

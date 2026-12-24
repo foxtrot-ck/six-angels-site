@@ -5,13 +5,12 @@
 // Her pinned figure: the layered looks she chose (not in the profile schema yet), else her one cut-out (media role
 // "cutout", ClubProfile.figure) as a single look, else the placeholder silhouettes, labelled as placeholders. Showing
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
-import { appGirls } from '@/components/club-site/angels/app-data';
+import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
 import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
-import { rosterLineText } from '@/lib/club-site/roster';
 import type { EveningProfile } from './evening-page';
 import type { StageLook } from './evening-stage';
 import type { EveningWords } from './words';
@@ -58,16 +57,15 @@ function sentences(text: string): string[] {
   return text.match(/[^.!?]+[.!?]+["”’]?/g)?.map(t => t.trim()) ?? [text];
 }
 
-/** her next shifts, at most four, as day and hours */
-function nextDays(data: ClubPageData, profileId: string) {
+/** the days of her next shifts, at most four; one that is running counts as today */
+function nextDays(data: ClubPageData, profileId: string): string[] {
   const { site, locale, now } = data;
-  const day = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: site.timezone });
-  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: site.timezone });
-  return site.shifts
+  const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: site.timezone });
+  const days = site.shifts
     .filter(x => x.profileId === profileId && x.end > now)
     .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .slice(0, 4)
-    .map(x => ({ day: day.format(x.start), time: `${time.format(x.start)}–${time.format(x.end)}` }));
+    .map(x => day.format(x.start > now ? x.start : now));
+  return [...new Set(days)].slice(0, 4);
 }
 
 export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords): EveningProfile {
@@ -118,7 +116,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
   const looks: StageLook[] = looksOf(profile, w, aiLabelOf(profile)) ?? (profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w));
 
   const house = appGirls(data, [girl])[0]?.house;
-  const when = rosterLineText(line, locale, 'long');
+  const when = whenText(line, locale, 'long');
   const contact = site.config.contact.template === 'central' || site.config.contact.template === 'mixed' ? site.config.contact : null;
   const message = contactMessage(profile.name, line, locale);
 
@@ -131,7 +129,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     .map(g => {
       const ph = g.profile.view.media?.items.find(m => m.kind === 'photo' && !m.blurred);
       const figure = looksOf(g.profile, w, aiLabelOf(g.profile))?.find(l => l.id === 'dress')?.src ?? g.profile.figure?.url;
-      return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: rosterLineText(g.line, locale), figure, photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
+      return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: whenText(g.line, locale), figure, photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
     });
 
   // the strip that stays: where she's from and what she speaks, names only
@@ -145,7 +143,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     lead: id.headline,
     quote,
     control: w.control(profile.name),
-    status: when ?? w.noWeek,
+    status: when ?? undefined,
     today: line?.kind === 'now' || line?.kind === 'later',
     endLine: w.endLine(profile.name, line?.kind === 'now' || line?.kind === 'later' ? when : null),
     house: house ? { town: house.town, href: `/venues/${house.id}` } : undefined,

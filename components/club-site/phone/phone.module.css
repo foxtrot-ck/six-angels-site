@@ -73,10 +73,11 @@
   --fig-h: min(760px, calc(100cqh - var(--rest-h) - 144px - var(--safe-t)));
 }
 .root[data-layout='tabs'] {
-  --fig-bottom: calc(176px + var(--safe-b));
-  --fig-h: min(600px, calc(100cqh - 280px - var(--safe-b) - var(--safe-t)));
+  /* she stands 18px above the tabs (their top is 66px up), her name to the left of her feet and the album to the right */
+  --fig-bottom: calc(84px + var(--safe-b));
+  --fig-h: min(760px, calc(100cqh - 188px - var(--safe-b) - var(--safe-t)));
   /* on a side screen this much of her box still stands at the edge: about a third of her */
-  --peek: calc(var(--fig-w) * .43);
+  --peek: calc(min(600px, 100cqh - 280px - var(--safe-b) - var(--safe-t)) * .215);
   --gap: 12px;
   --panel: calc(100cqw - var(--peek) - var(--gap));
   --shift: calc(50cqw + var(--fig-w) / 2 - var(--peek));
@@ -321,7 +322,7 @@
 }
 /* no layer of its own, so that the side screens lie under the sheet, she stands on it and her controls lie over her */
 .root[data-panels='raised'] .pager { z-index: auto; }
-.plate { z-index: 1; border-radius: calc(min(var(--off) * 4, 1) * 44px); box-shadow: 0 0 0 1px var(--rule), 0 0 44px rgb(0 0 0 / .28); transform: translateX(calc(var(--pos, 0) * -1 * var(--panel))); transition: transform .6s var(--pager), border-radius .6s var(--pager); will-change: transform; }
+.plate { z-index: 1; border-radius: calc(min(var(--off) * 4, 1) * 22px); box-shadow: 0 0 0 1px var(--rule), 0 0 44px rgb(0 0 0 / .28); transform: translateX(calc(var(--pos, 0) * -1 * var(--panel))); transition: transform .6s var(--pager), border-radius .6s var(--pager); will-change: transform; }
 /* on the dark ground a shadow hardly shows: the outline carries the edge */
 :global(.dark) .plate { box-shadow: 0 0 0 1px rgb(var(--a-rgb) / .2), 0 0 44px rgb(0 0 0 / .7); }
 .root[data-panels='raised'] .stage {
@@ -345,7 +346,7 @@
 .face { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--tile); box-shadow: inset 0 0 0 1px var(--rule); }
 .face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .face svg { display: block; width: 150px; height: auto; margin: -4px 0 0 -43px; }
-.nameplate { position: absolute; left: 20px; bottom: calc(98px + var(--safe-b)); z-index: 3; max-width: calc(100% - 150px); pointer-events: none; }
+.nameplate { position: absolute; left: 20px; bottom: calc(98px + var(--safe-b)); z-index: 3; max-width: calc(50% - 60px); pointer-events: none; }
 .nameplate h1 { font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
 .nameplate h1 span { font-weight: 500; color: var(--ink2); }
 .nameplate .status { margin-top: 4px; align-items: flex-start; }

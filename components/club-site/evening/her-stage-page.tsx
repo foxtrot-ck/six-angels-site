@@ -37,7 +37,7 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
   // the two tall prints first, so the small ones are "every other photo"
   const photos = [p.photos[first], p.photos[second], ...p.photos.filter((_, i) => i !== first && i !== second)].filter((x): x is NonNullable<typeof x> => !!x);
 
-  const status = (
+  const status = p.status && (
     <p className={c.status}>
       {p.today === false ? <i aria-hidden /> : <span className={s.live} aria-hidden />}
       {p.status}
@@ -140,25 +140,20 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
               ))}
             </ul>
           )}
-          <dl className={c.facts}>
-            <div>
-              <dt>{w.week}</dt>
-              <dd>
-                {p.week.length ? (
+          {p.week.length > 0 && (
+            <dl className={c.facts}>
+              <div>
+                <dt>{w.week}</dt>
+                <dd>
                   <ul className={c.days}>
                     {p.week.map(d => (
-                      <li key={d.day}>
-                        <span>{d.day}</span>
-                        <span>{d.time}</span>
-                      </li>
+                      <li key={d}>{d}</li>
                     ))}
                   </ul>
-                ) : (
-                  w.noWeek
-                )}
-              </dd>
-            </div>
-          </dl>
+                </dd>
+              </div>
+            </dl>
+          )}
           {p.house && (
             <Link href={p.house.href} className={c.textLink}>
               {w.houseLink}
