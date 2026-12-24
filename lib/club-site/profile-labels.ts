@@ -56,9 +56,9 @@ export function clubProfileLabels(locale: string): ProfileLabels {
   };
 }
 
-/** the girls list's words (club-girls-list.tsx): the filter chips, the empty lines and the cards' own words */
+/** the girls list's words (club-girls-list.tsx): the filter, the empty lines and the cards' own words */
 export function clubListLabels(locale: string): ClubListLabels {
   const { app, nav } = angelsWords(locale);
   const l = clubProfileLabels(locale);
-  return { filter: app.filter, filters: app.filters, close: nav.close, today: app.filterToday, all: app.filterAll, nobody: app.nobodyHere, nobodyToday: app.nobodyToday, exampleProfile: clubStrings(locale).exampleProfile, card: { photoOf: l.photoOf, noPhoto: l.noPhoto, previousPhotoOf: l.previousPhotoOf, nextPhotoOf: l.nextPhotoOf } };
+  return { filter: app.filter, filters: app.filters, close: nav.close, venues: nav.houses, today: app.filterToday, all: app.filterAll, nobody: app.nobodyHere, nobodyToday: app.nobodyToday, exampleProfile: clubStrings(locale).exampleProfile, card: { photoOf: l.photoOf, noPhoto: l.noPhoto, previousPhotoOf: l.previousPhotoOf, nextPhotoOf: l.nextPhotoOf } };
 }

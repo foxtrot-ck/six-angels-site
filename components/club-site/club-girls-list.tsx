@@ -1,5 +1,5 @@
 'use client';
-// The women list of a club with houses (6 Angels' /women): the filter ("In today", "All", each house, with counts; kit/club-filter.tsx: a row of pills, one button on a phone)
+// The women list of a club with houses (6 Angels' /women): the filter ("In today", "All", each house, with counts; kit/club-filter.tsx: one slim bar with the venues in a list, one button on a phone)
 // over the card grid, two columns on phones, the name and her roster line on the photo. It filters in place; "In today" first when anybody is.
 import { useState } from 'react';
 import { ProfileGrid } from '@/components/directory/profile-grid';
@@ -32,6 +32,7 @@ export function GirlWhen({ when, today }: { when: string; today: boolean }) {
 }
 
 export interface ClubListLabels extends ClubFilterLabels {
+  venues: string;
   today: string;
   all: string;
   nobody: string;
@@ -53,14 +54,14 @@ export function ClubGirlsList({ girls, base, labels, open = 'today', cards = 'di
   const items = [
     { id: 'today', label: labels.today, count: inToday, dot: inToday > 0 },
     { id: 'all', label: labels.all, count: girls.length },
-    ...houses.map(([id, town], i) => ({ id, label: town, gap: i === 0, count: girls.filter(g => g.house?.id === id).length })),
   ];
+  const venues = houses.map(([id, town]) => ({ id, label: town, count: girls.filter(g => g.house?.id === id).length }));
   const shown = girls.filter(g => (filter === 'all' ? true : filter === 'today' ? g.today : g.house?.id === filter));
   const by = new Map(girls.map(g => [g.card.profileId, g]));
   return (
     <>
       <div className="mb-5 md:mb-8">
-        <ClubFilter labels={labels} items={items} selected={filter} onSelect={setFilter} />
+        <ClubFilter labels={labels} items={items} group={{ label: labels.venues, items: venues }} selected={filter} onSelect={setFilter} />
       </div>
       {shown.length && cards === 'slip' ? (
         <WomanGrid>

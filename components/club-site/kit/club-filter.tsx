@@ -1,8 +1,11 @@
 'use client';
-// One choice that narrows a list ("In today", "All", each venue, with counts). From 768px a row of pills. On a phone a
-// row of pills is clumsy and pushes the pictures down, so there is one button instead, with what is showing now beside
-// it, and it opens a sheet with the same choices, a thumb high; a tap chooses and closes it. The rule for every club
-// site of ours (Matthew, 2026-12-24). Closes on its handle pulled down, the veil, Escape and Back.
+// One choice that narrows a list ("In today", "All", each venue, with counts). From 768px one slim bar after the filter
+// at the top of awwwards.com/websites (Matthew, 2026-12-24): the quick choices stand in it as words, the venues open as a
+// list under theirs. On a phone a row of filters is clumsy and pushes the pictures down, so there is one button instead,
+// with what is showing now beside it, and it opens a sheet with the same choices, a thumb high; a tap chooses and closes
+// it. The rule for every club site of ours (Matthew, 2026-12-24). The sheet closes on its handle pulled down, the veil,
+// Escape and Back.
+import { DropdownMenu } from 'radix-ui';
 import { useCallback, useState } from 'react';
 import { Dialog, DialogCloseButton, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { SheetContent } from '@/components/ui/sheet';
@@ -15,40 +18,97 @@ export interface ClubFilterItem {
   count: number;
   /** the green "in today" dot before the label */
   dot?: boolean;
-  /** starts a new group in the sheet (the first venue) */
-  gap?: boolean;
+}
+
+/** choices of one kind (the venues): a list under one word in the bar, a group of its own in the sheet */
+export interface ClubFilterGroup {
+  label: string;
+  items: ClubFilterItem[];
 }
 
 export interface ClubFilterLabels {
   /** the button on a phone, and the sheet's title */
   filter: string;
-  /** the row of pills, for a screen reader */
+  /** the bar, for a screen reader */
   filters: string;
   close: string;
 }
 
-export function ClubFilter({ labels, items, selected, onSelect }: { labels: ClubFilterLabels; items: ClubFilterItem[]; selected: string; onSelect: (id: string) => void }) {
+function Choice({ item }: { item: ClubFilterItem }) {
+  return (
+    <>
+      <span className={f.label}>
+        {item.dot && <i className={f.dot} aria-hidden />}
+        {item.label}
+      </span>
+      <span className={f.count}>{item.count}</span>
+    </>
+  );
+}
+
+interface ClubFilterProps {
+  labels: ClubFilterLabels;
+  items: ClubFilterItem[];
+  group: ClubFilterGroup;
+  selected: string;
+  onSelect: (id: string) => void;
+}
+
+export function ClubFilter({ labels, items, group, selected, onSelect }: ClubFilterProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   useBackClose(open, close);
-  const now = items.find(i => i.id === selected);
-  const options = (pick: (id: string) => void) =>
-    items.map(i => (
-      <li key={i.id} data-gap={i.gap || undefined}>
-        <button type="button" aria-pressed={i.id === selected} onClick={() => pick(i.id)}>
-          <span className={f.label}>
-            {i.dot && <i className={f.dot} aria-hidden />}
-            {i.label}
-          </span>
-          <span className={f.count}>{i.count}</span>
-        </button>
-      </li>
-    ));
+  const inGroup = group.items.find(i => i.id === selected);
+  const now = inGroup ?? items.find(i => i.id === selected);
+  const sheetList = (choices: ClubFilterItem[]) =>
+    choices.length > 0 && (
+      <ul className={f.list}>
+        {choices.map(i => (
+          <li key={i.id}>
+            <button
+              type="button"
+              aria-pressed={i.id === selected}
+              onClick={() => {
+                onSelect(i.id);
+                close();
+              }}
+            >
+              <Choice item={i} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
   return (
     <>
-      <ul className={f.row} aria-label={labels.filters}>
-        {options(onSelect)}
-      </ul>
+      <div className={f.desk} role="group" aria-label={labels.filters}>
+        {items.map(i => (
+          <button key={i.id} type="button" className={f.entry} aria-pressed={i.id === selected} onClick={() => onSelect(i.id)}>
+            <Choice item={i} />
+          </button>
+        ))}
+        {group.items.length > 0 && (
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger className={f.entry} data-chosen={inGroup ? '' : undefined}>
+              {inGroup ? <Choice item={inGroup} /> : group.label}
+              <svg className={f.chevron} viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
+              </svg>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content className={f.menu} align="start" sideOffset={12} collisionPadding={16} aria-label={group.label}>
+                <DropdownMenu.RadioGroup value={selected} onValueChange={onSelect}>
+                  {group.items.map(i => (
+                    <DropdownMenu.RadioItem key={i.id} value={i.id} className={f.option}>
+                      <Choice item={i} />
+                    </DropdownMenu.RadioItem>
+                  ))}
+                </DropdownMenu.RadioGroup>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        )}
+      </div>
       <div className={f.bar}>
         <p className={f.now} aria-live="polite">
           {now?.dot && <i className={f.dot} aria-hidden />}
@@ -69,12 +129,10 @@ export function ClubFilter({ labels, items, selected, onSelect }: { labels: Club
               <DialogTitle className={f.title}>{labels.filter}</DialogTitle>
               <DialogCloseButton label={labels.close} className={f.close} />
             </header>
-            <ul className={f.list}>
-              {options(id => {
-                onSelect(id);
-                close();
-              })}
-            </ul>
+            <div className={f.lists}>
+              {sheetList(items)}
+              {sheetList(group.items)}
+            </div>
           </SheetContent>
         </Dialog>
       </div>
