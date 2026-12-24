@@ -30,8 +30,8 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **Pages**: `/` (home, `clubs/six-angels/Home.tsx`: the hero alone, one screen tall; its picture is `HERO_PHOTO` in
   `clubs/six-angels/houses.ts`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
   `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`. `/club` redirects to `/how-it-works`.
-- **Two looks, for the pitch** (`skinSwitch` in the club's config, `lib/club-site/skin.ts`): the grey studio, and a warm
-  one after the Claude and Grok apps (`themes/angels/warm.css`), each light and dark. The menu switches between them, and
+- **Two looks, for the pitch** (`skinSwitch` in the club's config, `lib/club-site/skin.ts`): the grey studio, and one
+  after the Claude iPhone app (`themes/angels/warm.css`, "App" in the menu), white in light and charcoal in dark. The menu switches between them, and
   `?skin=warm` or `?skin=studio` on any address opens the site in one; a cookie keeps the choice.
 - **No footer**: the legal page, the club's number, the pitch notice and "Powered by" are in the menu
   (`components/club-site/angels/site-menu.tsx`).
