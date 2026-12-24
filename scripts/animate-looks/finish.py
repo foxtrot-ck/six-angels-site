@@ -214,6 +214,44 @@ def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool,
     return report
 
 
+def join_turns(name: str, one: Path, two: Path, fps: int, out: Path) -> dict:
+    """Two finished clips of the same turn, each in its own outfit -> one clip that starts in the first and ends in the second.
+    The cut falls in the middle of the movement, at the two frames whose outline and hair or face match best. A hard cut: a
+    blend would show both outfits at once."""
+    out.mkdir(parents=True, exist_ok=True)
+    a, b = decode(one), decode(two)
+
+    def small(clip):
+        shape = np.stack([cv2.resize(f[FRAME_H:, :, 0], (70, 160), interpolation=cv2.INTER_AREA) for f in clip]).astype(np.float32) / 255
+        colour = np.stack([cv2.resize(over(f), (70, 160), interpolation=cv2.INTER_AREA) for f in clip]).astype(np.float32) / 255
+        top = int(np.where((shape[0] > 0.5).any(axis=1))[0][0])
+        moving = np.abs(np.gradient(shape, axis=0)).mean(axis=(1, 2))
+        return shape, colour[:, top:top + 24], moving  # 24 rows from the top: her head and hair
+
+    (shape_a, head_a, moving_a), (shape_b, head_b, moving_b) = small(a), small(b)
+    best = None
+    for i in range(len(a) // 5, len(a) * 4 // 5):
+        for j in range(max(len(b) // 5, i - 10), min(len(b) * 4 // 5, i + 11)):
+            if moving_a[i] < np.median(moving_a) or moving_b[j] < np.median(moving_b):
+                continue  # she stands still here: the cut would show
+            jump = np.abs(shape_a[i] - shape_b[j]).sum() / shape_a[i].sum() + 2 * np.abs(head_a[i] - head_b[j]).mean()
+            if best is None or jump < best[0]:
+                best = (float(jump), i, j)
+    if best is None:
+        raise ValueError(f"{name}: no moment where she moves in both clips")
+    jump, i, j = best
+    joined = np.concatenate([a[:i], b[j:]])
+    files = []
+    for way, seq in (("", joined), ("-back", joined[::-1])):
+        for kind in CODECS:
+            path = out / f"{name}{way}.{kind}"
+            encode(seq, fps, path, kind)
+            files.append(path.name)
+    contact_sheet(joined, out / f"{name}.jpg")
+    warnings = ["her outline jumps at the cut: look there"] if jump > 0.2 else []
+    return {"clip": name, "fps": fps, "frames": len(joined), "files": files, "cut_at": [i, j], "jump": round(jump, 3), "warnings": warnings}
+
+
 # --- still pictures ---
 
 LOOK_W, LOOK_H = 810, 2490  # the site's cut-outs

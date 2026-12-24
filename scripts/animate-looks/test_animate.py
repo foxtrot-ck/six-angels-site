@@ -107,6 +107,13 @@ class Pretend:
         report = finish.finish_clip(clip, *self.work[take], fps, reverse, out, backdrop)
         return report, {p.name: p.read_bytes() for p in out.iterdir()}
 
+    def join(self, seconds, clip, fps, one, two):
+        self.calls.append("join")
+        (self.tmp / "one.mp4").write_bytes(one)
+        (self.tmp / "two.mp4").write_bytes(two)
+        report = finish.join_turns(clip, self.tmp / "one.mp4", self.tmp / "two.mp4", fps, self.tmp / "joined")
+        return report, {p.name: p.read_bytes() for p in (self.tmp / "joined").iterdir()}
+
 
 @pytest.fixture
 def go(stills, tmp_path):
@@ -173,14 +180,21 @@ def test_steady_edges_and_no_blue_rim(stills):
 
 def test_whole_chain_makes_playable_clips(go):
     machine = Pretend(clip_frames=25)
-    assert go(machine, "--steps", "ski-idle", "ski-evening") == 0
-    assert machine.calls == ["fetch", "film", "film", "cut", "cut", "finish", "finish"]
-    for r in (x["result"] for x in rows(go)):
+    assert go(machine, "--steps", "ski-turn", "evening-turn", "ski-evening") == 0
+    assert machine.calls == ["fetch", "film", "film", "cut", "cut", "finish", "finish", "join"]
+    *turns, change = (x["result"] for x in rows(go))
+    i, j = change["cut_at"]
+    assert change["frames"] == i + 25 - j and 5 <= i < 20
+    # one outfit before the cut, the other after it, never both
+    film = finish.decode(go.her / "clips" / "ski-evening-1-1" / "ski-evening.mp4")
+    chest = film[:, 600, film.shape[2] // 2].astype(int)
+    assert (np.abs(chest[:i] - COLOURS["ski"]).max(axis=1) < 25).all() and (np.abs(chest[i:] - COLOURS["evening"]).max(axis=1) < 25).all()
+    for r in turns:
         assert not r["warnings"], r["warnings"]
         assert max(r["ends_off_by"].values()) < 2 and r["flicker_after"] < r["flicker_before"]
     names = {p.name for p in (go.her / "preview").iterdir()}
-    assert {"ski-idle.mp4", "ski-evening.av1.mp4", "ski-evening-back.mp4", "clips.json", "player.js", "ski.webp"} <= names
-    assert "ski-idle-back.mp4" not in names and "everyday.webp" not in names
+    assert {"ski-turn.mp4", "ski-evening.av1.mp4", "ski-evening-back.mp4", "clips.json", "player.js", "ski.webp"} <= names
+    assert "ski-turn-back.mp4" not in names and "everyday.webp" not in names
 
 
 def test_pictures_and_cut_out(go):
@@ -217,7 +231,7 @@ def test_spending_limit(go):
 
 def test_undressed_clip_is_held_back(go):
     machine = Pretend(exposed=True, clip_frames=5)
-    assert go(machine, "--steps", "ski-evening") == 0
+    assert go(machine, "--steps", "ski-turn") == 0
     assert machine.calls == ["fetch", "film", "cut"]
     assert "held_back" in rows(go)[0]["result"] and not (go.her / "clips").exists()
 

@@ -196,6 +196,23 @@ def finish(clip: str, run: str, fps: int, reverse: bool, first: bytes, last: byt
     return {"seconds": round(time.monotonic() - began, 1), **report}, files
 
 
+@app.function(image=image, cpu=8, memory=16 * 1024, timeout=1200, scaledown_window=30, max_containers=1, retries=0)
+def join(clip: str, fps: int, one: bytes, two: bytes) -> tuple[dict, dict[str, bytes]]:
+    """the finished .mp4 of two turns, each in its own outfit -> the change from the first outfit to the second, and back"""
+    import tempfile
+    import time
+
+    from finish import join_turns
+
+    began = time.monotonic()
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, data in (("one", one), ("two", two)):
+            (Path(tmp) / f"{name}.mp4").write_bytes(data)
+        report = join_turns(clip, Path(tmp) / "one.mp4", Path(tmp) / "two.mp4", fps, Path(tmp) / "out")
+        files = {p.name: p.read_bytes() for p in (Path(tmp) / "out").iterdir()}
+    return {"seconds": round(time.monotonic() - began, 1), **report}, files
+
+
 # --- still pictures ---
 
 

@@ -8,10 +8,11 @@ the model and the settings. `run.py` works through it.
 | `picture` | invents her, from words only (Z-Image or Qwen-Image) | nothing |
 | `outfit` | the same woman in other clothes (Qwen-Image-Edit) | the base picture |
 | `cutout` | takes the background away and lines the outfits up with the base | all her pictures |
-| `clip` | a small movement (`first` = `last`) or one outfit turning into the next, background removed | the cut-out |
+| `clip` | a small movement or one full turn, in one outfit, background removed | the cut-out |
+| `change` | one outfit into the next: a hard cut from her turn in the first to her turn in the second (no model) | two turns |
 
-**Only for invented, clearly adult women, dressed in every frame. Never for a real woman's photos.** One outfit blends into the
-next, she never undresses. The clips keep the "AI-generated" label her pictures have.
+**Only for invented, clearly adult women, dressed in every frame. Never for a real woman's photos.** She turns round
+and wears the next outfit, she never undresses. The clips keep the "AI-generated" label her pictures have.
 
 ## Set up, once
 
@@ -65,8 +66,11 @@ All models are Apache 2.0. MatAnyone 2 and VideoMaMa cut out well too, but their
 - Pictures and outfits: $0.08 to $0.17 each. Four pictures cut out: about $0.05. One quick clip: about $0.34, all in.
 - **`quick` ignores the unwanted words** (it runs without guidance). So the prompt itself must say that she is fully clothed in
   every frame, and the check on every frame matters.
-- Asked to let one outfit "ripple" into the next, the model faded between the two pictures in 0.2 s, with a double image. The
-  change is now a full turn on the spot; not proven yet.
+- The film model cannot change an outfit well by itself. Asked to let the cloth ripple, it faded between the two pictures with a
+  double image; asked for a turn, it made a good turn but changed the clothes in patches. So each outfit gets its own turn and
+  `change` cuts between them in mid-movement. One turn per outfit is enough for every pair.
 - Some light grey studio background stays between blonde curls after the cut-out.
 
-Not tried: `fine`, Safari, phones.
+- Repainting the studio background light blue before the cut-out made her hair look painted and left a blue rim.
+
+Not tried: `change` on real turns, `fine`, Safari, phones.
