@@ -1,0 +1,81 @@
+// Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
+import { describe, expect, it, vi } from 'vitest';
+import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge } from '@/lib/club-site/glow';
+import { clubGate } from '@/lib/club-site/gate';
+import type { ClubPageData } from '@/lib/club-site/page-data';
+import { clubRoute } from '@/lib/club-site/routes';
+
+type Girl = ClubPageData['girls'][number];
+const girl = (id: string, name: string, line: object | null, example = true) =>
+  ({ profile: { profileId: id, slug: id, name, example, view: { identity: { name, age: '30' }, languages: [{ code: 'fr', name: 'French' }] } }, line }) as unknown as Girl;
+const now = { kind: 'now', from: '10:00', to: '20:00' };
+const next = { kind: 'next', date: '2026-12-26', inDays: 2, from: '10:00', to: '20:00' };
+const girls = [girl('a', 'Ada', now), girl('b', 'Bea', now), girl('c', 'Cleo', next), girl('d', 'Dora', next)];
+const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'k' };
+const women = (...picks: [string, string][]) => JSON.stringify({ kind: 'women', today: false, women: picks.map(([id, why]) => ({ id, why })) });
+const sends = (content: string) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content } }] }));
+const told = (send: ReturnType<typeof sends>) => String(send.mock.calls[0]![1]!.body);
+
+describe('Glow for visitors', () => {
+  it('is on only with a key and in the sandbox', () => {
+    expect(glowKey(env)).toBe('k');
+    expect(glowKey({ FCKCO_REALM: 'sandbox' })).toBeNull();
+    expect(glowKey({ GLOW_API_KEY: 'k' })).toBeNull();
+  });
+
+  it('is never told about a woman who is not invented', async () => {
+    const send = sends(women(['w1', 'She speaks French.']));
+    await askGlow('French', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, send);
+    expect(told(send)).toContain('Ada');
+    expect(told(send)).not.toContain('Realname');
+  });
+
+  it('asked for today, knows only who is in today', async () => {
+    const send = sends(women(['w1', 'One.'], ['w3', 'Three.']));
+    const answer = await askGlow('quelqu’un pour ce soir', girls, 'fr', undefined, env, send);
+    expect(told(send)).not.toContain('Cleo');
+    expect(answer).toEqual({ kind: 'women', today: true, picks: [{ id: 'a', why: 'One.' }] });
+    const nobody = sends('');
+    expect(await askGlow('heute', [girls[2]!], 'de', undefined, env, nobody)).toEqual({ kind: 'nobody', today: true });
+    expect(nobody).not.toHaveBeenCalled();
+  });
+
+  it('drops the others when only the model understood that today is meant', () => {
+    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', why: 'Three.' }, { id: 'w2', why: 'Two.' }] });
+    expect(readGlow(said, girls, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
+  });
+
+  it('keeps at most three, in the site’s order, and drops made-up ids, prices, numbers and links', () => {
+    const read = (...p: [string, string][]) => readGlow(women(...p), girls, false);
+    expect(read(['w4', 'D.'], ['w1', 'A.'], ['w3', 'C.'], ['w2', 'B.'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'c' }, { id: 'd' }] });
+    expect(read(['w9', 'x'], ['w1', 'Only CHF 200.'], ['w2', 'Call 079 555 01 02.'], ['w3', 'https://x.example'])).toEqual({ kind: 'nobody', today: false });
+    expect(readGlow('sorry', girls, false)).toEqual({ kind: 'failed' });
+  });
+
+  it('stops at anyone under age without asking the model', async () => {
+    for (const q of ['16 year old', '17-jährige', 'minderjährig', 'une fille de 16 ans', 'teen']) expect(soundsUnderAge(q), q).toBe(true);
+    for (const q of ['She has lived here for 10 years', 'a 35 year old', 'eine 41-jährige', 'mature, 40 ans', 'seit 10 Jahren hier']) expect(soundsUnderAge(q), q).toBe(false);
+    const send = sends('');
+    expect(await askGlow('a teen', girls, 'en', undefined, env, send)).toEqual({ kind: 'stop' });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('says so calmly when LU Labs refuses, and never logs the question', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await askGlow('secret wish', girls, 'en', undefined, env, async () => new Response('', { status: 429 }))).toEqual({ kind: 'failed' });
+    expect(await askGlow('secret wish', girls, 'en', undefined, env, async () => { throw new Error('secret wish'); })).toEqual({ kind: 'failed' });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('secret');
+    warn.mockRestore();
+  });
+
+  it('hears today in the four languages', () => {
+    for (const q of ['heute Abend', 'in tonight', 'ce soir', 'aujourd’hui', 'stasera']) expect(meansToday(q), q).toBe(true);
+    expect(meansToday('on Friday')).toBe(false);
+  });
+
+  it('stands behind the password', () => {
+    expect(clubRoute('/glow')).toEqual({ kind: 'rewrite', to: '/club-site/glow' });
+    expect(clubRoute('/api/glow')).toEqual({ kind: 'pass' });
+    expect(clubGate({ pathname: '/api/glow', signedIn: false, passwordSet: true, secretSet: true, production: true, method: 'POST' })).toEqual({ kind: 'deny' });
+  });
+});
