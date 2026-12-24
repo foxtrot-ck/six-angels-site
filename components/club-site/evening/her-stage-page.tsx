@@ -6,10 +6,10 @@
 //   Photos             a tall print on each side of her, the rest small, any of them opens the gallery            dress
 //   About              left: her line and her facts · right: what she offers and her boundaries                   dress
 //   Visit              left: where she receives, her days, the rooms · right: Write / Call and the questions      robe
-//   More women         the white curtain falls and parts on the women before and after her, with the footer
+//   More women         the white curtain falls and parts on the women before and after her
 //
 // Two faces do the talking: everything SHE says is set in the serif italic, everything the house says in the grotesk,
-// and the small capitals only ever label. Her words therefore read as hers on every page without a caption.
+// and small grey type only ever labels; nothing is set in capitals. Her words therefore read as hers on every page without a caption.
 /* eslint-disable @next/next/no-img-element -- club art behind the password, as the houses pages */
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
@@ -39,7 +39,7 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
 
   const status = (
     <p className={c.status}>
-      <span className={s.live} aria-hidden />
+      {p.today === false ? <i aria-hidden /> : <span className={s.live} aria-hidden />}
       {p.status}
     </p>
   );

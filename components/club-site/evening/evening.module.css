@@ -18,9 +18,9 @@
   padding: 8px 12px;
   background: var(--a-band);
   color: var(--a-dim);
-  font: 500 11px/1.4 var(--mono);
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -159,7 +159,7 @@
   .opening .mOpening { order: 2; }
   .opening .left { order: 3; }
 }
-.back { font: 500 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); text-decoration: none; }
+.back { font-size: 14px; line-height: 1; font-weight: 500; color: var(--a-dim); text-decoration: none; }
 .back:hover { color: var(--a-text); }
 .intro { max-width: 36ch; font-size: 17px; line-height: 1.45; }
 .intro p { margin: 0 0 14px; }
@@ -273,7 +273,7 @@
 .highlights li:first-child .square { aspect-ratio: 4 / 5; }
 .square img { transition: transform var(--duration-3) var(--ease-out); }
 .square:hover img { transform: scale(1.03); }
-.ai { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 2px 6px; border-radius: 4px; background: rgb(0 0 0 / .6); color: #fff; font: 500 10px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+.ai { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 2px 6px; border-radius: 4px; background: rgb(0 0 0 / .6); color: #fff; font-size: 11px; line-height: 1.4; font-weight: 500; }
 .more { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font-size: 14px; font-weight: 600; }
 
 /* the gallery: full screen, every photo */

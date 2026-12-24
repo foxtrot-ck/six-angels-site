@@ -3,7 +3,7 @@
    900px this stage is not shown at all (scrub.module.css .deskOnly). */
 
 @media (min-width: 900px) {
-  /* no page scroll: the page only moves when the curtain takes it to the women after her and the footer */
+  /* no page scroll: the page only moves when the curtain takes it to the women after her */
   :global(html):has(.stage) { overflow: hidden; overscroll-behavior: none; }
   /* on her page every Write and Call is hers: the menu's own, which reach the club in general, step aside */
   :global(html):has(.stage) :global([data-club-contact]) { display: none; }
@@ -66,7 +66,7 @@
 
 .name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-in-out); }
 .stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
-.name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; text-transform: uppercase; }
+.name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; }
 .name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
 
 .figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; }
@@ -108,7 +108,7 @@
 .sideIn > :last-child { margin-bottom: 0; }
 
 /* the cover: both sides start on one line under her name */
-.page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * .8 + clamp(20px, 4svh, 44px)); }
+.page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * (.8 + var(--tail, 0)) + clamp(20px, 4svh, 44px)); }
 .page[data-id='her'] .sideIn { margin-block: 0 auto; }
 /* her photos get the room */
 .page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
@@ -119,14 +119,16 @@
 .said { margin: 0 0 20px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 3.1vw, 50px); line-height: 1.02; letter-spacing: -.012em; text-wrap: balance; }
 .text { max-width: 40ch; font-size: 17px; line-height: 1.5; }
 .text p { margin: 0 0 12px; }
-.kicker { margin: 0 0 12px; font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
+.kicker { margin: 0 0 12px; font-size: 13px; line-height: 18px; color: var(--a-dim); }
 .statement { margin: 0 0 22px; font-size: clamp(21px, 1.8vw, 27px); line-height: 1.2; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
 .note { margin: 18px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--a-dim); }
-.status { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 15px; font-weight: 600; white-space: nowrap; }
-.textLink { display: inline-flex; margin-top: 14px; padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--a-text); font: 500 12px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+/* the green light is only for a woman who is in today */
+.status i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--a-rgb) / .3); }
+.status { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 15px; font-weight: 600; }
+.textLink { display: inline-flex; gap: .3em; margin-top: 14px; padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--a-text); font: inherit; font-size: 14px; line-height: 1.3; font-weight: 600; text-decoration: none; cursor: pointer; }
 
 /* the cover's right side */
-.bits { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--a-hair); font: 500 11px/1.7 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
+.bits { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--a-hair); font-size: 14px; line-height: 1.5; color: var(--a-dim); }
 .bits a { color: var(--a-text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* about her */
@@ -136,7 +138,7 @@
 .facts { margin: 0; }
 .facts > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--a-hair); }
 .facts > div:last-child { border-bottom: 1px solid var(--a-hair); }
-.facts dt { font: 500 11px/1.9 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--a-dim); }
+.facts dt { font-size: 13px; line-height: 1.6; color: var(--a-dim); }
 .facts dd { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 500; }
 .days { list-style: none; margin: 0; padding: 0; }
 .days li { display: flex; justify-content: space-between; gap: 12px; }
@@ -199,7 +201,7 @@
 .top { position: absolute; z-index: 4; left: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; }
 .dock { position: absolute; z-index: 4; right: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
 .dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
-.dock .status { margin: 0; font-weight: 500; }
+.dock .status { margin: 0; font-weight: 500; white-space: nowrap; }
 .dock :global(*) { flex-wrap: nowrap; }
 .dockName { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
 .dockName span { margin-left: 6px; font-size: 14px; font-weight: 600; color: var(--a-dim); vertical-align: top; }
@@ -212,6 +214,7 @@
   left: 50%;
   bottom: 18px;
   transform: translateX(-50%);
+  width: max-content;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   padding: 4px;
@@ -234,8 +237,8 @@
 .next:hover span { color: inherit; opacity: .7; }
 .next:hover svg { transform: translateY(2px); }
 
-.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 24px; display: flex; align-items: center; gap: 14px; font: 500 10.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
-.motion { display: inline-flex; padding: 3px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 24px; display: flex; align-items: center; gap: 14px; font-size: 12px; line-height: 1.2; color: var(--a-dim); }
+.motion { display: inline-flex; padding: 3px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .motion span { padding: 5px 9px; border-radius: 999px; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
 .motion span[data-on] { background: var(--a-text); color: var(--a-ground); }
 
@@ -244,16 +247,16 @@
 /* ------------------------------------------------------------------ after her: the women before and after her */
 
 .after { position: relative; background: #0d0d0e; }
-.others { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: calc(100svh - var(--top) - 150px); }
+.others { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 100svh; }
 .other { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
 .other img { object-position: 50% 22%; }
 .other:hover img, .other:focus-visible img { transform: scale(1.025); }
 .other::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .62)); pointer-events: none; }
 .otherText { position: absolute; z-index: 1; left: clamp(24px, 3vw, 48px); bottom: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; gap: 8px; }
 .other[data-side='next'] .otherText { left: auto; right: clamp(24px, 3vw, 48px); align-items: flex-end; }
-.otherText small { font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: pre; opacity: .85; }
+.otherText small { font-size: 14px; line-height: 1.4; white-space: pre; opacity: .85; }
 .otherText strong { font-size: clamp(40px, 5.2vw, 84px); line-height: .9; font-weight: 750; letter-spacing: -.045em; }
-.backUp { position: absolute; z-index: 3; left: 50%; top: calc(100svh - var(--top) - 150px - 64px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .5); }
+.backUp { position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .5); }
 
 /* ------------------------------------------------------------------ the white curtain between her and them */
 
@@ -264,7 +267,7 @@
 .curtain[data-state='drop'] span { animation: drop 1100ms var(--ease-out) forwards; }
 .curtain[data-state='part'] span[data-half='left'] { animation: partLeft 1300ms var(--ease-in-out) forwards; }
 .curtain[data-state='part'] span[data-half='right'] { animation: partRight 1300ms var(--ease-in-out) forwards; }
-.curtain b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .14em; text-transform: uppercase; white-space: pre; color: rgb(60 54 44 / .55); opacity: 0; }
+.curtain b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 300; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .01em; white-space: pre; color: rgb(60 54 44 / .55); opacity: 0; }
 .curtain[data-state='drop'] b { animation: markIn 500ms ease 500ms forwards; }
 .curtain[data-state='part'] b { animation: markOut 400ms ease forwards; }
 @keyframes drop { from { transform: translateY(-104%); } to { transform: none; } }
@@ -282,6 +285,16 @@
   .dockName { display: none; }
   .corner { flex-direction: column-reverse; align-items: flex-start; gap: 6px; bottom: 14px; }
   .next span { display: none; }
+}
+/* the tabs need the width: "Next" is its arrow, the tab it goes to stays its name for a screen reader */
+@media (max-width: 1099px) {
+  .tabs button { padding: 0 8px; font-size: 13px; }
+  .next { padding: 0 14px; }
+  .next strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* a low window: the one picture of the venue gives way, so the visit fits without scrolling */
+@media (max-height: 800px) {
+  .rooms li:only-child { aspect-ratio: 5 / 2; }
 }
 
 /* ------------------------------------------------------------------ Still, and the system's reduced motion */
