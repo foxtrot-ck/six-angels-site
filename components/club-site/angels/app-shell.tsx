@@ -1,7 +1,7 @@
 'use client';
 // 6 Angels on a phone (below 768px; app.module.css hides all of it from 768px up): the floating glass tab bar with
-// the club's four sections (Today, Women, Houses, Prices) and a round key beside it for the primary contact (a
-// call to the club's central number), a menu button at the top right (language, light or dark, the guide, the legal page),
+// the club's four sections (Home, Women, Venues, Prices) and a round key beside it for the primary contact (a
+// call to the club's central number), the menu button at the top right (site-menu.tsx: all that a footer would hold),
 // and, on the pages that have no phone layout of their own (legal, manifesto …), a slim bar with a way back: clear
 // over the studio ground at the top of the page, glass once the page scrolls under it. Her page and a message thread hide the tabs, as an app's pushed screen does.
 //
@@ -9,14 +9,10 @@
 // overshoot: Construct Design's glass tabs), its icon fills. The tab answers the tap at once; the address follows.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { FooterLanguage } from '../footer-language';
-import { PinRow } from '../lock/pin-row';
-import { useBackClose } from '../use-back-close';
-import { BackIcon, ChevronIcon, ClubIcon, MenuIcon, PhoneIcon, PricesIcon, TonightIcon, WomenIcon } from './app-icons';
-import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
-import { disguiseOn } from '../disguise/disguise';
+import { BackIcon, HomeIcon, PhoneIcon, PricesIcon, VenuesIcon, WomenIcon } from './app-icons';
+import { SiteMenu, type SiteMenuProps } from './site-menu';
 import a from './app.module.css';
 
 /** localStorage: the messages preview has been opened */
@@ -48,92 +44,25 @@ const NO_TABS = /^\/(?:(?:girls|women)\/[^/]+|venues\/[^/]+|messages\/[^/]+|logi
 const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|venues(?:\/[^/]+)?|how-it-works|prices|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
 
 const TABS = [
-  { href: '/', key: 'today', Icon: TonightIcon },
+  { href: '/', key: 'home', Icon: HomeIcon },
   { href: '/women', key: 'girls', Icon: WomenIcon },
-  { href: '/venues', key: 'houses', Icon: ClubIcon },
+  { href: '/venues', key: 'houses', Icon: VenuesIcon },
   { href: '/prices', key: 'prices', Icon: PricesIcon },
 ] as const;
 
 export interface AppTabsProps {
-  labels: { today: string; girls: string; houses: string; prices: string; sections: string; call: string; back: string };
+  labels: { home: string; girls: string; houses: string; prices: string; sections: string; call: string; back: string };
   /** tel: of the club's central number; without it, no round key */
   call: string | null;
   name: string;
-  /** the menu at the top right: the language, light or dark, the guide, the legal page */
-  more: { languages: string[]; locale: string; labels: MoreLabels; /** the flower shop's name, where the disguise is on */ flowers?: string };
+  /** the menu at the top right */
+  menu: SiteMenuProps;
+  languages: string[];
+  /** the flower shop's name, where the disguise is on */
+  flowers?: string;
 }
 
-export interface MoreLabels {
-  more: string;
-  settings: string;
-  language: string;
-  guide: string;
-  legal: string;
-  close: string;
-  scheme: SchemeLabels;
-}
-
-/** the menu on a phone (three lines, top right): the footer's controls (language, light or dark, the guide, the legal
- *  page) in a small glass panel. Escape, a tap outside, Back or a link closes it. */
-function AppMore({ languages, locale, labels, flowers }: AppTabsProps['more']) {
-  const [open, setOpen] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  useBackClose(open, close);
-  useEffect(() => {
-    if (!open) return;
-    const out = (e: PointerEvent) => !panel.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener('pointerdown', out);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('pointerdown', out);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open]);
-  return (
-    <>
-      <button ref={button} type="button" className={cn(a.moreKey, a.glass)} aria-label={labels.more} aria-expanded={open} aria-controls="app-more" onClick={() => setOpen(o => !o)}>
-        <MenuIcon size={24} on={open} />
-      </button>
-      <div ref={panel} id="app-more" className={a.morePanel} data-open={open || undefined} role="dialog" aria-label={labels.settings} hidden={!open}>
-        <p className={cn(a.mono, a.dim)}>{labels.language}</p>
-        <FooterLanguage languages={languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
-        <p className={cn(a.mono, a.dim)}>{labels.scheme.label}</p>
-        <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
-        <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
-        <Link href="/guide" className={a.moreLink} onClick={close}>
-          {labels.guide}
-          <ChevronIcon size={16} />
-        </Link>
-        <Link href="/legal" className={a.moreLink} onClick={close}>
-          {labels.legal}
-          <ChevronIcon size={16} />
-        </Link>
-        {flowers && (
-          <button
-            type="button"
-            className={cn(a.moreLink, a.moreButton)}
-            onClick={() => {
-              close();
-              disguiseOn();
-            }}
-          >
-            {flowers}
-            <ChevronIcon size={16} />
-          </button>
-        )}
-      </div>
-    </>
-  );
-}
-
-export function AppTabs({ labels, call, name, more }: AppTabsProps) {
+export function AppTabs({ labels, call, name, menu, languages, flowers }: AppTabsProps) {
   const path = usePathname() ?? '/';
   const fromPath = tabOf(path);
   // the tapped tab moves at once; once the address has changed, the address decides again
@@ -157,30 +86,19 @@ export function AppTabs({ labels, call, name, more }: AppTabsProps) {
     return () => window.removeEventListener('scroll', on);
   }, [plain, path]);
 
-  // the home page's photo fills the screen and runs behind the bar (angels-landing.tsx, `data-screen-photo`)
-  const home = fromPath === 0;
-  const [photo, setPhoto] = useState(true);
-  useEffect(() => {
-    if (!home) return;
-    const el = document.querySelector('[data-screen-photo]');
-    if (!el) return;
-    // the strip of the screen the bar floats in
-    const io = new IntersectionObserver(([e]) => setPhoto(!!e?.isIntersecting), { rootMargin: '-90% 0px 0px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [home, path]);
-  const overPhoto = home && photo;
+  // the home page is one photo as tall as the screen, and runs behind the bar (angels-landing.tsx)
+  const overPhoto = fromPath === 0;
 
   return (
     <>
-      {!hidden && <AppMore {...more} />}
+      {!hidden && <SiteMenu {...menu} className={cn(a.moreKey, a.glass)} settings={{ languages, flowers }} />}
       {plain && (
         <div className={a.top} data-plain="" data-scrolled={scrolled || undefined}>
           <Link href={backTo} className={cn(a.topBack, a.press)} aria-label={labels.back}>
             <BackIcon size={26} />
           </Link>
           <Link href="/" className={a.topMark} aria-label={name}>
-            <span aria-hidden>6</span>ANGELS
+            <span aria-hidden>6</span>Angels
           </Link>
         </div>
       )}

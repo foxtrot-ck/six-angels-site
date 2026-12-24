@@ -6,15 +6,6 @@ type P = SVGProps<SVGSVGElement> & { on?: boolean; size?: number };
 
 const base = (size = 24): SVGProps<SVGSVGElement> => ({ viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': true, focusable: false });
 
-/** Today: a crescent */
-export function TonightIcon({ on, size, ...rest }: P) {
-  return (
-    <svg {...base(size)} {...rest}>
-      <path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2Z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /** the women: two figures */
 export function WomenIcon({ on, size, ...rest }: P) {
   const fill = on ? 'currentColor' : 'none';
@@ -27,12 +18,22 @@ export function WomenIcon({ on, size, ...rest }: P) {
   );
 }
 
-/** the club: a house */
-export function ClubIcon({ on, size, ...rest }: P) {
+/** the home page: a house */
+export function HomeIcon({ on, size, ...rest }: P) {
   return (
     <svg {...base(size)} {...rest}>
       <path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19Z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
       <path d="M9.8 20.6v-5.2h4.4v5.2" fill="none" stroke={on ? 'var(--a-door, #1c1c1e)' : 'currentColor'} strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** the venues: a pin on the map */
+export function VenuesIcon({ on, size, ...rest }: P) {
+  return (
+    <svg {...base(size)} {...rest}>
+      <path d="M12 21s7-6.1 7-11.2A7 7 0 0 0 5 9.8C5 14.9 12 21 12 21Z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <circle cx="12" cy="9.8" r="2.4" fill={on ? 'var(--a-door, #1c1c1e)' : 'none'} stroke={on ? 'none' : 'currentColor'} strokeWidth="1.7" />
     </svg>
   );
 }
