@@ -42,6 +42,10 @@ export interface AngelsWords {
     visit: { title: string; text: string }[];
     /** the one thing a guest is told about her side (Matthew, 2026-12-24) */
     herTerms: string;
+    /** the page itself (app-how.tsx): the visit in three steps, each with one line under it, and the hours in short
+     *  while the club's record gives none */
+    screen: { title: string; text: string }[];
+    hours: { flats: string; girlshouse: string };
     practicalTitle: string;
   };
   club: {
@@ -63,7 +67,6 @@ export interface AngelsWords {
     /** the flats' hours while the club's record gives none: Matthew, 2026-12-24; the Girlshouse has its own (houses.ts) */
     hoursFlats: string;
     /** the same for the whole club, with the Girlshouse */
-    hoursAll: string;
     howTitle: string;
     howLead: string;
     how: { title: string; text: string }[];
@@ -310,7 +313,7 @@ const de: AngelsWords = {
   },
   how: {
     title: 'So läuft’s',
-    lead: 'Dein Besuch Schritt für Schritt. Darunter das Praktische: Diskretion, Öffnungszeiten und Kontakt.',
+    lead: 'Dein Besuch Schritt für Schritt.',
     steps: [
       { title: 'Schreiben', text: 'Per WhatsApp oder Anruf: Sag, wen du sehen möchtest und wann.' },
       { title: 'Bestätigung', text: 'Sie sagt zu. Mit der Bestätigung bekommst du die Adresse der Wohnung.' },
@@ -334,6 +337,12 @@ const de: AngelsWords = {
       { title: 'Diskret ankommen', text: 'Die Adresse bekommst du in der Bestätigung, nachdem sie dem Besuch zugestimmt hat.' },
     ],
     herTerms: 'Jede Frau hier macht ihre Preise selbst und entscheidet selbst, wann sie da ist, was sie anbietet und wen sie empfängt.',
+    screen: [
+      { title: 'Du schreibst.', text: 'WhatsApp oder Anruf. Sag, wen du sehen möchtest und wann.' },
+      { title: 'Sie sagt zu.', text: 'Zeit, Dauer und Preis vereinbarst du mit ihr. Dann bekommst du die Adresse.' },
+      { title: 'Du kommst vorbei.', text: 'Eine private Wohnung: keine Bar, kein Empfang. Du bezahlst sie direkt.' },
+    ],
+    hours: { flats: 'Rund um die Uhr offen', girlshouse: 'Girlshouse Wohlen: 11 bis ca. 01 Uhr' },
     practicalTitle: 'Das Praktische',
   },
   club: {
@@ -358,7 +367,6 @@ const de: AngelsWords = {
     ownPrices: { title: 'Jede Frau macht ihren Preis selbst', text: 'Eine Preisliste gibt es nicht. Preis, Dauer und Extras vereinbarst du vor dem Besuch direkt mit ihr; sie ist deine Vertragspartnerin.' },
     contactTitle: 'Kontakt',
     hoursFlats: 'Rund um die Uhr, an jedem Tag. Die Zeit vereinbarst du mit ihr.',
-    hoursAll: 'Private Wohnungen: rund um die Uhr, an jedem Tag. Girlshouse Wohlen: täglich von 11 bis ca. 01 Uhr. Die Zeit vereinbarst du mit ihr.',
     howTitle: 'In vier Schritten',
     howLead: 'Von der Nachricht bis zum Besuch.',
     how: [
@@ -615,7 +623,7 @@ const en: AngelsWords = {
   },
   how: {
     title: 'How it works',
-    lead: 'Your visit, step by step. Below it, the practical part: discretion, opening hours and contact.',
+    lead: 'Your visit, step by step.',
     steps: [
       { title: 'Write', text: 'By WhatsApp or a call: say who you would like to see, and when.' },
       { title: 'Confirmation', text: 'She says yes. With the confirmation you get the address of the flat.' },
@@ -639,6 +647,12 @@ const en: AngelsWords = {
       { title: 'Arrive discreetly', text: 'You get the address in the confirmation, after she has agreed to the visit.' },
     ],
     herTerms: 'Every woman here sets her own prices and decides for herself when she is in, what she offers and which clients she sees.',
+    screen: [
+      { title: 'You write.', text: 'WhatsApp or call. Say who you’d like to see, and when.' },
+      { title: 'She says yes.', text: 'You agree time, length and price with her. Then you get the address.' },
+      { title: 'You come by.', text: 'A private flat: no bar, no reception. You pay her directly.' },
+    ],
+    hours: { flats: 'Open 24/7', girlshouse: 'Girlshouse Wohlen: 11:00 to about 01:00' },
     practicalTitle: 'The practical part',
   },
   club: {
@@ -663,7 +677,6 @@ const en: AngelsWords = {
     ownPrices: { title: 'Each woman sets her own price', text: 'There is no price list. You agree the price, the length and any extras with her before the visit; your agreement is with her.' },
     contactTitle: 'Contact',
     hoursFlats: 'Around the clock, every day. You agree the time with her.',
-    hoursAll: 'Private flats: around the clock, every day. The Girlshouse in Wohlen: daily from 11:00 to about 01:00. You agree the time with her.',
     howTitle: 'In four steps',
     howLead: 'From the first message to the visit.',
     how: [
@@ -920,7 +933,7 @@ const fr: AngelsWords = {
   },
   how: {
     title: 'Comment ça marche',
-    lead: 'Ta visite, étape par étape. Ensuite, le côté pratique : discrétion, horaires et contact.',
+    lead: 'Ta visite, étape par étape.',
     steps: [
       { title: 'Écrire', text: 'Par WhatsApp ou par téléphone : dis qui tu aimerais voir, et quand.' },
       { title: 'Confirmation', text: 'Elle accepte. Avec la confirmation, tu reçois l’adresse de l’appartement.' },
@@ -944,6 +957,12 @@ const fr: AngelsWords = {
       { title: 'Arriver en discrétion', text: 'Tu reçois l’adresse avec la confirmation, une fois qu’elle a accepté la visite.' },
     ],
     herTerms: 'Ici, chaque femme fixe ses prix et décide elle-même quand elle est là, ce qu’elle propose et qui elle reçoit.',
+    screen: [
+      { title: 'Tu écris.', text: 'WhatsApp ou appel. Dis qui tu aimerais voir, et quand.' },
+      { title: 'Elle dit oui.', text: 'L’heure, la durée et le prix se règlent avec elle. Ensuite, tu reçois l’adresse.' },
+      { title: 'Tu passes.', text: 'Un appartement privé : pas de bar, pas d’accueil. Tu la paies directement.' },
+    ],
+    hours: { flats: 'Ouvert jour et nuit', girlshouse: 'Girlshouse Wohlen : 11 h à 1 h environ' },
     practicalTitle: 'Le côté pratique',
   },
   club: {
@@ -968,7 +987,6 @@ const fr: AngelsWords = {
     ownPrices: { title: 'Chaque femme fixe son prix', text: 'Il n’y a pas de liste de prix. Le prix, la durée et les extras se règlent directement avec elle avant la visite ; c’est avec elle que tu conclus.' },
     contactTitle: 'Contact',
     hoursFlats: 'Jour et nuit, tous les jours. L’heure se règle avec elle.',
-    hoursAll: 'Appartements privés : jour et nuit, tous les jours. La Girlshouse de Wohlen : tous les jours de 11 h à 1 h environ. L’heure se règle avec elle.',
     howTitle: 'En quatre étapes',
     howLead: 'Du message à la visite.',
     how: [
@@ -1225,7 +1243,7 @@ const it: AngelsWords = {
   },
   how: {
     title: 'Come funziona',
-    lead: 'La tua visita, passo per passo. Sotto, la parte pratica: discrezione, orari e contatto.',
+    lead: 'La tua visita, passo per passo.',
     steps: [
       { title: 'Scrivi', text: 'Via WhatsApp o con una chiamata: di’ chi vorresti vedere e quando.' },
       { title: 'Conferma', text: 'Lei accetta. Con la conferma ricevi l’indirizzo dell’appartamento.' },
@@ -1249,6 +1267,12 @@ const it: AngelsWords = {
       { title: 'Arriva con discrezione', text: 'Ricevi l’indirizzo con la conferma, dopo che lei ha accettato la visita.' },
     ],
     herTerms: 'Qui ogni donna fissa i suoi prezzi e decide da sola quando c’è, cosa offre e chi riceve.',
+    screen: [
+      { title: 'Tu scrivi.', text: 'WhatsApp o chiamata. Di’ chi vorresti vedere e quando.' },
+      { title: 'Lei dice sì.', text: 'Ora, durata e prezzo li concordi con lei. Poi ricevi l’indirizzo.' },
+      { title: 'Tu passi.', text: 'Un appartamento privato: niente bar, niente reception. Paghi lei direttamente.' },
+    ],
+    hours: { flats: 'Aperto 24 ore su 24', girlshouse: 'Girlshouse Wohlen: dalle 11 all’1 circa' },
     practicalTitle: 'La parte pratica',
   },
   club: {
@@ -1273,7 +1297,6 @@ const it: AngelsWords = {
     ownPrices: { title: 'Ogni donna fissa il suo prezzo', text: 'Non c’è un listino. Prezzo, durata ed extra li concordi direttamente con lei prima della visita; l’accordo è con lei.' },
     contactTitle: 'Contatto',
     hoursFlats: 'A tutte le ore, ogni giorno. L’ora la concordi con lei.',
-    hoursAll: 'Appartamenti privati: a tutte le ore, ogni giorno. La Girlshouse di Wohlen: ogni giorno dalle 11 all’1 circa. L’ora la concordi con lei.',
     howTitle: 'In quattro passi',
     howLead: 'Dal messaggio alla visita.',
     how: [
