@@ -1,13 +1,13 @@
 // The houses (6 Angels, /houses): what the studio (houses-studio.tsx) needs, from the club's content. The towns and
 // their places come from clubs/six-angels/houses.ts, who is at which house on each of the coming days from the rosters
-// (lib/club-site/gateway-houses.ts), a woman's figure from her own full-length cut-out. Nothing is invented: a house
+// (lib/club-site/gateway-houses.ts), a woman's figure as on the women page (clubs/six-angels/looks.ts
+// womenFigures: her own full-length cut-out, else a borrowed one). Who is where is never invented: a house
 // with nobody listed says so. One house (/venues/<id>) is in angels-houses.tsx.
 import { HOUSES, houseAssignment, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
+import { womenFigures } from '@/clubs/six-angels/looks';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { houseDays } from '@/lib/club-site/gateway-houses';
 import type { ClubPageData } from '@/lib/club-site/page-data';
-import { looksOf } from '../evening/from-club';
-import { eveningWords } from '../evening/words';
 import { houseGroups } from './angels-houses';
 import { HousesStudio, type StudioDay, type StudioWoman } from './houses-studio';
 
@@ -32,7 +32,7 @@ function weekday(date: string, locale: string, style: 'short' | 'long') {
   return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)).replace(/\.$/, '');
 }
 
-function studioDays(data: ClubPageData): StudioDay[] {
+export function studioDays(data: ClubPageData): StudioDay[] {
   const { site, locale, now } = data;
   const w = angelsWords(locale);
   const t = w.houses.studio;
@@ -47,14 +47,16 @@ function studioDays(data: ClubPageData): StudioDay[] {
   return days.map(({ date, at }, i) => {
     const long = i ? weekday(date, locale, 'long') : null;
     const counts: Record<string, string> = {};
-    const nextHere: Record<string, string> = {};
+    const nextHere: Record<string, Record<string, string>> = {};
     for (const house of HOUSES) {
       const n = at.filter(([, h]) => h === house.id).length;
       if (n) counts[house.id] = t.inOn(n, long);
       else {
         const later = days.slice(i + 1).find(d => d.at.some(([, h]) => h === house.id));
-        const who = later?.at.find(([, h]) => h === house.id)?.[0];
-        if (later && who) nextHere[house.id] = t.hereOn(names.get(who)!, weekday(later.date, locale, 'long'));
+        if (later) {
+          const day = weekday(later.date, locale, 'long');
+          nextHere[house.id] = Object.fromEntries(later.at.filter(([, h]) => h === house.id).map(([id]) => [id, t.hereOn(names.get(id)!, day)]));
+        }
       }
     }
     return {
@@ -71,13 +73,10 @@ function studioDays(data: ClubPageData): StudioDay[] {
 }
 
 function studioWomen(data: ClubPageData): StudioWoman[] {
-  const looks = eveningWords(data.locale);
-  const ai = angelsWords(data.locale).tonight.ai;
+  const figures = womenFigures(data.girls.map(g => g.profile), data.locale);
   return data.girls.map(({ profile }) => {
-    const example = looksOf(profile, looks, ai)?.[0];
-    const figure = example?.src ? { src: example.src, aiLabel: example.aiLabel } : profile.figure ? { src: profile.figure.url, aiLabel: profile.figure.aiLabel } : undefined;
     const tagline = profile.tagline && !profile.tagline.draft ? profile.tagline.text : undefined;
-    return { id: profile.profileId, name: profile.name, href: `/women/${profile.slug}`, said: tagline ?? profile.view.identity.headline ?? undefined, figure };
+    return { id: profile.profileId, name: profile.name, href: `/women/${profile.slug}`, said: tagline ?? profile.view.identity.headline ?? undefined, figure: figures.get(profile.profileId) };
   });
 }
 
