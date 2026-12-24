@@ -214,10 +214,11 @@ def finish_clip(name: str, frames, alphas, first, last, fps: int, reverse: bool,
     return report
 
 
-def join_turns(name: str, one: Path, two: Path, fps: int, out: Path) -> dict:
+def join_turns(name: str, one: Path, two: Path, fps: int, out: Path, between=(24, 37)) -> dict:
     """Two finished clips of the same turn, each in its own outfit -> one clip that starts in the first and ends in the second.
-    The cut falls in the middle of the movement, at the two frames whose outline and hair or face match best. A hard cut: a
-    blend would show both outfits at once."""
+    The cut falls while she is seen from behind, somewhere `between` these two frames, at the pair whose outline and hair
+    match best. A hard cut: a blend would show both outfits at once. What is left of a difference in height or place is
+    evened out over the next frames, so the clip still ends exactly on the second outfit's picture."""
     out.mkdir(parents=True, exist_ok=True)
     a, b = decode(one), decode(two)
 
@@ -225,22 +226,30 @@ def join_turns(name: str, one: Path, two: Path, fps: int, out: Path) -> dict:
         shape = np.stack([cv2.resize(f[FRAME_H:, :, 0], (70, 160), interpolation=cv2.INTER_AREA) for f in clip]).astype(np.float32) / 255
         colour = np.stack([cv2.resize(over(f), (70, 160), interpolation=cv2.INTER_AREA) for f in clip]).astype(np.float32) / 255
         top = int(np.where((shape[0] > 0.5).any(axis=1))[0][0])
-        moving = np.abs(np.gradient(shape, axis=0)).mean(axis=(1, 2))
-        return shape, colour[:, top:top + 24], moving  # 24 rows from the top: her head and hair
+        return shape, colour[:, top:top + 24]  # 24 rows from the top: her head and hair
 
-    (shape_a, head_a, moving_a), (shape_b, head_b, moving_b) = small(a), small(b)
-    best = None
-    for i in range(len(a) // 5, len(a) * 4 // 5):
-        for j in range(max(len(b) // 5, i - 10), min(len(b) * 4 // 5, i + 11)):
-            if moving_a[i] < np.median(moving_a) or moving_b[j] < np.median(moving_b):
-                continue  # she stands still here: the cut would show
-            jump = np.abs(shape_a[i] - shape_b[j]).sum() / shape_a[i].sum() + 2 * np.abs(head_a[i] - head_b[j]).mean()
-            if best is None or jump < best[0]:
-                best = (float(jump), i, j)
-    if best is None:
-        raise ValueError(f"{name}: no moment where she moves in both clips")
-    jump, i, j = best
-    joined = np.concatenate([a[:i], b[j:]])
+    def stands(frame):
+        """her top, her soles and her middle"""
+        body = frame[FRAME_H:, :, 0] > 127
+        rows, columns = np.where(body.any(axis=1))[0], np.where(body)[1]
+        return float(rows[0]), float(rows[-1]), float(np.median(columns))
+
+    (shape_a, head_a), (shape_b, head_b) = small(a), small(b)
+    first, last = between[0], min(between[1], len(a) - 1, len(b) - 1)
+    _, i, j = min(
+        (float(np.abs(shape_a[i] - shape_b[j]).sum() / shape_a[i].sum() + 2 * np.abs(head_a[i] - head_b[j]).mean()), i, j)
+        for i in range(first, last + 1) for j in range(max(first, i - 3), min(last, i + 3) + 1)
+    )
+    (top_a, sole_a, mid_a), (top_b, sole_b, mid_b) = stands(a[i]), stands(b[j])
+    size = (sole_a - top_a) / (sole_b - top_b)
+    rest, calm = b[j:].copy(), min(20, len(b) - j - 1)
+    for n in range(calm if 0.93 < size < 1.07 else 0):
+        w = 0.5 + 0.5 * np.cos(np.pi * n / calm)  # 1 at the cut, 0 after `calm` frames
+        z = 1 + w * (size - 1)
+        move = np.float32([[z, 0, mid_b + w * (mid_a - mid_b) - z * mid_b], [0, z, sole_b + w * (sole_a - sole_b) - z * sole_b]])
+        for half, edge in ((np.s_[:FRAME_H], cv2.BORDER_REPLICATE), (np.s_[FRAME_H:], cv2.BORDER_CONSTANT)):
+            rest[n][half] = cv2.warpAffine(rest[n][half], move, (rest.shape[2], FRAME_H), flags=cv2.INTER_CUBIC, borderMode=edge)
+    joined = np.concatenate([a[:i], rest])
     files = []
     for way, seq in (("", joined), ("-back", joined[::-1])):
         for kind in CODECS:
@@ -248,8 +257,13 @@ def join_turns(name: str, one: Path, two: Path, fps: int, out: Path) -> dict:
             encode(seq, fps, path, kind)
             files.append(path.name)
     contact_sheet(joined, out / f"{name}.jpg")
-    warnings = ["her outline jumps at the cut: look there"] if jump > 0.2 else []
-    return {"clip": name, "fps": fps, "frames": len(joined), "files": files, "cut_at": [i, j], "jump": round(jump, 3), "warnings": warnings}
+    # the cut shows if her outline changes clearly more there than it does anyway while she turns
+    shape, _ = small(joined)
+    change = np.abs(np.diff(shape, axis=0)).sum(axis=(1, 2)) / shape[1:].sum(axis=(1, 2))
+    at_cut, usual = float(change[i - 1]), float(np.delete(change, i - 1)[max(0, i - 12):i + 11].max())
+    warnings = ["her outline jumps at the cut: look there"] if at_cut > 1.3 * usual else []
+    return {"clip": name, "fps": fps, "frames": len(joined), "files": files, "cut_at": [i, j], "outline_change": {"at_the_cut": round(at_cut, 3), "most_elsewhere": round(usual, 3)},
+            "evened_out": {"size": round(size, 3), "sideways": round(mid_a - mid_b, 1)}, "warnings": warnings}
 
 
 # --- still pictures ---

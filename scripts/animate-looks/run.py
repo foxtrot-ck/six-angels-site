@@ -274,7 +274,8 @@ class Run:
     def change(self, step: dict):
         """one outfit into the next: cut from her turn in the first to her turn in the second"""
         turns = [self.film_file(n).read_bytes() for n in step["needs"]]
-        report, files = self.purse.run("finish", "finish", lambda t: self.backend.join(t, step["id"], step["settings"]["fps"], *turns), step["id"])
+        report, files = self.purse.run("finish", "finish", lambda t: self.backend.join(
+            t, step["id"], step["settings"]["fps"], *turns, step["settings"]["between"]), step["id"])
         take = f"{step['id']}-{'-'.join(str(self.steps[n]['seed']) for n in step['needs'])}"
         (self.out / "clips" / take).mkdir(parents=True, exist_ok=True)
         for file, data in files.items():

@@ -219,7 +219,11 @@
       "model": "cut",
       "seed": 0,
       "settings": {
-        "fps": 32
+        "fps": 32,
+        "between": [
+          24,
+          37
+        ]
       }
     },
     {
@@ -235,7 +239,11 @@
       "model": "cut",
       "seed": 0,
       "settings": {
-        "fps": 32
+        "fps": 32,
+        "between": [
+          24,
+          37
+        ]
       }
     }
   ]
