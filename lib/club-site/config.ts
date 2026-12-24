@@ -50,6 +50,8 @@ export interface ClubSiteConfig {
   /** page languages, the first is the default (only the default is rendered for now) */
   languages: [ClubLanguage, ...ClubLanguage[]];
   contact: ClubContact;
+  /** who runs the club, for /legal while the club's record has no imprint */
+  operator?: { name: string; address: string; email: string };
   sections: ClubSections;
   /** the directory the Report and Help links go to (its /report and /help pages), e.g. "https://directory.example" */
   directoryOrigin: string;

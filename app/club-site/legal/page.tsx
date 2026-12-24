@@ -20,7 +20,7 @@ export default async function LegalPage() {
   clubOnly();
   const { site, locale } = await clubPageData();
   const t = clubStrings(locale);
-  const imprint = site.view.legal?.imprint;
+  const imprint: NonNullable<typeof site.view.legal>['imprint'] = site.view.legal?.imprint ?? site.config.operator;
   const report = new URL('/report', site.config.directoryOrigin);
   report.searchParams.set('site', site.config.id);
   return (

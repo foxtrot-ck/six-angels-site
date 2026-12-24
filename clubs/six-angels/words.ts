@@ -6,6 +6,7 @@
 // address of a flat is never on the site: it comes with the confirmation (the club's rule). Nothing about the club's
 // women: the profiles shown are invented examples.
 
+import config from './config';
 import type { ProfileAttributeKey } from '@/lib/directory/profile-view';
 import { HOUSES } from './houses';
 
@@ -284,7 +285,7 @@ export interface AngelsWords {
 }
 
 const TOWNS = HOUSES.map(h => h.town);
-const IMPRINT = 'VUK Solutions GmbH, Seestrasse 179, 8712 Stäfa';
+const IMPRINT = `${config.operator!.name}, ${config.operator!.address}`;
 
 const de: AngelsWords = {
   nav: { tonight: 'Heute', club: 'Der Club', houses: 'Standorte', write: 'Nachricht', how: 'So läuft’s', women: 'Frauen', menu: 'Menü', close: 'Schliessen' },

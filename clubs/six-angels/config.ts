@@ -14,6 +14,8 @@ const config: ClubSiteConfig = {
   languages: ['de', 'en', 'fr', 'it'],
   // the main number on 6angels.ch ("Hauptnummer"); TODO(owner): the WhatsApp number behind the site's button
   contact: { template: 'central', phone: '+41765428733', whatsapp: '+41765428733' },
+  // the imprint on 6angels.ch (Matthew, 2026-12-24)
+  operator: { name: 'VUK Solutions GmbH', address: 'Seestrasse 179, 8712 Stäfa', email: 'info@6angels.ch' },
   sections: ALL_SECTIONS,
   directoryOrigin: 'https://fckco-directory.vercel.app',
   gallery: 'source',
