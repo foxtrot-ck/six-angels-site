@@ -8,7 +8,7 @@ export const INTRO_WAIT_CLASS = 'club-intro-wait';
  *  has arrived skips them (window.__clubIntroSkip, read by club-intro.tsx) */
 export const INTRO_LINES_CLASS = 'club-intro-lines';
 /** pages that come before the club itself: no age question, no lines */
-export const ENTRY_FREE = ['/login', '/settings'];
+export const ENTRY_FREE = ['/login'];
 
 export const entryPath = (pathname: string | null) => (pathname ?? '/').replace(/\/+$/, '') || '/';
 

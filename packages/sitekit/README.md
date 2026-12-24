@@ -46,6 +46,7 @@ const roster = await gateway.clubRoster(clubId, { from, to });
 | `@f-ck/sitekit/roster-view` | "in now", "later today", the week |
 | `@f-ck/sitekit/guest-chat` | the site's own route for the chat bubble (server: it holds the token) |
 | `@f-ck/sitekit/guest-bubble` | the chat bubble itself (browser, no framework) |
+| `@f-ck/sitekit/site-files` | a sandbox site's own private files at the gateway: its texts, pictures and looks (server: it holds the token) |
 | `@f-ck/sitekit/preview-client` | a club's private preview of import drafts (unsigned; never public) |
 
 ## Guest chat

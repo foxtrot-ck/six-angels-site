@@ -9,6 +9,7 @@ import { clubNote } from './app-data';
 import { ChevronIcon } from './app-icons';
 import { AppTitle } from './app-title';
 import a from './app.module.css';
+import { BonusCard } from './bonus-card';
 import k from '../kit/slip.module.css';
 
 export function AppPrices({ data }: { data: ClubPageData }) {
@@ -88,12 +89,10 @@ export function AppPrices({ data }: { data: ClubPageData }) {
       )}
 
       <section className={k.sec} aria-labelledby="app-bonus">
-        <p className={k.figure} aria-hidden>
-          {c.bonusFigure}
-        </p>
-        <h2 id="app-bonus" className={k.h2} style={{ marginBottom: 4 }}>
+        <h2 id="app-bonus" className={k.h2}>
           {c.bonusTitle}
         </h2>
+        <BonusCard w={c.bonusCard} figure={c.bonusFigure} />
         <p className={k.note} style={{ marginTop: 0, marginBottom: 20 }}>
           {c.bonusLead}
         </p>

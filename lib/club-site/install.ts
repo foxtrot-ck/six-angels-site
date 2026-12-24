@@ -27,5 +27,5 @@ export function installDue(stored: string | null, now: number): boolean {
   return !Number.isFinite(at) || now - at >= INSTALL_AGAIN_MS;
 }
 
-/** the password page and the pitch settings are no place for it */
-export const installPath = (pathname: string): boolean => !/^\/(?:login|settings)\/?$/.test(pathname);
+/** the password page is no place for it */
+export const installPath = (pathname: string): boolean => !/^\/login\/?$/.test(pathname);

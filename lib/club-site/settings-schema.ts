@@ -1,5 +1,6 @@
-// The pitch settings' shape and how they lie over a club's config (lib/club-site/settings.ts stores them). Pure: the
-// tests and the settings page share it.
+// The pitch settings' shape and how they lie over a club's config (lib/club-site/settings.ts stores them). The
+// choices are the gateway's too (its lib/club-site/settings-schema.ts), whose console offers them; `phoneProfile` is
+// this site's own and is not offered there yet.
 import { z } from 'zod';
 import type { ClubSiteConfig } from './config';
 

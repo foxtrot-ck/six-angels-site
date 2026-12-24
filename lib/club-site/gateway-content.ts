@@ -1,0 +1,63 @@
+// The club's texts, pictures and looks from the sandbox (CLUB_CONTENT_SOURCE=gateway): this site's own private files at
+// the gateway (its README, "A site's own files"), read with this site's token. The club edits them in its console there
+// (Site, Edit), which only its owners and managers can open.
+//
+//   club.json        the club's record and texts, as in the content folder (content-schema.ts ClubFile)
+//   settings.json    the looks
+//   v/<sha256>.jpg   a picture club.json names
+//
+// The women's profiles are not among them: they come from the gateway (gateway.ts), else the built-in examples. What
+// the sandbox does not have, or while it has not answered yet, comes from the content folder (content.ts), so a pitch
+// never goes blank. The texts are cached for a minute; the gateway's webhook drops them when the club saves (CONTENT_TAG). Server-only.
+import 'server-only';
+import { createHash } from 'node:crypto';
+import { cache } from 'react';
+import { createSiteFiles, type SiteFile, type SiteFiles } from '@f-ck/sitekit/site-files';
+import { realm } from '@/lib/realm';
+import { ClubFile } from './content-schema';
+import { directoryId } from './gateway';
+
+export const CONTENT_TAG = 'gateway-content';
+
+function siteFiles(): SiteFiles | null {
+  const gatewayUrl = process.env.GATEWAY_URL?.trim();
+  const token = process.env.DIRECTORY_TOKEN?.trim();
+  if (!gatewayUrl || !token || !directoryId()) return null;
+  return createSiteFiles({
+    gatewayUrl, token, directoryId: directoryId(), realm: realm(),
+    warn: m => console.warn(`[club-site] ${m}`),
+    // a picture's name is the hash of its bytes: one that was read never changes
+    requestInit: kind => (kind === 'list' ? { next: { tags: [CONTENT_TAG], revalidate: 60 } } : { cache: 'force-cache' }),
+  });
+}
+
+/** the last answer: a sandbox that does not answer leaves the site as it was */
+let last: SiteFile[] | null = null;
+const keptFiles = cache(async (): Promise<SiteFile[]> => {
+  last = (await siteFiles()?.list()) ?? last;
+  return last ?? [];
+});
+
+/** the content of one text kept at the sandbox; undefined when there is none */
+export async function keptJson(name: 'club.json' | 'settings.json'): Promise<unknown> {
+  return (await keptFiles()).find(f => f.name === name)?.json;
+}
+
+/** the club's texts from the sandbox, or undefined when there are none a page could use */
+export async function keptClub(): Promise<unknown> {
+  const json = await keptJson('club.json');
+  if (json === undefined) return undefined;
+  const parsed = ClubFile.safeParse(json);
+  if (parsed.success) return json;
+  console.warn('[club-site] club.json at the sandbox left out:', problems(parsed.error));
+  return undefined;
+}
+
+const shaOf = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const problems = (e: { issues: { path: PropertyKey[]; message: string }[] }) => e.issues.slice(0, 3).map(i => `${i.path.join('.')}: ${i.message}`).join('; ');
+
+/** a picture kept at the sandbox, only with the bytes its name promises */
+export async function keptPicture(name: string): Promise<Uint8Array | null> {
+  const file = await siteFiles()?.read(name);
+  return file && name.includes(shaOf(file.bytes)) ? file.bytes : null;
+}

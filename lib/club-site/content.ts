@@ -1,4 +1,4 @@
-// Reads the active club's content (README "Club sites"; formats in lib/club-site/content-schema.ts) from one of two
+// Reads the active club's content (README "Club sites"; formats in lib/club-site/content-schema.ts) from one of three
 // sources (contentSource()):
 //
 //   folder     CLUB_CONTENT_DIR, else clubs/<CLUB_SITE>/content: club.json, roster.json, profiles/<id>/profile.json.
@@ -10,9 +10,12 @@
 //
 //              kind 'club' and 'roster' (key ''), 'profile' (key = profile_id). The default in production.
 //
+//   gateway    club.json and the club's pictures from this site's private files at the sandbox (gateway-content.ts), over
+//              the built-in folder, which holds neutral placeholders only (no real club content is in git).
+//
 // The reader selects the three kinds it shows, so the apps' own rows (the copies kept for Undo) never load on a public
 // request; and it applies what the apps decided (lib/club-site/admin/visibility.ts) before parsing a profile.
-// CLUB_CONTENT_SOURCE=folder|database overrides the default. Read per request (small; a re-upload before a meeting
+// CLUB_CONTENT_SOURCE=folder|database|gateway overrides the default. Read per request (small; a re-upload before a meeting
 // shows at once). An entry that does not parse is left out with a warning naming it, never its content. Server-only.
 import 'server-only';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -34,6 +37,7 @@ import { consentVersionFor } from './admin/consent-text';
 import { publicRaw, visibilityPolicy, type VisibilityPolicy } from './admin/visibility';
 import { EXAMPLE_PHOTO, exampleFor, examplePhoto, withExample } from '../../clubs/six-angels/examples';
 import { gatewayHouseRosters, grantedProfiles } from './gateway';
+import { keptClub } from './gateway-content';
 import { houseShifts, matchHouses } from './gateway-houses';
 import { HOUSES } from '@/clubs/six-angels/houses';
 import { isSandbox } from '@/lib/realm';
@@ -271,6 +275,7 @@ export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string
 export const getClubSite = cache(async (): Promise<ClubSite> => {
   const config = applySettings(requireClubConfig(), await getSettings());
   const raw = contentSource() === 'database' ? await readDatabase(config.id) : readFolder(contentDir(config));
+  if (contentSource() === 'gateway') raw.club = (await keptClub()) ?? raw.club;
   const now = new Date();
   const locale = await clubLocale();
   const fromGateway = clubProfileSource() === 'gateway';
