@@ -37,7 +37,7 @@ python pictures.py base --go                             # four neutral base pic
 python pictures.py outfits --base pictures-out/base/dana-1.png --go
 ```
 
-Qwen-Image-2512 invents her, Qwen-Image-Edit-2511 changes only the outfit (ski, evening), then she is cut out and the outfits
+Qwen-Image-2512 (or Z-Image, with `--model zimage`) invents her, Qwen-Image-Edit-2511 changes only the outfit (ski, evening), then she is cut out and the outfits
 are lined up with the base picture. The report says how far each had to be moved (`null`: no match found, look at it).
 Pictures the automatic check doubts are held back. `run.py` still films coat, dress and robe: fit `shots.py` to the new
 outfits before filming.
