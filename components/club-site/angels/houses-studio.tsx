@@ -4,7 +4,7 @@
 // each woman to the house she is at then (docs/HOUSES.md in the gateway repository: a shift says where, never her
 // profile). A house opens in place, as her own cover does: the town's name behind the women, the chosen woman's words
 // beside them. Below 900px there is no map (four of the towns stand too close together): one line per house on one
-// screen, the women standing on the lines, and an open house turns to the next with a swipe.
+// screen, the women's heads on the lines, large enough to know a face, and an open house turns to the next with a swipe.
 //
 // A house nobody is at on the chosen day opens on the women who come there next, faint, with the day they come.
 //
@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { cn } from '@/lib/utils';
 import { useBackClose } from '../use-back-close';
-import { groundAt, groundOf, halfGroup, isWide, LINE, lineOf, onGround, standAtTown, standInHouse, standOnLine, type Size, type Stand } from './houses-layout';
+import { groundAt, groundOf, halfGroup, isWide, LINE, lineOf, nameOnLine, onGround, standAtTown, standInHouse, standOnLine, type Size, type Stand } from './houses-layout';
 import { StandIn } from './stand-in';
 import s from './houses-studio.module.css';
 
@@ -102,6 +102,8 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
   const [openId, setOpen] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
+  /** the woman under the mouse in an open house: the others blur */
+  const [focus, setFocus] = useState<string | null>(null);
   const backKey = useRef<HTMLButtonElement>(null);
   const townKeys = useRef(new Map<string, HTMLButtonElement>());
   const lastOpen = useRef<string | null>(null);
@@ -123,9 +125,11 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
     setOpen(id);
     setChosen(null);
     setHover(null);
+    setFocus(null);
   };
   const close = useCallback(() => {
     setOpen(null);
+    setFocus(null);
     setChosen(null);
   }, []);
   useBackClose(!!open, close);
@@ -198,7 +202,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
     if (!size) return STILL;
     if (!plan) {
       const line = lineOf(size, i, houses.length);
-      return { top: line.top, height: line.height };
+      return { top: line.top, height: line.height, '--names': `${nameOnLine(size, line, n, PAD)}px` } as CSSProperties;
     }
     const p = onGround(plan, h.at), half = halfGroup(size, n) + 10;
     const up = h.raised ? '-150%' : '-88%';
@@ -215,6 +219,18 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
   });
   // several women whose pictures say the same: said once under them all, where one each would run together on a phone
   const sharedLabel = here.length > 1 && here.every(w => w.figure?.aiLabel === here[0]!.figure?.aiLabel) ? here[0]!.figure?.aiLabel : undefined;
+  /** a woman under the mouse: on the map her whole house comes forward, in an open house she does, with her words */
+  const over = (w: StudioWoman) => {
+    if (!open) return enter(day.at[w.id]);
+    return {
+      onPointerMove: (e: { pointerType: string }) => {
+        if (e.pointerType !== 'mouse' || focus === w.id || !here.includes(w)) return;
+        setFocus(w.id);
+        setChosen(w.id);
+      },
+      onPointerLeave: () => setFocus(null),
+    };
+  };
   const ai = women.find(w => w.figure?.aiLabel && (day.at[w.id] || here.includes(w)))?.figure?.aiLabel;
 
   return (
@@ -249,7 +265,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 
       {size &&
         women.map((w, i) => (
-          <Figure key={w.id} woman={w} look={i} mirrored={mirrored.has(w.id)} stand={standOf(w)} dimmed={open ? waiting : !!hover && day.at[w.id] !== hover} onClick={() => (open ? setChosen(w.id) : show(day.at[w.id] ?? null))} {...enter(day.at[w.id])} />
+          <Figure key={w.id} woman={w} look={i} mirrored={mirrored.has(w.id)} stand={standOf(w)} dimmed={open ? waiting : !!hover && day.at[w.id] !== hover} blurred={open ? here.some(x => x.id === focus) && focus !== w.id : !!hover && day.at[w.id] !== hover} onClick={() => (open ? setChosen(w.id) : show(day.at[w.id] ?? null))} {...over(w)} />
         ))}
 
       <ul className={s.houses} inert={!!open}>
@@ -352,13 +368,13 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 }
 
 /** one woman, the same element on the map, on a line and in the house, so she walks from one to the other */
-function Figure({ woman, look, mirrored, stand, dimmed, ...on }: { woman: StudioWoman; look: number; mirrored: boolean; stand: Stand | null; dimmed: boolean; onClick: () => void; onPointerMove: (e: { pointerType: string }) => void; onPointerLeave: () => void }) {
+function Figure({ woman, look, mirrored, stand, dimmed, blurred, ...on }: { woman: StudioWoman; look: number; mirrored: boolean; stand: Stand | null; dimmed: boolean; blurred: boolean; onClick: () => void; onPointerMove: (e: { pointerType: string }) => void; onPointerLeave: () => void }) {
   // out of view she keeps her last place, and fades there
   const [last, setLast] = useState<Stand | null>(stand);
-  if (stand && (!last || last.x !== stand.x || last.y !== stand.y || last.h !== stand.h)) setLast(stand);
+  if (stand && (!last || last.x !== stand.x || last.y !== stand.y || last.h !== stand.h || last.head !== stand.head)) setLast(stand);
   const at = stand ?? last;
   return (
-    <div className={s.figure} style={at ? feet(at) : STILL} data-off={stand ? undefined : ''} data-dimmed={dimmed ? '' : undefined} aria-hidden {...on}>
+    <div className={s.figure} style={at ? feet(at) : STILL} data-off={stand ? undefined : ''} data-dimmed={dimmed ? '' : undefined} data-blurred={blurred ? '' : undefined} data-head={at?.head ? '' : undefined} aria-hidden {...on}>
       {woman.figure ? <img src={woman.figure.src} data-mirrored={mirrored ? '' : undefined} alt="" decoding="async" draggable={false} /> : <StandIn look={look} />}
     </div>
   );
