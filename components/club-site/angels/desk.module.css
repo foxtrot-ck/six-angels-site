@@ -44,7 +44,7 @@
 .link[aria-current='page'] { color: var(--a-text); background: rgb(var(--a-rgb) / .08); }
 
 .tools { display: flex; align-items: center; gap: 12px; }
-.lang { position: relative; }
+.lang, .menu { position: relative; }
 .langButton { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: none; color: var(--a-dim); font-family: var(--typeface-mono); font-size: 11.5px; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; transition: color 160ms ease, background-color 160ms ease; }
 .langButton svg { transition: transform 160ms ease; }
 .langButton[aria-expanded='true'] svg { transform: rotate(180deg); }

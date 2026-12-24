@@ -74,7 +74,8 @@ export const HOUSES: House[] = [
 /** the room photo at a width (800 or 1600 px) */
 export const housePhotoSrc = (h: House, w: 800 | 1600 = 1600) => `/club-art/six-angels/${h.photo.name}-${w}.webp`;
 export const housePhotoSrcSet = (h: House) => `${housePhotoSrc(h, 800)} 800w, ${housePhotoSrc(h, 1600)} 1600w`;
-/** the landing's hero: a PLACEHOLDER interior (CREDITS.md). TODO(owner): real photo */
+/** the home page's one picture: a PLACEHOLDER interior (CREDITS.md). To swap it, put the new file beside it in two widths and
+ *  name them here. TODO(owner): real photo */
 export const HERO_PHOTO = { src: '/club-art/six-angels/hero-1600.webp', srcSet: '/club-art/six-angels/hero-800.webp 800w, /club-art/six-angels/hero-1600.webp 1600w', placeholder: true as const };
 
 /** a house fact in the page language (German, then English, as written) */

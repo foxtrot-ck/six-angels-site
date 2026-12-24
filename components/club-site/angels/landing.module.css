@@ -1,55 +1,46 @@
 /*
- * 6 Angels' landing (angels-landing.tsx): phone first (the app's Today tab), wider from 768px under the desktop header.
- * The directory's calm: one ground, a strict spacing scale (8 · 16 · 24 · 32 · 48 · 96), four type sizes (the name,
- * the section title, body 16, a 12px mono label) in two weights, hairlines instead of boxes, the blue only on WhatsApp.
- * The hero is dark in both schemes ([data-dark]): its type stays white over the photo, with a plain scrim.
+ * 6 Angels' home (angels-landing.tsx): the hero alone, exactly one screen tall, so the page never scrolls: under the top
+ * bar from 768px up, behind the floating bar on a phone. The hero is dark in both schemes ([data-dark]): its type stays
+ * white over the photo, with a plain scrim. Only a window too low for its text (under about 340px) makes it taller.
  */
 
-.landing { --edge: 16px; --wide: 1200px; --gap: 96px; }
-@media (min-width: 768px) { .landing { --edge: 32px; --wide: calc(1280px + 2 * var(--edge)); --gap: 128px; } }
+.landing { --edge: 16px; --wide: 1200px; }
+@media (min-width: 768px) { .landing { --edge: 32px; --wide: calc(1280px + 2 * var(--edge)); } }
 @media (min-width: 1200px) { .landing { --edge: 48px; } }
-
-/* ------------------------------------------------------------ the hero: one image, the name, one line, two buttons */
 
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: max(560px, 88svh);
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: flex-end;
-  padding: 96px var(--edge) 32px;
+  padding: calc(env(safe-area-inset-top) + 56px) var(--edge) calc(var(--tabs-room) + 28px);
   background: #0b0a09;
   color: #fff;
 }
-@media (min-width: 768px) { .hero { min-height: min(860px, 90vh); padding: 128px var(--edge) 64px; } }
-/* on a phone the photo fills the whole screen, behind the floating bar too. It is as tall as the screen gets once the
-   browser's own bars fold away (lvh); the text keeps to what shows before they do (svh), 28px clear of the floating bar */
-@media (max-width: 767.98px) {
-  .hero {
-    min-height: 100vh;
-    min-height: 100lvh;
-    padding-top: calc(env(safe-area-inset-top) + 56px);
-    padding-bottom: calc(var(--tabs-room) + 28px);
-    padding-bottom: calc(100lvh - 100svh + var(--tabs-room) + 28px);
-  }
-}
-.heroPhoto { position: absolute; inset: 0; z-index: -2; }
+/* the top bar's 64px are above it */
+@media (min-width: 768px) { .hero { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); padding: 12px var(--edge) clamp(24px, 7vh, 64px); } }
+.heroPhoto { position: absolute; inset: 0; z-index: -1; }
+/* on a phone the text keeps to what shows while the browser's bars are out (svh); the photo is as tall as the screen
+   gets without them (lvh), fixed, so it runs behind the browser's bar and still gives the page nothing to scroll */
+@media (max-width: 767.98px) { .heroPhoto { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; } }
 .heroPhoto img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 60% 40%; animation: drift 40s ease-in-out infinite alternate; }
 @keyframes drift {
   from { transform: scale(1.02); }
   to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
 }
-.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .75) 100%); }
+.heroPhoto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .75) 100%); }
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: grid; gap: 16px; }
-/* the house's name as her name stands on her page: heavy capitals, set tight */
-.name { margin: 0; font-size: clamp(60px, 16vw, 168px); line-height: .82; font-weight: 800; letter-spacing: -.055em; text-transform: uppercase; }
+/* the house's name as her name stands on her page: heavy, set tight, no capitals throughout (Matthew, 2026-12-24) */
+.name { margin: 0; font-size: clamp(52px, min(16vw, 28svh), 168px); line-height: .82; padding-bottom: .14em; font-weight: 800; letter-spacing: -.055em; }
 /* a phone on its side: a smaller name, so the buttons still clear the floating bar */
 @media (max-width: 767.98px) and (max-height: 420px) { .name { font-size: 52px; } .heroText { gap: 12px; } }
 .line { margin: 0; max-width: 20ch; font-size: clamp(20px, 5vw, 32px); line-height: 1.2; font-weight: 500; letter-spacing: -.03em; color: rgb(255 255 255 / .86); text-wrap: balance; }
 .heroCtas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
-.btnWhite, .btnGlass, .btnBlue, .btnLine {
+.btnWhite, .btnGlass {
   min-height: 48px;
   padding: 0 24px;
   border: 0;
@@ -66,52 +57,7 @@
 }
 .btnWhite { background: #fff; color: #110f0e; }
 .btnGlass { background: rgb(255 255 255 / .12); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.btnBlue { background: var(--primary, #0063e1); color: #fff; }
-.btnLine { background: transparent; color: var(--a-text); box-shadow: inset 0 0 0 1px var(--a-hair); }
-@media (max-width: 420px) { .heroCtas > *, .closingCtas > * { flex: 1 1 0; padding: 0 12px; } }
-
-/* ------------------------------------------------------------ the sections */
-
-.section { padding-top: var(--gap); }
-.head { max-width: var(--wide); margin: 0 auto; padding: 0 var(--edge); display: grid; gap: 8px; }
-.h2 { margin: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -.045em; }
-.lead { margin: 0; max-width: 44ch; font-size: 16px; line-height: 24px; color: var(--a-dim); text-wrap: pretty; }
-.textLink { max-width: var(--wide); margin: 24px auto 0; padding: 0 var(--edge); min-height: 44px; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--a-text); text-decoration: none; }
-
-.faces { margin-top: 24px; padding-inline: var(--edge); }
-@media (min-width: 768px) { .faces { max-width: var(--wide); margin-inline: auto; } }
-
-.cards { padding: 16px var(--edge) 0; max-width: var(--wide); margin: 0 auto; }
-
-/* the houses, sideways: the photo, the town, who is in today; nothing else */
-.houses { list-style: none; margin: 24px 0 0; padding: 0 var(--edge); display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }
-.houses::-webkit-scrollbar { display: none; }
-.houses li { flex: none; width: min(72%, 300px); scroll-snap-align: start; }
-/* wide: all eight at once, an even grid of 4 (2 on a tablet) */
-@media (min-width: 768px) { .houses { max-width: var(--wide); margin-inline: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; } .houses li { width: auto; } .house { aspect-ratio: 4 / 3; } }
-@media (min-width: 1024px) { .houses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* square, as the women's cards (kit/slip.module.css): the town in heavy capitals on the photo, the count a mono line */
-.house { position: relative; isolation: isolate; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #151515; color: #fff; text-decoration: none; }
-.house img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.house::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / .75)); }
-.houseBody { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 6px; }
-.houseTown { font-size: clamp(22px, 2.2vw, 30px); line-height: .92; font-weight: 800; letter-spacing: -.045em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
-.houseCount { display: flex; align-items: center; gap: 8px; font: 500 10.5px/1.5 var(--typeface-mono); letter-spacing: .04em; text-transform: uppercase; color: rgb(255 255 255 / .86); }
-
-/* three steps, four reasons: numbered lines between hairlines */
-.lines { list-style: none; max-width: var(--wide); margin: 24px auto 0; padding: 0 var(--edge); display: grid; }
-@media (min-width: 768px) { .lines { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: 32px; } }
-.lineItem { display: grid; grid-template-columns: 40px 1fr; gap: 0 8px; padding: 16px 0 24px; box-shadow: inset 0 1px 0 var(--a-hair); }
-.lineItem[data-plain] { grid-template-columns: 1fr; }
-.lineItem > span:last-child { display: grid; gap: 4px; }
-.no { padding-top: 3px; color: var(--a-dim); }
-.lineTitle { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -.2px; }
-.lineText { font-size: 16px; line-height: 24px; color: var(--a-dim); text-wrap: pretty; }
-
-/* the closing */
-.closing { padding-bottom: 32px; }
-.number { justify-self: start; margin-top: 16px; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -.045em; color: var(--a-text); text-decoration: none; font-variant-numeric: tabular-nums; }
-.closingCtas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+@media (max-width: 420px) { .heroCtas > * { flex: 1 1 0; padding: 0 12px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .heroPhoto img { animation: none; }

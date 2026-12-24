@@ -18,24 +18,13 @@ export interface AngelsWords {
   benefits: { title: string; lead: string; items: { icon: 'lock' | 'pin' | 'percent' | 'user'; title: string; text: string }[] };
   numbers: { figure: string; text: string }[];
   cta: { title: string; sub: string; label: string; call: string };
-  /** the landing page (phone and desktop): hero, who is in today, the houses, the three steps, four reasons, closing */
+  /** the home page, which is the hero alone; `whatsapp` and `howMore` serve other pages */
   landing: {
     line: string;
     whoToday: string;
     write: string;
     whatsapp: string;
-    todayTitle: string;
-    todayLead: string;
-    housesTitle: string;
-    housesLead: string;
-    howTitle: string;
     howMore: string;
-    reasonsTitle: string;
-    reasons: { icon: 'lock' | 'door' | 'user' | 'percent'; title: string; text: string }[];
-    closingTitle: string;
-    closingSub: string;
-    placeholder: string;
-    scroll: string;
   };
   /** "So läuft's" (/how-it-works): what the club page held */
   how: {
@@ -187,20 +176,19 @@ export interface AngelsWords {
     adults: string;
     language: string;
     imprint: string;
-    /** the one notice that the profiles are invented (config exampleNoticeOnce) */
+    /** the one notice that the profiles are invented (config exampleNoticeOnce): in the menu and on the legal page */
     sandbox: string;
     scheme: string;
     dark: string;
     light: string;
     system: string;
-    /** the phone's menu button (three lines), for screen readers */
+    /** the menu button (three lines), for screen readers */
     more: string;
-    settings: string;
   };
   /** the phone app (below 768px, components/club-site/angels/app-*.tsx): tabs, titles, filters, her sheet, the club
    *  tab and the messages preview */
   app: {
-    tabs: { today: string; girls: string; houses: string; messages: string };
+    tabs: { home: string; girls: string; houses: string; messages: string };
     sections: string;
     call: string;
     back: string;
@@ -318,23 +306,7 @@ const de: AngelsWords = {
     whoToday: 'Wer ist heute da',
     write: 'Schreiben',
     whatsapp: 'WhatsApp',
-    todayTitle: 'Heute da',
-    todayLead: 'Wer heute empfängt. Tippe auf eine Frau für ihre Seite.',
-    housesTitle: 'Die Standorte',
-    housesLead: 'Private Wohnungen rund um den Zürichsee, im Aargau und in Zürich. Zug ist in Vorbereitung; Zuordnungen bestätigt der Club, sie werden nie geraten.',
-    howTitle: 'So läuft’s',
     howMore: 'Preise, Bonus und Ablauf',
-    reasonsTitle: 'Warum 6 Angels',
-    reasons: [
-      { icon: 'lock', title: 'Private Wohnungen', text: 'Keine Bar, kein Empfang: Sie empfängt dich in einer privaten Wohnung.' },
-      { icon: 'door', title: 'Diskret ankommen', text: 'Die Adresse steht nirgends im Netz. Du bekommst sie mit der Bestätigung.' },
-      { icon: 'user', title: 'Unabhängige Frauen', text: 'Jede Frau arbeitet selbständig und bestimmt ihre Preise selbst.' },
-      { icon: 'percent', title: 'Jeder 6. Besuch 50 %', text: 'Fünf Besuche innert zwölf Monaten, dann der sechste zum halben Zeitpreis. Ohne Extras, höchstens zwei Stunden.' },
-    ],
-    closingTitle: 'Schreib uns',
-    closingSub: 'Eine Nummer für alle Frauen und alle Standorte. Sag uns, wen du sehen möchtest und wann.',
-    placeholder: 'Platzhalterbild',
-    scroll: 'Weiter',
   },
   how: {
     title: 'So läuft’s',
@@ -503,7 +475,7 @@ const de: AngelsWords = {
     },
   },
   app: {
-    tabs: { today: 'Heute', girls: 'Frauen', houses: 'Standorte', messages: 'Nachrichten' },
+    tabs: { home: 'Start', girls: 'Frauen', houses: 'Standorte', messages: 'Nachrichten' },
     sections: 'Bereiche',
     call: 'Anrufen',
     back: 'Zurück',
@@ -604,7 +576,6 @@ const de: AngelsWords = {
     light: 'Hell',
     system: 'System',
     more: 'Menü',
-    settings: 'Einstellungen',
   },
 };
 
@@ -640,23 +611,7 @@ const en: AngelsWords = {
     whoToday: 'Who’s in today',
     write: 'Write',
     whatsapp: 'WhatsApp',
-    todayTitle: 'In today',
-    todayLead: 'Who receives today. Tap a woman to open her page.',
-    housesTitle: 'The venues',
-    housesLead: 'Private flats around Lake Zurich, in Aargau and in Zurich. Zug is in preparation; assignments are confirmed by the club, never guessed.',
-    howTitle: 'How it works',
     howMore: 'Prices, bonus and how a visit works',
-    reasonsTitle: 'Why 6 Angels',
-    reasons: [
-      { icon: 'lock', title: 'Private flats', text: 'No bar, no reception: she receives you in a private flat.' },
-      { icon: 'door', title: 'A discreet arrival', text: 'The address is nowhere online. You get it with the confirmation.' },
-      { icon: 'user', title: 'Independent women', text: 'Every woman works for herself and sets her own prices.' },
-      { icon: 'percent', title: 'Every 6th visit 50% off', text: 'Five visits within twelve months, then the sixth at half the time price. Extras not included, two hours at most.' },
-    ],
-    closingTitle: 'Write to us',
-    closingSub: 'One number for every woman and every venue. Tell us who you would like to see, and when.',
-    placeholder: 'Placeholder photo',
-    scroll: 'More',
   },
   how: {
     title: 'How it works',
@@ -825,7 +780,7 @@ const en: AngelsWords = {
     },
   },
   app: {
-    tabs: { today: 'Today', girls: 'Women', houses: 'Venues', messages: 'Messages' },
+    tabs: { home: 'Home', girls: 'Women', houses: 'Venues', messages: 'Messages' },
     sections: 'Sections',
     call: 'Call',
     back: 'Back',
@@ -926,7 +881,6 @@ const en: AngelsWords = {
     light: 'Light',
     system: 'System',
     more: 'Menu',
-    settings: 'Settings',
   },
 };
 
@@ -962,23 +916,7 @@ const fr: AngelsWords = {
     whoToday: 'Qui est là aujourd’hui',
     write: 'Écrire',
     whatsapp: 'WhatsApp',
-    todayTitle: 'Là aujourd’hui',
-    todayLead: 'Qui reçoit aujourd’hui. Touche une femme pour ouvrir sa page.',
-    housesTitle: 'Les lieux',
-    housesLead: 'Appartements privés autour du lac de Zurich, en Argovie et à Zurich. Zoug est en préparation ; les attributions sont confirmées par le club, jamais devinées.',
-    howTitle: 'Comment ça marche',
     howMore: 'Prix, bonus et déroulement',
-    reasonsTitle: 'Pourquoi 6 Angels',
-    reasons: [
-      { icon: 'lock', title: 'Appartements privés', text: 'Pas de bar, pas d’accueil : elle te reçoit dans un appartement privé.' },
-      { icon: 'door', title: 'Arriver discrètement', text: 'L’adresse n’est nulle part en ligne. Tu la reçois avec la confirmation.' },
-      { icon: 'user', title: 'Des femmes indépendantes', text: 'Chaque femme travaille à son compte et fixe elle-même ses prix.' },
-      { icon: 'percent', title: 'Chaque 6e visite à −50 %', text: 'Cinq visites en douze mois, puis la sixième à moitié prix sur le temps. Hors extras, deux heures au plus.' },
-    ],
-    closingTitle: 'Écris-nous',
-    closingSub: 'Un seul numéro pour toutes les femmes et tous les lieux. Dis-nous qui tu aimerais voir, et quand.',
-    placeholder: 'Photo provisoire',
-    scroll: 'Suite',
   },
   how: {
     title: 'Comment ça marche',
@@ -1147,7 +1085,7 @@ const fr: AngelsWords = {
     },
   },
   app: {
-    tabs: { today: 'Aujourd’hui', girls: 'Femmes', houses: 'Lieux', messages: 'Messages' },
+    tabs: { home: 'Accueil', girls: 'Femmes', houses: 'Lieux', messages: 'Messages' },
     sections: 'Rubriques',
     call: 'Appeler',
     back: 'Retour',
@@ -1248,7 +1186,6 @@ const fr: AngelsWords = {
     light: 'Clair',
     system: 'Système',
     more: 'Menu',
-    settings: 'Réglages',
   },
 };
 
@@ -1284,23 +1221,7 @@ const it: AngelsWords = {
     whoToday: 'Chi c’è oggi',
     write: 'Scrivi',
     whatsapp: 'WhatsApp',
-    todayTitle: 'Oggi qui',
-    todayLead: 'Chi riceve oggi. Tocca una donna per aprire la sua pagina.',
-    housesTitle: 'Le sedi',
-    housesLead: 'Appartamenti privati intorno al lago di Zurigo, in Argovia e a Zurigo. Zugo è in preparazione; le assegnazioni sono confermate dal club, mai indovinate.',
-    howTitle: 'Come funziona',
     howMore: 'Prezzi, bonus e come si svolge',
-    reasonsTitle: 'Perché 6 Angels',
-    reasons: [
-      { icon: 'lock', title: 'Appartamenti privati', text: 'Niente bar, niente reception: ti riceve in un appartamento privato.' },
-      { icon: 'door', title: 'Arrivare con discrezione', text: 'L’indirizzo non è da nessuna parte in rete. Lo ricevi con la conferma.' },
-      { icon: 'user', title: 'Donne indipendenti', text: 'Ogni donna lavora per conto suo e fissa da sé i suoi prezzi.' },
-      { icon: 'percent', title: 'Ogni 6ª visita −50%', text: 'Cinque visite in dodici mesi, poi la sesta a metà del prezzo a tempo. Extra esclusi, al massimo due ore.' },
-    ],
-    closingTitle: 'Scrivici',
-    closingSub: 'Un solo numero per tutte le donne e tutte le sedi. Dicci chi vorresti vedere, e quando.',
-    placeholder: 'Foto provvisoria',
-    scroll: 'Avanti',
   },
   how: {
     title: 'Come funziona',
@@ -1469,7 +1390,7 @@ const it: AngelsWords = {
     },
   },
   app: {
-    tabs: { today: 'Oggi', girls: 'Donne', houses: 'Sedi', messages: 'Messaggi' },
+    tabs: { home: 'Home', girls: 'Donne', houses: 'Sedi', messages: 'Messaggi' },
     sections: 'Sezioni',
     call: 'Chiama',
     back: 'Indietro',
@@ -1570,7 +1491,6 @@ const it: AngelsWords = {
     light: 'Chiaro',
     system: 'Sistema',
     more: 'Menu',
-    settings: 'Impostazioni',
   },
 };
 
