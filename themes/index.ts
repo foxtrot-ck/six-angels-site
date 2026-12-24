@@ -25,7 +25,7 @@ export const THEMES = {
     name: 'angels',
     label: 'Angels: after rekki.com, black ground, white type, white cards, REKKI blue pills, mono labels (dark by default, a light grey studio scheme)',
     // the top of the studio's wall in each scheme (theme.css --room-wall-top): the ground runs up into the browser's bars
-    themeColor: { light: '#b9bbbf', dark: '#0c0d0e' },
+    themeColor: { light: '#b9bbbf', dark: '#262624' },
     manifest: { background: '#0d0e0f', theme: '#0d0e0f' },
   },
 } as const satisfies Record<string, ThemeMeta>;

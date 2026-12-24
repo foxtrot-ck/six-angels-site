@@ -28,7 +28,7 @@ const club = requireClubConfig();
 /** the visitor's home-screen look, when they chose one (proxy.ts passes it on) */
 const homeScreenLook = async () => (club.installPrompt ? readLook((await headers()).get(LOOK_HEADER)) : null);
 
-/** the look of the site, where the club's pitch offers two (lib/club-site/skin.ts; proxy.ts passes the choice on) */
+/** the look of the site, where the club's pitch offers a choice (lib/club-site/skin.ts; proxy.ts passes the choice on) */
 async function siteSkin(): Promise<Skin> {
   const skin = club.skinSwitch ? (await headers()).get(SKIN_HEADER) : null;
   return isSkin(skin) ? skin : DEFAULT_SKIN;

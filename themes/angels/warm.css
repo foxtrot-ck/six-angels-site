@@ -5,14 +5,14 @@
  *   light     after the Claude iPhone app (Matthew's screenshot, 2026-12-24): plain white, near-black #191919, neutral
  *             greys (#666666 for second lines, #f0f0f0 behind the chosen tab), bold sans titles, thin outlined round
  *             buttons and a near-black main button; colour only in small marks
- *   dark      warm charcoal (#262624) with a faint floor, #30302e surfaces, serif titles (Source Serif 4 stands in for
+ *   dark      the site's one dark, for the grey studio too (Matthew picked it over the near-black, 2026-12-24): charcoal (#262624) with a faint floor, #30302e surfaces, serif titles (Source Serif 4 stands in for
  *             Anthropic Serif) and names, clay on Write and the main button
  *   both      surfaces float on a hairline and a soft shadow; the mono labels become small sans labels; no capitals
  *
  * The dark greys and accents are the ones Anthropic publishes for apps inside Claude
  * (claude.com/docs/connectors/building/mcp-apps/design-guidelines).
  */
-:root[data-theme="angels"][data-skin="warm"] {
+:root[data-theme="angels"]:is([data-skin="warm"], [data-skin].dark) {
   --typeface-serif: var(--font-source-serif), "Iowan Old Style", Georgia, serif;
   --typeface-display: var(--typeface-serif);
   --typeface-mono: var(--typeface-sans);
@@ -117,7 +117,8 @@
   --studio-lake: #f0f0f0;
 }
 
-:root[data-theme="angels"][data-skin="warm"].dark {
+/* the site's one dark, whichever light look is chosen */
+:root[data-theme="angels"][data-skin].dark {
   --background: #262624;
   --foreground: #faf9f5;
   --card: #30302e;
@@ -195,7 +196,7 @@
 }
 
 /* a photo with type on it stays a dark island; only its accent is the skin's */
-:root[data-theme="angels"][data-skin="warm"] [data-parts="directory"] {
+:root[data-theme="angels"]:is([data-skin="warm"], [data-skin].dark) [data-parts="directory"] {
   --font-display-weight: 500;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
@@ -208,10 +209,10 @@
 
 /* Titles in the skin's own face, wherever they stand. #main lifts these over the components' own weights and
  * trackings, which are set for the studio's grotesk. The small labels that are headings by structure (their class is "kicker") keep the sans. */
-:root[data-skin="warm"] #main :is(h1, h2, h3):not([class*="kicker"], [class*="topTitle"]) {
+:root:is([data-skin="warm"], [data-skin].dark) #main :is(h1, h2, h3):not([class*="kicker"], [class*="topTitle"]) {
   font-family: var(--a-title-face);
   font-weight: var(--a-title-weight);
   letter-spacing: var(--a-title-tracking);
 }
-:root[data-skin="warm"] #main :is(h1, h2) { line-height: 1.12; }
-:root[data-skin="warm"] #main * { text-transform: none; }
+:root:is([data-skin="warm"], [data-skin].dark) #main :is(h1, h2) { line-height: 1.12; }
+:root:is([data-skin="warm"], [data-skin].dark) #main * { text-transform: none; }

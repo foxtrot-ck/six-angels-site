@@ -14,12 +14,12 @@ import { PinRow } from '../lock/pin-row';
 import { useBackClose } from '../use-back-close';
 import { ChevronIcon, MenuIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
-import { SkinSwitch, type SkinLabels } from './skin-switch';
+import { LookSwitch, type LookLabels } from './skin-switch';
 import a from './app.module.css';
 
 export interface SiteMenuProps {
   locale: string;
-  labels: { menu: string; language: string; scheme: SchemeLabels; /** where the pitch offers two looks */ skin?: SkinLabels };
+  labels: { menu: string; language: string; scheme: SchemeLabels; /** where the pitch offers its looks: one choice in place of light or dark */ look?: LookLabels };
   links: { href: string; label: string }[];
   /** the club's central number, where it has one */
   phone: { href: string; text: string } | null;
@@ -71,17 +71,22 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
                 <FooterLanguage languages={settings.languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
               </>
             )}
-            <p className={a.menuLabel}>{labels.scheme.label}</p>
-            <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
-            <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
           </>
         )}
-        {labels.skin && (
+        {labels.look ? (
           <>
-            <p className={a.menuLabel}>{labels.skin.label}</p>
-            <SkinSwitch labels={labels.skin} className={a.seg} activeClass={a.segOn} />
+            <p className={a.menuLabel}>{labels.look.label}</p>
+            <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} />
           </>
+        ) : (
+          settings && (
+            <>
+              <p className={a.menuLabel}>{labels.scheme.label}</p>
+              <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
+            </>
+          )
         )}
+        {settings && <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />}
         {links.map(l => (
           <Link key={l.href} href={l.href} className={a.moreLink} onClick={close}>
             {l.label}
