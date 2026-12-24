@@ -2,6 +2,7 @@
 // content/club.json); the page's facts per house (hours, transport, rooms) are not given yet, so the pages show them
 // as "coming soon" and never invent them. The address is never on the site (the concept's rule).
 // TODO(owner): per house: hours, transport and parking, the door in words, rooms; Zug is not on 6angels.ch yet.
+import type { ClubSite } from '@/lib/club-site/content';
 import type { ClubProfile } from '@/lib/club-site/profile-adapter';
 import type { ClubShift } from '@/lib/club-site/roster';
 import { exampleFor } from './examples';
@@ -127,4 +128,11 @@ export function houseAssignment(girls: { profile: ClubProfile }[], example: bool
     else if (example) out.set(profile.profileId, HOUSES[spread[k++ % spread.length]!]!);
   }
   return out;
+}
+
+/** `houseAssignment` for a page. The gateway's women are only where its rosters put them: when those cannot be read,
+ *  nobody is given a house, rather than a made-up one */
+export function housesOfPage({ site, girls, now }: { site: Pick<ClubSite, 'config' | 'shifts' | 'placedByRosters'>; girls: { profile: ClubProfile }[]; now: Date }): Map<string, House> {
+  if (site.placedByRosters && !site.shifts.some(s => s.houseId && s.end > now)) return new Map();
+  return houseAssignment(girls, !!site.config.exampleProfiles, site.shifts, now);
 }

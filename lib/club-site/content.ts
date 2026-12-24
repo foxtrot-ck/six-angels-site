@@ -57,6 +57,8 @@ export interface ClubSite {
   timezone: string;
   profiles: ClubProfile[];
   shifts: ClubShift[];
+  /** the women are the gateway's: only its rosters say where one is, and without them nobody is given a house */
+  placedByRosters?: boolean;
   /** the roster window derived from the clamped shifts (lib/club-site/roster.ts rosterWindow): its label always matches the days shown */
   roster: (RosterWindow & { asOf?: string }) | null;
   venuePhotos: VenuePhotoView[];
@@ -309,6 +311,7 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
     // The content's own roster names the content's women, so with the gateway's women it is replaced, never mixed.
     if (granted.length) {
       const read = await gatewayHouseRosters(8, now);
+      site.placedByRosters = true;
       site.shifts = read ? houseShifts(read.rosters, matchHouses(read.houses, HOUSES)) : [];
       site.roster = rosterWindow(site.shifts, now, PITCH_TIMEZONE);
     }
