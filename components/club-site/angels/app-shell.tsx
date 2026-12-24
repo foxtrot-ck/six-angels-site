@@ -98,7 +98,7 @@ export function AppTabs({ labels, call, name, menu, languages, flowers }: AppTab
             <BackIcon size={26} />
           </Link>
           <Link href="/" className={a.topMark} aria-label={name}>
-            <span aria-hidden>6</span>ANGELS
+            <span aria-hidden>6</span>Angels
           </Link>
         </div>
       )}

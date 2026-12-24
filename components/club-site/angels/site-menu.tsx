@@ -66,11 +66,11 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
           <>
             {settings.languages.length > 1 && (
               <>
-                <p className={cn(a.mono, a.dim)}>{labels.language}</p>
+                <p className={a.menuLabel}>{labels.language}</p>
                 <FooterLanguage languages={settings.languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
               </>
             )}
-            <p className={cn(a.mono, a.dim)}>{labels.scheme.label}</p>
+            <p className={a.menuLabel}>{labels.scheme.label}</p>
             <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
             <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
           </>
