@@ -579,7 +579,7 @@ const de: AngelsWords = {
     dark: 'Dunkel',
     light: 'Hell',
     system: 'System',
-    skin: { label: 'Stil', studio: 'Studio', warm: 'Warm' },
+    skin: { label: 'Stil', studio: 'Studio', warm: 'App' },
     more: 'Menü',
   },
 };
@@ -887,7 +887,7 @@ const en: AngelsWords = {
     dark: 'Dark',
     light: 'Light',
     system: 'System',
-    skin: { label: 'Look', studio: 'Studio', warm: 'Warm' },
+    skin: { label: 'Look', studio: 'Studio', warm: 'App' },
     more: 'Menu',
   },
 };
@@ -1195,7 +1195,7 @@ const fr: AngelsWords = {
     dark: 'Sombre',
     light: 'Clair',
     system: 'Système',
-    skin: { label: 'Style', studio: 'Studio', warm: 'Chaleureux' },
+    skin: { label: 'Style', studio: 'Studio', warm: 'App' },
     more: 'Menu',
   },
 };
@@ -1503,7 +1503,7 @@ const it: AngelsWords = {
     dark: 'Scuro',
     light: 'Chiaro',
     system: 'Sistema',
-    skin: { label: 'Stile', studio: 'Studio', warm: 'Caldo' },
+    skin: { label: 'Stile', studio: 'Studio', warm: 'App' },
     more: 'Menu',
   },
 };

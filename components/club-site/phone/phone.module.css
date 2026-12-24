@@ -373,7 +373,7 @@
 .tab { display: grid; place-items: center; width: var(--tab-w); height: 44px; border-radius: 20px; color: var(--ink); transition: background-color .3s, color .3s, transform .25s var(--spring); }
 .tab svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tab:active { transform: scale(.94); }
-.tab[aria-current='page'] { background: rgb(var(--a-rgb) / .09); }
+.tab[aria-current='page'] { background: var(--a-selected, rgb(var(--a-rgb) / .09)); }
 /* the third tab is the action: its icon alone carries the accent */
 .tab[data-act] { color: var(--accent-ink); }
 /* a side screen's text fades out before it reaches the tabs, which have no bar of their own */
