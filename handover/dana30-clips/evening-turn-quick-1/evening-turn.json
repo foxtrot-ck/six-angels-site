@@ -1,0 +1,17 @@
+{
+  "clip": "evening-turn",
+  "fps": 32,
+  "frames": 81,
+  "files": [
+    "evening-turn.mp4",
+    "evening-turn.av1.mp4"
+  ],
+  "flicker_before": 8.15,
+  "flicker_after": 4.57,
+  "backdrop_uneven": 2.0,
+  "ends_off_by": {
+    "evening-turn.mp4": 0.77,
+    "evening-turn.av1.mp4": 0.57
+  },
+  "warnings": []
+}
