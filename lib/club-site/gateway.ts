@@ -1,5 +1,5 @@
 // This club site as one of the gateway's directories (CLUB_PROFILE_SOURCE=gateway): the profiles workers granted to
-// it, through @f-ck/sitekit, the same client any site built on the gateway uses. Server-only.
+// it, through @f-ck/lubekit, the same client any site built on the gateway uses. Server-only.
 //
 //   GATEWAY_URL               the gateway's origin
 //   DIRECTORY_ID              this site's id on the gateway
@@ -11,8 +11,8 @@
 // shows nobody without a yes; only the texts are cached (five minutes, PROFILES_TAG), dropped early by the webhook. The
 // photos' addresses are this site's own links on the gateway, checked on every request: never copy or proxy them.
 import 'server-only';
-import { createClientState, createGatewayClient, type DirectoryProfile, type GatewayClient, type RequestKind } from '@f-ck/sitekit';
-import { createGuestChat } from '@f-ck/sitekit/guest-chat';
+import { createClientState, createGatewayClient, type DirectoryProfile, type GatewayClient, type RequestKind } from '@f-ck/lubekit';
+import { createGuestChat } from '@f-ck/lubekit/guest-chat';
 import { realm } from '@/lib/realm';
 
 export const PROFILES_TAG = 'gateway-profiles';

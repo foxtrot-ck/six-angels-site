@@ -12,7 +12,7 @@
 //
 // Unknown keys are dropped on parse (zod's default), so internal fields of the export (`_observations`, provenance,
 // the consent details, `source_url` …) never reach a page: a page only gets what is declared here. The one
-// exception is club.json's `record`, which is passed on whole: toClubView (sitekit) picks what a page shows of it.
+// exception is club.json's `record`, which is passed on whole: toClubView (lubekit) picks what a page shows of it.
 import { z } from 'zod';
 
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);

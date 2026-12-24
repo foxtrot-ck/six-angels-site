@@ -4,7 +4,7 @@
 // texts, pictures and looks for site.content, nothing for test, else every profile, so a withdrawn one is gone from this
 // club's site with the next request.
 import { revalidateTag } from 'next/cache';
-import { readWebhook } from '@f-ck/sitekit';
+import { readWebhook } from '@f-ck/lubekit';
 import { directoryId, PROFILES_TAG, webhookSecret } from '@/lib/club-site/gateway';
 import { CONTENT_TAG } from '@/lib/club-site/gateway-content';
 

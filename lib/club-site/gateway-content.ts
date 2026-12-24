@@ -12,7 +12,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { cache } from 'react';
-import { createSiteFiles, type SiteFile, type SiteFiles } from '@f-ck/sitekit/site-files';
+import { createSiteFiles, type SiteFile, type SiteFiles } from '@f-ck/lubekit/site-files';
 import { realm } from '@/lib/realm';
 import { ClubFile } from './content-schema';
 import { directoryId } from './gateway';

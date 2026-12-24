@@ -2,7 +2,7 @@
 // A "Write" link that opens the chat (./guest-chat.tsx) where there is one, and is the plain WhatsApp link where there is
 // not: the chat switched off, not loaded yet, or no script at all.
 import type { ComponentPropsWithoutRef } from 'react';
-import { openGuestChat } from '@f-ck/sitekit/guest-open';
+import { openGuestChat } from '@f-ck/lubekit/guest-open';
 
 export function ChatLink(props: ComponentPropsWithoutRef<'a'> & { href: string }) {
   return (
