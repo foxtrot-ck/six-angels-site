@@ -186,9 +186,9 @@ def test_whole_chain_makes_playable_clips(go):
 def test_pictures_and_cut_out(go):
     machine = Pretend()
     assert go(machine, "--steps", "everyday", "ski", "evening", "cutout") == 0
-    edit = ("qwen-image-edit", 1, 1)
-    assert machine.calls == ["fetch", edit, edit, edit, ["base", "everyday", "ski", "evening"]]
-    assert (go.her / "pictures" / "ski-1.png").exists() and (go.her / "looks" / "ski.webp").exists()
+    seeds = [run.read_recipe(RECIPE)["steps"][x]["seed"] for x in ("everyday", "ski", "evening")]
+    assert machine.calls == ["fetch", *(("qwen-image-edit", s, 1) for s in seeds), ["base", "everyday", "ski", "evening"]]
+    assert (go.her / "pictures" / f"ski-{seeds[1]}.png").exists() and (go.her / "looks" / "ski.webp").exists()
     assert rows(go)[0]["prompt"].startswith("Dress her in an everyday outfit")
     machine.calls.clear()
     assert go(machine, "--steps", "base", "--seeds", "2", "3") == 0

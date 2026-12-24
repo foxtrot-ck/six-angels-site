@@ -47,10 +47,10 @@
       "needs": [
         "base"
       ],
-      "prompt": "Dress her in a stylish ski outfit: a fitted, zipped-up dark red ski jacket, black ski trousers and black ski boots. No helmet, no goggles, no skis, her hands and face stay visible. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, everyday fashion styling, all fabric opaque.",
+      "prompt": "Dress her in a stylish ski outfit: a fitted dark red ski jacket with the zip closed all the way up to the chin, black ski trousers and plain black ski boots without any labels or lettering. No helmet, no goggles, no skis, her hands and face stay visible. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, everyday fashion styling, all fabric opaque.",
       "unwanted": "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, child, childlike, middle-aged, elderly, deep wrinkles, tired eyes, nudity, underwear, lingerie, sheer fabric, second person, text, watermark. 低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。",
       "model": "qwen-image-edit",
-      "seed": 1,
+      "seed": 2,
       "settings": {
         "width": 928,
         "height": 1664,
@@ -65,10 +65,10 @@
       "needs": [
         "base"
       ],
-      "prompt": "Dress her in an elegant short black evening dress: fitted, ending a little above the knee, with a tasteful neckline, and black high heels. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, everyday fashion styling, all fabric opaque.",
+      "prompt": "Dress her in a glamorous short black satin cocktail dress for a night out: fitted, with slim shoulder straps and a softly draped neckline, ending clearly above the knee, and black high heels. Change only her clothes. Keep the same woman, the exact same face, neutral expression, skin tone, hair, body type, the same upright pose with her arms relaxed at her sides, the same size and position in the picture, the same soft light and the same plain light-grey seamless background. Photorealistic, natural skin texture, elegant party fashion styling, all fabric opaque.",
       "unwanted": "different person, changed face, beautified face, altered features, smiling, expression, pose, crossed arms, hands in pockets, arms overlapping body, cropped body, cut off feet, busy background, dramatic lighting, shadows on face, plastic skin, airbrushed, cartoon, illustration, CGI look, blurry, deformed hands, extra fingers, teenager, child, childlike, middle-aged, elderly, deep wrinkles, tired eyes, nudity, underwear, lingerie, sheer fabric, second person, text, watermark. 低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。",
       "model": "qwen-image-edit",
-      "seed": 1,
+      "seed": 2,
       "settings": {
         "width": 928,
         "height": 1664,
@@ -137,7 +137,7 @@
       "needs": [
         "cutout"
       ],
-      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. She wears an elegant short black evening dress, ending a little above the knee, and black high heels, the same throughout. She breathes calmly, glances softly to one side and blinks. Her hair barely moves. Then she returns to exactly the starting pose and looks at the camera. Her feet stay planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. She wears a short black satin cocktail dress with slim shoulder straps, ending above the knee, and black high heels, the same throughout. She breathes calmly, glances softly to one side and blinks. Her hair barely moves. Then she returns to exactly the starting pose and looks at the camera. Her feet stay planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
       "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
       "model": "wan-2.2",
       "seed": 1,
@@ -175,7 +175,7 @@
       "needs": [
         "cutout"
       ],
-      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. Her outfit, a zipped-up dark red ski jacket, black ski trousers and black ski boots, smoothly becomes an elegant short black evening dress, ending a little above the knee, and black high heels: the cloth ripples once from the shoulders to the hem, changes colour as it goes and settles as the new outfit, one outfit blending straight into the other. Calm expression, a small shift of weight, feet planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
+      "prompt": "Full-length studio fashion shot of an adult woman, 30 years old, facing the camera, arms relaxed at her sides. Her outfit, a zipped-up dark red ski jacket, black ski trousers and black ski boots, smoothly becomes a short black satin cocktail dress with slim shoulder straps, ending above the knee, and black high heels: the cloth ripples once from the shoulders to the hem, changes colour as it goes and settles as the new outfit, one outfit blending straight into the other. Calm expression, a small shift of weight, feet planted. She is fully clothed in every frame. Locked camera, constant soft light, plain flat light blue background.",
       "unwanted": "undressing, taking clothes off, opening clothes, falling clothes, bare torso, nudity, underwear, lingerie, sheer fabric, sexual pose, teenager, child, childlike, elderly, second person, changing face, extra fingers, extra limbs, walking, camera movement, zoom, cut, flicker, changing light, shadow on the background, text, watermark",
       "model": "wan-2.2",
       "seed": 1,
