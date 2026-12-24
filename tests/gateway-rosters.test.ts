@@ -67,6 +67,14 @@ describe('who is in today', () => {
     expect(await inToday(at('11:02:00'))).toBe(8);
   });
 
+  it('names a house that could not be read, which is not an empty one', async () => {
+    const { gatewayHouseRosters } = await import('@/lib/club-site/gateway');
+    refuses = path => /house-3\/roster/.test(path);
+    const read = await gatewayHouseRosters(8, at('10:00:00'));
+    expect(read!.unread).toEqual(['house-3']);
+    expect(read!.rosters).toHaveLength(7);
+  });
+
   it('does not live on an old answer for ever', async () => {
     const inToday = await load();
     expect(await inToday(at('08:00:00'))).toBe(8);

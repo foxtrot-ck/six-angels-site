@@ -162,9 +162,8 @@ export interface AngelsWords {
       days: string;
       inOn: (n: number, day: string | null) => string;
       noneOn: (day: string | null) => string;
-      /** under a town with nobody in on the day shown */
-      nobody: string;
-      hereOn: (name: string, day: string) => string;
+      /** at a venue whose roster could not be read: not the same as nobody */
+      unread: string;
       herPage: (name: string) => string;
       ownWords: (name: string) => string;
       next: string;
@@ -474,8 +473,7 @@ const de: AngelsWords = {
       days: 'Tag',
       inOn: (n, day) => (day ? `${n} am ${day} da` : `${n} heute da`),
       noneOn: day => (day ? `Am ${day} niemand eingetragen` : 'Heute niemand eingetragen'),
-      nobody: 'Niemand eingetragen',
-      hereOn: (name, day) => `${name} ist am ${day} hier.`,
+      unread: 'Gerade nicht bekannt',
       herPage: name => `Zur Seite von ${name}`,
       ownWords: name => `${name}, in ihren eigenen Worten`,
       next: 'Weiter',
@@ -784,8 +782,7 @@ const en: AngelsWords = {
       days: 'Day',
       inOn: (n, day) => (day ? `${n} in on ${day}` : `${n} in today`),
       noneOn: day => (day ? `Nobody listed on ${day}` : 'Nobody listed today'),
-      nobody: 'Nobody listed',
-      hereOn: (name, day) => `${name} is here on ${day}.`,
+      unread: 'Not known right now',
       herPage: name => `See ${name}’s page`,
       ownWords: name => `${name}, in her own words`,
       next: 'Next',
@@ -1094,8 +1091,7 @@ const fr: AngelsWords = {
       days: 'Jour',
       inOn: (n, day) => `${n} ${n === 1 ? 'présente' : 'présentes'} ${day ?? 'aujourd’hui'}`,
       noneOn: day => (day ? `Personne ${day}` : 'Personne aujourd’hui'),
-      nobody: 'Personne',
-      hereOn: (name, day) => `${name} est ici ${day}.`,
+      unread: 'Pas connu pour l’instant',
       herPage: name => `La page de ${name}`,
       ownWords: name => `${name}, avec ses mots`,
       next: 'Suivante',
@@ -1404,8 +1400,7 @@ const it: AngelsWords = {
       days: 'Giorno',
       inOn: (n, day) => `${n} ${n === 1 ? 'presente' : 'presenti'} ${day ?? 'oggi'}`,
       noneOn: day => `Nessuna ${day ?? 'oggi'}`,
-      nobody: 'Nessuna',
-      hereOn: (name, day) => `${name} è qui ${day}.`,
+      unread: 'Al momento non si sa',
       herPage: name => `La pagina di ${name}`,
       ownWords: name => `${name}, con le sue parole`,
       next: 'Avanti',

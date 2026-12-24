@@ -2,13 +2,12 @@
 // their places come from clubs/six-angels/houses.ts, who is at which house on each of the coming days from the rosters
 // (lib/club-site/gateway-houses.ts), a woman's figure as on the women page (clubs/six-angels/looks.ts
 // womenFigures: her own full-length cut-out, else a borrowed one). Who is where is never invented: a house
-// with nobody listed says so. One house (/venues/<id>) is in angels-houses.tsx.
+// with nobody in on a day is left out of that day. One house (/venues/<id>) is in angels-houses.tsx.
 import { HOUSES, housesOfPage, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
 import { womenFigures } from '@/clubs/six-angels/looks';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { houseDays } from '@/lib/club-site/gateway-houses';
 import type { ClubPageData } from '@/lib/club-site/page-data';
-import { houseGroups } from './angels-houses';
 import { HousesStudio, type StudioDay, type StudioWoman } from './houses-studio';
 
 /** the days the page turns through; the site reads the rosters one day further (lib/club-site/content.ts) */
@@ -20,11 +19,6 @@ export function houseStatus(data: ClubPageData, house: House): { open: boolean; 
   const own = houseText(house.facts?.hours, data.locale);
   if (own) return null; // a house's own hours are shown as written; "open now" needs the club record's hours
   return data.site.view.hours?.status ?? null;
-}
-
-export function houseCounts(data: ClubPageData): Record<string, number> {
-  const { byHouse } = houseGroups(data);
-  return Object.fromEntries(HOUSES.map(h => [h.id, byHouse.get(h.id)?.today.length ?? 0]));
 }
 
 /** "Tue" and "Tuesday" of a local date */
@@ -44,30 +38,23 @@ export function studioDays(data: ClubPageData): StudioDay[] {
     date: d.date,
     at: [...d.at].filter(([id]) => names.has(id)),
   }));
+  const unread = new Set(site.unreadHouses);
   return days.map(({ date, at }, i) => {
     const long = i ? weekday(date, locale, 'long') : null;
     const counts: Record<string, string> = {};
-    const nextHere: Record<string, Record<string, string>> = {};
     for (const house of HOUSES) {
       const n = at.filter(([, h]) => h === house.id).length;
       if (n) counts[house.id] = t.inOn(n, long);
-      else {
-        const later = days.slice(i + 1).find(d => d.at.some(([, h]) => h === house.id));
-        if (later) {
-          const day = weekday(later.date, locale, 'long');
-          nextHere[house.id] = Object.fromEntries(later.at.filter(([, h]) => h === house.id).map(([id]) => [id, t.hereOn(names.get(id)!, day)]));
-        }
-      }
     }
     return {
       date,
       short: i ? weekday(date, locale, 'short') : w.app.today,
       num: i ? String(Number(date.slice(8))) : undefined,
-      sum: at.length ? t.inOn(at.length, long) : t.noneOn(long),
-      none: t.noneOn(long),
+      sum: at.length ? t.inOn(at.length, long) : unread.size ? t.unread : t.noneOn(long),
       at: Object.fromEntries(at),
       counts,
-      nextHere,
+      // a house with nobody in is not on the page that day (Matthew, 24 Dec 2026); one whose roster was not read stays
+      shown: HOUSES.filter(h => counts[h.id] || unread.has(h.id)).map(h => h.id),
     };
   });
 }
@@ -96,7 +83,6 @@ export function AppHouses({ data }: { data: ClubPageData }) {
         at: houseGround(house),
         label: house.map.label,
         raised: house.map.raised,
-        soon: house.toConfirm ? h.soon : undefined,
       }))}
       words={{
         title: h.title,
@@ -105,7 +91,7 @@ export function AppHouses({ data }: { data: ClubPageData }) {
         next: h.studio.next,
         open: h.open,
         address: h.addressText,
-        nobody: h.studio.nobody,
+        unread: h.studio.unread,
         note: h.mapNote,
         credit: h.studio.mapData,
         herPage: perWoman(h.studio.herPage),
