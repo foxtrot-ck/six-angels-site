@@ -48,7 +48,7 @@ interface Listed { name: string; content_type: string; sha256: string; size: num
 
 export function createSiteFiles(options: SiteFilesOptions): SiteFiles {
   const url = `${options.gatewayUrl.replace(/\/+$/, '')}/api/v1/directory/files`;
-  const warn = options.warn ?? ((m: string) => console.warn(`[sitekit] ${m}`));
+  const warn = options.warn ?? ((m: string) => console.warn(`[lubekit] ${m}`));
   const at = (name: string) => {
     const parts = name.split('/');
     // fetch resolves "." and ".." before it asks, so such a name would reach another file

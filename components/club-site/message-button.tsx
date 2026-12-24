@@ -3,7 +3,7 @@
 // While the club has that switched off, it opens a small sheet saying so, with the club's number as the way to reach it.
 // TODO(chat): `context` as the prefilled first message.
 import { useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { openGuestChat } from '@f-ck/sitekit/guest-open';
+import { openGuestChat } from '@f-ck/lubekit/guest-open';
 import { demoSafeTelHref, phoneText } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { messageWords } from '@/lib/club-site/message-words';
