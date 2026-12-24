@@ -1,0 +1,32 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { EXAMPLE_LOOKS, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
+
+const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
+
+describe('the cut-out each woman stands in', () => {
+  const club = [woman('c', 'Lea'), woman('a', 'Mila'), woman('d', 'Noa'), woman('b', 'Ines')];
+
+  it('gives the stand-in looks in turn, the same whatever order the list is in', () => {
+    const one = womenFigures(club, 'en');
+    const two = womenFigures([...club].reverse(), 'en');
+    expect([...one.keys()].sort()).toEqual(['a', 'b', 'c', 'd']);
+    for (const [id, f] of one) expect(two.get(id)).toEqual(f);
+    expect(new Set(['a', 'b', 'c'].map(id => one.get(id)!.src)).size).toBe(3);
+    expect(one.get('a')).toMatchObject({ borrowed: true, aiLabel: 'AI-generated' });
+  });
+
+  it('prefers her own cut-out, then her own look', () => {
+    const f = womenFigures([woman('a', 'Mila', { figure: { url: '/club-media/mila.webp' } }), woman('b', 'Vera')], 'de');
+    expect(f.get('a')).toEqual({ src: '/club-media/mila.webp', aiLabel: undefined, borrowed: false });
+    expect(f.get('b')).toEqual({ src: lookSrc('Vera', 'coat'), aiLabel: 'KI-generiert', borrowed: false });
+  });
+
+  it('never dresses a real woman in somebody else’s picture', () => {
+    expect(womenFigures([woman('a', 'Vera', { example: false }), { profileId: 'b', name: 'Mila' }], 'en').size).toBe(0);
+  });
+
+  it('has a file for every look', () => {
+    for (const [name, looks] of Object.entries(EXAMPLE_LOOKS)) for (const l of looks) expect(existsSync(`public${lookSrc(name, l)}`)).toBe(true);
+  });
+});
