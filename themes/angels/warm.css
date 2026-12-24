@@ -1,0 +1,202 @@
+/*
+ * The angels theme's warm skin (lib/club-site/skin.ts, <html data-skin="warm">), after the Claude app, with the floating
+ * white pills of Grok's. Tokens over theme.css, light and dark; no component has a warm version of its own.
+ *
+ *   ground    warm paper (#f5f4ed) or warm charcoal (#262624), nearly flat: the studio's floor stays as a faint warmer
+ *             band, so a woman still stands on something
+ *   surfaces  white on paper, #30302e on charcoal; they float on a soft shadow and a hairline
+ *   ink       #141413 and warm greys, never a cold one
+ *   action    clay, on Write and the one main button
+ *   type      titles in a serif (Source Serif 4 stands in for Anthropic Serif), the rest in Inter Tight; the mono labels
+ *             become small sans labels, and nothing is in capitals
+ *
+ * The greys and accents are the ones Anthropic publishes for apps inside Claude
+ * (claude.com/docs/connectors/building/mcp-apps/design-guidelines).
+ */
+:root[data-theme="angels"][data-skin="warm"] {
+  --typeface-serif: var(--font-source-serif), "Iowan Old Style", Georgia, serif;
+  --typeface-display: var(--typeface-serif);
+  --typeface-mono: var(--typeface-sans);
+  --font-display-weight: 500;
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --label-transform: none;
+  --label-tracking: 0;
+  --room-grain: 0;
+  /* the women's names, set large behind them and small under them */
+  --a-name-face: var(--typeface-serif);
+  --a-name-weight: 500;
+  --a-name-tracking: -0.03em;
+}
+
+:root[data-theme="angels"][data-skin="warm"]:not(.dark) {
+  --background: #f5f4ed;
+  --foreground: #141413;
+  --card: #ffffff;
+  --card-foreground: #141413;
+  --popover: #ffffff;
+  --popover-foreground: #141413;
+  --primary: #b85535;
+  --secondary: #e8e6dc;
+  --secondary-foreground: #141413;
+  --muted: #e8e6dc;
+  --muted-foreground: #5e5d59;
+  --accent: #b85535;
+  --accent-soft: rgb(217 119 87 / 0.14);
+  --border: rgb(31 30 29 / 0.12);
+  --rule: rgb(31 30 29 / 0.12);
+  --input: rgb(31 30 29 / 0.2);
+  --ring: #b85535;
+  --surface-inverted: #141413;
+  --surface-inverted-foreground: #faf9f5;
+  --subtle: #faf9f5;
+  --field-border: rgb(31 30 29 / 0.14);
+  --pill: #e8e6dc;
+  --switch-on: #b85535;
+  --shadow-sm: 0 0 0 1px rgb(31 30 29 / 0.1);
+  --shadow-md: 0 0 0 0.5px rgb(31 30 29 / 0.12), 0 8px 28px rgb(31 30 29 / 0.08);
+  --shadow-lg: 0 0 0 0.5px rgb(31 30 29 / 0.12), 0 24px 64px rgb(31 30 29 / 0.14);
+  --shadow-pop: 0 0 0 0.5px rgb(31 30 29 / 0.12), 0 16px 44px -10px rgb(31 30 29 / 0.2);
+
+  --a-action: #b85535;
+  --a-action-hover: #a14728;
+  --a-action-ink: #a94d2e;
+  --a-rgb: 20 20 19;
+  --a-ground: #f5f4ed;
+  --a-ground-rgb: 245 244 237;
+  --a-band: #e8e6dc;
+  --a-text: #141413;
+  --a-card: #ffffff;
+  --a-card-2: #faf9f5;
+  --a-sunk: #e8e6dc;
+  --a-hair: rgb(31 30 29 / 0.13);
+  --a-dim: #5e5d59;
+  --a-faint: rgb(20 20 19 / 0.4);
+  --a-inv: #141413;
+  --a-inv-fg: #faf9f5;
+  --a-glass: rgb(255 255 255 / 0.9);
+  --a-glass-ring: rgb(31 30 29 / 0.09);
+  --a-glass-hi: transparent;
+  --a-shadow: rgb(31 30 29 / 0.2);
+  --a-bar: rgb(245 244 237 / 0.86);
+  --a-floor: rgb(245 244 237 / 0.9);
+  --a-door: #e8e6dc;
+  --a-sheet: 255 255 255;
+  --a-blue-soft: rgb(217 119 87 / 0.14);
+
+  --room-wall-top: #f5f4ed;
+  --room-wall-mid: #f5f4ed;
+  --room-wall-low: #f4f2eb;
+  --room-cove: #f2f0e8;
+  --room-floor-far: #efede4;
+  --room-floor-mid: #e9e7dc;
+  --room-floor-near: #e2dfd3;
+  --room-lamp: transparent;
+  --room-pool: rgb(255 255 255 / 0.5);
+  --room-fall: transparent;
+
+  --studio-ground: #f5f4ed;
+  --studio-sunk: #e8e6dc;
+  --studio-text: #141413;
+  --studio-dim: #5e5d59;
+  --studio-hair: rgb(31 30 29 / 0.13);
+  --studio-lake: #e4e1d5;
+}
+
+:root[data-theme="angels"][data-skin="warm"].dark {
+  --background: #262624;
+  --foreground: #faf9f5;
+  --card: #30302e;
+  --card-foreground: #faf9f5;
+  --popover: #30302e;
+  --popover-foreground: #faf9f5;
+  --primary: #b85535;
+  --secondary: #3a3a37;
+  --secondary-foreground: #faf9f5;
+  --muted: #30302e;
+  --muted-foreground: #b7b5a9;
+  --accent: #e08a6d;
+  --accent-soft: rgb(217 119 87 / 0.2);
+  --border: rgb(222 220 209 / 0.14);
+  --rule: rgb(222 220 209 / 0.14);
+  --input: rgb(222 220 209 / 0.24);
+  --ring: #e08a6d;
+  --surface-inverted: #faf9f5;
+  --surface-inverted-foreground: #141413;
+  --subtle: #1f1e1d;
+  --field: #30302e;
+  --field-border: rgb(222 220 209 / 0.16);
+  --pill: #3a3a37;
+  --switch-on: #b85535;
+  --shadow-sm: 0 0 0 1px rgb(222 220 209 / 0.14);
+  --shadow-md: 0 0 0 0.5px rgb(222 220 209 / 0.16), 0 10px 30px rgb(0 0 0 / 0.28);
+  --shadow-lg: 0 0 0 0.5px rgb(222 220 209 / 0.16), 0 28px 72px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 0 0 0.5px rgb(222 220 209 / 0.16), 0 18px 48px -12px rgb(0 0 0 / 0.5);
+
+  --a-action: #b85535;
+  --a-action-hover: #c8623f;
+  --a-action-ink: #e08a6d;
+  --a-rgb: 250 249 245;
+  --a-ground: #262624;
+  --a-ground-rgb: 38 38 36;
+  --a-band: #1f1e1d;
+  --a-text: #faf9f5;
+  --a-card: #30302e;
+  --a-card-2: #3a3a37;
+  --a-sunk: #1f1e1d;
+  --a-hair: rgb(222 220 209 / 0.15);
+  --a-dim: #b7b5a9;
+  --a-faint: rgb(250 249 245 / 0.36);
+  --a-inv: #faf9f5;
+  --a-inv-fg: #141413;
+  --a-glass: rgb(56 56 53 / 0.9);
+  --a-glass-ring: rgb(222 220 209 / 0.12);
+  --a-glass-hi: transparent;
+  --a-shadow: rgb(0 0 0 / 0.5);
+  --a-bar: rgb(38 38 36 / 0.86);
+  --a-floor: rgb(38 38 36 / 0.88);
+  --a-door: #30302e;
+  --a-sheet: 48 48 46;
+  /* the chosen part of a segmented control lifts off the menu, which has the cards' own colour */
+  --a-seg-on: #52524d;
+  --a-blue-soft: rgb(217 119 87 / 0.2);
+
+  --room-wall-top: #262624;
+  --room-wall-mid: #262624;
+  --room-wall-low: #282826;
+  --room-cove: #2a2a27;
+  --room-floor-far: #2a2a27;
+  --room-floor-mid: #242422;
+  --room-floor-near: #1f1e1d;
+  --room-lamp: transparent;
+  --room-pool: rgb(222 220 209 / 0.05);
+  --room-fall: transparent;
+
+  --studio-ground: #262624;
+  --studio-sunk: #1f1e1d;
+  --studio-text: #faf9f5;
+  --studio-dim: #b7b5a9;
+  --studio-hair: rgb(222 220 209 / 0.15);
+  --studio-lake: #1f1e1d;
+}
+
+/* a photo with type on it stays a dark island; only its accent is the skin's */
+:root[data-theme="angels"][data-skin="warm"] [data-parts="directory"] {
+  --font-display-weight: 500;
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+}
+:root[data-theme="angels"][data-skin="warm"]:not(.dark) [data-parts="directory"] {
+  --muted-foreground: #5e5d59;
+  --pill: #ffffff;
+}
+
+/* Titles in the serif, wherever they stand. #main lifts these over the components' own weights and trackings, which are
+ * set for a heavy grotesk. The small labels that are headings by structure (their class is "kicker") keep the sans. */
+:root[data-skin="warm"] #main :is(h1, h2, h3):not([class*="kicker"], [class*="topTitle"]) {
+  font-family: var(--typeface-serif);
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+:root[data-skin="warm"] #main :is(h1, h2) { line-height: 1.12; }
+:root[data-skin="warm"] #main * { text-transform: none; }

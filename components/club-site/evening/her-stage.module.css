@@ -19,12 +19,12 @@
 /* The dark scheme: the same studio with the lights down. The light greys of evening.module.css .page[data-backdrop]
    turned over, for the stage only (the scrolling page on a phone keeps its own). */
 :global(html.dark) .main[data-backdrop] {
-  --a-ground: #1c1d1f;
-  --a-sunk: #131415;
-  --a-text: #f2f3f4;
-  --a-dim: rgb(242 243 244 / .62);
-  --a-hair: rgb(255 255 255 / .13);
-  --a-band: #131415;
+  --a-ground: var(--studio-ground, #1c1d1f);
+  --a-sunk: var(--studio-sunk, #131415);
+  --a-text: var(--studio-text, #f2f3f4);
+  --a-dim: var(--studio-dim, rgb(242 243 244 / .62));
+  --a-hair: var(--studio-hair, rgb(255 255 255 / .13));
+  --a-band: var(--studio-sunk, #131415);
 }
 
 .stage {
@@ -66,7 +66,7 @@
 
 .name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-in-out); }
 .stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
-.name p { margin: 0; white-space: nowrap; font-size: var(--name); font-weight: 800; line-height: .8; letter-spacing: -.055em; }
+.name p { margin: 0; white-space: nowrap; font-size: var(--name); font-family: var(--a-name-face, inherit); font-weight: var(--a-name-weight, 800); line-height: .8; letter-spacing: var(--a-name-tracking, -.055em); }
 .name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
 
 .figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; }

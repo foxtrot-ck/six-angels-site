@@ -6,6 +6,7 @@ import { APP_HEADER } from '@/lib/club-site/admin/flag';
 import { clubGate } from '@/lib/club-site/gate';
 import { LOOK_COOKIE, LOOK_HEADER, LOOK_MAX_AGE, LOOK_PARAM, readLook } from '@/lib/club-site/looks';
 import { CLUB_NOT_FOUND, clubIconFile, clubRoute } from '@/lib/club-site/routes';
+import { isSkin, SKIN_COOKIE, SKIN_HEADER, SKIN_MAX_AGE, SKIN_PARAM } from '@/lib/club-site/skin';
 import { CLUB_SESSION_COOKIE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
 import { realmRefusal } from '@/lib/realm';
 
@@ -42,6 +43,10 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
   requestHeaders.delete(LOOK_HEADER);
   const look = readLook(request.nextUrl.searchParams.get(LOOK_PARAM)) ?? readLook(request.cookies.get(LOOK_COOKIE)?.value);
   if (look) requestHeaders.set(LOOK_HEADER, look.token);
+  // the site's look during the pitch (lib/club-site/skin.ts): the address picks it, the cookie keeps it
+  requestHeaders.delete(SKIN_HEADER);
+  const skin = [request.nextUrl.searchParams.get(SKIN_PARAM), request.cookies.get(SKIN_COOKIE)?.value].find(isSkin);
+  if (skin) requestHeaders.set(SKIN_HEADER, skin);
   // the club's own home-screen icon and favicon in place of the directory's
   const icon = route.kind === 'pass' ? clubIconFile(process.env.CLUB_SITE?.trim(), pathname) : null;
   if (icon) {
@@ -75,6 +80,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // kept from the first request on, also when it is sent to the password page first
   const look = request.nextUrl.pathname === '/' ? readLook(request.nextUrl.searchParams.get(LOOK_PARAM)) : null;
   if (look) response.cookies.set(LOOK_COOKIE, look.token, { path: '/', sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', maxAge: LOOK_MAX_AGE });
+  const skin = request.nextUrl.searchParams.get(SKIN_PARAM);
+  if (isSkin(skin)) response.cookies.set(SKIN_COOKIE, skin, { path: '/', sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', maxAge: SKIN_MAX_AGE });
   return response;
 }
 

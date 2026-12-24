@@ -20,7 +20,7 @@
   --accent: var(--primary, #0063e1);
   --on-accent: #fff;
   /* the accent as type on the page's own ground (the idle Write tab) */
-  --accent-ink: #0063e1;
+  --accent-ink: var(--a-action-ink, #0063e1);
   --floor: rgb(255 255 255 / .8);
   --contact: rgb(0 0 0 / .22);
   --spring: cubic-bezier(.3, 1.25, .45, 1);
@@ -43,7 +43,7 @@
   -webkit-font-smoothing: antialiased;
 }
 :global(.dark) .root {
-  --accent-ink: #4c96ff;
+  --accent-ink: var(--a-action-ink, #4c96ff);
   --floor: rgb(255 255 255 / .08);
   --contact: rgb(0 0 0 / .6);
 }
@@ -94,9 +94,10 @@
   text-align: center;
   white-space: nowrap;
   font-size: min(calc(140cqw / var(--chars, 4)), calc(var(--fig-h) * .5));
-  font-weight: 800;
+  font-family: var(--a-name-face, inherit);
+  font-weight: var(--a-name-weight, 800);
   line-height: .8;
-  letter-spacing: -.055em;
+  letter-spacing: var(--a-name-tracking, -.055em);
   text-transform: uppercase;
   color: rgb(var(--a-rgb) / .1);
   transition: opacity .3s ease;
@@ -264,7 +265,7 @@
 .sheetOpen { position: absolute; left: 20px; right: 20px; top: 40px; bottom: calc(73px + var(--safe-b)); display: flex; flex-direction: column; opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .3s ease, transform .5s var(--spring); }
 .sheet[data-open='true'] .sheetOpen { opacity: 1; transform: none; pointer-events: auto; transition-delay: .08s; }
 .restName { flex: 1; min-width: 0; }
-.restName button { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 48px; text-align: left; font-size: 24px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
+.restName button { font-family: var(--a-name-face, inherit); display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 48px; text-align: left; font-size: 24px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
 .restName button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .restName button > span span { font-weight: 500; color: var(--ink2); }
 .sheet[data-open='true'] .restName { display: none; }

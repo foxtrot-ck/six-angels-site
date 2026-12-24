@@ -184,6 +184,8 @@ export interface AngelsWords {
     dark: string;
     light: string;
     system: string;
+    /** the pitch's switch between the site's two looks (lib/club-site/skin.ts) */
+    skin: { label: string; studio: string; warm: string };
     /** the menu button (three lines), for screen readers */
     more: string;
   };
@@ -577,6 +579,7 @@ const de: AngelsWords = {
     dark: 'Dunkel',
     light: 'Hell',
     system: 'System',
+    skin: { label: 'Stil', studio: 'Studio', warm: 'Warm' },
     more: 'Menü',
   },
 };
@@ -884,6 +887,7 @@ const en: AngelsWords = {
     dark: 'Dark',
     light: 'Light',
     system: 'System',
+    skin: { label: 'Look', studio: 'Studio', warm: 'Warm' },
     more: 'Menu',
   },
 };
@@ -1191,6 +1195,7 @@ const fr: AngelsWords = {
     dark: 'Sombre',
     light: 'Clair',
     system: 'Système',
+    skin: { label: 'Style', studio: 'Studio', warm: 'Chaleureux' },
     more: 'Menu',
   },
 };
@@ -1498,6 +1503,7 @@ const it: AngelsWords = {
     dark: 'Scuro',
     light: 'Chiaro',
     system: 'Sistema',
+    skin: { label: 'Stile', studio: 'Studio', warm: 'Caldo' },
     more: 'Menu',
   },
 };

@@ -294,7 +294,7 @@
 
 /* the primary action's hover: REKKI's lighter blue */
 :root[data-theme="angels"] [data-slot="button"].bg-primary:hover {
-  background-color: #2b8eff;
+  background-color: var(--a-action-hover, #2b8eff);
 }
 
 /* the directory's own parts on 6 Angels' pages (the girls list, her page, a house; components/club-site/directory-parts.tsx

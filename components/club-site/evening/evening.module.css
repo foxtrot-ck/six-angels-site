@@ -35,12 +35,12 @@
 
 /* the studio behind her (p.backdrop): clean light greys, so the page takes dark text */
 .page[data-backdrop] {
-  --a-ground: #e3e4e5;
-  --a-sunk: #d8d9db;
-  --a-text: #141517;
-  --a-dim: rgb(20 21 23 / .58);
-  --a-hair: rgb(0 0 0 / .1);
-  --a-band: #d8d9db;
+  --a-ground: var(--studio-ground, #e3e4e5);
+  --a-sunk: var(--studio-sunk, #d8d9db);
+  --a-text: var(--studio-text, #141517);
+  --a-dim: var(--studio-dim, rgb(20 21 23 / .58));
+  --a-hair: var(--studio-hair, rgb(0 0 0 / .1));
+  --a-band: var(--studio-sunk, #d8d9db);
 }
 .backdropLayer { display: none; }
 @media (min-width: 900px) {
@@ -171,7 +171,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease, opacity 160ms ease; }
 .primary { background: var(--primary, #0063e1); color: #fff; }
-.primary:hover { background: #2b8eff; }
+.primary:hover { background: var(--a-action-hover, #2b8eff); }
 .secondary { border: 1px solid var(--a-text); color: var(--a-text); }
 .secondary:hover { background: var(--a-sunk); }
 .actions[data-large] .primary, .actions[data-large] .secondary { height: 56px; padding: 0 28px; font-size: 17px; }

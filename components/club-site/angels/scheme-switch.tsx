@@ -5,7 +5,9 @@
 // device's own scheme is followed only once the visitor picks "System". The chosen option shows only after hydration.
 import { useTheme } from 'next-themes';
 import { useEffect, useSyncExternalStore } from 'react';
+import { DEFAULT_SKIN, SKIN_BARS } from '@/lib/club-site/skin';
 import { cn } from '@/lib/utils';
+import { useSkin } from './skin-switch';
 
 const subscribe = () => () => {};
 const SCHEMES = ['dark', 'light', 'system'] as const;
@@ -37,11 +39,19 @@ export function SchemeSwitch({ labels, className, activeClass }: { labels: Schem
 /** the browser's bars follow the scheme the page is in (the layout's theme-color only knows the device's scheme) */
 export function SchemeColor() {
   const { resolvedTheme } = useTheme();
+  const skin = useSkin() ?? DEFAULT_SKIN;
   useEffect(() => {
     if (!resolvedTheme) return;
-    // the top of the studio's wall (themes/angels/theme.css --room-wall-top), so the ground runs up into the status bar
-    const colour = resolvedTheme === 'light' ? '#b9bbbf' : '#0c0d0e';
-    for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) m.content = colour;
-  }, [resolvedTheme]);
+    // the top of the page's ground, so it runs up into the status bar
+    const colour = SKIN_BARS[skin][resolvedTheme === 'light' ? 'light' : 'dark'];
+    const paint = () => {
+      for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) if (m.content !== colour) m.content = colour;
+    };
+    paint();
+    // the next page brings the layout's own colours again
+    const watch = new MutationObserver(paint);
+    watch.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+    return () => watch.disconnect();
+  }, [resolvedTheme, skin]);
   return null;
 }

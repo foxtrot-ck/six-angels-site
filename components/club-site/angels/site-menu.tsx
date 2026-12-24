@@ -14,11 +14,12 @@ import { PinRow } from '../lock/pin-row';
 import { useBackClose } from '../use-back-close';
 import { ChevronIcon, MenuIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
+import { SkinSwitch, type SkinLabels } from './skin-switch';
 import a from './app.module.css';
 
 export interface SiteMenuProps {
   locale: string;
-  labels: { menu: string; language: string; scheme: SchemeLabels };
+  labels: { menu: string; language: string; scheme: SchemeLabels; /** where the pitch offers two looks */ skin?: SkinLabels };
   links: { href: string; label: string }[];
   /** the club's central number, where it has one */
   phone: { href: string; text: string } | null;
@@ -73,6 +74,12 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
             <p className={a.menuLabel}>{labels.scheme.label}</p>
             <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
             <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
+          </>
+        )}
+        {labels.skin && (
+          <>
+            <p className={a.menuLabel}>{labels.skin.label}</p>
+            <SkinSwitch labels={labels.skin} className={a.seg} activeClass={a.segOn} />
           </>
         )}
         {links.map(l => (

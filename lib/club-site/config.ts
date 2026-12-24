@@ -47,6 +47,8 @@ export interface ClubSiteConfig {
   phoneProfile?: PhoneLayout;
   /** for the pitch: a switch at the top of her page on phones that shows every phone layout; `phoneProfile` comes first */
   phoneLayoutSwitch?: boolean;
+  /** for the pitch: a switch in the menu between the site's two looks (lib/club-site/skin.ts) */
+  skinSwitch?: boolean;
   /** the colour scheme a first visit gets (the visitor's switch wins afterwards) */
   defaultScheme: 'light' | 'dark' | 'system';
   /** page languages, the first is the default (only the default is rendered for now) */
