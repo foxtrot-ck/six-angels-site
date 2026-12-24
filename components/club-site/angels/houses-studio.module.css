@@ -82,7 +82,9 @@
 .figure { position: absolute; left: 0; top: 0; width: 248px; height: 600px; margin: -600px 0 0 -124px; transform-origin: 50% 100%; cursor: pointer; transition: transform var(--t-walk) var(--ease-in-out), opacity var(--t-in) ease; }
 .figure::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: -14px; height: 42px; background: radial-gradient(closest-side, var(--shadow), transparent); }
 .figure > :is(svg, img) { position: relative; display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; }
+.figure > img[data-mirrored] { transform: scaleX(-1); }
 .figure[data-dimmed] { opacity: .28; }
+.studio[data-view='house'] .figure[data-dimmed]:not([data-off]) { opacity: .5; }
 .figure[data-off] { opacity: 0; pointer-events: none; }
 
 /* ------------------------------------------------------------------ the houses: names on the map, or lines */
@@ -109,6 +111,7 @@
 .studio .name { position: absolute; z-index: 1200; left: 0; top: 0; min-height: 44px; padding: 10px 12px; font-size: 16px; font-weight: 600; color: var(--a-dim); }
 .studio .name[aria-pressed='true'] { color: var(--a-text); }
 .name small { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); font-size: 11px; font-weight: 400; white-space: nowrap; color: var(--a-dim); }
+.shared { position: absolute; z-index: 1200; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--a-dim); pointer-events: none; animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
 .name[aria-pressed='true'] span { border-bottom: 1.5px solid; }
 .side { position: absolute; z-index: 1100; }
 .left { left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 126px); text-align: center; }
@@ -162,6 +165,7 @@ a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(va
   .said { margin-bottom: 8px; font-size: clamp(28px, 3.1vw, 48px); -webkit-line-clamp: 4; }
   .said[data-long] { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.08; -webkit-line-clamp: 6; }
   .by { display: block; font-size: 15px; color: var(--a-dim); }
+  .left .quiet { margin-bottom: 8px; }
   .side .link { margin-top: 6px; }
   .right .quiet { margin-top: 12px; }
 
