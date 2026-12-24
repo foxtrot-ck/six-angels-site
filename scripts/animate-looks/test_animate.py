@@ -107,11 +107,11 @@ class Pretend:
         report = finish.finish_clip(clip, *self.work[take], fps, reverse, out, backdrop)
         return report, {p.name: p.read_bytes() for p in out.iterdir()}
 
-    def join(self, seconds, clip, fps, one, two):
+    def join(self, seconds, clip, fps, one, two, between):
         self.calls.append("join")
         (self.tmp / "one.mp4").write_bytes(one)
         (self.tmp / "two.mp4").write_bytes(two)
-        report = finish.join_turns(clip, self.tmp / "one.mp4", self.tmp / "two.mp4", fps, self.tmp / "joined")
+        report = finish.join_turns(clip, self.tmp / "one.mp4", self.tmp / "two.mp4", fps, self.tmp / "joined", (8, 14))
         return report, {p.name: p.read_bytes() for p in (self.tmp / "joined").iterdir()}
 
 
@@ -184,7 +184,7 @@ def test_whole_chain_makes_playable_clips(go):
     assert machine.calls == ["fetch", "film", "film", "cut", "cut", "finish", "finish", "join"]
     *turns, change = (x["result"] for x in rows(go))
     i, j = change["cut_at"]
-    assert change["frames"] == i + 25 - j and 5 <= i < 20
+    assert change["frames"] == i + 25 - j and 8 <= i <= 14
     # one outfit before the cut, the other after it, never both
     film = finish.decode(go.her / "clips" / "ski-evening-1-1" / "ski-evening.mp4")
     chest = film[:, 600, film.shape[2] // 2].astype(int)

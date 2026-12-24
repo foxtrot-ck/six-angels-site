@@ -73,4 +73,7 @@ All models are Apache 2.0. MatAnyone 2 and VideoMaMa cut out well too, but their
 
 - Repainting the studio background light blue before the cut-out made her hair look painted and left a blue rim.
 
-Not tried: `change` on real turns, `fine`, Safari, phones.
+- The cut must fall while she is seen from behind (`between` in the recipe, frames 24 to 37 for these turns); near the front it
+  jerks. Cutting again costs nothing: `finish.join_turns` runs on any computer with ffmpeg.
+
+Not tried: `fine`, Safari, phones.
