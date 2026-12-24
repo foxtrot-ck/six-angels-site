@@ -412,6 +412,12 @@ html.app-locked body > :not([data-app-lock]) {
 [data-guest-chat][data-her-page] {
   --guest-chat-z: 61;
 }
+/* from 900px: above her stage's "Next" button (her-stage.module.css .next) */
+@media (min-width: 900px) {
+  [data-guest-chat][data-her-page] {
+    --guest-chat-bottom: 76px;
+  }
+}
 @media (max-width: 899.98px) {
   [data-guest-chat][data-her-page] {
     --guest-chat-bottom: calc(112px + env(safe-area-inset-bottom));

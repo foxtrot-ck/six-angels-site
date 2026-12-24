@@ -14,7 +14,7 @@
 //
 // Nothing here is scrubbed or driven per frame: a page change is one state change, and the stylesheet moves everything
 // on the same few tokens (her-stage.module.css). Still (or the system's reduced-motion setting) swaps pages with no
-// movement. After her last page a white curtain falls and parts on the women before and after her and the footer.
+// movement. After her last page a white curtain falls and parts on the women before and after her.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { StudioRoom } from '../studio-room';
 import { Backdrop } from './backdrop';
@@ -155,6 +155,9 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     if (from > 0) go(from, { instant: true });
 
     const busy = () => !!document.querySelector('dialog[open]');
+    // the guest chat, the menu and any other panel over the page keep their own wheel, keys and swipes (an event inside
+    // the chat's shadow root arrives here with the chat's host as its target)
+    const elsewhere = (e: Event) => !!(e.target instanceof Element && e.target.closest('[data-guest-chat], [role="dialog"], [role="menu"]'));
 
     // The wheel: one gesture, one page. A gesture is everything up to a quiet moment (QUIET_MS), so a hard flick with
     // a long momentum tail, a free-spinning wheel and a slow two-finger drag each count once. After a page change the
@@ -163,7 +166,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     // REPUSH_MS after the last.
     const wheel = { lastAt: 0, armed: true, sum: 0, level: 0, steppedAt: 0 };
     const onWheel = (e: WheelEvent) => {
-      if (busy() || e.ctrlKey) return;
+      if (busy() || elsewhere(e) || e.ctrlKey) return;
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
       const now = performance.now();
       // a column that is longer than the screen scrolls inside itself first, and that gesture stays its own
@@ -198,7 +201,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (busy() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (busy() || elsewhere(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, select, [contenteditable="true"], [role="menu"]')) return;
       if (e.key === ' ' && t?.closest('button, a, summary')) return;
@@ -218,7 +221,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     // a tablet on its side gets the stage too: a swipe up or down is one page
     let y0: number | null = null;
     const onTouchStart = (e: TouchEvent) => {
-      y0 = e.touches.length === 1 ? e.touches[0]!.clientY : null;
+      y0 = e.touches.length === 1 && !elsewhere(e) ? e.touches[0]!.clientY : null;
     };
     const onTouchEnd = (e: TouchEvent) => {
       if (y0 === null || busy()) return;
@@ -273,6 +276,8 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
     if (i === worn.before) return worn.now < i ? 'hold' : 'fade';
     return 'now';
   };
+  // a name with a letter that hangs below the line (Maya, Peggy) needs that much more room under it
+  const tail = /[gjpqyç]/.test(name) ? 0.2 : 0;
   const tabs = [...pages.map(x => x.tab), ...(after && afterTab ? [afterTab] : [])];
   const nextTab = at < last ? tabs[at + 1] : undefined;
 
@@ -286,6 +291,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
         data-first={at === 0 ? '' : undefined}
         data-still={still ? '' : undefined}
         data-backdrop={backdrop ? '' : undefined}
+        style={{ ['--tail' as string]: tail } as CSSProperties}
       >
         {backdrop === true ? <StudioRoom /> : backdrop ? <Backdrop src={backdrop} className={c.backdrop} /> : null}
 

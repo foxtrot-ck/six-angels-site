@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
 
@@ -29,6 +29,11 @@ describe('the cut-out each woman stands in', () => {
 
   it('never dresses a real woman in somebody else’s picture', () => {
     expect(womenFigures([woman('a', 'Vera', { example: false }), { profileId: 'b', name: 'Mila' }], 'en').size).toBe(0);
+  });
+
+  it('finds the looks worn under a picture, outermost first', () => {
+    expect(looksFrom(lookSrc('Vera', 'dress')).map(l => l.look)).toEqual(['dress', 'robe']);
+    expect(looksFrom('/club-media/mila.webp')).toEqual([]);
   });
 
   it('has a file for every look', () => {

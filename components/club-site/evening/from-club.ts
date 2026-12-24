@@ -7,7 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, lookSrc } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, womenFigures } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -34,6 +34,22 @@ export function exampleLooks(name: string, w: EveningWords, aiLabel: string): St
 /** the generated looks an invented woman of the club's site wears: the example's she borrows, else her own by name */
 export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'example'>, w: EveningWords, aiLabel: string): StageLook[] | null {
   return profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
+}
+
+/**
+ * What she wears on the desktop stage: her own looks, else the cut-out she stands in on every other page (womenFigures).
+ * An invented woman without looks of her own takes the stand-in's, from the one the women page shows her in onward, so
+ * she opens as the visitor last saw her. Null: nothing of hers and nobody to stand in (a real woman without a cut-out).
+ */
+export function deskLooks(data: ClubPageData, girl: Girl, w: EveningWords): StageLook[] | null {
+  const { profile } = girl;
+  const own = profile.figure ? null : looksOf(profile, w, aiLabelOf(profile));
+  if (own) return own;
+  const figure = womenFigures(data.girls.map(g => g.profile), data.locale).get(profile.profileId);
+  if (!figure) return null;
+  const worn = figure.borrowed ? looksFrom(figure.src) : [];
+  if (!worn.length) return [{ id: 'own', name: w.looks.own, src: figure.src, aiLabel: figure.aiLabel }];
+  return worn.map(l => ({ id: l.look, name: w.looks[l.look], src: l.src, aiLabel: figure.aiLabel }));
 }
 
 const aiLabelOf = (profile: Girl['profile']) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
@@ -130,6 +146,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     quote,
     control: w.control(profile.name),
     status: when ?? w.noWeek,
+    today: line?.kind === 'now' || line?.kind === 'later',
     endLine: w.endLine(profile.name, line?.kind === 'now' || line?.kind === 'later' ? when : null),
     house: house ? { town: house.town, href: `/venues/${house.id}` } : undefined,
     facts,
