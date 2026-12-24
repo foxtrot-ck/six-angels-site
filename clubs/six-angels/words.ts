@@ -42,7 +42,7 @@ export interface AngelsWords {
     visit: { title: string; text: string }[];
     /** the one thing a guest is told about her side (Matthew, 2026-12-24) */
     herTerms: string;
-    /** the page itself (app-how.tsx): the visit in three sentences, each with one line under it, and the hours in short
+    /** the page itself (app-how.tsx): the visit in three steps, each with one line under it, and the hours in short
      *  while the club's record gives none */
     screen: { title: string; text: string }[];
     hours: { flats: string; girlshouse: string };

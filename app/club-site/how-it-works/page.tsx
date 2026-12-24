@@ -1,4 +1,4 @@
-// /how-it-works of a club deployment ("So läuft's"): the visit in three sentences on one screen, with the hours and
+// /how-it-works of a club deployment ("So läuft's"): the visit in three numbered steps on one screen, with the hours and
 // WhatsApp (6 Angels; the prices are /prices, components/club-site/angels/app-how.tsx). Only clubs with the angels club
 // page have it; elsewhere the route answers 404.
 import type { Metadata } from 'next';

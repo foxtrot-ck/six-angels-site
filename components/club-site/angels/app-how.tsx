@@ -1,8 +1,7 @@
-// "So läuft's" (6 Angels; /how-it-works): one screen, no scroll, like the home page (Matthew, 2026-12-24). The visit in
-// three sentences set as large as the screen allows, hers in the serif from the other side, each with one line under it;
-// with hers, what the women decide themselves. Then the hours and WhatsApp. Prices, the bonus and paying are on /prices,
-// the towns on /venues, the operator on /legal. A window too low for the text grows and scrolls: nothing is cut.
-import '@fontsource/instrument-serif/latin-400-italic.css';
+// "So läuft's" (6 Angels; /how-it-works): one screen, no scroll, like the home page (Matthew, 2026-12-24). The title, the
+// visit in three numbered rows on hairlines, what the women decide themselves, then the hours and WhatsApp; from 768px up
+// the title and the women's line stand on the left, the rows and the hours on the right. Prices, the bonus and paying are
+// on /prices, the towns on /venues, the operator on /legal. A window too low for the text grows and scrolls: nothing is cut.
 import { angelsWords } from '@/clubs/six-angels/words';
 import { whatsappHref } from '@/lib/club-site/contact';
 import type { ClubPageData } from '@/lib/club-site/page-data';
@@ -36,15 +35,19 @@ export function AppHow({ data }: { data: ClubPageData }) {
 
       <ol className={h.steps}>
         {w.how.screen.map((s, i) => (
-          <li key={s.title} className={h.step} data-hers={i === 1 || undefined}>
-            <h2 className={h.big}>{s.title}</h2>
-            <div className={h.text}>
-              <p>{s.text}</p>
-              {i === 1 && <p className={h.terms}>{w.how.herTerms}</p>}
+          <li key={s.title} className={h.step}>
+            <span className={h.no} aria-hidden>
+              {i + 1}
+            </span>
+            <div>
+              <h2 className={h.name}>{s.title}</h2>
+              <p className={h.text}>{s.text}</p>
             </div>
           </li>
         ))}
       </ol>
+
+      <p className={h.terms}>{w.how.herTerms}</p>
 
       <div className={h.foot}>
         {/* the club's own hours for today where its record has them */}
