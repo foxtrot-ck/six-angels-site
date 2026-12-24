@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Her clips, to try out</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0; height: 100dvh; overflow: hidden; background: #181618; color: #eee; display: grid; place-items: center; }
+  .her { position: relative; height: 88dvh; aspect-ratio: 810 / 2490; }
+  .her img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .her img[data-on] { opacity: 1; }
+  .her[data-fade] img { transition: opacity .6s; }
+  canvas { position: absolute; pointer-events: none; }
+  nav { position: fixed; left: 24px; bottom: 24px; display: flex; gap: 8px; }
+  button { font: inherit; padding: 10px 16px; border: 1px solid #555; border-radius: 99px; background: none; color: inherit; }
+  button[aria-current=true] { background: #eee; color: #181618; }
+  p { position: fixed; right: 24px; bottom: 16px; color: #aaa; }
+</style>
+<div class="her" id="her"><canvas id="clip" aria-hidden="true"></canvas></div>
+<nav id="looks" aria-label="Looks"></nav>
+<p>AI-generated. Scroll, or press a look.</p>
+<script type="module">
+  import { FRAME, LooksPlayer } from './player.js';
+  const { looks, clips } = await (await fetch('clips.json')).json();
+  const her = document.getElementById('her');
+  const canvas = document.getElementById('clip');
+  canvas.style.width = `${100 / FRAME.width}%`;
+  canvas.style.height = `${100 / FRAME.height}%`;
+  canvas.style.left = `${(-100 * FRAME.left) / FRAME.width}%`;
+  canvas.style.top = `${(-100 * FRAME.top) / FRAME.height}%`;
+  const stills = Object.fromEntries(looks.map(l => {
+    const img = Object.assign(new Image(), { src: `${l}.webp`, alt: '' });
+    her.insertBefore(img, canvas);
+    return [l, img];
+  }));
+  const nav = document.getElementById('looks');
+  const show = look => {
+    for (const l of looks) stills[l].toggleAttribute('data-on', l === look);
+    for (const b of nav.children) b.setAttribute('aria-current', String(b.textContent === look));
+  };
+  const player = (window.player = new LooksPlayer(canvas, { clips, look: looks[0], onLook: show }));
+  let busyUntil = 0;
+  const go = look => {
+    if (!look || look === player.look || performance.now() < busyUntil) return;
+    const plays = player.change(look);
+    her.toggleAttribute('data-fade', !plays);
+    if (!plays) show(look);
+    busyUntil = performance.now() + (plays ? 2900 : 700);
+  };
+  for (const l of looks) nav.append(Object.assign(document.createElement('button'), { textContent: l, onclick: () => go(l) }));
+  show(looks[0]);
+  addEventListener('wheel', e => go(looks[looks.indexOf(player.look) + Math.sign(e.deltaY)]), { passive: true });
+</script>
+</html>
