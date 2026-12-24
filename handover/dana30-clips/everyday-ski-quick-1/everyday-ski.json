@@ -1,0 +1,21 @@
+{
+  "clip": "everyday-ski",
+  "fps": 32,
+  "frames": 81,
+  "files": [
+    "everyday-ski.mp4",
+    "everyday-ski.av1.mp4",
+    "everyday-ski-back.mp4",
+    "everyday-ski-back.av1.mp4"
+  ],
+  "flicker_before": 6.06,
+  "flicker_after": 4.06,
+  "backdrop_uneven": 2.0,
+  "ends_off_by": {
+    "everyday-ski.mp4": 0.87,
+    "everyday-ski.av1.mp4": 1.02,
+    "everyday-ski-back.mp4": 1.16,
+    "everyday-ski-back.av1.mp4": 1.08
+  },
+  "warnings": []
+}
