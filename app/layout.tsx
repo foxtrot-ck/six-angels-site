@@ -16,6 +16,7 @@ import { clubLocale } from '@/lib/club-site/locale';
 import { LOOK_HEADER, LOOK_PARAM, lookIcon, readLook } from '@/lib/club-site/looks';
 import { requireClubConfig } from '@/lib/club-site/mode';
 import { CLUB_ICONS } from '@/lib/club-site/routes';
+import { isSkin, SKIN_BARS, SKIN_HEADER, DEFAULT_SKIN, type Skin } from '@/lib/club-site/skin';
 import { effectiveConfig } from '@/lib/club-site/settings';
 import { isSandbox } from '@/lib/realm';
 import { activeTheme } from '@/themes';
@@ -26,6 +27,12 @@ const club = requireClubConfig();
 
 /** the visitor's home-screen look, when they chose one (proxy.ts passes it on) */
 const homeScreenLook = async () => (club.installPrompt ? readLook((await headers()).get(LOOK_HEADER)) : null);
+
+/** the look of the site, where the club's pitch offers two (lib/club-site/skin.ts; proxy.ts passes the choice on) */
+async function siteSkin(): Promise<Skin> {
+  const skin = club.skinSwitch ? (await headers()).get(SKIN_HEADER) : null;
+  return isSkin(skin) ? skin : DEFAULT_SKIN;
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const look = await homeScreenLook();
@@ -51,13 +58,15 @@ const theme = activeTheme();
 // the browser's bars: the page's ground in each scheme; one light colour where the page is light only (pitch settings
 // that lock the scheme to light, and the club's own apps)
 export async function generateViewport(): Promise<Viewport> {
+  const skin = await siteSkin();
+  const bars = skin === DEFAULT_SKIN ? theme.themeColor : SKIN_BARS[skin];
   const both: Viewport['themeColor'] = [
-    { media: '(prefers-color-scheme: light)', color: theme.themeColor.light },
-    { media: '(prefers-color-scheme: dark)', color: theme.themeColor.dark },
+    { media: '(prefers-color-scheme: light)', color: bars.light },
+    { media: '(prefers-color-scheme: dark)', color: bars.dark },
   ];
   const app = (await headers()).get(APP_HEADER);
   const light = app === 'console' || app === 'me' || (await effectiveConfig().catch(() => null))?.pitch.scheme === 'light';
-  return light ? { viewportFit: 'cover', themeColor: theme.themeColor.light, colorScheme: 'light' } : { viewportFit: 'cover', themeColor: both };
+  return light ? { viewportFit: 'cover', themeColor: app ? theme.themeColor.light : bars.light, colorScheme: 'light' } : { viewportFit: 'cover', themeColor: both };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -80,7 +89,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const locale = await clubLocale();
   const look = await homeScreenLook();
   return (
-    <html lang={locale} data-theme={theme.name} data-club-site={club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
+    <html lang={locale} data-theme={theme.name} data-skin={await siteSkin()} data-club-site={club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col font-sans text-body">
         <ClubEntryBoot config={applied} />
         {applied.installPrompt && <AppLockBoot />}

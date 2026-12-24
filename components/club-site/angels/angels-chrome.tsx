@@ -26,7 +26,7 @@ export function AngelsChrome({ config, locale, children, entry, layer, pitchSand
   const legal = { href: '/legal', label: w.footer.legal };
   const menu: SiteMenuProps = {
     locale,
-    labels: { menu: w.footer.more, language: w.footer.language, scheme: { label: w.footer.scheme, dark: w.footer.dark, light: w.footer.light, system: w.footer.system } },
+    labels: { menu: w.footer.more, language: w.footer.language, scheme: { label: w.footer.scheme, dark: w.footer.dark, light: w.footer.light, system: w.footer.system }, skin: config.skinSwitch ? w.footer.skin : undefined },
     links: [legal],
     phone: contact ? { href: telHref(contact.phone), text: phoneText(contact.phone) } : null,
     // the pitch disclosure always shows on a sandbox-realm deployment (lib/realm.ts); it is on the legal page too
