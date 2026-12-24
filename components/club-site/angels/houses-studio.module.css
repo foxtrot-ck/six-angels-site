@@ -73,6 +73,7 @@
 .title { position: absolute; z-index: 1; left: var(--pad); top: calc(var(--top) + 18px); transition: opacity var(--t-out) ease; }
 .title h1 { font-size: 32px; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
 .live { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 550; }
+.studio .later { margin-top: 10px; padding-left: 4px; }
 .title .live { margin-top: 12px; padding-left: 4px; }
 .live::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--success, #18936f); box-shadow: 0 0 0 4px var(--success-soft, rgb(24 147 111 / .18)); }
 .live[data-none]::before { background: var(--faint); box-shadow: none; }
@@ -89,7 +90,6 @@
 /* in her own size, before the scale: about 2px on the map, 5px in an open house */
 .figure[data-blurred] { filter: blur(11px); }
 .studio[data-view='house'] .figure[data-blurred] { filter: blur(6px); }
-.studio[data-view='house'] .figure[data-dimmed]:not([data-off]) { opacity: .5; }
 .figure[data-off] { opacity: 0; pointer-events: none; }
 
 /* ------------------------------------------------------------------ the houses: names on the map, or lines */
@@ -170,7 +170,6 @@ a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(va
   .said { margin-bottom: 8px; font-size: clamp(28px, 3.1vw, 48px); -webkit-line-clamp: 4; }
   .said[data-long] { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.08; -webkit-line-clamp: 6; }
   .by { display: block; font-size: 15px; color: var(--a-dim); }
-  .left .quiet { margin-bottom: 8px; }
   .side .link { margin-top: 6px; }
   .right .quiet { margin-top: 12px; }
 

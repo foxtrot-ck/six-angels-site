@@ -6,7 +6,8 @@
 // beside them. Below 900px there is no map (four of the towns stand too close together): one line per house on one
 // screen, the women's heads on the lines, large enough to know a face, and an open house turns to the next with a swipe.
 //
-// A house nobody is at on the chosen day opens on the women who come there next, faint, with the day they come.
+// A house nobody is at on the chosen day is not there at all; it comes back on a day when someone is. One whose roster
+// could not be read stays, and says so. A day with nobody anywhere leads to the next day with someone.
 //
 // The towns are approximate places, never a flat. A woman without a full-length cut-out is a plain grey stand-in.
 /* eslint-disable @next/next/no-img-element -- cut-outs behind the site password, as her stage */
@@ -28,8 +29,6 @@ export interface StudioHouse {
   at: { x: number; y: number };
   label: 'left' | 'right' | 'below';
   raised?: boolean;
-  /** not open yet: said in place of "nobody" */
-  soon?: string;
 }
 export interface StudioWoman {
   id: string;
@@ -48,13 +47,12 @@ export interface StudioDay {
   num?: string;
   /** "3 in today" */
   sum: string;
-  none: string;
   /** woman id → house id */
   at: Record<string, string>;
   /** house id → "3 in today"; none for a house with nobody in */
   counts: Record<string, string>;
-  /** a house with nobody in → the women who come there next: woman id → "Lea is here on Friday." */
-  nextHere: Record<string, Record<string, string>>;
+  /** the houses on the page that day: those with someone in, and those whose roster could not be read */
+  shown: string[];
 }
 export interface StudioWords {
   title: string;
@@ -63,7 +61,8 @@ export interface StudioWords {
   next: string;
   open: string;
   address: string;
-  nobody: string;
+  /** at a house whose roster could not be read */
+  unread: string;
   note: string;
   /** whose map it is; only where the map is drawn */
   credit: string;
@@ -110,15 +109,15 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   const day = days[dayIndex] ?? days[0]!;
-  const openAt = houses.findIndex(h => h.id === openId);
-  const open = houses[openAt];
-  const nextHouse = houses[(openAt + 1) % houses.length]!;
+  const shown = houses.filter(h => day.shown.includes(h.id));
+  const openAt = shown.findIndex(h => h.id === openId);
+  const open = shown[openAt];
+  const nextHouse = shown[(openAt + 1) % shown.length];
+  /** nobody anywhere: the next day with someone */
+  const nextDay = shown.length ? -1 : days.findIndex((d, i) => i > dayIndex && d.shown.length > 0);
   const wide = size ? isWide(size) : true;
   const inHouse = (id: string) => women.filter(w => day.at[w.id] === id);
-  const inNow = open ? inHouse(open.id) : [];
-  // nobody that day: the women who come next, faint
-  const waiting = !!open && !inNow.length;
-  const here = open && waiting ? women.filter(w => day.nextHere[open.id]?.[w.id]) : inNow;
+  const here = open ? inHouse(open.id) : [];
   const her = here.find(w => w.id === chosen) ?? here[0];
 
   const show = (id: string | null) => {
@@ -133,6 +132,11 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
     setChosen(null);
   }, []);
   useBackClose(!!open, close);
+  const pickDay = (i: number) => {
+    // the open house has nobody in that day: back to all of them
+    if (openId && !days[i]!.shown.includes(openId)) close();
+    setDay(i);
+  };
 
   // the keyboard follows: into the house, and back to the town it was opened from
   useEffect(() => {
@@ -144,8 +148,8 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
   useEffect(() => {
     if (!openId) return;
     const step = (n: number) => {
-      const i = houses.findIndex(h => h.id === openId);
-      setOpen(houses[(i + n + houses.length) % houses.length]!.id);
+      const ids = day.shown;
+      setOpen(ids[(ids.indexOf(openId) + n + ids.length) % ids.length]!);
       setChosen(null);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -157,7 +161,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openId, houses, close]);
+  }, [openId, day, close]);
 
   const onTouchStart = (e: TouchEvent) => {
     const t = e.touches[0];
@@ -169,15 +173,16 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
     if (!open || !from || !t) return;
     const dx = t.clientX - from.x;
     if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(t.clientY - from.y)) return;
-    show(houses[(openAt + (dx < 0 ? 1 : -1) + houses.length) % houses.length]!.id);
+    show(shown[(openAt + (dx < 0 ? 1 : -1) + shown.length) % shown.length]!.id);
   };
 
+  // the map keeps its place whatever the day: every house counts for it, shown or not
   const plan = size && wide ? groundOf(size, houses.map(h => h.at)) : null;
   const view = plan && size && open ? groundAt(size, plan, open.at) : plan;
 
   // two women side by side in the same borrowed picture: the second is mirrored
   const mirrored = new Set<string>();
-  for (const group of open ? [here] : houses.map(h => inHouse(h.id))) {
+  for (const group of open ? [here] : shown.map(h => inHouse(h.id))) {
     group.forEach((w, j) => {
       const before = group[j - 1];
       if (w.figure?.borrowed && before && before.figure?.src === w.figure.src && !mirrored.has(before.id)) mirrored.add(w.id);
@@ -191,17 +196,17 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
       const j = here.indexOf(w);
       return j < 0 ? null : standInHouse(size, j, here.length);
     }
-    const i = houses.findIndex(h => h.id === day.at[w.id]);
+    const i = shown.findIndex(h => h.id === day.at[w.id]);
     if (i < 0) return null;
-    const group = inHouse(houses[i]!.id);
+    const group = inHouse(shown[i]!.id);
     const j = group.indexOf(w);
-    return plan ? standAtTown(size, onGround(plan, houses[i]!.at), j, group.length) : standOnLine(size, lineOf(size, i, houses.length), j, group.length, PAD);
+    return plan ? standAtTown(size, onGround(plan, shown[i]!.at), j, group.length) : standOnLine(size, lineOf(size, i, shown.length), j, group.length, PAD);
   };
 
   const townStyle = (h: StudioHouse, i: number, n: number): CSSProperties => {
     if (!size) return STILL;
     if (!plan) {
-      const line = lineOf(size, i, houses.length);
+      const line = lineOf(size, i, shown.length);
       return { top: line.top, height: line.height, '--names': `${nameOnLine(size, line, n, PAD)}px` } as CSSProperties;
     }
     const p = onGround(plan, h.at), half = halfGroup(size, n) + 10;
@@ -231,7 +236,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
       onPointerLeave: () => setFocus(null),
     };
   };
-  const ai = women.find(w => w.figure?.aiLabel && (day.at[w.id] || here.includes(w)))?.figure?.aiLabel;
+  const ai = women.find(w => w.figure?.aiLabel && day.at[w.id])?.figure?.aiLabel;
 
   return (
     <main
@@ -239,7 +244,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
       className={s.studio}
       data-view={open ? 'house' : 'all'}
       data-sized={size ? '' : undefined}
-      style={{ '--n': houses.length, '--line': `${LINE}px` } as CSSProperties}
+      style={{ '--n': shown.length, '--line': `${LINE}px` } as CSSProperties}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       data-testid="houses-studio"
@@ -256,7 +261,13 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 
       <div className={s.title} inert={!!open}>
         <h1>{words.title}</h1>
-        <p className={s.live} aria-live="polite">{day.sum}</p>
+        <p className={s.live} data-none={Object.keys(day.at).length ? undefined : ''} aria-live="polite">{day.sum}</p>
+        {nextDay > 0 && (
+          <button type="button" className={cn(s.link, s.later)} onClick={() => pickDay(nextDay)}>
+            {days[nextDay]!.sum}
+            <Arrow />
+          </button>
+        )}
       </div>
 
       <p className={s.big} style={{ '--chars': Math.max(6, open?.town.length ?? 6) } as CSSProperties} role="heading" aria-level={2} aria-hidden={!open}>
@@ -265,11 +276,11 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 
       {size &&
         women.map((w, i) => (
-          <Figure key={w.id} woman={w} look={i} mirrored={mirrored.has(w.id)} stand={standOf(w)} dimmed={open ? waiting : !!hover && day.at[w.id] !== hover} blurred={open ? here.some(x => x.id === focus) && focus !== w.id : !!hover && day.at[w.id] !== hover} onClick={() => (open ? setChosen(w.id) : show(day.at[w.id] ?? null))} {...over(w)} />
+          <Figure key={w.id} woman={w} look={i} mirrored={mirrored.has(w.id)} stand={standOf(w)} dimmed={!open && !!hover && day.at[w.id] !== hover} blurred={open ? here.some(x => x.id === focus) && focus !== w.id : !!hover && day.at[w.id] !== hover} onClick={() => (open ? setChosen(w.id) : show(day.at[w.id] ?? null))} {...over(w)} />
         ))}
 
       <ul className={s.houses} inert={!!open}>
-        {houses.map((h, i) => {
+        {shown.map((h, i) => {
           const group = inHouse(h.id);
           const p = plan && onGround(plan, h.at);
           return (
@@ -290,7 +301,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
                 {...enter(h.id)}
               >
                 <strong>{h.town}</strong>
-                <small>{group.length ? group.map(w => w.name).join(', ') : (h.soon ?? words.nobody)}</small>
+                <small>{group.length ? group.map(w => w.name).join(', ') : words.unread}</small>
               </button>
             </li>
           );
@@ -320,7 +331,6 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
           <div className={cn(s.side, s.left)} aria-live="polite">
             {her ? (
               <>
-                {waiting && <p className={s.quiet}>{day.nextHere[open.id]?.[her.id]}</p>}
                 {her.said && <p className={s.said} data-long={her.said.length > 50 ? '' : undefined}>{her.said}</p>}
                 {her.said && <p className={s.by}>{words.ownWords[her.id]}</p>}
                 <Link href={her.href} className={s.link}>
@@ -329,11 +339,11 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
                 </Link>
               </>
             ) : (
-              <p className={s.quiet}>{open.soon ?? day.none}</p>
+              <p className={s.quiet}>{words.unread}</p>
             )}
           </div>
           <div className={cn(s.side, s.right)}>
-            <p className={s.live} data-none={waiting ? '' : undefined}>{day.counts[open.id] ?? day.none}</p>
+            <p className={s.live} data-none={here.length ? undefined : ''}>{day.counts[open.id] ?? words.unread}</p>
             <p className={s.quiet}>{words.address}</p>
             <Link href={open.href} className={s.link}>
               {words.open}
@@ -344,9 +354,11 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
           <Link href={open.href} className={cn(s.link, s.toHouse)}>
             {words.open}
           </Link>
-          <button type="button" className={s.next} onClick={() => show(nextHouse.id)}>
-            <span>{words.next}</span> {nextHouse.town}
-          </button>
+          {nextHouse && nextHouse !== open && (
+            <button type="button" className={s.next} onClick={() => show(nextHouse.id)}>
+              <span>{words.next}</span> {nextHouse.town}
+            </button>
+          )}
         </>
       )}
 
@@ -357,7 +369,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
       <div className={s.days} role="group" aria-label={words.days} style={{ '--of': days.length, '--day': dayIndex } as CSSProperties}>
         <span className={s.pill} aria-hidden />
         {days.map((d, i) => (
-          <button key={d.date} type="button" aria-pressed={i === dayIndex} onClick={() => setDay(i)}>
+          <button key={d.date} type="button" aria-pressed={i === dayIndex} onClick={() => pickDay(i)}>
             {d.short}
             {d.num && <small> {d.num}</small>}
           </button>

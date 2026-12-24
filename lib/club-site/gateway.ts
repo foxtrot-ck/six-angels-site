@@ -110,5 +110,6 @@ export async function gatewayHouseRosters(days = 8, now = new Date()) {
       return instead;
     }),
   );
-  return { houses: houses.houses, rosters: rosters.filter((r): r is ClubRoster => !!r) };
+  // `unread`: the houses whose roster could not be had, which is not the same as nobody being there
+  return { houses: houses.houses, rosters: rosters.filter((r): r is ClubRoster => !!r), unread: houses.houses.filter((_, i) => !rosters[i]).map(h => h.club_id) };
 }

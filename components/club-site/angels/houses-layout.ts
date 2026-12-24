@@ -55,7 +55,8 @@ export function groundAt(s: Size, g: Ground, town: Point): Ground {
 /** one phone line per house: its top and height */
 export function lineOf(s: Size, i: number, n: number): { top: number; height: number } {
   const from = s.top + TITLE;
-  const height = Math.max(LINE, (s.height - from - s.bottom - DAYS + 16) / n);
+  // a few houses only: the lines stay together at the top, a head does not grow past 84px
+  const height = Math.min(96, Math.max(LINE, (s.height - from - s.bottom - DAYS + 16) / n));
   return { top: from + i * height, height };
 }
 
