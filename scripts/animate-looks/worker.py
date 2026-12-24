@@ -209,15 +209,15 @@ class Painter:
         self.pipe = which.from_pretrained(MODELS / f"qwen-{self.kind}", torch_dtype=torch.bfloat16).to("cuda")
 
     @modal.method()
-    def paint(self, words: str, negative: str, seed: int, width: int, height: int, picture: bytes | None) -> bytes:
+    def paint(self, words: str, negative: str, seed: int, width: int, height: int, pictures: list[bytes]) -> bytes:
         import torch
         from PIL import Image
 
-        given = {} if picture is None else {"image": [Image.open(io.BytesIO(picture)).convert("RGB")]}
+        given = {"image": [Image.open(io.BytesIO(p)).convert("RGB") for p in pictures]} if pictures else {}
         with torch.inference_mode():
             made = self.pipe(
                 prompt=words, negative_prompt=negative, width=width, height=height, true_cfg_scale=4.0,
-                num_inference_steps=50 if picture is None else 40, generator=torch.Generator("cpu").manual_seed(seed), **given,
+                num_inference_steps=40 if pictures else 50, generator=torch.Generator("cpu").manual_seed(seed), **given,
             ).images[0]
         file = io.BytesIO()
         made.save(file, "PNG")
@@ -229,7 +229,7 @@ class Painter:
     timeout=900, startup_timeout=300, scaledown_window=30, max_containers=1, retries=0, block_network=True,
 )
 def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
-    """one woman's pictures -> transparent, lined up with the dress picture, in the site's size"""
+    """one woman's pictures -> transparent, lined up with the first one, in the site's size"""
     import numpy as np
     import torch
     from PIL import Image
@@ -247,14 +247,15 @@ def cut_pictures(raw: dict[str, bytes]) -> tuple[dict, dict[str, bytes]]:
     matte_reader = VitMatteImageProcessor.from_pretrained(MODELS / "vitmatte")
 
     cut, moved, uneven = {}, {}, {}
-    for look in sorted(rgb, key=lambda x: x != "dress"):  # the dress first: the others are lined up with it
+    first = next(iter(rgb))
+    for look in rgb:
         rough, back = rough_mask(rgb[look])
         mask = outline(sam, sam_reader, rgb[look], rough, "cuda")
         alpha = refine(matte, matte_reader, [rgb[look]], [mask], back, "cuda", torch.float32)[0]
         real, uneven[look] = backdrop_of(rgb[look], alpha)
         clean = own_colour(rgb[look], alpha, real)
-        if look != "dress":
-            clean, alpha, moved[look] = line_up(clean, alpha, *cut["dress"])
+        if look != first:
+            clean, alpha, moved[look] = line_up(clean, alpha, *cut[first])
         cut[look] = (clean, alpha)
     # a picture that may not be fit to show does not leave the machine
     shown = {look: img for look, img in as_looks(cut).items() if scores[look] <= 0.5}

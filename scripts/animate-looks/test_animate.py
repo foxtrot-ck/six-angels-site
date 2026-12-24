@@ -273,24 +273,29 @@ def test_picture_run(tmp_path):
         def fetch(self, seconds):
             self.calls.append("fetch")
 
-        def paint(self, seconds, words, negative, seed):
-            assert "adult woman" in words and "fully clothed" in words and "nudity" in negative
-            self.calls.append("paint")
-            return b"dress"
-
-        def edit(self, seconds, words, negative, seed, picture):
-            assert picture == b"dress" and "fully clothed" in words
-            self.calls.append("edit")
-            return b"edit"
+        def paint(self, seconds, kind, words, negative, seed, given):
+            assert "adult woman" in words or "Change only her clothes" in words
+            assert "opaque" in words and "nudity" in negative
+            assert (kind == "edit") == bool(given)
+            self.calls.append((kind, len(given)))
+            return b"picture"
 
         def cut(self, seconds, raw):
-            assert set(raw) == set(LOOKS)
+            assert list(raw) == ["base", "ski", "evening"]
             return {"held_back": []}, {look: b"x" for look in raw}
 
-    assert pictures.main(["--out", str(tmp_path)], Studio()) == 0 and Studio.calls == []
-    assert pictures.main(["--out", str(tmp_path), "--women", "ada", "bea", "--go"], Studio()) == 0
-    assert Studio.calls == ["fetch", "paint", "paint", "edit", "edit", "edit", "edit"]
-    assert (tmp_path / "looks" / "bea-robe.webp").exists()
+    out = ["--out", str(tmp_path)]
+    assert pictures.main(["base", *out], Studio()) == 0 and Studio.calls == []
+    assert pictures.main(["base", *out, "--women", "ada", "--seeds", "1", "2", "--go"], Studio()) == 0
+    assert Studio.calls == ["fetch", ("first", 0), ("first", 0)]
+    chosen = tmp_path / "base" / "ada-2.png"
+    Studio.calls.clear()
+    assert pictures.main(["base", *out, "--reference", str(chosen), str(chosen), "--go"], Studio()) == 0
+    assert Studio.calls == ["fetch", ("edit", 2)]
+    Studio.calls.clear()
+    assert pictures.main(["outfits", *out, "--base", str(chosen), "--go"], Studio()) == 0
+    assert Studio.calls == ["fetch", ("edit", 1), ("edit", 1)]
+    assert (tmp_path / "looks" / "ada-2-evening.webp").exists()
 
 
 def test_tiny_outline():
