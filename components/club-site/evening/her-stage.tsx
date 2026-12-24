@@ -16,6 +16,7 @@
 // on the same few tokens (her-stage.module.css). Still (or the system's reduced-motion setting) swaps pages with no
 // movement. After her last page a white curtain falls and parts on the women before and after her and the footer.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { StudioRoom } from '../studio-room';
 import { Backdrop } from './backdrop';
 import { Silhouette } from './silhouettes';
 import type { StageLook } from './evening-stage';
@@ -286,7 +287,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
         data-still={still ? '' : undefined}
         data-backdrop={backdrop ? '' : undefined}
       >
-        {backdrop && <Backdrop src={backdrop} className={c.backdrop} />}
+        {backdrop === true ? <StudioRoom /> : backdrop ? <Backdrop src={backdrop} className={c.backdrop} /> : null}
 
         {/* her name, behind her: the cover's picture */}
         <div className={c.name} aria-hidden style={{ ['--chars' as string]: Math.max(4, name.length + (age ? 1.2 : 0)) } as CSSProperties}>

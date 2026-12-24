@@ -26,7 +26,7 @@
 .tags { position: absolute; inset: 8px 8px auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
 .tag { padding: 2px 6px; border-radius: 4px; background: rgb(0 0 0 / .5); font: 500 9.5px/1.45 var(--mono); letter-spacing: .05em; text-transform: uppercase; text-wrap: balance; }
 .text { position: absolute; inset: auto 0 0; display: grid; gap: 5px; padding: 10px; }
-.name { display: flex; align-items: flex-start; gap: 5px; font-size: clamp(21px, 2.4vw, 36px); line-height: .92; font-weight: 800; letter-spacing: -.045em; text-transform: uppercase; overflow-wrap: anywhere; }
+.name { display: flex; align-items: flex-start; gap: 5px; font-size: clamp(21px, 2.4vw, 36px); line-height: 1; font-weight: 750; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .name small { font-size: .42em; line-height: 1.5; font-weight: 600; letter-spacing: -.01em; color: rgb(255 255 255 / .8); }
 .line { display: flex; align-items: center; gap: 6px; min-width: 0; font: 500 10px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgb(255 255 255 / .86); }
 .line > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -41,12 +41,6 @@
 .kicker { margin: 0 0 12px; font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--a-dim); }
 .h2 { margin: 0 0 14px; font-size: clamp(21px, 1.8vw, 27px); line-height: 1.2; font-weight: 500; letter-spacing: -.015em; }
 
-/* the two sides of a visit: a pill for each */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-.chip { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background var(--duration-2, 200ms) ease, color var(--duration-2, 200ms) ease, border-color var(--duration-2, 200ms) ease; }
-.chip[aria-selected='true'] { border-color: var(--a-inv); background: var(--a-inv); color: var(--a-inv-fg); }
-.chip:focus-visible { outline: 2px solid var(--a-text); outline-offset: 3px; }
-
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--a-hair); }
 @media (min-width: 768px) { .steps li { grid-template-columns: 72px minmax(0, 1fr); padding: 18px 0; } }
@@ -54,8 +48,8 @@
 .steps li::before { content: counter(s, decimal-leading-zero); font: 500 11px/1.9 var(--mono); letter-spacing: .05em; color: var(--a-dim); }
 .steps h3 { margin: 0 0 4px; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.2; font-weight: 500; letter-spacing: -.015em; }
 .steps p { margin: 0; max-width: 46ch; font-size: 15px; line-height: 1.5; color: var(--a-dim); text-wrap: pretty; }
-/* her side of the visit is in her voice */
-.steps[data-her] h3 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(25px, 2.1vw, 32px); line-height: 1.05; letter-spacing: -.012em; }
+/* one plain sentence under the steps, larger than the small print: who decides here */
+.say { margin: 24px 0 0; max-width: 34ch; font-size: clamp(21px, 1.9vw, 27px); line-height: 1.28; font-weight: 500; letter-spacing: -.02em; text-wrap: pretty; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li { padding: 13px 0; border-top: 1px solid var(--a-hair); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.25; font-weight: 500; letter-spacing: -.012em; }

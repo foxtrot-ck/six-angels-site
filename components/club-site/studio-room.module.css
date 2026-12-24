@@ -1,0 +1,49 @@
+/* The room behind every page (studio-room.tsx), three layers deep:
+     the wall      lit from above by one soft lamp, falling off to the sides and the top corners
+     the floor     a plane of its own from the horizon down (.set::before): brightest where the wall curves into it,
+                   darker toward us and to the sides, with the lamp's pool in the middle
+     the air       the corners closing in, and a fine grain so the greys read as a surface and do not band (::after)
+   --horizon is where the wall turns into the floor. The greys are themes/angels/theme.css --room-*, per scheme. */
+
+.room { --horizon: 66%; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* behind a page that scrolls: as tall as the window gets, so a phone's bars sliding away move nothing */
+.room[data-fixed] { position: fixed; z-index: -1; bottom: auto; height: 100lvh; }
+
+.set {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(46% 58% at 50% 40%, var(--room-lamp), transparent 74%),
+    radial-gradient(85% 120% at 50% 66%, transparent 50%, var(--room-fall) 100%),
+    linear-gradient(180deg, var(--room-wall-top) 0%, var(--room-wall-mid) 34%, var(--room-wall-low) calc(var(--horizon) - 9%), var(--room-cove) var(--horizon), var(--room-floor-far) 100%);
+}
+.set::before {
+  content: '';
+  position: absolute;
+  inset: var(--horizon) 0 0;
+  background:
+    radial-gradient(30% 46% at 50% 72%, var(--room-pool), transparent 78%),
+    radial-gradient(70% 170% at 50% 0%, transparent 46%, var(--room-fall) 100%),
+    linear-gradient(180deg, var(--room-floor-far) 0%, var(--room-floor-mid) 42%, var(--room-floor-near) 100%);
+  /* no line at the horizon: the floor comes out of the curve */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+}
+.room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 100% at 50% 46%, transparent 52%, var(--room-corner) 100%);
+}
+
+/* the depth on a page that scrolls: the room is a little taller than the window and rises slowly behind the page, so
+   the page slides past in front of it. One transform, driven by the scroll itself; without support it stands still. */
+.room[data-fixed] .set { bottom: -14%; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .room[data-fixed] .set { animation: room-rise linear both; animation-timeline: scroll(root block); }
+  }
+}
+@keyframes room-rise { to { transform: translateY(-12.2%); } }

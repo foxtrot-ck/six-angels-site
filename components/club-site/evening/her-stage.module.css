@@ -57,65 +57,7 @@
 }
 :global(html.dark) .stage { --glass: rgb(255 255 255 / .08); }
 .backdrop { position: absolute; inset: 0; z-index: 0; }
-/* The studio as a room (until its picture exists), three layers deep, the same in both schemes with its own values:
-     the wall      lit from above her by one soft lamp, falling off to the sides and the top corners
-     the floor     a plane of its own from the horizon down (::before): brightest where the wall curves into it, darker
-                   toward us and to the sides, with the lamp's pool where she stands
-     the air       the corners closing in, and a fine grain so the greys read as a surface and do not band (::after)
-   --horizon is where the wall turns into the floor: above her feet, so she stands ON the floor, in front of the wall. */
-.stage[data-backdrop] {
-  --horizon: 66%;
-  --wall-top: #b9bbbf;
-  --wall-mid: #cdcfd2;
-  --wall-low: #dedfe1;
-  --cove: #eeeff0;
-  --floor-far: #e9eaeb;
-  --floor-mid: #d9dadc;
-  --floor-near: #bfc1c4;
-  --lamp: rgb(255 255 255 / .6);
-  --pool: rgb(255 255 255 / .75);
-  --fall: rgb(0 0 0 / .16);
-  --corner: rgb(0 0 0 / .2);
-}
-:global(html.dark) .stage[data-backdrop] {
-  --wall-top: #0c0d0e;
-  --wall-mid: #151618;
-  --wall-low: #1f2023;
-  --cove: #2d2f33;
-  --floor-far: #2a2c30;
-  --floor-mid: #1b1c1f;
-  --floor-near: #0e0f10;
-  --lamp: rgb(255 255 255 / .075);
-  --pool: rgb(255 255 255 / .11);
-  --fall: rgb(0 0 0 / .5);
-  --corner: rgb(0 0 0 / .6);
-}
-.stage[data-backdrop] .backdrop:not(:has(img)) {
-  background:
-    radial-gradient(46% 58% at 50% 40%, var(--lamp), transparent 74%),
-    radial-gradient(85% 120% at 50% 66%, transparent 50%, var(--fall) 100%),
-    linear-gradient(180deg, var(--wall-top) 0%, var(--wall-mid) 34%, var(--wall-low) calc(var(--horizon) - 9%), var(--cove) var(--horizon), var(--floor-far) 100%);
-}
-.stage[data-backdrop] .backdrop:not(:has(img))::before {
-  content: '';
-  position: absolute;
-  inset: var(--horizon) 0 0;
-  background:
-    radial-gradient(30% 46% at 50% 72%, var(--pool), transparent 78%),
-    radial-gradient(70% 170% at 50% 0%, transparent 46%, var(--fall) 100%),
-    linear-gradient(180deg, var(--floor-far) 0%, var(--floor-mid) 42%, var(--floor-near) 100%);
-  /* no line at the horizon: the floor comes out of the curve */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
-}
-.stage[data-backdrop] .backdrop:not(:has(img))::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(120% 100% at 50% 46%, transparent 52%, var(--corner) 100%);
-}
+/* the room itself is studio-room.tsx, the one behind every page; .backdrop is only for a photographed studio */
 /* her shadow on the floor: close and dark under her feet, wide and soft around them */
 .stage[data-backdrop] .figure::before { left: -45%; right: -45%; bottom: -16px; height: 40px; background: radial-gradient(closest-side, rgb(0 0 0 / .34), rgb(0 0 0 / .13) 38%, rgb(0 0 0 / .04) 70%, transparent); }
 :global(html.dark) .stage[data-backdrop] .figure::before { background: radial-gradient(closest-side, rgb(0 0 0 / .7), rgb(0 0 0 / .32) 38%, rgb(0 0 0 / .1) 70%, transparent); }
@@ -310,7 +252,7 @@
 .otherText { position: absolute; z-index: 1; left: clamp(24px, 3vw, 48px); bottom: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; gap: 8px; }
 .other[data-side='next'] .otherText { left: auto; right: clamp(24px, 3vw, 48px); align-items: flex-end; }
 .otherText small { font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: pre; opacity: .85; }
-.otherText strong { font-size: clamp(40px, 5.2vw, 84px); line-height: .9; font-weight: 800; letter-spacing: -.045em; text-transform: uppercase; }
+.otherText strong { font-size: clamp(40px, 5.2vw, 84px); line-height: .9; font-weight: 750; letter-spacing: -.045em; }
 .backUp { position: absolute; z-index: 3; left: 50%; top: calc(100svh - var(--top) - 150px - 64px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .5); }
 
 /* ------------------------------------------------------------------ the white curtain between her and them */

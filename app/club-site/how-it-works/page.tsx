@@ -1,4 +1,4 @@
-// /how-it-works of a club deployment ("So läuft's"): a visit from both sides, how it works in three
+// /how-it-works of a club deployment ("So läuft's"): the visit step by step, how it works in three
 // steps, discretion, the hours and the questions (6 Angels; the prices are /prices, components/club-site/angels/angels-club.tsx;
 // the app's version on a phone). Only clubs with the angels club page have it; elsewhere the route answers 404.
 import type { Metadata } from 'next';

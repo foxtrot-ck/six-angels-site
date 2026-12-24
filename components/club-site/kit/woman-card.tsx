@@ -1,5 +1,5 @@
 // A woman in a grid (Slip; the card picked on the try-out, /prototype?v=kit): one photo, her name on it in the
-// house's heavy capitals, her roster line in mono under it. Her town sits small at the top left; the notes a pitch must
+// house's heavy grotesk, written as she writes it, her roster line in mono under it. Her town sits small at the top left; the notes a pitch must
 // carry (example profile, AI-generated) are the last, quiet line. One photo and no swiping: on a phone the card is a thumb
 // wide, and a tap anywhere opens her page. Used by the women list (club-girls-list.tsx) and the landing's "In today".
 import Link from 'next/link';
