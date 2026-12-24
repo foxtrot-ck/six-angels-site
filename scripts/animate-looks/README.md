@@ -32,15 +32,19 @@ of the quick one, and costs about 12 times the filming.
 ## Make her pictures first
 
 ```
-python pictures.py                                      # the plan, the words and the price
-python pictures.py --women ada --go                     # one invented woman: dress, coat, robe
-python run.py --woman ada --looks-dir pictures-out/looks
+python pictures.py base                                  # the plan, the words and the price
+python pictures.py base --go                             # four neutral base pictures of an invented woman, to choose from
+python pictures.py outfits --base pictures-out/base/dana-1.png --go
 ```
 
-Qwen-Image-2512 makes her in the dress, Qwen-Image-Edit-2511 changes only the outfit, then she is cut out and the coat and
-robe pictures are lined up with the dress one. `pictures-out/report-<seed>.json` says how far each had to be moved (`null`:
-no match found, look at it). Pictures the automatic check doubts are held back. Invented adults only, dressed, and never a
-real person's photo.
+Qwen-Image-2512 invents her, Qwen-Image-Edit-2511 changes only the outfit (ski, evening), then she is cut out and the outfits
+are lined up with the base picture. The report says how far each had to be moved (`null`: no match found, look at it).
+Pictures the automatic check doubts are held back. `run.py` still films coat, dress and robe: fit `shots.py` to the new
+outfits before filming.
+
+`base --reference` starts from existing pictures of an AI-made woman instead. They need a licence that allows this kind of
+site. Adobe Stock's does not (terms of January 2026, 7.1(E): adult entertainment venues and services). Never a real person's
+photo.
 
 ## How it works
 
