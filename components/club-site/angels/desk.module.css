@@ -41,7 +41,8 @@
 .links { display: flex; align-items: center; gap: 4px; margin-inline: auto; }
 .link { min-height: 36px; padding: 0 12px; border-radius: 18px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--a-dim); text-decoration: none; white-space: nowrap; transition: color 160ms ease, background-color 160ms ease; }
 .link:hover { color: var(--a-text); }
-.link[aria-current='page'] { color: var(--a-text); background: rgb(var(--a-rgb) / .08); }
+/* where the visitor is: the women page has no title of its own */
+.link[aria-current='page'] { color: var(--a-text); background: rgb(var(--a-rgb) / .15); font-weight: 700; }
 
 .tools { display: flex; align-items: center; gap: 12px; }
 .lang, .menu { position: relative; }
