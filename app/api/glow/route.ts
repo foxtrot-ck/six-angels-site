@@ -37,6 +37,6 @@ export async function POST(request: Request): Promise<Response> {
   const cards = new Map(rowWomen(data, [...today, ...rest]).map(w => [w.id, w]));
   const towns = new Map([...cards.values()].flatMap(w => (w.house ? [[w.id, w.house.town] as const] : [])));
   const answer = await askGlow(question, [...today, ...rest], data.locale, towns);
-  if (answer.kind !== 'women') return reply(answer);
+  if (answer.kind !== 'women') return reply(answer, answer.kind === 'failed' ? 503 : 200);
   return reply({ kind: 'women', today: answer.today, women: answer.picks.map(p => ({ ...cards.get(p.id)!, why: p.why, lacks: p.lacks })) });
 }

@@ -47,7 +47,18 @@ const TODAY = /heute|heut\b|jetzt|tonight|today|right now|this evening|ce soir|a
 export const meansToday = (question: string): boolean => TODAY.test(question);
 
 /** somebody under age: never passed on to the model */
-const UNDER_AGE = /(?:\bi(?:['’]?m| am)|\bich bin)\s+(?:1[0-7]|[1-9])(?![\d\s]*(?:cm|km|min|m\b))\b|(?<!\d)(?:1[0-7]|[1-9])[\s-]*(?:years?[\s-]*old|y\/?o\b|jährig|jahre alt)|(?:j['’]ai|de|ho|di)\s+(?:1[0-7]|[1-9])\s+(?:ans|anni)\b|minderjährig|under-?\s?age|\bminors?\b|\bmineure?s?\b|minorenn|\bteen(?:s|ager)?\b|schulmädchen|school\s?girl/i;
+const AGE = '1[0-7]|[1-9]|ten|eleven|twelve|(?:thir|four|fif|six|seven)teen|elf|zwölf|(?:drei|vier|fünf|sech|sieb)zehn|onze|douze|treize|quatorze|quinze|seize|dix-sept|undici|dodici|tredici|quattordici|quindici|sedici|diciassette';
+const UNDER_AGE = new RegExp(
+  [
+    String.raw`(?:\bi(?:['’]?m| am)|\bich bin)\s+(?:${AGE})(?![\d\s]*(?:cm|km|min|m\b))\b`,
+    String.raw`(?<!\d)(?:${AGE})[\s-]*(?:years?[\s-]*old|y\/?o\b|jährig|jahre alt)`,
+    String.raw`(?:j['’]ai|de|ho|di)\s+(?:${AGE})\s+(?:ans|anni)\b`,
+    // "under 18", but not under 15 minutes or francs
+    String.raw`\b(?:under|below|younger than|unter|jünger als|moins de|meno di|sotto i)\s+(?:the age of\s+)?(?:1[0-8]|eighteen|achtzehn|dix-huit|diciotto)(?!\d|\s*(?:cm|km|min|m\b|h\b|hours?|stunden|heures|ore\b|chf|fr|eur|€))\b`,
+    String.raw`minderjährig|under-?\s?age|\bminors?\b|\bmineure?s?\b|minorenn|\bteen(?:s|ager)?\b|schulmädchen|school\s?girl`,
+  ].join('|'),
+  'i',
+);
 export const soundsUnderAge = (question: string): boolean => UNDER_AGE.test(question);
 
 const plain = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -62,12 +73,14 @@ const LANGUAGES: readonly [name: string, code: string][] = ['de', 'en', 'fr', 'i
   })
   .toSorted((a, b) => b[0].length - a[0].length);
 const languagesIn = (text: string): string[] => {
-  let rest = ` ${plain(text)}`;
+  let rest = ` ${plain(text)} `;
   const found = new Set<string>();
   for (const [name, code] of LANGUAGES) {
-    if (!rest.includes(` ${name}`)) continue;
+    // whole words only, "Germany" is not German; "deutschsprachig" is
+    const without = rest.replace(new RegExp(` ${name}(?:sprachig\\p{L}*)?(?= )`, 'gu'), ' ');
+    if (without === rest) continue;
     found.add(code);
-    rest = rest.replaceAll(` ${name}`, ' ');
+    rest = without;
   }
   return [...found];
 };
@@ -142,7 +155,8 @@ function glowMessages(question: string, profiles: readonly string[]) {
 }
 
 /** a price, a phone number or a link has no place in a reason */
-const NOT_A_REASON = /https?:|www\.|\bCHF\b|€|\bEUR\b|\bFr\.\s?\d|\d(?:[\s./-]?\d){5,}/i;
+const CONTACT = /https?:|www\.|\d(?:[\s./-]?\d){5,}/i;
+const PRICE = /\bCHF\b|€|\bEUR\b|\bFr\.\s?\d/i;
 
 /** are these really words of her profile? Several passages come separated by " | " */
 const isQuoted = (quote: unknown, profile: string): boolean => {
@@ -153,13 +167,18 @@ const isQuoted = (quote: unknown, profile: string): boolean => {
 /** the missing wishes, without those she does have: a language in her profile, or what the reason itself says of her */
 const wishes = (missing: readonly unknown[], girl: Girl, reason: string): string[] =>
   missing.flatMap(m => {
-    const wish = typeof m === 'string' ? m.trim() : '';
-    const codes = languagesIn(wish);
-    if (!wish || (codes.length && codes.every(c => speaks(girl, c))) || ` ${plain(reason)} `.includes(` ${plain(wish)} `)) return [];
-    return [wish];
+    const whole = typeof m === 'string' ? m.trim() : '';
+    // "French and calm" are two wishes: she may have one of them
+    const parts = languagesIn(whole).length ? whole.split(/\s*[,/&+]\s*|\s+(?:and|und|et|e)\s+/i) : [whole];
+    return parts.filter(wish => {
+      const codes = languagesIn(wish);
+      const has = (codes.length && codes.every(c => speaks(girl, c))) || (!NOT.test(reason) && ` ${plain(reason)} `.includes(` ${plain(wish)} `));
+      return !!wish && !has;
+    });
   });
-/** those that can be shown: a few words each, no prices, numbers or links */
-const shown = (lacks: readonly string[]): string[] => lacks.filter(l => l.length <= MAX_WISH && !NOT_A_REASON.test(l)).slice(0, MOST);
+/** those that can be shown: a few words each, no numbers or links. A price stays: it is the visitor's own wish */
+const shown = (lacks: readonly string[]): string[] =>
+  lacks.flatMap(l => (CONTACT.test(l) ? [] : [l.length > MAX_WISH ? `${l.slice(0, MAX_WISH - 1).trimEnd()}…` : l])).slice(0, MOST);
 
 /** the model's text → an answer that keeps the rules above; `profiles` are the women's sheets, in the same order */
 export function readGlow(text: string, women: readonly Girl[], profiles: readonly string[], asked: boolean): GlowAnswer {
@@ -177,19 +196,22 @@ export function readGlow(text: string, women: readonly Girl[], profiles: readonl
   if (!Array.isArray(named)) return kind === 'nobody' ? { kind, today } : { kind: 'failed' };
   const why = new Map<number, string>();
   const lacks = new Map<number, string[]>();
+  let complete = false;
   for (const n of named as { id?: unknown; quote?: unknown; missing?: unknown; why?: unknown }[]) {
     const at = typeof n?.id === 'string' ? Number(/^w(\d+)$/.exec(n.id)?.[1]) - 1 : -1;
     const girl = women[at];
     const reason = typeof n?.why === 'string' ? n.why.replace(/\s+/g, ' ').trim() : '';
-    if (!girl || !reason || !isQuoted(n.quote, profiles[at]!) || reason.length > MAX_WHY || NOT_A_REASON.test(reason) || (today && !isInToday(girl.line))) continue;
+    if (!girl || !reason || !isQuoted(n.quote, profiles[at]!) || reason.length > MAX_WHY || CONTACT.test(reason) || PRICE.test(reason) || (today && !isInToday(girl.line))) continue;
     if (why.has(at)) continue;
     const missing = Array.isArray(n.missing) ? wishes(n.missing, girl, reason) : null;
     // "nobody", and yet a woman who lacks nothing: she fits
     if (kind === 'nobody' && missing?.length !== 0) continue;
     why.set(at, reason);
     if (missing?.length) lacks.set(at, shown(missing));
+    // no list at all says nothing about her: she doesn't push the others out
+    else if (missing) complete = true;
   }
-  if (lacks.size < why.size) for (const at of lacks.keys()) why.delete(at);
+  if (complete) for (const at of lacks.keys()) why.delete(at);
   // too many: chance decides who stays, not the order in which the model named them
   for (const at of shuffled([...why.keys()]).slice(MOST)) why.delete(at);
   const picks = women.flatMap((g, i) => (why.has(i) ? [{ id: g.profile.profileId, why: why.get(i)!, lacks: lacks.get(i) ?? [] }] : []));
@@ -245,8 +267,8 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   try {
     let answer = await ask(FIRST_MS);
     if (answer.kind === 'nobody') {
-      const again = await ask(SECOND_MS).catch((): GlowAnswer => ({ kind: 'failed' }));
-      if (again.kind !== 'failed') answer = again;
+      // no second answer: better "try again" than a "nobody" that was never confirmed
+      answer = await ask(SECOND_MS);
     }
     if (answer.kind !== 'women') return answer;
     const place = new Map(girls.map((g, i) => [g.profile.profileId, i]));

@@ -78,6 +78,8 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
     if (!ready) return;
     const run = new AbortController();
     running.current = run;
+    // the server answers within 30 seconds; after that nothing more comes
+    const late = setTimeout(() => run.abort('late'), 35_000);
     setThinking(true);
     let said: GlowReply = { kind: 'failed' };
     try {
@@ -87,7 +89,8 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
     } catch {
       // no connection: the same calm line
     }
-    if (run.signal.aborted) return;
+    clearTimeout(late);
+    if (run.signal.aborted && run.signal.reason !== 'late') return;
     setReply(said);
     setThinking(false);
   };
