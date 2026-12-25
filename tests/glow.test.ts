@@ -1,6 +1,6 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge } from '@/lib/club-site/glow';
+import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked } from '@/lib/club-site/glow';
 import { clubGate } from '@/lib/club-site/gate';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { clubRoute } from '@/lib/club-site/routes';
@@ -72,6 +72,28 @@ describe('Glow for visitors', () => {
     // nobody has it all: the page says what is missing
     expect(read(['calm'], ['calm', '079 555 01 02', 'x'.repeat(41)])).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }, { id: 'b', lacks: ['calm'] }] });
     expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
+  });
+
+  it('looks up a language that was asked for itself', async () => {
+    const it1 = { ...girls[1]!, profile: { ...girls[1]!.profile, view: { identity: { name: 'Bea', age: '30' }, languages: [{ code: 'it', name: 'Italian' }, { code: 'de', name: 'German' }] } } } as unknown as Girl;
+    const all = [girls[0]!, it1];
+    const names = (q: string) => all.filter(speaksAsked(q)).map(g => g.profile.name);
+    for (const q of ['Someone who speaks French', 'une femme douce qui parle français', 'eine, die Französisch spricht', 'una donna che parla francese']) expect(names(q), q).toEqual(['Ada']);
+    expect(names('speaks German and Italian')).toEqual(['Bea']);
+    expect(names('speaks French and Italian')).toEqual([]);
+    expect(names('speaks French or Italian')).toEqual(['Ada', 'Bea']);
+    expect(names('spricht Schweizerdeutsch')).toEqual([]);
+    // left to the model: no language, a nationality, a no
+    for (const q of ['someone calm to speak with', 'a French woman', 'who doesn’t speak French']) expect(names(q), q).toEqual(['Ada', 'Bea']);
+    const send = sends('');
+    expect(await askGlow('Who speaks Japanese?', girls, 'en', undefined, env, send)).toEqual({ kind: 'nobody', today: false });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('does not say that something is missing when she has it', () => {
+    const lacks = (why: string, ...missing: string[]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote: 'French', missing, why }] }), girls, sheets, false);
+    expect(lacks('Elle est douce.', 'français', 'douce', 'calme')).toMatchObject({ picks: [{ id: 'a', lacks: ['calme'] }] });
+    expect(lacks('Elle est douce.', 'italien')).toMatchObject({ picks: [{ id: 'a', lacks: ['italien'] }] });
   });
 
   it('asks once more before it says nobody, and keeps a woman who lacks nothing', async () => {
