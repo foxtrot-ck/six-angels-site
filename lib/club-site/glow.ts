@@ -1,4 +1,4 @@
-// Glow for visitors (/glow, a try-out on the 6 Angels pitch): a visitor says what they are looking for, and a language
+// Glow for visitors (/glow, a try-out, first built for the 6 Angels pitch): a visitor says what they are looking for, and a language
 // model names two or three women whose profiles say so, with a reason each. Server-only.
 //
 //   GLOW_API_KEY   the proxy token at Modal, id.secret; without it, or without the address, Glow isn't available
@@ -22,7 +22,9 @@ import type { ClubPageData } from './page-data';
 import { isInToday, rosterLineText } from './roster';
 
 const MODEL = 'Qwen/Qwen4-35B-A3B';
-const TIMEOUT_MS = 20_000;
+// both looks together stay under the route's 30 seconds (maxDuration)
+const FIRST_MS = 18_000;
+const SECOND_MS = 9_000;
 const RETRY_MS = 2_500;
 export const MAX_QUESTION = 300;
 const MOST = 3;
@@ -46,6 +48,9 @@ export const soundsUnderAge = (question: string): boolean => UNDER_AGE.test(ques
 /** the women Glow may speak of, in the site's order */
 export const glowWomen = (girls: readonly Girl[], today: boolean): Girl[] => girls.filter(g => g.profile.example && (!today || isInToday(g.line)));
 
+/** the example texts say of themselves that they are invented; that is no fact about her, so the model never reads it */
+const PLACEHOLDER = /[^.!?]*(?:placeholder text|not a real person|platzhaltertext|keine echte person|texte provisoire|pas une personne réelle)[^.!?]*[.!?]\s*/gi;
+
 /** one woman as the model reads her: what her own page shows, nothing else */
 function sheet({ profile, line }: Girl, id: string, locale: string, town?: string): string {
   const { view } = profile;
@@ -59,7 +64,7 @@ function sheet({ profile, line }: Girl, id: string, locale: string, town?: strin
     ['roster', rosterLineText(line, locale)],
     ['town', town],
     ['headline', view.identity.headline],
-    ['about', [...(view.identity.bio ?? []), ...(view.about?.text ?? [])].join(' ')],
+    ['about', [...(view.identity.bio ?? []), ...(view.about?.text ?? [])].join(' ').replace(PLACEHOLDER, '').trim()],
     ['offers', view.services?.groups.flatMap(g => g.items.map(i => i.label)).join(', ')],
     ['does not offer', [...(view.boundaries?.declinedServices ?? []), ...(view.boundaries?.hardLimits ?? [])].map(b => b.label).join(', ')],
   ];
@@ -134,7 +139,8 @@ export function readGlow(text: string, women: readonly Girl[], profiles: readonl
     if (Array.isArray(n.missing) && n.missing.length) lacks.add(at);
   }
   if (lacks.size < why.size) for (const at of lacks) why.delete(at);
-  for (const at of [...why.keys()].slice(MOST)) why.delete(at);
+  // too many: chance decides who stays, not the order in which the model named them
+  for (const at of shuffled([...why.keys()]).slice(MOST)) why.delete(at);
   const picks = women.flatMap((g, i) => (why.has(i) ? [{ id: g.profile.profileId, why: why.get(i)! }] : []));
   return picks.length ? { kind: 'women', today, picks } : { kind: 'nobody', today };
 }
@@ -155,8 +161,8 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   const today = meansToday(question);
   const able = glowWomen(girls, today);
   if (!able.length) return { kind: 'nobody', today };
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
-  const ask = async (): Promise<GlowAnswer> => {
+  const ask = async (ms: number): Promise<GlowAnswer> => {
+    const signal = AbortSignal.timeout(ms);
     const women = shuffled(able);
     const profiles = sheets(women, locale, towns);
     const call = () => send(`${env.GLOW_BASE_URL!.trim().replace(/\/$/, '')}/chat/completions`, {
@@ -186,9 +192,9 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
     return readGlow(body.choices?.[0]?.message?.content ?? '', women, profiles, today);
   };
   try {
-    let answer = await ask();
+    let answer = await ask(FIRST_MS);
     if (answer.kind === 'nobody') {
-      const again = await ask().catch((): GlowAnswer => ({ kind: 'failed' }));
+      const again = await ask(SECOND_MS).catch((): GlowAnswer => ({ kind: 'failed' }));
       if (again.kind !== 'failed') answer = again;
     }
     if (answer.kind !== 'women') return answer;

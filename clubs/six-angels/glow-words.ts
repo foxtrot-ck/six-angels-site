@@ -26,7 +26,7 @@ export interface GlowWords {
 
 const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   de: {
-    title: 'Sag uns, was du suchst',
+    title: 'Sag mir, was du suchst',
     placeholder: 'Eine, die Französisch spricht und heute da ist',
     send: 'Glow fragen',
     whoIsIn: 'Wer ist heute da',
@@ -45,7 +45,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     noticeMore: 'Was du schreibst, geht an Modal, eine KI-Firma. Alle Frauen hier sind erfunden.',
   },
   en: {
-    title: 'Tell us what you are looking for',
+    title: 'Tell me what you are looking for',
     placeholder: 'Someone who speaks French and is in tonight',
     send: 'Ask Glow',
     whoIsIn: 'See who’s in',
@@ -64,7 +64,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     noticeMore: 'What you write goes to Modal, an AI company. Every woman here is invented.',
   },
   fr: {
-    title: 'Dis-nous ce que tu cherches',
+    title: 'Dis-moi ce que tu cherches',
     placeholder: 'Une femme qui parle français et qui est là ce soir',
     send: 'Demander à Glow',
     whoIsIn: 'Qui est là aujourd’hui',
@@ -83,7 +83,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     noticeMore: 'Ce que tu écris est envoyé à Modal, une entreprise d’IA. Toutes les femmes ici sont inventées.',
   },
   it: {
-    title: 'Dicci che cosa cerchi',
+    title: 'Dimmi che cosa cerchi',
     placeholder: 'Una donna che parla francese e c’è stasera',
     send: 'Chiedi a Glow',
     whoIsIn: 'Chi c’è oggi',
@@ -103,4 +103,4 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
 };
 
-export const glowWords = (locale: string): GlowWords => WORDS[locale.slice(0, 2) as keyof typeof WORDS] ?? WORDS.en;
+export const glowWords = (locale: string): GlowWords => WORDS[locale.slice(0, 2).toLowerCase() as keyof typeof WORDS] ?? WORDS.en;

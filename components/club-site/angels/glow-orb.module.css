@@ -13,4 +13,4 @@
 @keyframes orb-turn { to { transform: rotate(360deg); } }
 @keyframes orb-sway { from { transform: rotate(calc(-1 * var(--sway))); } to { transform: rotate(var(--sway)); } }
 @keyframes orb-breathe { from { transform: scale(.982); } to { transform: scale(1.018); } }
-@media (prefers-reduced-motion: reduce) { .orb, .orb > span, .orb i { animation: none; } .orb > span { transform: rotate(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .orb, .orb > span, .orb i:nth-child(n) { animation: none; } .orb > span { transform: rotate(-20deg); } }
