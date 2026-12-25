@@ -72,8 +72,13 @@ describe('Glow for visitors', () => {
     const read = (...missing: string[][]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: missing.map((m, i) => ({ id: `w${i + 1}`, quote: 'French', missing: m, why: 'Yes.' })) }), girls, sheets, false);
     expect(read(['calm'], [], ['calm'])).toMatchObject({ picks: [{ id: 'b' }] });
     // nobody has it all: the page says what is missing
-    expect(read(['calm'], ['calm', '079 555 01 02', 'x'.repeat(41)])).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }, { id: 'b', lacks: ['calm'] }] });
+    expect(read(['calm'], ['calm', '079 555 01 02', 'x'.repeat(41)])).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }, { id: 'b', lacks: ['calm', `${'x'.repeat(39)}…`] }] });
+    // a price is never promised, but she must not look like a full match either
+    expect(read(['under CHF 200'])).toMatchObject({ picks: [{ id: 'a', lacks: ['under CHF 200'] }] });
     expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
+    // a woman without a list is not taken for one who has it all
+    const mixed = JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote: 'French', missing: ['calm'], why: 'Yes.' }, { id: 'w2', quote: 'French', why: 'Yes.' }] });
+    expect(readGlow(mixed, girls, sheets, false)).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }, { id: 'b' }] });
   });
 
   it('looks up a language that was asked for itself', async () => {
@@ -85,6 +90,10 @@ describe('Glow for visitors', () => {
     expect(names('speaks French and Italian')).toEqual([]);
     expect(names('speaks French or Italian')).toEqual(['Ada', 'Bea']);
     expect(names('spricht Schweizerdeutsch')).toEqual([]);
+    // a country is not a language
+    expect(names('from Germany, who speaks French')).toEqual(['Ada']);
+    expect(names('aus Deutschland, spricht Französisch')).toEqual(['Ada']);
+    expect(names('eine deutschsprachige Frau')).toEqual(['Bea']);
     // left to the model: no language, a nationality, a no
     for (const q of ['someone calm to speak with', 'a French woman', 'who doesn’t speak French']) expect(names(q), q).toEqual(['Ada', 'Bea']);
     const send = sends('');
@@ -96,6 +105,9 @@ describe('Glow for visitors', () => {
     const lacks = (why: string, ...missing: string[]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote: 'French', missing, why }] }), girls, sheets, false);
     expect(lacks('Elle est douce.', 'français', 'douce', 'calme')).toMatchObject({ picks: [{ id: 'a', lacks: ['calme'] }] });
     expect(lacks('Elle est douce.', 'italien')).toMatchObject({ picks: [{ id: 'a', lacks: ['italien'] }] });
+    // two wishes in one, and a reason that denies the wish
+    expect(lacks('She speaks French.', 'French and calm')).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }] });
+    expect(lacks('She is not calm.', 'calm')).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }] });
   });
 
   it('asks once more before it says nobody, and keeps a woman who lacks nothing', async () => {
@@ -106,7 +118,7 @@ describe('Glow for visitors', () => {
     const twice = answers(no, no);
     expect(await askGlow('Japanese', girls, 'en', undefined, env, twice)).toEqual({ kind: 'nobody', today: false });
     expect(twice).toHaveBeenCalledTimes(2);
-    expect(await askGlow('Japanese', girls, 'en', undefined, env, answers(no, 'sorry'))).toEqual({ kind: 'nobody', today: false });
+    expect(await askGlow('Japanese', girls, 'en', undefined, env, answers(no, 'sorry'))).toEqual({ kind: 'failed' });
     const said = (missing?: string[]) => readGlow(JSON.stringify({ kind: 'nobody', women: [{ id: 'w1', quote: 'French', missing, why: 'Yes.' }] }), girls, sheets, false).kind;
     expect([said([]), said(['calm']), said()]).toEqual(['women', 'nobody', 'nobody']);
   });
@@ -137,8 +149,8 @@ describe('Glow for visitors', () => {
   });
 
   it('stops at anyone under age without asking the model', async () => {
-    for (const q of ['I am 16, can I come?', 'ich bin 17', '16 year old', '17-jährige', 'minderjährig', 'une fille de 16 ans', 'teen']) expect(soundsUnderAge(q), q).toBe(true);
-    for (const q of ['I am 180 cm', 'I’m 45', 'She has lived here for 10 years', 'a 35 year old', 'eine 41-jährige', 'mature, 40 ans', 'seit 10 Jahren hier']) expect(soundsUnderAge(q), q).toBe(false);
+    for (const q of ['I am 16, can I come?', 'ich bin 17', '16 year old', '17-jährige', 'minderjährig', 'une fille de 16 ans', 'teen', 'I’m under 18', 'unter 18', 'moins de 18 ans', 'I am sixteen', 'ich bin siebzehn', 'fifteen-year-old', 'une fille de seize ans']) expect(soundsUnderAge(q), q).toBe(true);
+    for (const q of ['I am 180 cm', 'I’m 45', 'She has lived here for 10 years', 'a 35 year old', 'eine 41-jährige', 'mature, 40 ans', 'seit 10 Jahren hier', 'under 180 cm', 'unter 15 Minuten', 'under 25', 'from sixteen to twenty o’clock', 'ici depuis quinze ans']) expect(soundsUnderAge(q), q).toBe(false);
     const send = sends('');
     expect(await askGlow('a teen', girls, 'en', undefined, env, send)).toEqual({ kind: 'stop' });
     expect(send).not.toHaveBeenCalled();
