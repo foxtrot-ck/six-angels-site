@@ -27,6 +27,7 @@
 //   /club-map/…        the real map's style and tiles, fetched by this server (app/club-map, signed in only): as they are
 //   /disguise/flowers/…  the flower shop's photos (components/club-site/disguise), signed in only: as they are
 //   /club-balloons/…     the balloons' models (components/club-site/balloons), signed in only: as they are
+//   /api/version       which version of the site is live (app/api/version), before the password: as it is
 //   /api/glow          a visitor's question to Glow (app/api/glow), signed in only: as it is
 //   /api/guest-chat    visitors write to the club (app/api/guest-chat), signed in only: as it is
 //   with CLUB_ADMIN=on (lib/club-site/admin/flag.ts), the club's two apps, outside the site password:
@@ -37,8 +38,9 @@ export const CLUB_SITE_PREFIX = '/club-site';
 
 export type ClubRoute = { kind: 'rewrite'; to: string } | { kind: 'redirect'; to: string } | { kind: 'pass' } | { kind: 'notFound'; api: boolean };
 
-/** Next's own files (not the image optimizer: it never sees a club photo) and the icons: as they are, before the password */
-export const ALWAYS_PUBLIC = /^\/(?:_next\/(?!image)|__nextjs|_vercel\/insights\/)|^\/(?:robots\.txt|favicon\.ico|icon\.svg|apple-icon\.png|manifest\.webmanifest)$|^\/icons\/app-[\w-]+\.png$/;
+/** Next's own files (not the image optimizer: it never sees a club photo), the icons, and which version is live
+ *  (app/api/version): as they are, before the password */
+export const ALWAYS_PUBLIC = /^\/(?:_next\/(?!image)|__nextjs|_vercel\/insights\/)|^\/(?:robots\.txt|favicon\.ico|icon\.svg|apple-icon\.png|manifest\.webmanifest|api\/version)$|^\/icons\/app-[\w-]+\.png$/;
 
 /** the flower-shop disguise's own photos (public/disguise/flowers) */
 const DISGUISE_PHOTO = /^\/disguise\/flowers\/[a-z0-9-]+\.(?:png|jpg|webp)$/;

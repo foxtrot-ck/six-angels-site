@@ -7,6 +7,14 @@ const LOOK_MS = 300;
 
 export const isInstalledApp = () => window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
+/** the guest chat draws inside a shadow root, which a plain query does not see */
+const inPageAndChat = <T extends Element>(selector: string): T[] => [...document.querySelectorAll<T>(selector), ...(document.querySelector('[data-guest-chat]')?.shadowRoot?.querySelectorAll<T>(selector) ?? [])];
+
+const dialogOpen = () => inPageAndChat('[role="dialog"]').some(d => d.checkVisibility?.() ?? !d.hasAttribute('hidden'));
+
+/** loading the page again would take something away: an open dialog or chat, or words typed and not sent */
+export const wouldLoseWork = () => dialogOpen() || inPageAndChat<HTMLInputElement | HTMLTextAreaElement>('textarea, input:not([type="hidden"], [type="checkbox"], [type="radio"])').some(f => f.value !== f.defaultValue);
+
 /** nothing else has the screen: not the entry screen, the flower shop, the PIN, an open chat or another dialog */
 function pageIsFree(): boolean {
   if (document.visibilityState !== 'visible') return false;
@@ -18,9 +26,7 @@ function pageIsFree(): boolean {
   } catch {
     /* no storage: no flowers either */
   }
-  const chat = document.querySelector('[data-guest-chat]');
-  const dialogs = [...document.querySelectorAll('[role="dialog"]'), ...(chat?.shadowRoot?.querySelectorAll('[role="dialog"]') ?? [])];
-  return !dialogs.some(d => d.checkVisibility?.() ?? !d.hasAttribute('hidden'));
+  return !dialogOpen();
 }
 
 /** calls `then` once the page has been free for a moment; returns the way to stop waiting */
