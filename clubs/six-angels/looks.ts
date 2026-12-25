@@ -57,6 +57,8 @@ export function looksFrom(src: string): { look: LookName; src: string }[] {
 
 /** whose cut-outs stand in for an invented woman who has none of her own yet */
 export const STAND_IN = 'vera';
+/** the stand-in's looks, in the order they are handed out */
+const STAND_INS: readonly string[] = EXAMPLE_LOOKS[STAND_IN]!.map(look => lookSrc(STAND_IN, look));
 
 const AI_LABEL: Record<string, string> = { de: 'KI-generiert', en: 'AI-generated', fr: 'Générée par IA', it: 'Generata con IA' };
 
@@ -92,10 +94,7 @@ export function womenFigures(women: readonly { profileId: string; name: string; 
     else if (!w.example) continue;
     else if (own) out.set(w.profileId, { src: lookSrc(w.name, own), aiLabel, borrowed: false });
     else if (lent) out.set(w.profileId, { src: lookSrc(lender, lent), aiLabel, borrowed: true });
-    else {
-      const looks = EXAMPLE_LOOKS[STAND_IN]!;
-      out.set(w.profileId, { src: lookSrc(STAND_IN, looks[turn++ % looks.length]!), aiLabel, borrowed: true });
-    }
+    else out.set(w.profileId, { src: STAND_INS[turn++ % STAND_INS.length]!, aiLabel, borrowed: true });
   }
   return out;
 }

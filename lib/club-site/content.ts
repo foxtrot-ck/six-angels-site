@@ -36,7 +36,7 @@ import { clampShiftsToOpeningHours, rosterShifts, rosterWindow, type ClubShift, 
 import { consentVersionFor } from './admin/consent-text';
 import { publicRaw, visibilityPolicy, type VisibilityPolicy } from './admin/visibility';
 import { BORROWED_PICTURES } from '../../clubs/six-angels/looks';
-import { EXAMPLE_PHOTO, exampleFor, exampleNamed, examplePhoto, withExample, type ExampleProfile } from '../../clubs/six-angels/examples';
+import { EXAMPLE_PHOTO, exampleFor, exampleShifts, exampleNamed, examplePhoto, withExample, type ExampleProfile } from '../../clubs/six-angels/examples';
 import { gatewayHouseRosters, grantedProfiles } from './gateway';
 import { keptClub } from './gateway-content';
 import { houseShifts, matchHouses } from './gateway-houses';
@@ -273,6 +273,9 @@ export function siteFrom(config: ClubSiteConfig, raw: RawContent, locale: string
       shifts = clampShiftsToOpeningHours(rosterShifts(parsed.data, parsed.data.timezone ?? timezone, ref => ids.get(ref)), hours ? { ...hours, timezone: hours.timezone ?? timezone } : undefined);
       roster = { ...rosterWindow(shifts, now, timezone), ...(parsed.data.asOf ? { asOf: parsed.data.asOf } : {}) };
     } else warn('roster.json left out', parsed.error.issues[0]?.message);
+  } else if (config.exampleProfiles && config.exampleRoster) {
+    shifts = exampleShifts(profiles.filter(p => p.example).map(p => p.profileId), now, timezone);
+    roster = rosterWindow(shifts, now, timezone);
   }
 
   return {

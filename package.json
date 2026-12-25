@@ -19,7 +19,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "pretest": "npm run looks",
     "test": "vitest run",
-    "lubekit:sync": "node scripts/sync-lubekit.mjs"
+    "lubekit:sync": "node scripts/sync-lubekit.mjs",
+    "unbranded": "node scripts/unbranded/make.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.16",
