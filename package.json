@@ -11,11 +11,13 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "looks": "node scripts/prepare-looks.mjs",
+    "dev": "npm run looks && next dev",
+    "build": "npm run looks && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
+    "pretest": "npm run looks",
     "test": "vitest run",
     "lubekit:sync": "node scripts/sync-lubekit.mjs"
   },

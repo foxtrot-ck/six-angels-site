@@ -10,7 +10,7 @@
 // Both are built from the same six parts and differ only in the outer shell:
 //
 //   figure stage      figure-stage.tsx     her figure on a lit floor, a contact shadow, a faint reflection (after Volt)
-//   looks             looks.tsx            up to four looks that step like stories, a bar per look
+//   looks             looks.tsx            up to five looks that step like stories, a bar per look
 //   cover             looks.tsx            hides every look change
 //   content blocks    blocks.tsx           About, Offers, Limits, Visit, House, fed by her profile
 //   contact actions   contact-actions.tsx  Write and Call, and one line on cost
@@ -42,7 +42,7 @@ import { StudioRoom } from '../studio-room';
 import c from './phone.module.css';
 
 /** she shows at most this many looks on a phone, in her own order */
-export const MAX_LOOKS = 4;
+export const MAX_LOOKS = 5;
 
 export function PhoneProfile({ p: given, w, pw, start, switchable = false, back = '/women' }: {
   p: EveningProfile;
@@ -94,9 +94,10 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
       {switchable && <LayoutSwitch {...pw.layouts} />}
     </header>
   );
+  const portrait = p.photos.find(ph => !ph.video);
   const face = (
     <div className={c.face} aria-hidden>
-      {p.photos[0] ? <img src={p.photos[0].src} alt="" loading="lazy" decoding="async" /> : p.looks[0]?.src ? <img src={p.looks[0].src} alt="" loading="lazy" decoding="async" /> : <Silhouette look={p.looks[0]?.silhouette ?? 'dress'} />}
+      {portrait ? <img src={portrait.src} alt="" loading="lazy" decoding="async" /> : p.looks[0]?.src ? <img src={p.looks[0].src} alt="" loading="lazy" decoding="async" /> : <Silhouette look={p.looks[0]?.silhouette ?? 'dress'} />}
     </div>
   );
 

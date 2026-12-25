@@ -293,7 +293,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
         data-first={at === 0 ? '' : undefined}
         data-still={still ? '' : undefined}
         data-backdrop={backdrop ? '' : undefined}
-        data-outfits={looks.some(l => l.spin) ? '' : undefined}
+        data-outfits={looks.some(l => l.spin || l.outfit) ? '' : undefined}
         style={{ ['--tail' as string]: tail } as CSSProperties}
       >
         {backdrop === true ? <StudioRoom /> : backdrop ? <Backdrop src={backdrop} className={c.backdrop} /> : null}

@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
+import { clubRoute } from '@/lib/club-site/routes';
 
 describe('the cut-out each woman stands in', () => {
   const club = [woman('c', 'Lea'), woman('a', 'Mila'), woman('d', 'Noa'), woman('b', 'Ines')];
@@ -43,6 +44,13 @@ describe('the cut-out each woman stands in', () => {
     }
     expect(spinSrc('Tilda', 'dress')).toBe('/club-art/six-angels/spins/tilda-dress');
     expect(spinSrc('Vera', 'dress')).toBeUndefined();
+  });
+
+  it('has a file for every ordinary clip, at an address the site serves', () => {
+    for (const src of Object.values(EXAMPLE_CLIPS).flat()) {
+      expect(existsSync(`public${src}`), src).toBe(true);
+      expect(clubRoute(src), src).toEqual({ kind: 'pass' });
+    }
   });
 
   it('has a file for every look', () => {

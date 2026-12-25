@@ -29,6 +29,8 @@ export interface StageLook {
   clip?: string;
   /** a clip of her turning once in this look, without its ending (spin.tsx); Still never loads it */
   spin?: string;
+  /** a whole outfit of its own, not a layer of one: the change to it is a quick one */
+  outfit?: boolean;
   /** ambient motion over this look on the phone figure stage (Still stops it) */
   ambient?: 'snow';
 }

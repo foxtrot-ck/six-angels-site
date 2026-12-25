@@ -50,8 +50,9 @@ const BALLOON_MODEL = /^\/club-balloons\/[a-z0-9-]+\.glb$/;
  * in examples/), and the ground its houses page is drawn on: behind the password like every page */
 const CLUB_ART = /^\/club-art\/[a-z0-9-]+\/(?:(?:[a-z0-9-]+\/)?[a-z0-9-]+\.webp|houses-ground\.svg)$/;
 
-/** the short clips of an invented woman turning (public/club-art/<club>/spins, components/club-site/evening/spin.tsx): behind the password too */
-export const CLUB_SPIN = /^\/club-art\/[a-z0-9-]+\/spins\/[a-z0-9-]+(?:\.av1)?\.mp4$/;
+/** an invented woman's short clips: turning (public/club-art/<club>/spins, components/club-site/evening/spin.tsx) and ordinary ones
+ * (public/club-art/<club>/<her name>, photo-media.tsx): behind the password too */
+export const CLUB_CLIP = /^\/club-art\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+(?:\.av1)?\.mp4$/;
 
 /** the real map's worker script (public/club-map-worker, lib/club-site/map-tiles.ts MAP_WORKER): behind the password like every page */
 const MAP_WORKER_FILE = /^\/club-map-worker\/maplibre-gl-worker-[0-9.]+\.mjs$/;
@@ -73,7 +74,7 @@ const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-h
 const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
 
 export function clubRoute(pathname: string, adminOn = false): ClubRoute {
-  if (ALWAYS_PUBLIC.test(pathname) || /^\/club-media\/[^?#]+$/.test(pathname) || /^\/club-map\/[^?#]+$/.test(pathname) || DISGUISE_PHOTO.test(pathname) || BALLOON_MODEL.test(pathname) || CLUB_ART.test(pathname) || CLUB_SPIN.test(pathname) || MAP_WORKER_FILE.test(pathname)) return { kind: 'pass' };
+  if (ALWAYS_PUBLIC.test(pathname) || /^\/club-media\/[^?#]+$/.test(pathname) || /^\/club-map\/[^?#]+$/.test(pathname) || DISGUISE_PHOTO.test(pathname) || BALLOON_MODEL.test(pathname) || CLUB_ART.test(pathname) || CLUB_CLIP.test(pathname) || MAP_WORKER_FILE.test(pathname)) return { kind: 'pass' };
   if (pathname === GUEST_CHAT || pathname === GLOW) return { kind: 'pass' };
   if (adminOn) {
     if (/^\/admin-media\/[^?#]+$/.test(pathname)) return { kind: 'pass' };

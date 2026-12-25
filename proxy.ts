@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
 import { clubGate } from '@/lib/club-site/gate';
 import { LOOK_COOKIE, LOOK_HEADER, LOOK_MAX_AGE, LOOK_PARAM, readLook } from '@/lib/club-site/looks';
-import { CLUB_NOT_FOUND, CLUB_SPIN, clubIconFile, clubRoute } from '@/lib/club-site/routes';
+import { CLUB_NOT_FOUND, CLUB_CLIP, clubIconFile, clubRoute } from '@/lib/club-site/routes';
 import { isSkin, SKIN_COOKIE, SKIN_HEADER, SKIN_MAX_AGE, SKIN_PARAM } from '@/lib/club-site/skin';
 import { CLUB_SESSION_COOKIE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
 import { realmRefusal } from '@/lib/realm';
@@ -55,8 +55,8 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
     to.search = '';
     return withClubHeaders(NextResponse.rewrite(to), false);
   }
-  // a clip is asked for again each time she comes back to that look: the visitor's own browser may keep it for an hour
-  if (route.kind === 'pass' && CLUB_SPIN.test(pathname)) {
+  // a clip is asked for again each time the visitor comes back to it: the visitor's own browser may keep it for an hour
+  if (route.kind === 'pass' && CLUB_CLIP.test(pathname)) {
     const clip = withClubHeaders(NextResponse.next({ request: { headers: requestHeaders } }), false);
     clip.headers.set('Cache-Control', 'private, max-age=3600');
     return clip;

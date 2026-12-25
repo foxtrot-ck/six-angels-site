@@ -1,9 +1,9 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- her photos come from the gated media routes in production; the optimizer would cache them */
 // The stage's own moving parts (her-stage-page.tsx): her photos as tall prints beside her, and the practical questions
 // as one list where a single answer is open at a time, so the column never grows past the screen.
 import { useId, useState, type ReactNode } from 'react';
 import { Gallery, type EveningPhoto } from './evening-parts';
+import { PhotoMedia } from './photo-media';
 import s from './evening.module.css';
 import c from './her-stage.module.css';
 
@@ -22,14 +22,14 @@ export function PhotoSide({ photos, show, rest = false, labels }: { photos: Even
   return (
     <div className={c.photoSide}>
       <button type="button" className={c.print} onClick={() => setAt(show)} aria-haspopup="dialog" aria-label={`${ph.alt}: ${labels.open}`}>
-        <img src={ph.full ?? ph.src} alt="" decoding="async" className={s.cover} />
+        <PhotoMedia photo={ph} full className={s.cover} />
         {ph.aiLabel && <span className={s.ai}>{ph.aiLabel}</span>}
       </button>
       {rest && (
         <div className={c.printRow}>
           {small.map(({ p, i }, n) => (
             <button key={p.src} type="button" className={c.smallPrint} onClick={() => setAt(i)} aria-haspopup="dialog" aria-label={`${p.alt}: ${labels.open}`}>
-              <img src={p.src} alt="" loading="lazy" decoding="async" className={s.cover} />
+              <PhotoMedia photo={p} lazy className={s.cover} />
               {n === small.length - 1 && more > 0 && <span className={c.printMore}>+{more}</span>}
             </button>
           ))}

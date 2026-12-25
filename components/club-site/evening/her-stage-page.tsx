@@ -28,8 +28,10 @@ import c from './her-stage.module.css';
 export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfile; w: EveningWords; back?: string; /** her page below 900px (components/club-site/phone); none: the scrolling page as before */ phone?: ReactNode }) {
   const label = p.looks.some(l => l.src) ? '' : w.figure;
   const last = p.looks.length - 1;
+  // with more than three looks every page has one of its own; with three, Photos and About share the second
   const dress = Math.min(1, last);
-  const robe = Math.min(2, last);
+  const about = last > 2 ? 2 : dress;
+  const robe = Math.min(last > 2 ? 3 : 2, last);
   const bits = [p.brief?.from, p.brief?.languages].filter(Boolean);
   const gallery = { ...w.photos, gallery: w.photos.gallery(p.name) };
   const first = p.picks[0] ?? 0;
@@ -87,7 +89,7 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
     {
       id: 'about',
       tab: w.stage.about,
-      look: dress,
+      look: about,
       left: (
         <>
           {p.quote && (

@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- her photos come from the gated media routes in production (as in vreni-site's pdp.tsx); the optimizer would cache them */
 // The moving parts of the evening prototype (evening-page.tsx), ported from vreni-site's her page
 // (components/club-site/frame/pdp.tsx, after Esther's product page) and cut to what this page needs:
 //
@@ -12,6 +11,7 @@
 //
 // A generated photo carries its label wherever it is shown. Reduced motion: nothing slides or opens slowly.
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { PhotoMedia } from './photo-media';
 import s from './evening.module.css';
 
 export interface EveningPhoto {
@@ -22,6 +22,8 @@ export interface EveningPhoto {
   width?: number;
   height?: number;
   aiLabel?: string;
+  /** `src` is an ordinary clip, not a picture (photo-media.tsx) */
+  video?: boolean;
 }
 
 /* ---------------------------------------------------------------- highlights + gallery ---------------------------------------------------------------- */
@@ -36,7 +38,7 @@ export function Highlights({ photos, picks, labels }: { photos: EveningPhoto[]; 
         {shown.map(({ i, ph }, n) => (
           <li key={ph.src}>
             <button type="button" className={s.square} onClick={() => setAt(i)} aria-haspopup="dialog" aria-label={`${ph.alt}: ${labels.open}`}>
-              <img src={ph.src} alt="" loading="lazy" decoding="async" className={s.cover} />
+              <PhotoMedia photo={ph} lazy className={s.cover} />
               {ph.aiLabel && <span className={s.ai}>{ph.aiLabel}</span>}
               {n === shown.length - 1 && photos.length > shown.length && <span className={s.more}>+{photos.length - shown.length}</span>}
             </button>
@@ -77,7 +79,9 @@ export function Gallery({ photos, at, onClose, onMove, labels }: { photos: Eveni
         if (e.key === 'ArrowLeft') step(-1);
       }}
       onPointerDown={e => {
-        x0.current = e.clientX;
+        // along the foot of a clip lie its own controls: dragging there moves through the clip, not to the next photo
+        const clip = e.target instanceof HTMLVideoElement ? e.target.getBoundingClientRect() : null;
+        x0.current = clip && e.clientY > clip.bottom - 72 ? null : e.clientX;
       }}
       onPointerUp={e => {
         if (x0.current === null) return;
@@ -90,14 +94,14 @@ export function Gallery({ photos, at, onClose, onMove, labels }: { photos: Eveni
         <>
           <button type="button" className={s.veil} aria-label={labels.close} onClick={onClose} tabIndex={-1} />
           <figure className={s.galleryPhoto}>
-            <img src={cur.full ?? cur.src} alt={cur.alt} className={s.contain} draggable={false} />
+            <PhotoMedia key={cur.src} photo={cur} full large className={s.contain} />
             {cur.aiLabel && <figcaption className={s.ai}>{cur.aiLabel}</figcaption>}
           </figure>
           {n > 1 && (
             <div className={s.galleryTiles}>
               {photos.map((ph, i) => (
                 <button key={ph.src} type="button" className={s.galleryTile} aria-current={i === at || undefined} aria-label={`${i + 1} / ${n}`} onClick={() => onMove(i)}>
-                  <img src={ph.src} alt="" className={s.cover} />
+                  <PhotoMedia photo={ph} tile className={s.cover} />
                 </button>
               ))}
             </div>
@@ -208,7 +212,7 @@ export function OfferIndex({ picked, all, photos, labels }: { picked: { label: s
             const ph = photoOf(i);
             return ph ? (
               <span key={o.label} data-on={i === at ? '' : undefined}>
-                <img src={ph.src} alt="" loading="lazy" decoding="async" className={s.cover} />
+                <PhotoMedia photo={ph} lazy className={s.cover} />
                 {ph.aiLabel && <span className={s.ai}>{ph.aiLabel}</span>}
               </span>
             ) : null;
