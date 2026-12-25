@@ -6,8 +6,11 @@
 // The site's own function names what may be counted: it turns an address into the name that is sent, and null means
 // that page is not counted. So a woman's page can count as `/women/profile` and never as her address. It is asked
 // again on the way out, with whatever address Vercel's script is about to send, so its names must map to themselves.
-// Query strings and fragments are never sent. The page that linked here is Vercel's script's own reading
-// (document.referrer): send `Referrer-Policy: strict-origin`, or it may be an address of this site.
+// Query strings and fragments are never sent. Of the page that linked here, only its site is: Vercel's script reads
+// document.referrer itself, after beforeSend and out of its reach, so that is cut down before the script loads. Send
+// `Referrer-Policy: strict-origin` as well, so this site's addresses don't reach the next site either.
+//
+// A browser that refuses storage is not counted, because it could not remember a no.
 //
 // Whether a visit is counted at all (which countries, a switch) is the site's decision, before it calls count().
 
@@ -26,13 +29,13 @@ const OFF_EVENT = 'visits-off';
 /** set for this page alone when the browser refuses storage */
 let offHere: boolean | null = null;
 
-/** whether this visitor said no to being counted, in this browser */
+/** whether this visitor said no to being counted, in this browser, or could not have the no remembered */
 export function visitsOff(): boolean {
   if (offHere !== null) return offHere;
   try {
     return localStorage.getItem(OFF_KEY) === '1';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -44,7 +47,7 @@ export function setVisitsOff(off: boolean): void {
     else localStorage.removeItem(OFF_KEY);
     offHere = null;
   } catch {
-    // private mode: it holds until the page is closed
+    // storage refused: it holds until the page is closed, and the next page is not counted either (visitsOff)
   }
   window.dispatchEvent(new Event(OFF_EVENT));
 }
@@ -70,6 +73,16 @@ export function countedUrl(url: string, name: VisitName): string | null {
   }
 }
 
+/** the site an address is on, without the page: 'https://a.example/x?q=1' → 'https://a.example/'; '' for none */
+export function siteOf(url: string): string {
+  try {
+    const { protocol, origin } = new URL(url);
+    return protocol === 'https:' || protocol === 'http:' ? `${origin}/` : '';
+  } catch {
+    return '';
+  }
+}
+
 export function createVisits(name: VisitName): { count(pathname: string): void } {
   let started = false;
   const start = () => {
@@ -80,6 +93,7 @@ export function createVisits(name: VisitName): { count(pathname: string): void }
       const url = visitsOff() ? null : countedUrl(event.url, name);
       return url === null ? null : { ...event, url };
     });
+    Object.defineProperty(document, 'referrer', { value: siteOf(document.referrer), configurable: true });
     const script = document.createElement('script');
     script.src = SCRIPT;
     script.defer = true;
