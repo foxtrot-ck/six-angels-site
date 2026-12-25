@@ -86,6 +86,21 @@ describe('Glow for visitors', () => {
     expect([said([]), said(['calm']), said()]).toEqual(['women', 'nobody', 'nobody']);
   });
 
+  it('lets chance decide who stays when the model names more than three', () => {
+    vi.mocked(Math.random).mockReturnValue(0);
+    const answer = readGlow(women(['w1', 'A.'], ['w2', 'B.'], ['w3', 'C.'], ['w4', 'D.']), girls, sheets, false);
+    expect(answer).toMatchObject({ picks: [{ id: 'b' }, { id: 'c' }, { id: 'd' }] });
+  });
+
+  it('gives the second look its own time', async () => {
+    const no = JSON.stringify({ kind: 'nobody', today: false, women: [] });
+    const send = sends(no);
+    await askGlow('French', girls, 'en', undefined, env, send);
+    const [first, second] = send.mock.calls.map(c => c[1]!.signal);
+    expect(second).toBeInstanceOf(AbortSignal);
+    expect(second).not.toBe(first);
+  });
+
   it('gives the model the women in another order, and the page in its own', async () => {
     vi.mocked(Math.random).mockReturnValue(0);
     const send = sends(women(['w1', 'One.'], ['w4', 'Four.']));

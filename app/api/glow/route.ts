@@ -28,7 +28,11 @@ export async function POST(request: Request): Promise<Response> {
   if (asked.length >= MOST) return reply({ kind: 'busy' }, 429);
   asked.push(now);
 
-  const data = await clubPageData();
+  const data = await clubPageData().catch((e: unknown) => {
+    console.error(`[glow] the women could not be loaded: ${e instanceof Error ? e.name : 'error'}`);
+    return null;
+  });
+  if (!data) return reply({ kind: 'failed' }, 503);
   const { today, rest } = orderGirls(data.girls);
   const cards = new Map(rowWomen(data, [...today, ...rest]).map(w => [w.id, w]));
   const towns = new Map([...cards.values()].flatMap(w => (w.house ? [[w.id, w.house.town] as const] : [])));

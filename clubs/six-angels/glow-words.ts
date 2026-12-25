@@ -103,4 +103,4 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
 };
 
-export const glowWords = (locale: string): GlowWords => WORDS[locale.slice(0, 2) as keyof typeof WORDS] ?? WORDS.en;
+export const glowWords = (locale: string): GlowWords => WORDS[locale.slice(0, 2).toLowerCase() as keyof typeof WORDS] ?? WORDS.en;
