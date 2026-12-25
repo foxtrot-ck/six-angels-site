@@ -42,7 +42,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     busy: 'Glow hat gerade viele Fragen. Versuch es in ein paar Minuten noch einmal.',
     stop: 'Dabei hilft Glow nicht. Hier sind alle erwachsen und freiwillig, die Frauen und die Gäste. Ist jemand in Gefahr, ruf die Polizei an: 117. Zum Reden ist die Dargebotene Hand da: 143.',
     notice: 'Glow ist eine KI und kann sich irren. Bitte schreib nichts Persönliches: keine Namen, Nummern oder Gesundheit.',
-    noticeMore: 'Was du schreibst, geht an LU Labs, eine KI-Firma. Alle Frauen hier sind erfunden.',
+    noticeMore: 'Was du schreibst, geht an Modal, eine KI-Firma. Alle Frauen hier sind erfunden.',
   },
   en: {
     title: 'Tell us what you are looking for',
@@ -61,7 +61,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     busy: 'Glow has a lot of questions right now. Try again in a few minutes.',
     stop: 'Glow doesn’t help with that. Everyone here is an adult and here by choice, the women and the guests. If someone is in danger, call the police: 117. If you want to talk to somebody: 143.',
     notice: 'Glow is an AI and can be wrong. Please type nothing personal: no names, numbers or health.',
-    noticeMore: 'What you write goes to LU Labs, an AI company. Every woman here is invented.',
+    noticeMore: 'What you write goes to Modal, an AI company. Every woman here is invented.',
   },
   fr: {
     title: 'Dis-nous ce que tu cherches',
@@ -80,7 +80,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     busy: 'Glow reçoit beaucoup de questions. Réessaie dans quelques minutes.',
     stop: 'Glow n’aide pas pour cela. Ici, tout le monde est adulte et consentant, les femmes comme les clients. Si quelqu’un est en danger, appelle la police : 117. Pour parler à quelqu’un : 143.',
     notice: 'Glow est une IA et peut se tromper. N’écris rien de personnel : ni nom, ni numéro, ni santé.',
-    noticeMore: 'Ce que tu écris est envoyé à LU Labs, une entreprise d’IA. Toutes les femmes ici sont inventées.',
+    noticeMore: 'Ce que tu écris est envoyé à Modal, une entreprise d’IA. Toutes les femmes ici sont inventées.',
   },
   it: {
     title: 'Dicci che cosa cerchi',
@@ -99,7 +99,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     busy: 'Glow ha molte domande in questo momento. Riprova tra qualche minuto.',
     stop: 'Glow non aiuta in questo. Qui sono tutti adulti e consenzienti, le donne e gli ospiti. Se qualcuno è in pericolo, chiama la polizia: 117. Per parlare con qualcuno: 143.',
     notice: 'Glow è un’IA e può sbagliare. Non scrivere nulla di personale: né nomi, né numeri, né salute.',
-    noticeMore: 'Quello che scrivi va a LU Labs, un’azienda di IA. Tutte le donne qui sono inventate.',
+    noticeMore: 'Quello che scrivi va a Modal, un’azienda di IA. Tutte le donne qui sono inventate.',
   },
 };
 

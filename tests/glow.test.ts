@@ -1,5 +1,5 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge } from '@/lib/club-site/glow';
 import { clubGate } from '@/lib/club-site/gate';
 import type { ClubPageData } from '@/lib/club-site/page-data';
@@ -11,21 +11,29 @@ const girl = (id: string, name: string, line: object | null, example = true) =>
 const now = { kind: 'now', from: '10:00', to: '20:00' };
 const next = { kind: 'next', date: '2026-12-26', inDays: 2, from: '10:00', to: '20:00' };
 const girls = [girl('a', 'Ada', now), girl('b', 'Bea', now), girl('c', 'Cleo', next), girl('d', 'Dora', next)];
-const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'k' };
-const women = (...picks: [string, string][]) => JSON.stringify({ kind: 'women', today: false, women: picks.map(([id, why]) => ({ id, why })) });
+const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'k', GLOW_BASE_URL: 'https://example.test/v1/' };
+const sheets = girls.map(g => `name: ${g.profile.name}\nage: 30\nlanguages: French`);
+const women = (...picks: [string, string][]) => JSON.stringify({ kind: 'women', today: false, women: picks.map(([id, why]) => ({ id, quote: 'French', why })) });
 const sends = (content: string) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content } }] }));
 const told = (send: ReturnType<typeof sends>) => String(send.mock.calls[0]![1]!.body);
 
 describe('Glow for visitors', () => {
+  // the women keep their order, unless a test mixes them
+  beforeEach(() => void vi.spyOn(Math, 'random').mockReturnValue(0.999));
+  afterEach(() => void vi.mocked(Math.random).mockRestore());
+
   it('is on only with a key and in the sandbox', () => {
     expect(glowKey(env)).toBe('k');
     expect(glowKey({ FCKCO_REALM: 'sandbox' })).toBeNull();
-    expect(glowKey({ GLOW_API_KEY: 'k' })).toBeNull();
+    expect(glowKey({ ...env, FCKCO_REALM: undefined })).toBeNull();
+    // a key without an address goes nowhere
+    expect(glowKey({ ...env, GLOW_BASE_URL: '' })).toBeNull();
   });
 
   it('is never told about a woman who is not invented', async () => {
     const send = sends(women(['w1', 'She speaks French.']));
     await askGlow('French', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, send);
+    expect(send.mock.calls[0]![0]).toBe('https://example.test/v1/chat/completions');
     expect(told(send)).toContain('Ada');
     expect(told(send)).not.toContain('Realname');
   });
@@ -41,15 +49,51 @@ describe('Glow for visitors', () => {
   });
 
   it('drops the others when only the model understood that today is meant', () => {
-    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', why: 'Three.' }, { id: 'w2', why: 'Two.' }] });
-    expect(readGlow(said, girls, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
+    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', quote: 'French', why: 'Three.' }, { id: 'w2', quote: 'age: 30 | languages: French', why: 'Two.' }] });
+    expect(readGlow(said, girls, sheets, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
   });
 
   it('keeps at most three, in the site’s order, and drops made-up ids, prices, numbers and links', () => {
-    const read = (...p: [string, string][]) => readGlow(women(...p), girls, false);
+    const read = (...p: [string, string][]) => readGlow(women(...p), girls, sheets, false);
     expect(read(['w4', 'D.'], ['w1', 'A.'], ['w3', 'C.'], ['w2', 'B.'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'c' }, { id: 'd' }] });
     expect(read(['w9', 'x'], ['w1', 'Only CHF 200.'], ['w2', 'Call 079 555 01 02.'], ['w3', 'https://x.example'])).toEqual({ kind: 'nobody', today: false });
-    expect(readGlow('sorry', girls, false)).toEqual({ kind: 'failed' });
+    expect(readGlow('sorry', girls, sheets, false)).toEqual({ kind: 'failed' });
+  });
+
+  it('drops a reason whose quote is not in her profile', () => {
+    const said = (quote?: string) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote, why: 'One.' }] }), girls, sheets, false).kind;
+    expect(['languages: French', '“french”', 'Ada | age: 30'].map(said)).toEqual(['women', 'women', 'women']);
+    expect([undefined, '', 'speaks Italian', 'French | elegant', 'Fren', 'Bea'].map(said)).toEqual(['nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody']);
+  });
+
+  it('leaves out who lacks something, when another woman has it all', () => {
+    const read = (...missing: string[][]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: missing.map((m, i) => ({ id: `w${i + 1}`, quote: 'French', missing: m, why: 'Yes.' })) }), girls, sheets, false);
+    expect(read(['calm'], [], ['calm'])).toMatchObject({ picks: [{ id: 'b' }] });
+    expect(read(['calm'], ['calm'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'b' }] });
+    expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
+  });
+
+  it('asks once more before it says nobody, and keeps a woman who lacks nothing', async () => {
+    const no = JSON.stringify({ kind: 'nobody', today: false, women: [] });
+    const answers = (...contents: string[]) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content: contents.shift()! } }] }));
+    const found = answers(no, women(['w2', 'Two.']));
+    expect(await askGlow('French', girls, 'en', undefined, env, found)).toMatchObject({ picks: [{ id: 'b' }] });
+    const twice = answers(no, no);
+    expect(await askGlow('Japanese', girls, 'en', undefined, env, twice)).toEqual({ kind: 'nobody', today: false });
+    expect(twice).toHaveBeenCalledTimes(2);
+    expect(await askGlow('Japanese', girls, 'en', undefined, env, answers(no, 'sorry'))).toEqual({ kind: 'nobody', today: false });
+    const said = (missing?: string[]) => readGlow(JSON.stringify({ kind: 'nobody', women: [{ id: 'w1', quote: 'French', missing, why: 'Yes.' }] }), girls, sheets, false).kind;
+    expect([said([]), said(['calm']), said()]).toEqual(['women', 'nobody', 'nobody']);
+  });
+
+  it('gives the model the women in another order, and the page in its own', async () => {
+    vi.mocked(Math.random).mockReturnValue(0);
+    const send = sends(women(['w1', 'One.'], ['w4', 'Four.']));
+    const answer = await askGlow('French', girls, 'en', undefined, env, send);
+    const order = [...told(send).matchAll(/name: (\w+)/g)].map(m => m[1]);
+    expect(order).toHaveLength(4);
+    expect(order).not.toEqual(['Ada', 'Bea', 'Cleo', 'Dora']);
+    expect(answer).toMatchObject({ picks: [order[3], order[0]].sort().map(name => ({ id: name!.charAt(0).toLowerCase() })) });
   });
 
   it('stops at anyone under age without asking the model', async () => {
@@ -60,7 +104,7 @@ describe('Glow for visitors', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('says so calmly when LU Labs refuses, and never logs the question', async () => {
+  it('says so calmly when Modal refuses, and never logs the question', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(await askGlow('secret wish', girls, 'en', undefined, env, async () => new Response('', { status: 429 }))).toEqual({ kind: 'failed' });
@@ -70,13 +114,22 @@ describe('Glow for visitors', () => {
     vi.useRealTimers();
   });
 
-  it('asks once more when LU Labs has too many questions at once', async () => {
+  it('asks once more when Modal has too many questions at once', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
     const send = sends(women(['w1', 'She speaks French.']));
     send.mockResolvedValueOnce(new Response('', { status: 429 }));
     expect(await askGlow('French', girls, 'en', undefined, env, send)).toMatchObject({ kind: 'women' });
     expect(send).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
+  });
+
+  it('does not ask again when the account at Modal cannot pay, and logs why', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const send = vi.fn<typeof fetch>(async () => new Response('Plan credits cannot be applied to shared endpoint usage. Add a payment method or increase your spend limit', { status: 429 }));
+    expect(await askGlow('French', girls, 'en', undefined, env, send)).toEqual({ kind: 'failed' });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls)).toContain('payment');
+    warn.mockRestore();
   });
 
   it('hears today in the four languages', () => {
