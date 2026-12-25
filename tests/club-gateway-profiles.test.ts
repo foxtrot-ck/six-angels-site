@@ -2,7 +2,8 @@
 // a granted profile as the club's pages want it, and the around-the-clock roster of a house that never closes.
 import { describe, expect, it } from 'vitest';
 import { BORROWED_PICTURES } from '@/clubs/six-angels/looks';
-import { looksOf } from '@/components/club-site/evening/from-club';
+import { deskLooks, looksOf } from '@/components/club-site/evening/from-club';
+import type { ClubPageData } from '@/lib/club-site/page-data';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { withBorrowedPictures } from '@/lib/club-site/content';
 import { RosterFile } from '@/lib/club-site/content-schema';
@@ -42,6 +43,42 @@ describe('a club site’s profile source', () => {
     expect(clubProfileFromGateway(granted('22222222-2222-4222-8222-222222222222', '  '), 'en')).toBeNull();
     const list = clubProfilesFromGateway([granted('c', 'Zoé'), granted('b', undefined), granted('a', 'Amara')], 'en');
     expect(list.map(p => p.name)).toEqual(['Amara', 'Zoé']);
+  });
+});
+
+describe('pictures without a background, as the gateway names them', () => {
+  const picture = (id: string, more: object = {}) => ({ id, kind: 'photo', url: `https://gw.test/${id}`, width: 300, height: 900, ...more });
+  const withMedia = (id: string, name: string, media: object[], cutouts?: string[]) => {
+    const p = granted(id, name);
+    return { ...p, public: { ...p.public, media } as unknown as DirectoryProfile['public'], ...(cutouts ? { cutouts } : {}) };
+  };
+  const of = (p: DirectoryProfile, example = true) => withBorrowedPictures([clubProfileFromGateway(p, 'en', { example })!], 'en')[0]!;
+  const media = [picture('one'), picture('photo'), picture('two', { is_cover: true })];
+
+  it('are her looks, the cover first and labelled, and not her photos', () => {
+    const p = of(withMedia('a', 'Raluca', media, ['one', 'two']));
+    expect(p.cutouts!.map(m => m.id)).toEqual(['two', 'one']);
+    expect(p.figure).toBe(p.cutouts![0]);
+    expect(p.view.media!.items.map(m => m.id)).toEqual(['photo']);
+    expect(p.view.media!.cover!.id).toBe('photo');
+    // in place of the looks the site has for an invented woman of that name
+    const looks = looksOf(p, eveningWords('en'), 'AI')!;
+    expect(looks.map(l => [l.src, l.outfit, l.aiLabel])).toEqual([['https://gw.test/two', true, 'AI-generated'], ['https://gw.test/one', true, 'AI-generated']]);
+    expect(deskLooks({ girls: [{ profile: p, line: null }], locale: 'en' } as unknown as ClubPageData, { profile: p, line: null }, eveningWords('en'))).toEqual(looks);
+  });
+
+  it('are a real woman’s looks too, without the label', () => {
+    expect(looksOf(of(withMedia('a', 'Raluca', media, ['one']), false), eveningWords('en'), 'AI')!.map(l => l.aiLabel)).toEqual([undefined]);
+  });
+
+  it('stay her photos when she has no others, and end the borrowing', () => {
+    const p = of(withMedia(Object.keys(BORROWED_PICTURES)[0]!, 'Marisol', [picture('one')], ['one']));
+    expect(p.view.media!.items.map(m => m.url)).toEqual(['https://gw.test/one']);
+  });
+
+  it('are photos like any other while the gateway names none, or when they are blurred', () => {
+    expect(of(withMedia('a', 'Amara', media)).figure).toBeUndefined();
+    expect(of(withMedia('a', 'Amara', [picture('one', { blurred: true })], ['one'])).cutouts).toBeUndefined();
   });
 });
 

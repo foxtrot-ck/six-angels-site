@@ -199,7 +199,8 @@ function withExamplePhotos(profile: ClubProfile, ex: NonNullable<ReturnType<type
  */
 export function withBorrowedPictures(profiles: ClubProfile[], locale: string): ClubProfile[] {
   return profiles.map(p => {
-    const from = p.example ? BORROWED_PICTURES[p.profileId] : undefined;
+    // once she has cut-outs of her own she borrows nothing
+    const from = p.example && !p.cutouts?.length ? BORROWED_PICTURES[p.profileId] : undefined;
     const ex = from ? exampleNamed(from) : undefined;
     if (!ex) return p;
     const named = (alt: ExampleProfile['photos'][number]) => Object.fromEntries(Object.entries(alt).map(([l, text]) => [l, text.replaceAll(ex.name, p.name)])) as typeof alt;

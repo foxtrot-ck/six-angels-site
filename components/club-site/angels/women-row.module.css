@@ -39,7 +39,7 @@
 .link { position: relative; display: flex; flex-direction: column; height: 100%; -webkit-user-drag: none; }
 .link:focus-visible { outline-offset: -4px; }
 .figure { position: relative; display: flex; justify-content: center; align-items: flex-end; height: var(--fig); transition: opacity var(--duration-4) var(--ease-out), filter var(--duration-4) var(--ease-out); }
-.figure[data-kind='cutout'] img { width: auto; height: 100%; max-width: none; aspect-ratio: 810 / 2490; }
+.figure[data-kind='cutout'] img { width: auto; height: 100%; max-width: none; aspect-ratio: 810 / 2490; object-fit: contain; object-position: 50% 100%; }
 /* her shadow on the floor */
 .figure[data-kind='cutout']::before { content: ''; position: absolute; inset: auto 6% -6px; height: 28px; background: radial-gradient(closest-side, rgb(0 0 0 / .32), rgb(0 0 0 / .11) 45%, transparent); }
 .figure[data-kind='cutout'] img { position: relative; }

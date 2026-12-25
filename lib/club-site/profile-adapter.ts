@@ -39,6 +39,8 @@ export interface ClubProfile {
   example?: boolean;
   /** her stage figure on the club home: a full-length cut-out with a transparent background (media role "cutout") */
   figure?: ProfileMedia;
+  /** gateway profiles: all her pictures without a background, her cover first; the first one is `figure` */
+  cutouts?: ProfileMedia[];
   /** her moving figure: the turntable loop with a transparent background (scripts/club-turntable.mjs), in place of the figure */
   turntable?: { sources: { url: string; type: string }[]; poster?: string; width?: number; height?: number; aiLabel?: string };
 }
@@ -112,6 +114,9 @@ const EYES: Record<string, Four> = {
 const colourText = (table: Record<string, Four>, v: string, locale: string) => pick(table[v.trim().toLowerCase().replace(/_/g, ' ')], locale) ?? humanize(v);
 const INCLUDED: Four = ['Included', 'Inklusive', 'Inclus', 'Incluso'];
 const AI_LABEL: Four = [AI_GENERATED_LABEL[0], AI_GENERATED_LABEL[1], AI_GENERATED_LABEL[2], 'Generata con IA'];
+
+/** "AI-generated" in the page language */
+export const aiLabelFor = (locale: string): string => pick(AI_LABEL, locale)!;
 
 const LANGS = ['en', 'de', 'fr', 'it'] as const;
 /** the column of the page language: 0 en, 1 de, 2 fr, 3 it (English for anything else) */

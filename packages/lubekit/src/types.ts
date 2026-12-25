@@ -42,4 +42,6 @@ export interface DirectoryProfile {
   signatureWithheld?: boolean;
   /** gateway mode: where the gateway says the profile is shown (content mode: undefined, data/clubs.json decides) */
   shownAt?: ShownAtDirectory[];
+  /** gateway mode: the ids of the pictures in `media` that have no background and are cut to her outline */
+  cutouts?: string[];
 }
