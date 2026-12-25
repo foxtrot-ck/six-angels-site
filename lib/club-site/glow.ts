@@ -96,7 +96,8 @@ function sheet({ profile, line }: Girl, id: string, locale: string, town?: strin
     ['name', profile.name],
     ['age', view.identity.age],
     ['from', view.identity.nationality?.name],
-    ['languages', view.languages?.map(l => (l.level ? `${l.name} (${l.level.label})` : l.name)).join(', ')],
+    // without the level: the model gets it wrong, and her own page shows it
+    ['languages', view.languages?.map(l => l.name).join(', ')],
     ['looks', view.attributes?.map(a => `${a.key.replace(/_/g, ' ')}: ${a.text}`).join(', ')],
     ['in today', isInToday(line) ? 'yes' : 'no'],
     ['roster', rosterLineText(line, locale)],
@@ -122,7 +123,7 @@ Answer with JSON only:
 - A vague wish ("someone nice") asks for no proof: do not argue that she is nice. Give one or two facts from her profile that tell her apart.
 - Check each thing the visitor asked for against her profile. "missing" lists what they asked for that her profile does not say, one or two words each, in "language", such as ["calm"]; a vague wish has nothing missing. If somebody has everything, name only women with nothing missing. Only if nobody has everything, name who has most of it. The page shows "missing" beside "why", so "why" itself never speaks of what is missing. Never name a woman who does not speak a language that was asked for.
 - A language counts only if it is in her "languages" line. Say that she speaks it, never how well: no "fluent", "native" or "mother tongue".
-- A service or occasion (dinner, a duo, an overnight stay) counts only if her "offers" line has it. If it is not there, it goes into "missing"; something similar does not count.
+- A service or occasion (dinner, a duo, an overnight stay) counts only if her "offers" line has it. If it is not there, it goes into "missing"; something similar does not count: "couples welcome" is not a duo with another woman.
 - Leave no word of the profile untranslated in "why": put it into correct, natural "language".
 - Never compare the women or call one the best. Never comment on a body beyond what the profile says.
 - Never promise anything for her: no service, time, price or booking. Never say that she is available, only that she is in today. If a service was asked for, say that her profile mentions it. Never name a woman who "does not offer" what was asked for.

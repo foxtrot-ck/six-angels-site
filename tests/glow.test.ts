@@ -7,7 +7,7 @@ import { clubRoute } from '@/lib/club-site/routes';
 
 type Girl = ClubPageData['girls'][number];
 const girl = (id: string, name: string, line: object | null, example = true) =>
-  ({ profile: { profileId: id, slug: id, name, example, view: { identity: { name, age: '30' }, languages: [{ code: 'fr', name: 'French' }] } }, line }) as unknown as Girl;
+  ({ profile: { profileId: id, slug: id, name, example, view: { identity: { name, age: '30' }, languages: [{ code: 'fr', name: 'French', level: { code: 'native', label: 'Native' } }] } }, line }) as unknown as Girl;
 const now = { kind: 'now', from: '10:00', to: '20:00' };
 const next = { kind: 'next', date: '2026-12-26', inDays: 2, from: '10:00', to: '20:00' };
 const girls = [girl('a', 'Ada', now), girl('b', 'Bea', now), girl('c', 'Cleo', next), girl('d', 'Dora', next)];
@@ -35,6 +35,8 @@ describe('Glow for visitors', () => {
     await askGlow('French', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, send);
     expect(send.mock.calls[0]![0]).toBe('https://example.test/v1/chat/completions');
     expect(told(send)).toContain('Ada');
+    // nor how well she speaks
+    expect(told(send)).not.toContain('Native');
     expect(told(send)).not.toContain('Realname');
   });
 
