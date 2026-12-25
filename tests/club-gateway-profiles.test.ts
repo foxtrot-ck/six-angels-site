@@ -87,9 +87,10 @@ describe('pictures without a background, as the gateway names them', () => {
   it('make room for clips: her own in place of the example’s, and none for a real woman without', () => {
     const w = eveningWords('en');
     const clip = picture('clip', { kind: 'video' });
-    expect(clipsOf(of(withMedia('a', 'Raluca', [clip, ...media])), w).map(c => [c.src, c.video, !!c.aiLabel])).toEqual([['https://gw.test/clip', true, true]]);
-    expect(clipsOf(of(withMedia('a', 'Raluca', media)), w).map(c => c.src)).toEqual(EXAMPLE_CLIPS.raluca);
-    expect(clipsOf(of(withMedia('a', 'Raluca', media), false), w)).toEqual([]);
+    const [name, examples] = Object.entries(EXAMPLE_CLIPS)[0] ?? ['nobody', []];
+    expect(clipsOf(of(withMedia('a', name, [clip, ...media])), w).map(c => [c.src, c.video, !!c.aiLabel])).toEqual([['https://gw.test/clip', true, true]]);
+    expect(clipsOf(of(withMedia('a', name, media)), w).map(c => c.src)).toEqual(examples);
+    expect(clipsOf(of(withMedia('a', name, media), false), w)).toEqual([]);
   });
 
   it('are photos like any other while the gateway names none, or when they are blurred', () => {
