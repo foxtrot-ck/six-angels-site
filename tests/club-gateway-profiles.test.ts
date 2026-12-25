@@ -1,8 +1,8 @@
 // A club site that shows a gateway's profiles (lib/club-site/gateway-profiles.ts): which source a deployment reads,
 // a granted profile as the club's pages want it, and the around-the-clock roster of a house that never closes.
 import { describe, expect, it } from 'vitest';
-import { BORROWED_PICTURES } from '@/clubs/six-angels/looks';
-import { deskLooks, looksOf } from '@/components/club-site/evening/from-club';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS } from '@/clubs/six-angels/looks';
+import { clipsOf, deskLooks, looksOf } from '@/components/club-site/evening/from-club';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { withBorrowedPictures } from '@/lib/club-site/content';
@@ -74,6 +74,23 @@ describe('pictures without a background, as the gateway names them', () => {
   it('stay her photos when she has no others, and end the borrowing', () => {
     const p = of(withMedia(Object.keys(BORROWED_PICTURES)[0]!, 'Marisol', [picture('one')], ['one']));
     expect(p.view.media!.items.map(m => m.url)).toEqual(['https://gw.test/one']);
+  });
+
+  it('stay her photos beside a clip, which is never her cover', () => {
+    const clip = picture('clip', { kind: 'video' });
+    const p = of(withMedia('a', 'Raluca', [clip, picture('one')], ['one']));
+    expect(p.view.media!.items.map(m => [m.id, m.kind])).toEqual([['one', 'photo'], ['clip', 'video']]);
+    expect(p.view.media!.cover!.id).toBe('one');
+    expect(of(withMedia('a', 'Raluca', [clip, ...media], ['one', 'two'])).view.media!.cover!.id).toBe('photo');
+  });
+
+  it('make room for clips: her own in place of the example’s, and none for a real woman without', () => {
+    const w = eveningWords('en');
+    const clip = picture('clip', { kind: 'video' });
+    const [name, examples] = Object.entries(EXAMPLE_CLIPS)[0] ?? ['nobody', []];
+    expect(clipsOf(of(withMedia('a', name, [clip, ...media])), w).map(c => [c.src, c.video, !!c.aiLabel])).toEqual([['https://gw.test/clip', true, true]]);
+    expect(clipsOf(of(withMedia('a', name, media)), w).map(c => c.src)).toEqual(examples);
+    expect(clipsOf(of(withMedia('a', name, media), false), w)).toEqual([]);
   });
 
   it('are photos like any other while the gateway names none, or when they are blurred', () => {

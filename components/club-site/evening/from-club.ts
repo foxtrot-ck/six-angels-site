@@ -58,7 +58,7 @@ export function deskLooks(data: ClubPageData, girl: Girl, w: EveningWords): Stag
   return worn.map(l => ({ id: l.look, name: lookName(l.look, w), src: l.src, aiLabel: figure.aiLabel }));
 }
 
-const aiLabelOf = (profile: Girl['profile']) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
+const aiLabelOf = (profile: Pick<Girl['profile'], 'view'>) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
 
 function sentences(text: string): string[] {
   return text.match(/[^.!?]+[.!?]+["”’]?/g)?.map(t => t.trim()) ?? [text];
@@ -73,6 +73,14 @@ function nextDays(data: ClubPageData, profileId: string): string[] {
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .map(x => day.format(x.start > now ? x.start : now));
   return [...new Set(days)].slice(0, 4);
+}
+
+/** her clips: the ones on her own profile, else an invented woman's from this site (EXAMPLE_CLIPS) */
+export function clipsOf(profile: Pick<Girl['profile'], 'name' | 'example' | 'view'>, w: EveningWords) {
+  const own = (profile.view.media?.items ?? []).filter(m => m.kind === 'video' && !m.blurred);
+  const list = own.length ? own.map(m => ({ src: m.url, alt: m.alt, aiLabel: m.aiLabel }))
+    : ((profile.example && EXAMPLE_CLIPS[profile.name.toLowerCase()]) || []).map(src => ({ src, alt: '', aiLabel: undefined }));
+  return list.map((c, i) => ({ src: c.src, video: true, alt: c.alt || `${profile.name}, ${w.clip} ${i + 1}`, aiLabel: c.aiLabel ?? (profile.example ? aiLabelOf(profile) : undefined) }));
 }
 
 export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords): EveningProfile {
@@ -116,10 +124,8 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
   const bounds = sections.boundaries ? view.boundaries : undefined;
   const not = [...(bounds?.hardLimits?.map(l => l.label) ?? []), ...(bounds?.declinedServices?.map(d => d.label) ?? [])];
 
-  // an invented woman's ordinary clips come first, each in a frame like a photo
-  const clips = (profile.example ? (EXAMPLE_CLIPS[profile.name.toLowerCase()] ?? []) : [])
-    .map((src, i) => ({ src, video: true, alt: `${profile.name}, ${w.clip} ${i + 1}`, aiLabel: aiLabelOf(profile) }));
-  const photos = [...clips, ...(view.media?.items ?? [])
+  // her clips come first, each in a frame like a photo
+  const photos = [...clipsOf(profile, w), ...(view.media?.items ?? [])
     .filter(m => m.kind === 'photo' && !m.blurred)
     .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel }))];
 
