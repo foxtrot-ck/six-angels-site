@@ -69,7 +69,9 @@ Answer with JSON only:
 
 - "women": two or three women, one if only one fits. "nobody": no profile fits what was asked.
 - If the visitor is vague ("someone nice"), name three quite different women.
-- "why": one sentence, at most 25 words, in the language the visitor wrote in, about "she"/"her", calm and respectful. Give only what her profile says that fits the wish. Do not add, guess or embellish. If something they asked for is missing from her profile, say so.
+- "why": one sentence, at most 25 words, about "she"/"her", calm and respectful. The profiles may be in another language than the visitor's message: always write in the language of the message, "someone nice" in English, "jemand Nettes" in German.
+- Give only what her profile says that fits the wish, in its own meaning. Do not add, guess, embellish or make it more: "travel companion" is not "outings as a couple".
+- Check each thing the visitor asked for against her profile. If her profile does not say one of them, leave her out if others fit better, or say in "why" that her profile does not mention it.
 - A language counts only if it is in her "languages" line.
 - Never compare the women or call one the best. Never comment on a body beyond what the profile says.
 - Never promise anything for her: no service, time, price or booking. If a service was asked for, say that her profile mentions it. Never name a woman who "does not offer" what was asked for.
@@ -81,7 +83,7 @@ export function glowMessages(question: string, women: readonly Girl[], locale: s
   const profiles = women.map((g, i) => sheet(g, `w${i + 1}`, locale, towns.get(g.profile.profileId))).join('\n\n');
   return [
     { role: 'system', content: `${RULES}\n\nThe profiles:\n\n${profiles}` },
-    { role: 'user', content: question },
+    { role: 'user', content: `${question}\n\n(Write every "why" in the language of the message above.)` },
   ];
 }
 
