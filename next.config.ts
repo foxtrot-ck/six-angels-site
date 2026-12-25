@@ -19,7 +19,8 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          // the origin only, also between our own pages: Vercel's counter reads where a visit came from (lib/club-site/visits.ts)
+          { key: 'Referrer-Policy', value: 'strict-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
         ],
       },
