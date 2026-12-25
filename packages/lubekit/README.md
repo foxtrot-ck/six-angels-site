@@ -46,6 +46,7 @@ const roster = await gateway.clubRoster(clubId, { from, to });
 | `@f-ck/lubekit/roster-view` | "in now", "later today", the week |
 | `@f-ck/lubekit/guest-chat` | the site's own route for the chat bubble (server: it holds the token) |
 | `@f-ck/lubekit/guest-bubble` | the chat bubble itself (browser, no framework) |
+| `@f-ck/lubekit/visits` | page views with Vercel Web Analytics, under names the site chooses, and the visitor's no (browser) |
 | `@f-ck/lubekit/site-files` | a sandbox site's own private files at the gateway: its texts, pictures and looks (server: it holds the token) |
 | `@f-ck/lubekit/preview-client` | a club's private preview of import drafts (unsigned; never public) |
 | `@f-ck/lubekit/market` | the trade board's vocabulary and shapes (listings, posters, facts, cantons) |

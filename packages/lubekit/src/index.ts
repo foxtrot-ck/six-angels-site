@@ -9,6 +9,7 @@
 //   @f-ck/lubekit/preview-client  a club's private preview of import drafts
 //   @f-ck/lubekit/guest-chat      the site's route for the chat bubble (server)
 //   @f-ck/lubekit/guest-bubble    the chat bubble (browser)
+//   @f-ck/lubekit/visits          page views under names the site chooses, and the visitor's no (browser)
 //   @f-ck/lubekit/site-files      a sandbox site's own private files at the gateway (server)
 export * from './client.ts';
 export * from './webhook.ts';

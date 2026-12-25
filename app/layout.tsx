@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
-import Script from 'next/script';
 import { ClubChrome } from '@/components/club-site/club-chrome';
+import { Visits } from '@/components/club-site/visits';
 import { GuestChat } from '@/components/club-site/guest-chat';
 import { AppLock, AppLockBoot } from '@/components/club-site/lock/app-lock';
 import { InstallBoot, InstallDrawer } from '@/components/club-site/install/install-drawer';
@@ -15,6 +15,7 @@ import { guestChat } from '@/lib/club-site/gateway';
 import { clubLocale } from '@/lib/club-site/locale';
 import { LOOK_HEADER, LOOK_PARAM, lookIcon, readLook } from '@/lib/club-site/looks';
 import { requireClubConfig } from '@/lib/club-site/mode';
+import { countsVisit } from '@/lib/club-site/visits';
 import { CLUB_ICONS } from '@/lib/club-site/routes';
 import { isSkin, SKIN_BARS, SKIN_HEADER, DEFAULT_SKIN, type Skin } from '@/lib/club-site/skin';
 import { effectiveConfig } from '@/lib/club-site/settings';
@@ -102,8 +103,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {guestChat() && <GuestChat locale={locale} />}
         {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.id}-192.png`} locale={locale} look={look?.id ?? null} />}
         {applied.installPrompt && <AppLock icon={look ? lookIcon(look.id, 192) : `/icons/app-club-${applied.id}-192.png`} name={look?.name ?? applied.name} locale={locale} />}
-        {/* Vercel Web Analytics while the pitch links go out (visits, countries, referrers; no cookies): CLUB_ANALYTICS=on */}
-        {process.env.CLUB_ANALYTICS === 'on' && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}
+        {countsVisit(await headers()) && <Visits />}
       </body>
     </html>
   );

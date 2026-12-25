@@ -9,6 +9,8 @@ import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
 import { clubPageData } from '@/lib/club-site/page-data';
+import { clubVisitsOn } from '@/lib/club-site/visits';
+import { VisitsSwitch } from '@/components/club-site/visits';
 import { isSandbox } from '@/lib/realm';
 import { angelsWords } from '@/clubs/six-angels/words';
 
@@ -54,6 +56,8 @@ export default async function LegalPage() {
           </Part>
           <Part id="privacy" title={t.privacy}>
             <p className="max-w-prose text-body text-foreground/85">{t.privacyText}</p>
+            <p className="max-w-prose text-body text-foreground/85">{clubVisitsOn() ? t.privacyVisits : t.privacyNoVisits}</p>
+            {clubVisitsOn() && <VisitsSwitch off={t.visitsOff} on={t.visitsOn} isOff={t.visitsAreOff} />}
           </Part>
           <Part id="report" title={t.report}>
             <p className="max-w-prose text-body text-foreground/85">{t.reportLead}</p>
