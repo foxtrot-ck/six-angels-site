@@ -12,7 +12,7 @@ const SIZES = '(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 5
 
 export function GirlCard({ profile, line, locale, eager = false, index = 0, exampleLabel = true }: { profile: ClubProfile; line: RosterLine | null; locale: string; eager?: boolean; index?: number; /** show the "Example profile" badge on a pitch sample (off where the club says it once instead: config `exampleNoticeOnce`) */ exampleLabel?: boolean }) {
   const href = `/women/${profile.slug}`;
-  const photos = profile.view.media?.items ?? [];
+  const photos = (profile.view.media?.items ?? []).filter(m => m.kind === 'photo');
   const { name, age, headline } = profile.view.identity;
   return (
     <article className="group rise-in relative" style={{ '--i': index } as CSSProperties}>

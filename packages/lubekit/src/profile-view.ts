@@ -153,6 +153,8 @@ export interface ProfileViewOptions {
   labels?: Partial<Record<VocabularyGroup, Record<string, string>>>;
   /** rewrite a media URL (e.g. to a relative or CDN path) */
   mediaUrl?: (url: string) => string;
+  /** her clips too (`kind: 'video'`). Without it `media` holds photos only, so a page that has no player shows no broken picture */
+  clips?: boolean;
   /** names / links of colleague profiles this site also shows, by profile id; unknown ids are not listed */
   colleagues?: Record<string, { name: string; href?: string }>;
 }
@@ -816,7 +818,7 @@ export function toProfileView(input: ProfileProjection | ServedProjection, optio
     if (!isObj(item)) return undefined;
     const id = str(item.id);
     const url = str(item.url);
-    if (!id || !url) return undefined;
+    if (!id || !url || (item.kind === 'video' && !options.clips)) return undefined;
     return compact({
       id,
       kind: item.kind === 'video' ? ('video' as const) : ('photo' as const),

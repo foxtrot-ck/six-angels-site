@@ -28,7 +28,7 @@ export function clubProfileSource(env: Record<string, string | undefined> = proc
  * as a pitch's own examples do.
  */
 export function clubProfileFromGateway(profile: DirectoryProfile, locale: string, opts: { example?: boolean } = {}): ClubProfile | null {
-  const view = toProfileView(profile.public, { locale });
+  const view = toProfileView(profile.public, { locale, clips: true });
   const identity = view.identity;
   if (!identity?.name?.trim()) return null;
   const { photos, cutouts } = splitCutouts(view.media, profile.cutouts, opts.example ? aiLabelFor(locale) : undefined);
@@ -53,7 +53,7 @@ function splitCutouts(media: Media, ids: readonly string[] | undefined, aiLabel:
     .map(m => (m.aiLabel || !aiLabel ? m : { ...m, aiLabel }));
   if (!media || !cutouts.length) return { photos: media, cutouts };
   const items = media.items.filter(m => !isCutout(m));
-  if (!items.length) return { photos: { ...media, items: cutouts, cover: cutouts[0] }, cutouts };
+  if (!items.some(m => m.kind === 'photo')) return { photos: { ...media, items: [...cutouts, ...items], cover: cutouts[0] }, cutouts };
   return { photos: { ...media, items, cover: items.find(m => m.cover) ?? items.find(m => m.kind === 'photo') }, cutouts };
 }
 

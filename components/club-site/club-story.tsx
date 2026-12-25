@@ -452,7 +452,7 @@ export function ClubStory({ data }: { data: ClubPageData }) {
           {tonight.length === 0 && <p className={cn(s.micro, s.faint)}>{t.nobodyToday}</p>}
           <ul className={s.figures}>
             {tonight.map(({ profile, line: l }, i) => {
-              const fig = profile.figure ?? profile.view.media?.items.find(m => m.width && m.height && m.height > m.width);
+              const fig = profile.figure ?? profile.view.media?.items.find(m => m.kind === 'photo' && m.width && m.height && m.height > m.width);
               const when = rosterLineText(l, locale);
               return (
                 <li key={profile.profileId} style={{ '--i': i } as CSSProperties}>
