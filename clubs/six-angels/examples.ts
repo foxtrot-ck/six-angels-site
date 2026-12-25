@@ -6,6 +6,8 @@
 // Every woman here is INVENTED: the names, ages, texts and the AI-generated photos (public/club-art/six-angels/examples,
 // README.md there) describe no real person and none of the club's own women. No prices: the club's are club-wide.
 import type { ProfileFile } from '@/lib/club-site/content-schema';
+import type { ClubShift } from '@/lib/club-site/roster';
+import { addDays, localDayRange, wallClock } from '@/lib/directory/roster-view';
 
 type Lang = 'de' | 'en' | 'fr' | 'it';
 type PerLang = Record<Lang, string>;
@@ -240,6 +242,21 @@ export const exampleFor = (profileId: string): ExampleProfile | undefined => EXA
 
 /** the invented woman of that name */
 export const exampleNamed = (name: string): ExampleProfile | undefined => Object.values(EXAMPLES).find(ex => ex.name === name);
+
+/**
+ * Invented days for the invented women (config `exampleRoster`): today and the week after it, whole days at the house
+ * each one names. One of them has a day off in turn, so the days differ and most are always in.
+ */
+export function exampleShifts(profileIds: readonly string[], now: Date, timeZone: string): ClubShift[] {
+  const today = wallClock(now, timeZone).date;
+  return Array.from({ length: 8 }, (_, day) => {
+    const [start, end] = localDayRange(addDays(today, day), timeZone);
+    return profileIds.flatMap((profileId, i) => {
+      const houseId = exampleFor(profileId)?.house;
+      return houseId && i !== day % profileIds.length ? [{ profileId, start, end, houseId }] : [];
+    });
+  }).flat();
+}
 
 /** her photo's file name (slug from her name: these are fixed, ASCII) */
 export const examplePhoto = (ex: ExampleProfile, n: 1 | 2 | 3, w?: 800) => `${EXAMPLE_PHOTO_DIR}/${ex.name.toLowerCase()}-${n}${w ? `-${w}` : ''}.webp`;

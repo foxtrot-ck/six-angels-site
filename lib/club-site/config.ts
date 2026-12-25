@@ -114,6 +114,9 @@ export interface ClubSiteConfig {
   /** with exampleProfiles: say once, in the footer (6 Angels: in the menu and on the legal page), that the profiles are invented and the pictures AI-generated,
    *  and leave the marks off every card, photo and profile page (owner, 2026-12-09: the marks get in the way of judging the design) */
   exampleNoticeOnce?: boolean;
+  /** with exampleProfiles and no roster of the club's own: give the invented women invented days at their houses, so that
+   *  every page has somebody in today (the site without its club, scripts/unbranded) */
+  exampleRoster?: boolean;
   /** on a phone, offer once to put the site on the home screen (components/club-site/install) */
   installPrompt?: boolean;
 }
