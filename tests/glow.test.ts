@@ -42,15 +42,15 @@ describe('Glow for visitors', () => {
     const send = sends(women(['w1', 'One.'], ['w3', 'Three.']));
     const answer = await askGlow('quelqu’un pour ce soir', girls, 'fr', undefined, env, send);
     expect(told(send)).not.toContain('Cleo');
-    expect(answer).toEqual({ kind: 'women', today: true, picks: [{ id: 'a', why: 'One.' }] });
+    expect(answer).toEqual({ kind: 'women', today: true, picks: [{ id: 'a', why: 'One.', lacks: [] }] });
     const nobody = sends('');
     expect(await askGlow('heute', [girls[2]!], 'de', undefined, env, nobody)).toEqual({ kind: 'nobody', today: true });
     expect(nobody).not.toHaveBeenCalled();
   });
 
   it('drops the others when only the model understood that today is meant', () => {
-    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', quote: 'French', why: 'Three.' }, { id: 'w2', quote: 'age: 30 | languages: French', why: 'Two.' }] });
-    expect(readGlow(said, girls, sheets, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
+    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', quote: 'French', why: 'Three.' }, { id: 'w2', quote: 'age: 30 | languages: French', why: 'Two.', lacks: [] }] });
+    expect(readGlow(said, girls, sheets, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.', lacks: [] }] });
   });
 
   it('keeps at most three, in the site’s order, and drops made-up ids, prices, numbers and links', () => {
@@ -69,7 +69,8 @@ describe('Glow for visitors', () => {
   it('leaves out who lacks something, when another woman has it all', () => {
     const read = (...missing: string[][]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: missing.map((m, i) => ({ id: `w${i + 1}`, quote: 'French', missing: m, why: 'Yes.' })) }), girls, sheets, false);
     expect(read(['calm'], [], ['calm'])).toMatchObject({ picks: [{ id: 'b' }] });
-    expect(read(['calm'], ['calm'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'b' }] });
+    // nobody has it all: the page says what is missing
+    expect(read(['calm'], ['calm', '079 555 01 02', 'x'.repeat(41)])).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }, { id: 'b', lacks: ['calm'] }] });
     expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
   });
 

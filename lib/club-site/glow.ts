@@ -12,6 +12,7 @@
 //   - an id it made up, a price, a number or a link in a reason: that suggestion is dropped;
 //   - a reason whose quote is not in that woman's profile: dropped too;
 //   - a woman who lacks something that was asked for, when another has it all: dropped too;
+//   - what her profile does not say of the wish is shown by the page itself, from the model's list: it forgets to say so;
 //   - the model gets the women in a new order each time, so that nobody is always named first or never;
 //   - "nobody" counts only when it says so twice, in two orders: it overlooks women who fit;
 //   - the women come back in the site's own order, not the model's: nobody is ranked;
@@ -29,11 +30,14 @@ const RETRY_MS = 2_500;
 export const MAX_QUESTION = 300;
 const MOST = 3;
 const MAX_WHY = 240;
+const MAX_WISH = 40;
 
 type Env = Record<string, string | undefined>;
 type Girl = ClubPageData['girls'][number];
 
-export type GlowAnswer = { kind: 'women'; today: boolean; picks: { id: string; why: string }[] } | { kind: 'nobody'; today: boolean } | { kind: 'stop' } | { kind: 'failed' };
+/** `lacks`: what was asked for and her profile does not say, in the visitor's words; the page says so, not the model */
+export interface GlowPick { id: string; why: string; lacks: string[] }
+export type GlowAnswer = { kind: 'women'; today: boolean; picks: GlowPick[] } | { kind: 'nobody'; today: boolean } | { kind: 'stop' } | { kind: 'failed' };
 
 export const glowKey = (env: Env = process.env): string | null => (isSandbox(env) && env.GLOW_BASE_URL?.trim() && env.GLOW_API_KEY?.trim()) || null;
 
@@ -82,8 +86,8 @@ Answer with JSON only:
 - "quote": one or two short passages of her profile that fit the wish, copied exactly and separated by " | ".
 - "why" is only the quote, put plainly into a sentence about her: the same facts, nothing before, after or around them. No conclusions and no character of your own: never "suggests", "sounds", "seems", "with a warm energy", "elegant", "gentle" or the like unless the quote says it. "Travel companion" is not "outings as a couple", French "good" is not "fluent".
 - A vague wish ("someone nice") asks for no proof: do not argue that she is nice. Give one or two facts from her profile that tell her apart.
-- Check each thing the visitor asked for against her profile. "missing" lists what they asked for that her profile does not say, such as ["calm"]; a vague wish has nothing missing. If somebody has everything, name only women with nothing missing. Only if nobody has everything, name who has most of it, and end "why" by saying what her profile does not mention. Never name a woman who does not speak a language that was asked for.
-- A language counts only if it is in her "languages" line.
+- Check each thing the visitor asked for against her profile. "missing" lists what they asked for that her profile does not say, one or two words each, in "language", such as ["calm"]; a vague wish has nothing missing. If somebody has everything, name only women with nothing missing. Only if nobody has everything, name who has most of it. The page shows "missing" beside "why", so "why" itself never speaks of what is missing. Never name a woman who does not speak a language that was asked for.
+- A language counts only if it is in her "languages" line. Say that she speaks it, never how well: no "fluent", "native" or "mother tongue".
 - Never compare the women or call one the best. Never comment on a body beyond what the profile says.
 - Never promise anything for her: no service, time, price or booking. Never say that she is available, only that she is in today. If a service was asked for, say that her profile mentions it. Never name a woman who "does not offer" what was asked for.
 - "today": true if the visitor wants someone today, tonight or now. Then name only women with "in today: yes". If the visitor did not ask for today, "in today" does not matter: do not leave a woman out because of it, and do not mention it.
@@ -111,6 +115,10 @@ const isQuoted = (quote: unknown, profile: string): boolean => {
   return passages.length > 0 && passages.every(p => ` ${plain(profile)} `.includes(` ${p} `));
 };
 
+/** the missing wishes that can be shown: a few words each, no prices, numbers or links */
+const wishes = (missing: readonly unknown[]): string[] =>
+  missing.flatMap(m => (typeof m === 'string' && m.trim() && m.trim().length <= MAX_WISH && !NOT_A_REASON.test(m) ? [m.trim()] : [])).slice(0, MOST);
+
 /** the model's text → an answer that keeps the rules above; `profiles` are the women's sheets, in the same order */
 export function readGlow(text: string, women: readonly Girl[], profiles: readonly string[], asked: boolean): GlowAnswer {
   let said: unknown;
@@ -126,7 +134,7 @@ export function readGlow(text: string, women: readonly Girl[], profiles: readonl
   if (kind !== 'women' && kind !== 'nobody') return { kind: 'failed' };
   if (!Array.isArray(named)) return kind === 'nobody' ? { kind, today } : { kind: 'failed' };
   const why = new Map<number, string>();
-  const lacks = new Set<number>();
+  const lacks = new Map<number, string[]>();
   for (const n of named as { id?: unknown; quote?: unknown; missing?: unknown; why?: unknown }[]) {
     const at = typeof n?.id === 'string' ? Number(/^w(\d+)$/.exec(n.id)?.[1]) - 1 : -1;
     const girl = women[at];
@@ -136,12 +144,12 @@ export function readGlow(text: string, women: readonly Girl[], profiles: readonl
     // "nobody", and yet a woman who lacks nothing: she fits
     if (kind === 'nobody' && !(Array.isArray(n.missing) && !n.missing.length)) continue;
     why.set(at, reason);
-    if (Array.isArray(n.missing) && n.missing.length) lacks.add(at);
+    if (Array.isArray(n.missing) && n.missing.length) lacks.set(at, wishes(n.missing));
   }
-  if (lacks.size < why.size) for (const at of lacks) why.delete(at);
+  if (lacks.size < why.size) for (const at of lacks.keys()) why.delete(at);
   // too many: chance decides who stays, not the order in which the model named them
   for (const at of shuffled([...why.keys()]).slice(MOST)) why.delete(at);
-  const picks = women.flatMap((g, i) => (why.has(i) ? [{ id: g.profile.profileId, why: why.get(i)! }] : []));
+  const picks = women.flatMap((g, i) => (why.has(i) ? [{ id: g.profile.profileId, why: why.get(i)!, lacks: lacks.get(i) ?? [] }] : []));
   return picks.length ? { kind: 'women', today, picks } : { kind: 'nobody', today };
 }
 

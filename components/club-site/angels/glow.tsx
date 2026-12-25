@@ -30,7 +30,7 @@ function line(reply: Exclude<GlowReply, { kind: 'women' }>, w: GlowWords): strin
   }
 }
 
-function Suggestion({ w, open }: { w: Women[number]; open: string }) {
+function Suggestion({ w, words }: { w: Women[number]; words: GlowWords }) {
   const src = w.photo?.url ?? w.figure?.src;
   const aiLabel = w.photo ? w.photo.aiLabel : w.figure?.aiLabel;
   return (
@@ -48,7 +48,8 @@ function Suggestion({ w, open }: { w: Women[number]; open: string }) {
           </span>
           <span className={s.when}>{[w.when, w.house?.town].filter(Boolean).join(', ')}</span>
           <span className={s.why}>{w.why}</span>
-          <span className={s.open}>{open}</span>
+          {w.lacks.length > 0 && <span className={s.lacks}>{`${words.lacks}: ${w.lacks.join(', ')}`}</span>}
+          <span className={s.open}>{words.open}</span>
         </span>
       </Link>
     </li>
@@ -152,7 +153,7 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
             <h2 className={s.found}>{reply.today ? w.foundToday : w.found}</h2>
             <ul className={s.cards}>
               {reply.women.map(x => (
-                <Suggestion key={x.id} w={x} open={w.open} />
+                <Suggestion key={x.id} w={x} words={w} />
               ))}
             </ul>
             <p className={s.terms}>{w.terms}</p>
