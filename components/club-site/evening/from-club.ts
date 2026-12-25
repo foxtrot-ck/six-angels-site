@@ -2,7 +2,7 @@
 // (evening-page.tsx). Everything shown is hers: her words, her facts, her offers in her own order, her limits, her photos,
 // her days. Nothing is invented; a part she has not filled is left out.
 //
-// Her pinned figure: the layered looks she chose (not in the profile schema yet), else her one cut-out (media role
+// Her pinned figure: the pictures without a background on her profile (looksOf), else her one cut-out (media role
 // "cutout", ClubProfile.figure) as a single look, else the placeholder silhouettes, labelled as placeholders. Showing
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
@@ -33,8 +33,12 @@ export function exampleLooks(name: string, w: EveningWords, aiLabel: string): St
   return list ? list.map(l => ({ id: l, name: lookName(l, w), src: lookSrc(name, l), spin: spinSrc(name, l), aiLabel, ...(isOutfit(l) ? { outfit: true } : {}), ...(l === 'coat' || l === 'ski' ? { ambient: 'snow' as const } : {}) })) : null;
 }
 
-/** the generated looks an invented woman of the club's site wears: the example's she borrows, else her own by name */
-export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'example'>, w: EveningWords, aiLabel: string): StageLook[] | null {
+/**
+ * Her looks: the pictures without a background on her own profile, whoever she is. Without any, an invented woman of the
+ * club's site wears generated ones: the example's she borrows, else her own by name.
+ */
+export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'example' | 'cutouts'>, w: EveningWords, aiLabel: string): StageLook[] | null {
+  if (profile.cutouts?.length) return profile.cutouts.map((m, i) => ({ id: `look-${i + 1}`, name: w.numberedLook(i + 1), src: m.url, aiLabel: m.aiLabel, outfit: true }));
   return profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
 }
 
@@ -45,7 +49,7 @@ export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'e
  */
 export function deskLooks(data: ClubPageData, girl: Girl, w: EveningWords): StageLook[] | null {
   const { profile } = girl;
-  const own = profile.figure ? null : looksOf(profile, w, aiLabelOf(profile));
+  const own = profile.figure && !profile.cutouts?.length ? null : looksOf(profile, w, aiLabelOf(profile));
   if (own) return own;
   const figure = womenFigures(data.girls.map(g => g.profile), data.locale).get(profile.profileId);
   if (!figure) return null;

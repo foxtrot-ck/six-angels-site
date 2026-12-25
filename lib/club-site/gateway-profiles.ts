@@ -10,10 +10,10 @@
 // Pure: a granted profile as the club's pages want it. What a visitor of a club site sees is the public audience of
 // the projection: nobody is signed in there.
 import type { DirectoryProfile } from '@/lib/directory/types';
-import { toProfileView } from '@/lib/directory/profile-view';
+import { type ProfileMedia, type ProfileView as DirectoryView, toProfileView } from '@/lib/directory/profile-view';
 import { addDays, startOfWeek, wallClock } from '@/lib/directory/roster-view';
 import type { RosterFile } from './content-schema';
-import type { ClubProfile } from './profile-adapter';
+import { aiLabelFor, type ClubProfile } from './profile-adapter';
 
 export type ClubProfileSource = 'content' | 'gateway';
 
@@ -31,7 +31,30 @@ export function clubProfileFromGateway(profile: DirectoryProfile, locale: string
   const view = toProfileView(profile.public, { locale });
   const identity = view.identity;
   if (!identity?.name?.trim()) return null;
-  return { profileId: profile.profileId, slug: profile.slug, name: identity.name.trim(), view: { ...view, identity }, rates: [], ...(opts.example ? { example: true } : {}) };
+  const { photos, cutouts } = splitCutouts(view.media, profile.cutouts, opts.example ? aiLabelFor(locale) : undefined);
+  return {
+    profileId: profile.profileId, slug: profile.slug, name: identity.name.trim(), view: { ...view, identity, media: photos }, rates: [],
+    ...(opts.example ? { example: true } : {}),
+    ...(cutouts.length ? { cutouts, figure: cutouts[0] } : {}),
+  };
+}
+
+type Media = DirectoryView['media'];
+
+/**
+ * Her pictures without a background (the gateway cuts them to her outline and names their ids) are the looks she stands
+ * in, her cover first; the others are her photos. With nothing but cut-outs they are her photos too, so that no page is
+ * left without a picture of her. `aiLabel`: an invented woman's are always labelled.
+ */
+function splitCutouts(media: Media, ids: readonly string[] | undefined, aiLabel: string | undefined): { photos: Media; cutouts: ProfileMedia[] } {
+  const isCutout = (m: ProfileMedia) => !!ids?.includes(m.id) && m.kind === 'photo' && !m.blurred;
+  const cutouts = (media?.items.filter(isCutout) ?? [])
+    .sort((a, b) => Number(b.cover) - Number(a.cover))
+    .map(m => (m.aiLabel || !aiLabel ? m : { ...m, aiLabel }));
+  if (!media || !cutouts.length) return { photos: media, cutouts };
+  const items = media.items.filter(m => !isCutout(m));
+  if (!items.length) return { photos: { ...media, items: cutouts, cover: cutouts[0] }, cutouts };
+  return { photos: { ...media, items, cover: items.find(m => m.cover) ?? items.find(m => m.kind === 'photo') }, cutouts };
 }
 
 /** the granted profiles for the club's pages, by name */

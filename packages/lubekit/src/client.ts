@@ -239,19 +239,19 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
   };
 
   /** who this site may show right now, each with her version and where else she is shown; null: no valid answer */
-  const showingNow = async (): Promise<Map<string, { version: number; shownAt: ShownAtDirectory[] }> | null> => {
+  const showingNow = async (): Promise<Map<string, { version: number; shownAt: ShownAtDirectory[]; cutouts?: string[] }> | null> => {
     try {
       const response = await request('profile', '/api/v1/directory/showing', { live: true });
       if (!response.ok) {
         warn(`the gateway answered ${response.status} to who may be shown: nobody is`);
         return null;
       }
-      const body = (await response.json()) as { directory_id?: string; showing?: { profile_id?: string; version?: number; shown_at?: unknown }[] } | null;
+      const body = (await response.json()) as { directory_id?: string; showing?: { profile_id?: string; version?: number; shown_at?: unknown; cutouts?: unknown }[] } | null;
       if (body?.directory_id !== options.directoryId || !Array.isArray(body.showing)) {
         warn('the gateway did not say who this site may show: nobody is');
         return null;
       }
-      return new Map(body.showing.flatMap(s => (typeof s.profile_id === 'string' && typeof s.version === 'number' ? [[s.profile_id, { version: s.version, shownAt: shownAtOf(s.shown_at) }] as const] : [])));
+      return new Map(body.showing.flatMap(s => (typeof s.profile_id === 'string' && typeof s.version === 'number' ? [[s.profile_id, { version: s.version, shownAt: shownAtOf(s.shown_at), ...(Array.isArray(s.cutouts) ? { cutouts: s.cutouts.filter((x): x is string => typeof x === 'string') } : {}) }] as const] : [])));
     } catch (e) {
       if (!(e instanceof RealmMismatch)) warn('the gateway could not be reached: nobody is shown');
       return null;
@@ -337,7 +337,10 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         if (state.fresh?.key === key) entries = new Map([...entries, ...current(state.fresh.body)]);
       } else delete state.fresh; // no second copy is kept once the cache has caught up
       const profiles = await client.profilesFromList({ directory_id: options.directoryId, all_granted: [...showing.keys()], profiles: [...entries.values()] });
-      return profiles.map(p => ({ ...p, shownAt: showing.get(p.profileId)?.shownAt }));
+      return profiles.map(p => {
+        const { shownAt, cutouts } = showing.get(p.profileId) ?? {};
+        return { ...p, shownAt, ...(cutouts ? { cutouts } : {}) };
+      });
     },
 
     async isStillGranted(profileId, now = Date.now()) {
