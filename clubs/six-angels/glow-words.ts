@@ -12,6 +12,8 @@ export interface GlowWords {
   /** under them: what a suggestion is not */
   terms: string;
   open: string;
+  /** before the wishes her profile does not speak of */
+  lacks: string;
   nobody: string;
   nobodyToday: string;
   /** Glow has no key, or does not answer */
@@ -35,6 +37,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     foundToday: 'Das könnte passen, und sie sind heute da',
     terms: 'Vorschläge aus dem, was in den Profilen steht, in keiner Rangfolge. Alles Weitere machst du mit ihr selbst aus, und sie entscheidet.',
     open: 'Profil ansehen',
+    lacks: 'Nicht im Profil erwähnt',
     nobody: 'Dazu steht in keinem Profil etwas. Sag es anders, oder schau, wer heute da ist.',
     nobodyToday: 'Von denen, die heute da sind, passt nach den Profilen niemand. Sag es anders, oder schau selbst.',
     off: 'Glow ist gerade nicht da. Schau einfach, wer heute da ist.',
@@ -54,6 +57,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     foundToday: 'These might suit you, and they are in today',
     terms: 'Suggested from what the profiles say, in no order of rank. The rest you agree with her, and she decides.',
     open: 'See her profile',
+    lacks: 'Not mentioned in her profile',
     nobody: 'No profile says anything about that. Put it another way, or see who’s in.',
     nobodyToday: 'Going by the profiles, nobody who is in today fits. Put it another way, or have a look yourself.',
     off: 'Glow isn’t available right now. Just see who’s in.',
@@ -73,6 +77,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     foundToday: 'Elles pourraient te plaire, et elles sont là aujourd’hui',
     terms: 'Des suggestions tirées des profils, sans classement. Le reste, tu en conviens avec elle, et c’est elle qui décide.',
     open: 'Voir son profil',
+    lacks: 'Pas mentionné dans son profil',
     nobody: 'Aucun profil n’en parle. Dis-le autrement, ou regarde qui est là.',
     nobodyToday: 'D’après les profils, personne parmi celles qui sont là aujourd’hui ne correspond. Dis-le autrement, ou regarde toi-même.',
     off: 'Glow n’est pas là pour le moment. Regarde simplement qui est là aujourd’hui.',
@@ -92,6 +97,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     foundToday: 'Potrebbero piacerti, e oggi ci sono',
     terms: 'Suggerimenti presi dai profili, senza classifica. Il resto lo concordi con lei, ed è lei a decidere.',
     open: 'Vedi il profilo',
+    lacks: 'Non menzionato nel profilo',
     nobody: 'Nessun profilo ne parla. Dillo in un altro modo, o guarda chi c’è.',
     nobodyToday: 'Secondo i profili, nessuna di quelle che ci sono oggi corrisponde. Dillo in un altro modo, o guarda tu.',
     off: 'Glow al momento non c’è. Guarda semplicemente chi c’è oggi.',

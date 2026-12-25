@@ -8,7 +8,7 @@ import { clubPageData, orderGirls } from '@/lib/club-site/page-data';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
-export type GlowReply = { kind: 'women'; today: boolean; women: (RowWoman & { why: string })[] } | Exclude<GlowAnswer, { kind: 'women' }> | { kind: 'busy' };
+export type GlowReply = { kind: 'women'; today: boolean; women: (RowWoman & { why: string; lacks: string[] })[] } | Exclude<GlowAnswer, { kind: 'women' }> | { kind: 'busy' };
 
 /** questions this server passes on in ten minutes: the pitch has one password and one key, and the key costs money */
 const MOST = 40;
@@ -38,5 +38,5 @@ export async function POST(request: Request): Promise<Response> {
   const towns = new Map([...cards.values()].flatMap(w => (w.house ? [[w.id, w.house.town] as const] : [])));
   const answer = await askGlow(question, [...today, ...rest], data.locale, towns);
   if (answer.kind !== 'women') return reply(answer);
-  return reply({ kind: 'women', today: answer.today, women: answer.picks.map(p => ({ ...cards.get(p.id)!, why: p.why })) });
+  return reply({ kind: 'women', today: answer.today, women: answer.picks.map(p => ({ ...cards.get(p.id)!, why: p.why, lacks: p.lacks })) });
 }

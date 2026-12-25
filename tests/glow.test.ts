@@ -1,13 +1,13 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge } from '@/lib/club-site/glow';
+import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked } from '@/lib/club-site/glow';
 import { clubGate } from '@/lib/club-site/gate';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { clubRoute } from '@/lib/club-site/routes';
 
 type Girl = ClubPageData['girls'][number];
 const girl = (id: string, name: string, line: object | null, example = true) =>
-  ({ profile: { profileId: id, slug: id, name, example, view: { identity: { name, age: '30' }, languages: [{ code: 'fr', name: 'French' }] } }, line }) as unknown as Girl;
+  ({ profile: { profileId: id, slug: id, name, example, view: { identity: { name, age: '30' }, languages: [{ code: 'fr', name: 'French', level: { code: 'native', label: 'Native' } }] } }, line }) as unknown as Girl;
 const now = { kind: 'now', from: '10:00', to: '20:00' };
 const next = { kind: 'next', date: '2026-12-26', inDays: 2, from: '10:00', to: '20:00' };
 const girls = [girl('a', 'Ada', now), girl('b', 'Bea', now), girl('c', 'Cleo', next), girl('d', 'Dora', next)];
@@ -35,6 +35,8 @@ describe('Glow for visitors', () => {
     await askGlow('French', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, send);
     expect(send.mock.calls[0]![0]).toBe('https://example.test/v1/chat/completions');
     expect(told(send)).toContain('Ada');
+    // nor how well she speaks
+    expect(told(send)).not.toContain('Native');
     expect(told(send)).not.toContain('Realname');
   });
 
@@ -42,15 +44,15 @@ describe('Glow for visitors', () => {
     const send = sends(women(['w1', 'One.'], ['w3', 'Three.']));
     const answer = await askGlow('quelqu’un pour ce soir', girls, 'fr', undefined, env, send);
     expect(told(send)).not.toContain('Cleo');
-    expect(answer).toEqual({ kind: 'women', today: true, picks: [{ id: 'a', why: 'One.' }] });
+    expect(answer).toEqual({ kind: 'women', today: true, picks: [{ id: 'a', why: 'One.', lacks: [] }] });
     const nobody = sends('');
     expect(await askGlow('heute', [girls[2]!], 'de', undefined, env, nobody)).toEqual({ kind: 'nobody', today: true });
     expect(nobody).not.toHaveBeenCalled();
   });
 
   it('drops the others when only the model understood that today is meant', () => {
-    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', quote: 'French', why: 'Three.' }, { id: 'w2', quote: 'age: 30 | languages: French', why: 'Two.' }] });
-    expect(readGlow(said, girls, sheets, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
+    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', quote: 'French', why: 'Three.' }, { id: 'w2', quote: 'age: 30 | languages: French', why: 'Two.', lacks: [] }] });
+    expect(readGlow(said, girls, sheets, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.', lacks: [] }] });
   });
 
   it('keeps at most three, in the site’s order, and drops made-up ids, prices, numbers and links', () => {
@@ -69,8 +71,31 @@ describe('Glow for visitors', () => {
   it('leaves out who lacks something, when another woman has it all', () => {
     const read = (...missing: string[][]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: missing.map((m, i) => ({ id: `w${i + 1}`, quote: 'French', missing: m, why: 'Yes.' })) }), girls, sheets, false);
     expect(read(['calm'], [], ['calm'])).toMatchObject({ picks: [{ id: 'b' }] });
-    expect(read(['calm'], ['calm'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'b' }] });
+    // nobody has it all: the page says what is missing
+    expect(read(['calm'], ['calm', '079 555 01 02', 'x'.repeat(41)])).toMatchObject({ picks: [{ id: 'a', lacks: ['calm'] }, { id: 'b', lacks: ['calm'] }] });
     expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
+  });
+
+  it('looks up a language that was asked for itself', async () => {
+    const it1 = { ...girls[1]!, profile: { ...girls[1]!.profile, view: { identity: { name: 'Bea', age: '30' }, languages: [{ code: 'it', name: 'Italian' }, { code: 'de', name: 'German' }] } } } as unknown as Girl;
+    const all = [girls[0]!, it1];
+    const names = (q: string) => all.filter(speaksAsked(q)).map(g => g.profile.name);
+    for (const q of ['Someone who speaks French', 'une femme douce qui parle français', 'eine, die Französisch spricht', 'una donna che parla francese']) expect(names(q), q).toEqual(['Ada']);
+    expect(names('speaks German and Italian')).toEqual(['Bea']);
+    expect(names('speaks French and Italian')).toEqual([]);
+    expect(names('speaks French or Italian')).toEqual(['Ada', 'Bea']);
+    expect(names('spricht Schweizerdeutsch')).toEqual([]);
+    // left to the model: no language, a nationality, a no
+    for (const q of ['someone calm to speak with', 'a French woman', 'who doesn’t speak French']) expect(names(q), q).toEqual(['Ada', 'Bea']);
+    const send = sends('');
+    expect(await askGlow('Who speaks Japanese?', girls, 'en', undefined, env, send)).toEqual({ kind: 'nobody', today: false });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('does not say that something is missing when she has it', () => {
+    const lacks = (why: string, ...missing: string[]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote: 'French', missing, why }] }), girls, sheets, false);
+    expect(lacks('Elle est douce.', 'français', 'douce', 'calme')).toMatchObject({ picks: [{ id: 'a', lacks: ['calme'] }] });
+    expect(lacks('Elle est douce.', 'italien')).toMatchObject({ picks: [{ id: 'a', lacks: ['italien'] }] });
   });
 
   it('asks once more before it says nobody, and keeps a woman who lacks nothing', async () => {
