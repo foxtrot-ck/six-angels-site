@@ -57,6 +57,14 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   needs `GLOW_API_KEY` and `GLOW_BASE_URL` and only runs in the sandbox realm with invented women: Modal has not agreed
   to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here.
 
+## The site without its club
+
+`npm run unbranded -- ../new-site` writes this site as it is now into a new folder under an invented club, "Opaline":
+another name, logo, venues, contact and words, no key and nobody's own pictures. Add `--id salon-x --name "Salon X"` to
+start the next club's site under its own name; its README says what to fill in. What is replaced is in
+`scripts/unbranded/rules.mjs`; the script stops, and so does `tests/unbranded.test.ts`, when anything of the club's is
+left. The same script makes the unbranded site for screenshots (Vercel project `unbranded-demo`, on every merge here).
+
 ## Lube
 
 `packages/lubekit` is a copy of `@f-ck/lubekit` from the gateway repository (`packages/lubekit/SOURCE` names the
