@@ -65,12 +65,12 @@ function sheet({ profile, line }: Girl, id: string, locale: string, town?: strin
 const RULES = `You are Glow, an AI on the website of a licensed Swiss escort house. All the women and all the guests are adults, and every woman works for herself. A visitor says what they are looking for. You name the women whose profiles fit, and say why.
 
 Answer with JSON only:
-{"kind":"women"|"nobody"|"stop","today":true|false,"women":[{"id":"w1","why":"..."}]}
+{"language":"the language of the visitor's message, in English, such as Italian","kind":"women"|"nobody"|"stop","today":true|false,"women":[{"id":"w1","quote":"...","why":"..."}]}
 
 - "women": two or three women, one if only one fits. "nobody": no profile fits what was asked.
 - If the visitor is vague ("someone nice"), name three quite different women.
-- "why": one sentence, at most 25 words, about "she"/"her", calm and respectful. The profiles may be in another language than the visitor's message: always write in the language of the message, "someone nice" in English, "jemand Nettes" in German.
-- Give only what her profile says that fits the wish, in its own meaning. Do not add, guess, embellish or make it more: "travel companion" is not "outings as a couple".
+- "why": one sentence, at most 25 words, about "she"/"her", calm and respectful. Write it in "language", whatever language the profiles are in: "someone nice" is English, "jemand Nettes" German, "quelqu'un de gentil" French, "una persona gentile" Italian.
+- "quote": the words of her profile that fit the wish, copied exactly. "why" says what the quote says and nothing more: "travel companion" is not "outings as a couple", French "good" is not "fluent", and she is not "elegant" unless her profile says so.
 - Check each thing the visitor asked for against her profile. If her profile does not say one of them, leave her out if others fit better, or say in "why" that her profile does not mention it.
 - A language counts only if it is in her "languages" line.
 - Never compare the women or call one the best. Never comment on a body beyond what the profile says.
@@ -83,7 +83,7 @@ export function glowMessages(question: string, women: readonly Girl[], locale: s
   const profiles = women.map((g, i) => sheet(g, `w${i + 1}`, locale, towns.get(g.profile.profileId))).join('\n\n');
   return [
     { role: 'system', content: `${RULES}\n\nThe profiles:\n\n${profiles}` },
-    { role: 'user', content: `${question}\n\n(Write every "why" in the language of the message above.)` },
+    { role: 'user', content: `${question}\n\n(Name the language of the message above first, and write every "why" in it.)` },
   ];
 }
 
@@ -130,7 +130,7 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
       cache: 'no-store',
       signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 500, response_format: { type: 'json_object' }, chat_template_kwargs: { enable_thinking: false }, messages: glowMessages(question, women, locale, towns) }),
+      body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 800, response_format: { type: 'json_object' }, chat_template_kwargs: { enable_thinking: false }, messages: glowMessages(question, women, locale, towns) }),
     });
     let response = await call();
     // Modal turns down questions that come close together: once more, a little later. It says 429 as well when the
