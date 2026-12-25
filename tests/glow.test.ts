@@ -12,7 +12,8 @@ const now = { kind: 'now', from: '10:00', to: '20:00' };
 const next = { kind: 'next', date: '2026-12-26', inDays: 2, from: '10:00', to: '20:00' };
 const girls = [girl('a', 'Ada', now), girl('b', 'Bea', now), girl('c', 'Cleo', next), girl('d', 'Dora', next)];
 const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'k', GLOW_BASE_URL: 'https://example.test/v1/' };
-const women = (...picks: [string, string][]) => JSON.stringify({ kind: 'women', today: false, women: picks.map(([id, why]) => ({ id, why })) });
+const sheets = girls.map(g => `name: ${g.profile.name}\nage: 30\nlanguages: French`);
+const women = (...picks: [string, string][]) => JSON.stringify({ kind: 'women', today: false, women: picks.map(([id, why]) => ({ id, quote: 'French', why })) });
 const sends = (content: string) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content } }] }));
 const told = (send: ReturnType<typeof sends>) => String(send.mock.calls[0]![1]!.body);
 
@@ -44,15 +45,21 @@ describe('Glow for visitors', () => {
   });
 
   it('drops the others when only the model understood that today is meant', () => {
-    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', why: 'Three.' }, { id: 'w2', why: 'Two.' }] });
-    expect(readGlow(said, girls, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
+    const said = JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w3', quote: 'French', why: 'Three.' }, { id: 'w2', quote: 'age: 30 | languages: French', why: 'Two.' }] });
+    expect(readGlow(said, girls, sheets, false)).toEqual({ kind: 'women', today: true, picks: [{ id: 'b', why: 'Two.' }] });
   });
 
   it('keeps at most three, in the site’s order, and drops made-up ids, prices, numbers and links', () => {
-    const read = (...p: [string, string][]) => readGlow(women(...p), girls, false);
+    const read = (...p: [string, string][]) => readGlow(women(...p), girls, sheets, false);
     expect(read(['w4', 'D.'], ['w1', 'A.'], ['w3', 'C.'], ['w2', 'B.'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'c' }, { id: 'd' }] });
     expect(read(['w9', 'x'], ['w1', 'Only CHF 200.'], ['w2', 'Call 079 555 01 02.'], ['w3', 'https://x.example'])).toEqual({ kind: 'nobody', today: false });
-    expect(readGlow('sorry', girls, false)).toEqual({ kind: 'failed' });
+    expect(readGlow('sorry', girls, sheets, false)).toEqual({ kind: 'failed' });
+  });
+
+  it('drops a reason whose quote is not in her profile', () => {
+    const said = (quote?: string) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote, why: 'One.' }] }), girls, sheets, false).kind;
+    expect(['languages: French', '“french”', 'Ada | age: 30'].map(said)).toEqual(['women', 'women', 'women']);
+    expect([undefined, '', 'speaks Italian', 'French | elegant', 'Fren', 'Bea'].map(said)).toEqual(['nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody']);
   });
 
   it('stops at anyone under age without asking the model', async () => {
