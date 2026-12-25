@@ -82,6 +82,15 @@ describe('Glow for visitors', () => {
     vi.useRealTimers();
   });
 
+  it('does not ask again when the account at Modal cannot pay, and logs why', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const send = vi.fn<typeof fetch>(async () => new Response('Plan credits cannot be applied to shared endpoint usage. Add a payment method or increase your spend limit', { status: 429 }));
+    expect(await askGlow('French', girls, 'en', undefined, env, send)).toEqual({ kind: 'failed' });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls)).toContain('payment');
+    warn.mockRestore();
+  });
+
   it('hears today in the four languages', () => {
     for (const q of ['heute Abend', 'in tonight', 'ce soir', 'aujourd’hui', 'stasera']) expect(meansToday(q), q).toBe(true);
     expect(meansToday('on Friday')).toBe(false);

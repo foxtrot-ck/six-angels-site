@@ -131,7 +131,13 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
       body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 500, response_format: { type: 'json_object' }, chat_template_kwargs: { enable_thinking: false }, messages: glowMessages(question, women, locale, towns) }),
     });
     let response = await call();
-    // Modal turns down questions that come close together: once more, a little later
+    // Modal turns down questions that come close together: once more, a little later. It says 429 as well when the
+    // account can't pay, and waiting doesn't help then
+    const unpaid = response.status === 429 && /payment|spend limit/i.test(await response.text());
+    if (unpaid) {
+      console.warn('[glow] Modal wants a payment method or a higher spend limit');
+      return { kind: 'failed' };
+    }
     if (response.status === 429) {
       await new Promise(done => setTimeout(done, RETRY_MS));
       response = await call();
