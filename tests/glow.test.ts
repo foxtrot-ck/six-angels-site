@@ -1,5 +1,5 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge } from '@/lib/club-site/glow';
 import { clubGate } from '@/lib/club-site/gate';
 import type { ClubPageData } from '@/lib/club-site/page-data';
@@ -18,6 +18,10 @@ const sends = (content: string) => vi.fn<typeof fetch>(async () => Response.json
 const told = (send: ReturnType<typeof sends>) => String(send.mock.calls[0]![1]!.body);
 
 describe('Glow for visitors', () => {
+  // the women keep their order, unless a test mixes them
+  beforeEach(() => void vi.spyOn(Math, 'random').mockReturnValue(0.999));
+  afterEach(() => void vi.mocked(Math.random).mockRestore());
+
   it('is on only with a key and in the sandbox', () => {
     expect(glowKey(env)).toBe('k');
     expect(glowKey({ FCKCO_REALM: 'sandbox' })).toBeNull();
@@ -60,6 +64,23 @@ describe('Glow for visitors', () => {
     const said = (quote?: string) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote, why: 'One.' }] }), girls, sheets, false).kind;
     expect(['languages: French', '“french”', 'Ada | age: 30'].map(said)).toEqual(['women', 'women', 'women']);
     expect([undefined, '', 'speaks Italian', 'French | elegant', 'Fren', 'Bea'].map(said)).toEqual(['nobody', 'nobody', 'nobody', 'nobody', 'nobody', 'nobody']);
+  });
+
+  it('leaves out who lacks something, when another woman has it all', () => {
+    const read = (...missing: string[][]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: missing.map((m, i) => ({ id: `w${i + 1}`, quote: 'French', missing: m, why: 'Yes.' })) }), girls, sheets, false);
+    expect(read(['calm'], [], ['calm'])).toMatchObject({ picks: [{ id: 'b' }] });
+    expect(read(['calm'], ['calm'])).toMatchObject({ picks: [{ id: 'a' }, { id: 'b' }] });
+    expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
+  });
+
+  it('gives the model the women in another order, and the page in its own', async () => {
+    vi.mocked(Math.random).mockReturnValue(0);
+    const send = sends(women(['w1', 'One.'], ['w4', 'Four.']));
+    const answer = await askGlow('French', girls, 'en', undefined, env, send);
+    const order = [...told(send).matchAll(/name: (\w+)/g)].map(m => m[1]);
+    expect(order).toHaveLength(4);
+    expect(order).not.toEqual(['Ada', 'Bea', 'Cleo', 'Dora']);
+    expect(answer).toMatchObject({ picks: [order[3], order[0]].sort().map(name => ({ id: name!.charAt(0).toLowerCase() })) });
   });
 
   it('stops at anyone under age without asking the model', async () => {
