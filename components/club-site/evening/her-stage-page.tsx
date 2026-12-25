@@ -8,16 +8,13 @@
 //   Visit              left: where she receives, her days, the rooms · right: Write / Call and the questions      robe
 //   More women         the white curtain falls and parts on the women before and after her
 //
-// Two faces do the talking: everything SHE says is set in the serif italic, everything the house says in the grotesk,
-// and small grey type only ever labels; nothing is set in capitals. Her words therefore read as hers on every page without a caption.
+// One face and one size for every text beside her (her-stage.module.css "the type"): short lines in capitals, sentences
+// not, labels in grey. No serif and no italics.
 /* eslint-disable @next/next/no-img-element -- club art behind the password, as the houses pages */
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
-import '@fontsource/instrument-serif/latin-ext-400.css';
-import '@fontsource/instrument-serif/latin-ext-400-italic.css';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Actions, EveningPage, type EveningProfile } from './evening-page';
+import { FactLines } from './fact-lines';
 import { HerStage, type StagePage } from './her-stage';
 import { Answers, OfferList, PhotoSide } from './her-stage-parts';
 import type { EveningWords } from './words';
@@ -94,15 +91,17 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
         <>
           {p.quote && (
             <figure className={c.quote}>
-              <blockquote className={c.said}>“{p.quote}”</blockquote>
               <figcaption className={c.kicker}>{w.ownWords(p.name)}</figcaption>
+              <blockquote className={c.said}>“{p.quote}”</blockquote>
             </figure>
           )}
           <dl className={c.facts}>
             {p.facts.map(f => (
               <div key={f.k}>
                 <dt>{f.k}</dt>
-                <dd>{f.v}</dd>
+                <dd>
+                  <FactLines value={f.v} />
+                </dd>
               </div>
             ))}
           </dl>

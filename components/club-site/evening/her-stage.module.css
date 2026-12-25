@@ -34,7 +34,13 @@
   --t-wait: 480ms;
   --t-in: 1150ms;
   --t-look: 1350ms;
-  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  /* her page is set in the sans throughout, in the dark skin too: no serif, no italics (Matthew, 2026-12-25) */
+  --a-title-face: var(--typeface-sans);
+  --a-title-weight: 700;
+  --a-title-tracking: -.025em;
+  --a-name-face: var(--typeface-sans);
+  --a-name-weight: 700;
+  --a-name-tracking: -.045em;
   --pad: clamp(28px, 3.4vw, 56px);
   /* the strip along the top, and the row of tabs she stands on */
   --head: 72px;
@@ -112,62 +118,69 @@
 /* the cover: both sides start on one line under her name */
 .page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * (.8 + var(--tail, 0)) + clamp(20px, 4svh, 44px)); }
 .page[data-id='her'] .sideIn { margin-block: 0 auto; }
+/* her facts and the visit: both sides start on one line, level with her shoulders */
+.page:is([data-id='about'], [data-id='visit']) .sideIn { margin-block: clamp(0px, calc((var(--stage-h) - 560px) * .32), 120px) auto; }
 /* her photos get the room */
 .page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
 
 /* ------------------------------------------------------------------ the type */
 
-/* what she says, in her face */
-.said { margin: 0 0 20px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 3.1vw, 50px); line-height: 1.02; letter-spacing: -.012em; text-wrap: balance; }
-.text { max-width: 40ch; font-size: 17px; line-height: 1.5; }
-.text p { margin: 0 0 12px; }
-.kicker { margin: 0 0 12px; font-size: 13px; line-height: 18px; color: var(--a-dim); }
-.statement { margin: 0 0 22px; font-size: clamp(21px, 1.8vw, 27px); line-height: 1.2; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
-.note { margin: 18px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--a-dim); }
+/* After C2 Montréal's site (Matthew, 2026-12-25): every text beside her is one size on one 20px line, in one face. What
+   is short (labels, her line, facts, offers, limits, questions) stands in capitals, what is a sentence does not; weight
+   and grey tell them apart, never size. Rows are 41px, so the two sides keep step with each other.
+   --caps passes the skins' "no capitals" rule (themes/angels/warm.css). */
+.sideIn { font-size: 15px; line-height: 20px; letter-spacing: 0; }
+.said, .kicker, .statement, .facts dt, .facts dd, .offerPicks, .offerRest, .limits ul, .answer button { --caps: uppercase; text-transform: uppercase; letter-spacing: .01em; }
+
+.said { margin: 0 0 20px; font-weight: 650; text-wrap: balance; }
+.text { max-width: 44ch; text-wrap: pretty; }
+.text p { margin: 0 0 20px; }
+.kicker { margin: 0; padding-bottom: 10px; font-weight: 500; color: var(--a-dim); text-wrap: balance; }
+.statement { margin: 0 0 20px; font-weight: 650; text-wrap: balance; }
+.note { max-width: 44ch; margin: 20px 0 0; color: var(--a-dim); text-wrap: pretty; }
 /* the green light is only for a woman who is in today */
 .status i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--a-rgb) / .3); }
-.status { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 15px; font-weight: 600; }
-.textLink { display: inline-flex; gap: .3em; margin-top: 14px; padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--a-text); font: inherit; font-size: 14px; line-height: 1.3; font-weight: 600; text-decoration: none; cursor: pointer; }
+.status { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; font-size: 15px; font-weight: 600; }
+.textLink { display: inline-flex; gap: .3em; margin-top: 20px; padding: 0 0 3px; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--a-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 
 /* the cover's right side */
-.bits { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--a-hair); font-size: 14px; line-height: 1.5; color: var(--a-dim); }
+.bits { margin: 20px 0 0; padding-top: 10px; border-top: 1px solid var(--a-hair); color: var(--a-dim); text-wrap: balance; }
 .bits a { color: var(--a-text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* about her */
-.quote { margin: 0 0 26px; }
-.quote .said { margin-bottom: 14px; }
-.quote .kicker { margin: 0; }
+.quote { margin: 0 0 20px; }
+.quote .said { margin: 0; padding-top: 10px; border-top: 1px solid var(--a-hair); }
 .facts { margin: 0; }
-.facts > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--a-hair); }
+.facts > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--a-hair); }
 .facts > div:last-child { border-bottom: 1px solid var(--a-hair); }
-.facts dt { font-size: 13px; line-height: 1.6; color: var(--a-dim); }
-.facts dd { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 500; }
+.facts dt { font-weight: 500; color: var(--a-dim); }
+.facts dd { margin: 0; font-weight: 600; }
+.facts [data-line] { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.facts small { --caps: none; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 400; color: var(--a-dim); }
 .days { list-style: none; margin: 0; padding: 0; }
-.days li { display: flex; justify-content: space-between; gap: 12px; }
 
-.offerPicks { list-style: none; margin: 0; padding: 0; }
-.offerPicks li { padding: 10px 0; border-top: 1px solid var(--a-hair); font-size: clamp(23px, 2vw, 31px); line-height: 1.12; font-weight: 500; letter-spacing: -.02em; }
-.offerPicks li:last-child { border-bottom: 1px solid var(--a-hair); }
-.offerRest { list-style: none; margin: 0; padding: 0 0 2px; display: flex; flex-wrap: wrap; gap: 6px; }
-.offerRest li { padding: 5px 12px; border: 1px solid var(--a-hair); border-radius: 999px; font-size: 14px; }
+.offerPicks, .offerRest { list-style: none; margin: 0; padding: 0; font-weight: 600; }
+.offerPicks li, .offerRest li { padding: 10px 0; border-top: 1px solid var(--a-hair); }
+.offerRest li:first-child { border-top: 0; }
+.offerPicks { border-bottom: 1px solid var(--a-hair); }
+.offerRest { border-bottom: 1px solid var(--a-hair); }
 .offers .textLink { margin-top: 12px; }
-/* her boundaries: said once, plainly, in a block of their own */
-.limits { margin-top: 30px; padding: 16px 18px 6px; border-radius: 4px; background: color-mix(in srgb, var(--a-text) 6%, transparent); }
-.limits .kicker { margin-bottom: 6px; }
-.limits ul { list-style: none; margin: 0; padding: 0; }
-.limits li { padding: 9px 0; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.15; font-weight: 600; letter-spacing: -.012em; }
+/* her boundaries: said once, plainly, in a block of their own under a full black line */
+.limits { margin-top: 40px; }
+.limits ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--a-text); border-bottom: 1px solid var(--a-hair); font-weight: 600; }
+.limits li { padding: 10px 0; }
 .limits li + li { border-top: 1px solid var(--a-hair); }
 
 /* the visit */
-.rooms { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rooms { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .rooms li { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; background: var(--a-sunk); }
 .rooms li:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-.answers { margin-top: 26px; border-bottom: 1px solid var(--a-hair); }
+.answers { margin-top: 20px; border-bottom: 1px solid var(--a-hair); }
 .answer { border-top: 1px solid var(--a-hair); }
-.answer h3 { margin: 0; }
-.answer button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: none; color: var(--a-dim); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; transition: color var(--duration-2) ease; }
+.answer h3 { margin: 0; font-size: inherit; line-height: inherit; }
+.answer button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: none; color: var(--a-dim); font: 600 15px/20px var(--typeface-sans); text-align: left; cursor: pointer; transition: color var(--duration-2) ease; }
 .answer button:hover, .answer[data-on] button { color: var(--a-text); }
-.answerBody { padding-bottom: 14px; font-size: 14.5px; line-height: 1.5; color: var(--a-dim); }
+.answerBody { max-width: 44ch; padding-bottom: 14px; color: var(--a-dim); text-wrap: pretty; }
 .answerBody p { margin: 0; }
 
 /* ------------------------------------------------------------------ her photos, as prints beside her */

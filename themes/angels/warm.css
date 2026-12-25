@@ -215,4 +215,5 @@
   letter-spacing: var(--a-title-tracking);
 }
 :root:is([data-skin="warm"], [data-skin].dark) #main :is(h1, h2) { line-height: 1.12; }
-:root:is([data-skin="warm"], [data-skin].dark) #main * { text-transform: none; }
+/* no capitals, but where a component asks for them with --caps (her page's short lines) */
+:root:is([data-skin="warm"], [data-skin].dark) #main * { text-transform: var(--caps, none); }

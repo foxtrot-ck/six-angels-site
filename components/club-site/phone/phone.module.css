@@ -29,6 +29,13 @@
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --mono: var(--typeface-mono);
+  /* her page is set in the sans throughout, in the dark skin too: no serif, no italics (Matthew, 2026-12-25) */
+  --a-title-face: var(--typeface-sans);
+  --a-title-weight: 700;
+  --a-title-tracking: -.025em;
+  --a-name-face: var(--typeface-sans);
+  --a-name-weight: 700;
+  --a-name-tracking: -.045em;
   /* her box is half as wide as she is tall; a cut-out or a clip is fitted into it, standing on its bottom edge */
   --fig-w: calc(var(--fig-h) * .5);
   position: fixed;
@@ -196,31 +203,37 @@
 
 /* ------------------------------------------------------------------ content blocks (shared) */
 
-.block { display: flex; flex-direction: column; gap: 12px; flex: none; }
-.kicker { font-size: 13px; font-weight: 600; color: var(--ink2); }
-.lead { font-size: 19px; line-height: 1.35; text-wrap: pretty; }
-.text { font-size: 16px; line-height: 1.5; text-wrap: pretty; }
-.note { font-size: 14px; line-height: 1.45; color: var(--ink2); }
-.rows li { display: flex; flex-direction: column; gap: 2px; padding: 13px 0; border-top: 1px solid var(--rule); font-size: 17px; }
+/* one size on one 20px line for every text on the sheet and the side screens, as on the desktop (../evening/her-stage.module.css
+   "the type"): short lines in capitals, sentences not; values start on one left edge, one item per line */
+.block { display: flex; flex-direction: column; gap: 20px; flex: none; font-size: 15px; line-height: 20px; }
+.kicker, .lead, .rows, .facts dt, .facts dd, .questions summary > span { --caps: uppercase; text-transform: uppercase; letter-spacing: .01em; }
+.block small { --caps: none; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 400; color: var(--ink2); }
+.kicker { margin-bottom: -10px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink2); text-wrap: balance; }
+.lead { font-weight: 650; text-wrap: balance; }
+.text { text-wrap: pretty; }
+.note { color: var(--ink2); text-wrap: pretty; }
+.rows { font-weight: 600; }
+.rows li { display: flex; flex-direction: column; padding: 12px 0; border-top: 1px solid var(--rule); }
 .rows li:last-child { border-bottom: 1px solid var(--rule); }
-.rows small { font-size: 14px; color: var(--ink2); }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .pills li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; padding: 5px 10px; border-radius: 13px; box-shadow: inset 0 0 0 1px var(--rule); }
-.facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--rule); }
+.facts > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px; padding: 12px 0; border-top: 1px solid var(--rule); }
 .facts > div:last-child { border-bottom: 1px solid var(--rule); }
-.facts dt { flex: none; font-size: 14px; color: var(--ink2); }
-.facts dd { font-size: 16px; text-align: right; }
-.days li { display: flex; justify-content: flex-end; gap: 12px; }
+/* the side screens are narrower than the sheet: the label stands over its values, which get the whole line */
+.screen .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.facts dt { font-weight: 500; color: var(--ink2); }
+.facts dd { font-weight: 600; }
+.facts [data-line] { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px; }
 .rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .rooms li { aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: var(--tile); box-shadow: inset 0 0 0 1px var(--rule); }
 .rooms img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.textLink { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.textLink { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .questions details { border-top: 1px solid var(--rule); }
 .questions details:last-of-type { border-bottom: 1px solid var(--rule); }
-.questions summary { list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 56px; padding: 8px 0; cursor: pointer; font-size: 16px; font-weight: 600; }
+.questions summary { list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 64px; padding: 12px 0; cursor: pointer; font-weight: 600; }
 .questions summary::-webkit-details-marker { display: none; }
-.questions summary small { display: block; margin-top: 2px; font-weight: 400; font-size: 14px; color: var(--ink2); }
-.questions details p { padding: 0 0 14px; font-size: 16px; line-height: 1.45; color: var(--ink2); }
+.questions summary small { display: block; }
+.questions details p { padding: 0 0 14px; color: var(--ink2); text-wrap: pretty; }
 .chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--ink3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .questions details[open] .chev { transform: rotate(90deg); }
 
@@ -235,8 +248,8 @@
 .call svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .write { padding: 0 30px; background: var(--accent); color: var(--on-accent); }
 .contact[data-shape='stack'] { flex-direction: column; align-items: stretch; gap: 16px; }
-.contact[data-shape='stack'] .costTitle { font-size: 30px; letter-spacing: -.035em; }
-.contact[data-shape='stack'] .costSub { margin-top: 8px; font-size: 14px; line-height: 1.45; }
+.contact[data-shape='stack'] .costTitle { font-size: 24px; letter-spacing: -.03em; }
+.contact[data-shape='stack'] .costSub { margin-top: 8px; font-size: 15px; line-height: 20px; text-wrap: pretty; }
 .contact[data-shape='stack'] .acts { flex-direction: column-reverse; gap: 10px; }
 .contact[data-shape='stack'] .call { width: auto; }
 .contact[data-shape='stack'] .write { padding: 0 16px; }
@@ -277,7 +290,7 @@
 .sheetFoot .call { width: 48px; }
 .sheetFoot .write { padding: 0 26px; }
 .who { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
-.where { margin-top: 4px; font-size: 14px; color: var(--ink2); }
+.where { margin-top: 4px; font-size: 15px; line-height: 20px; color: var(--ink2); }
 .who .where { margin-top: 0; }
 .who .pills { margin-top: 6px; }
 .sheetHead { display: flex; justify-content: space-between; align-items: center; flex: none; }

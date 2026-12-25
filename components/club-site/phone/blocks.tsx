@@ -5,6 +5,7 @@
 // question rows are native <details>, one short line each, opening in place.
 import Link from 'next/link';
 import type { EveningProfile } from '../evening/evening-page';
+import { FactLines } from '../evening/fact-lines';
 import type { EveningWords } from '../evening/words';
 import type { PhoneWords } from './words';
 import c from './phone.module.css';
@@ -56,7 +57,9 @@ export function AboutBlock({ p, pw, heading }: BlockProps) {
           {p.facts.map(f => (
             <div key={f.k}>
               <dt>{f.k}</dt>
-              <dd>{f.v}</dd>
+              <dd>
+                <FactLines value={f.v} />
+              </dd>
             </div>
           ))}
         </dl>
