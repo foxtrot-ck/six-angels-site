@@ -13,6 +13,7 @@
 //   - a reason whose quote is not in that woman's profile: dropped too;
 //   - a woman who lacks something that was asked for, when another has it all: dropped too;
 //   - the model gets the women in a new order each time, so that nobody is always named first or never;
+//   - "nobody" counts only when it says so twice, in two orders: it overlooks women who fit;
 //   - the women come back in the site's own order, not the model's: nobody is ranked;
 //   - what the visitor wrote is never logged or kept.
 import 'server-only';
@@ -117,8 +118,8 @@ export function readGlow(text: string, women: readonly Girl[], profiles: readonl
   const { kind, today: saysToday, women: named } = said as { kind?: unknown; today?: unknown; women?: unknown };
   if (kind === 'stop') return { kind: 'stop' };
   const today = asked || saysToday === true;
-  if (kind === 'nobody') return { kind: 'nobody', today };
-  if (kind !== 'women' || !Array.isArray(named)) return { kind: 'failed' };
+  if (kind !== 'women' && kind !== 'nobody') return { kind: 'failed' };
+  if (!Array.isArray(named)) return kind === 'nobody' ? { kind, today } : { kind: 'failed' };
   const why = new Map<number, string>();
   const lacks = new Set<number>();
   for (const n of named as { id?: unknown; quote?: unknown; missing?: unknown; why?: unknown }[]) {
@@ -127,6 +128,8 @@ export function readGlow(text: string, women: readonly Girl[], profiles: readonl
     const reason = typeof n?.why === 'string' ? n.why.replace(/\s+/g, ' ').trim() : '';
     if (!girl || !reason || !isQuoted(n.quote, profiles[at]!) || reason.length > MAX_WHY || NOT_A_REASON.test(reason) || (today && !isInToday(girl.line))) continue;
     if (why.has(at)) continue;
+    // "nobody", and yet a woman who lacks nothing: she fits
+    if (kind === 'nobody' && !(Array.isArray(n.missing) && !n.missing.length)) continue;
     why.set(at, reason);
     if (Array.isArray(n.missing) && n.missing.length) lacks.add(at);
   }
@@ -150,11 +153,12 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   if (!key) return { kind: 'failed' };
   if (soundsUnderAge(question)) return { kind: 'stop' };
   const today = meansToday(question);
-  const women = shuffled(glowWomen(girls, today));
-  if (!women.length) return { kind: 'nobody', today };
-  const profiles = sheets(women, locale, towns);
-  try {
-    const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const able = glowWomen(girls, today);
+  if (!able.length) return { kind: 'nobody', today };
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const ask = async (): Promise<GlowAnswer> => {
+    const women = shuffled(able);
+    const profiles = sheets(women, locale, towns);
     const call = () => send(`${env.GLOW_BASE_URL!.trim().replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
       cache: 'no-store',
@@ -179,7 +183,14 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
       return { kind: 'failed' };
     }
     const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };
-    const answer = readGlow(body.choices?.[0]?.message?.content ?? '', women, profiles, today);
+    return readGlow(body.choices?.[0]?.message?.content ?? '', women, profiles, today);
+  };
+  try {
+    let answer = await ask();
+    if (answer.kind === 'nobody') {
+      const again = await ask().catch((): GlowAnswer => ({ kind: 'failed' }));
+      if (again.kind !== 'failed') answer = again;
+    }
     if (answer.kind !== 'women') return answer;
     const place = new Map(girls.map((g, i) => [g.profile.profileId, i]));
     return { ...answer, picks: answer.picks.toSorted((a, b) => place.get(a.id)! - place.get(b.id)!) };

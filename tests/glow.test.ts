@@ -73,6 +73,19 @@ describe('Glow for visitors', () => {
     expect(read(['calm'], ['calm'], ['calm'], [])).toMatchObject({ picks: [{ id: 'd' }] });
   });
 
+  it('asks once more before it says nobody, and keeps a woman who lacks nothing', async () => {
+    const no = JSON.stringify({ kind: 'nobody', today: false, women: [] });
+    const answers = (...contents: string[]) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content: contents.shift()! } }] }));
+    const found = answers(no, women(['w2', 'Two.']));
+    expect(await askGlow('French', girls, 'en', undefined, env, found)).toMatchObject({ picks: [{ id: 'b' }] });
+    const twice = answers(no, no);
+    expect(await askGlow('Japanese', girls, 'en', undefined, env, twice)).toEqual({ kind: 'nobody', today: false });
+    expect(twice).toHaveBeenCalledTimes(2);
+    expect(await askGlow('Japanese', girls, 'en', undefined, env, answers(no, 'sorry'))).toEqual({ kind: 'nobody', today: false });
+    const said = (missing?: string[]) => readGlow(JSON.stringify({ kind: 'nobody', women: [{ id: 'w1', quote: 'French', missing, why: 'Yes.' }] }), girls, sheets, false).kind;
+    expect([said([]), said(['calm']), said()]).toEqual(['women', 'nobody', 'nobody']);
+  });
+
   it('gives the model the women in another order, and the page in its own', async () => {
     vi.mocked(Math.random).mockReturnValue(0);
     const send = sends(women(['w1', 'One.'], ['w4', 'Four.']));
