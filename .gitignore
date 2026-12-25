@@ -9,3 +9,6 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 .vercel
+
+# made from the pictures in public/club-art/six-angels/<her name> by scripts/prepare-looks.mjs
+public/club-art/six-angels/looks/*-look-*.webp

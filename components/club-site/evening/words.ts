@@ -20,6 +20,10 @@ export interface EveningWords {
   questions: { title: string; body: (name: string) => string }[];
   endLine: (name: string, when: string | null) => string;
   looks: { coat: string; dress: string; robe: string; ski: string; everyday: string; own: string };
+  /** a look that only has a number */
+  numberedLook: (n: number) => string;
+  /** a short film among her photos */
+  clip: string;
   factLooks: string;
   /** the stage (her-stage-page.tsx): its tabs and small controls */
   stage: { nav: string; photos: string; about: string; visit: string; more: string; next: string; backTo: (name: string) => string; moving: string; still: string; today: string };
@@ -49,6 +53,8 @@ const en: EveningWords = {
   ],
   endLine: (name, when) => (when ? `${name}: ${when}. Write or call to arrange a visit.` : `Write or call to arrange a visit with ${name}.`),
   looks: { coat: 'Coat', dress: 'Evening dress', robe: 'Silk robe', ski: 'Ski outfit', everyday: 'Everyday', own: 'Her picture' },
+  numberedLook: n => `Look ${n}`,
+  clip: 'clip',
   factLooks: 'Looks',
   stage: { nav: 'Her pages', photos: 'Photos', about: 'About', visit: 'Visit', more: 'More women', next: 'Next', backTo: name => `Back to ${name}`, moving: 'Moving', still: 'Still', today: 'Also in today' },
 };
@@ -77,6 +83,8 @@ const de: EveningWords = {
   ],
   endLine: (name, when) => (when ? `${name}: ${when}. Schreib oder ruf an, um einen Besuch abzumachen.` : `Schreib oder ruf an, um einen Besuch mit ${name} abzumachen.`),
   looks: { coat: 'Mantel', dress: 'Abendkleid', robe: 'Seidenmantel', ski: 'Skianzug', everyday: 'Alltag', own: 'Ihr Bild' },
+  numberedLook: n => `Look ${n}`,
+  clip: 'Clip',
   factLooks: 'Aussehen',
   stage: { nav: 'Ihre Seiten', photos: 'Fotos', about: 'Über sie', visit: 'Besuch', more: 'Weitere Frauen', next: 'Weiter', backTo: name => `Zurück zu ${name}`, moving: 'Bewegt', still: 'Ruhig', today: 'Heute auch da' },
 };
@@ -105,6 +113,8 @@ const fr: EveningWords = {
   ],
   endLine: (name, when) => (when ? `${name} : ${when}. Écris ou appelle pour convenir d’une visite.` : `Écris ou appelle pour convenir d’une visite avec ${name}.`),
   looks: { coat: 'Manteau', dress: 'Robe du soir', robe: 'Peignoir de soie', ski: 'Tenue de ski', everyday: 'Au quotidien', own: 'Son image' },
+  numberedLook: n => `Tenue ${n}`,
+  clip: 'clip',
   factLooks: 'Apparence',
   stage: { nav: 'Ses pages', photos: 'Photos', about: 'À propos', visit: 'Visite', more: 'Autres femmes', next: 'Suite', backTo: name => `Retour à ${name}`, moving: 'Animé', still: 'Fixe', today: 'Aussi là aujourd’hui' },
 };
@@ -133,6 +143,8 @@ const it: EveningWords = {
   ],
   endLine: (name, when) => (when ? `${name}: ${when}. Scrivi o chiama per concordare una visita.` : `Scrivi o chiama per concordare una visita con ${name}.`),
   looks: { coat: 'Cappotto', dress: 'Abito da sera', robe: 'Vestaglia di seta', ski: 'Tenuta da sci', everyday: 'Tutti i giorni', own: 'La sua immagine' },
+  numberedLook: n => `Look ${n}`,
+  clip: 'clip',
   factLooks: 'Aspetto',
   stage: { nav: 'Le sue pagine', photos: 'Foto', about: 'Su di lei', visit: 'Visita', more: 'Altre donne', next: 'Avanti', backTo: name => `Torna a ${name}`, moving: 'In movimento', still: 'Fermo', today: 'Oggi anche qui' },
 };

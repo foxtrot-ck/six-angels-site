@@ -7,7 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -24,10 +24,13 @@ export const placeholderLooks = (w: EveningWords): StageLook[] => [
   { id: 'robe', name: w.looks.robe, silhouette: 'robe' },
 ];
 
+/** a look's name on the page; numbered looks count */
+const lookName = (look: LookName, w: EveningWords) => (isOutfit(look) ? w.numberedLook(Number(look.slice('look-'.length))) : w.looks[look]);
+
 /** an invented example woman's generated looks (clubs/six-angels/looks.ts), when she has them */
 export function exampleLooks(name: string, w: EveningWords, aiLabel: string): StageLook[] | null {
   const list = EXAMPLE_LOOKS[name.toLowerCase()];
-  return list ? list.map(l => ({ id: l, name: w.looks[l], src: lookSrc(name, l), spin: spinSrc(name, l), aiLabel, ...(l === 'coat' || l === 'ski' ? { ambient: 'snow' as const } : {}) })) : null;
+  return list ? list.map(l => ({ id: l, name: lookName(l, w), src: lookSrc(name, l), spin: spinSrc(name, l), aiLabel, ...(isOutfit(l) ? { outfit: true } : {}), ...(l === 'coat' || l === 'ski' ? { ambient: 'snow' as const } : {}) })) : null;
 }
 
 /** the generated looks an invented woman of the club's site wears: the example's she borrows, else her own by name */
@@ -48,7 +51,7 @@ export function deskLooks(data: ClubPageData, girl: Girl, w: EveningWords): Stag
   if (!figure) return null;
   const worn = figure.borrowed ? looksFrom(figure.src) : [];
   if (!worn.length) return [{ id: 'own', name: w.looks.own, src: figure.src, aiLabel: figure.aiLabel }];
-  return worn.map(l => ({ id: l.look, name: w.looks[l.look], src: l.src, aiLabel: figure.aiLabel }));
+  return worn.map(l => ({ id: l.look, name: lookName(l.look, w), src: l.src, aiLabel: figure.aiLabel }));
 }
 
 const aiLabelOf = (profile: Girl['profile']) => profile.view.media?.items.find(m => m.aiLabel)?.aiLabel ?? 'AI';
@@ -109,9 +112,12 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
   const bounds = sections.boundaries ? view.boundaries : undefined;
   const not = [...(bounds?.hardLimits?.map(l => l.label) ?? []), ...(bounds?.declinedServices?.map(d => d.label) ?? [])];
 
-  const photos = (view.media?.items ?? [])
+  // an invented woman's ordinary clips come first, each in a frame like a photo
+  const clips = (profile.example ? (EXAMPLE_CLIPS[profile.name.toLowerCase()] ?? []) : [])
+    .map((src, i) => ({ src, video: true, alt: `${profile.name}, ${w.clip} ${i + 1}`, aiLabel: aiLabelOf(profile) }));
+  const photos = [...clips, ...(view.media?.items ?? [])
     .filter(m => m.kind === 'photo' && !m.blurred)
-    .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel }));
+    .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel }))];
 
   const looks: StageLook[] = looksOf(profile, w, aiLabelOf(profile)) ?? (profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w));
 
@@ -128,7 +134,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     .filter((g): g is (typeof order)[number] => !!g && g.profile.profileId !== profile.profileId)
     .map(g => {
       const ph = g.profile.view.media?.items.find(m => m.kind === 'photo' && !m.blurred);
-      const figure = looksOf(g.profile, w, aiLabelOf(g.profile))?.find(l => l.id === 'dress')?.src ?? g.profile.figure?.url;
+      const figure = looksOf(g.profile, w, aiLabelOf(g.profile))?.find(l => l.id === 'dress' || l.outfit)?.src ?? g.profile.figure?.url;
       return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: whenText(g.line, locale), figure, photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
     });
 

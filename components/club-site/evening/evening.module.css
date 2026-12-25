@@ -286,6 +286,8 @@
 /* the page reaches under the phone's status bar and home bar (viewport-fit=cover), so the gallery keeps clear of both */
 .galleryPhoto { position: relative; z-index: 1; height: 100%; min-height: 0; margin: 0; padding: calc(72px + env(safe-area-inset-top, 0px)) 0 12px; }
 .galleryPhoto .ai { bottom: 20px; }
+/* a clip has its controls along the bottom */
+.galleryPhoto video ~ .ai { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); }
 .galleryTiles { position: relative; z-index: 1; display: flex; gap: 6px; max-width: 92vw; overflow-x: auto; padding: 8px; }
 .galleryTile { flex: 0 0 auto; width: 50px; height: 50px; padding: 0; border: 1px solid rgb(255 255 255 / .25); background: none; opacity: .6; cursor: pointer; }
 .galleryTile[aria-current] { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }

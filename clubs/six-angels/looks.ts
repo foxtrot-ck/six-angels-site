@@ -4,7 +4,8 @@
 // pictures, never from here.
 export const LOOKS_DIR = '/club-art/six-angels/looks';
 
-export type LookName = 'coat' | 'dress' | 'robe' | 'ski' | 'everyday';
+export type NumberedLook = `look-${1 | 2 | 3 | 4 | 5}`;
+export type LookName = 'coat' | 'dress' | 'robe' | 'ski' | 'everyday' | NumberedLook;
 
 /** her looks by her name (lowercase), top first */
 export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
@@ -14,7 +15,18 @@ export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
   // Tilda, coming soon (sandbox worker w30-tilda): an invented woman made at Modal (scripts/animate-looks, dana30).
   // Three outfits, not layers of one, and she turns once in each (SPINS)
   tilda: ['dress', 'ski', 'everyday'],
+  // Raluca, coming soon (sandbox worker w31-raluca): her pictures are whatever lies in public/club-art/six-angels/raluca
+  // (README there); scripts/prepare-looks.mjs makes the looks from them before each build. Placeholders until replaced
+  raluca: ['look-1', 'look-2', 'look-3', 'look-4', 'look-5'],
 };
+
+/** her ordinary clips by her name (lowercase): they play in a frame among her photos (evening/photo-media.tsx) */
+export const EXAMPLE_CLIPS: Record<string, string[]> = {
+  raluca: ['/club-art/six-angels/raluca/clip-1.mp4', '/club-art/six-angels/raluca/clip-2.mp4'],
+};
+
+/** a look that is a whole outfit of its own, not a layer under the one before it */
+export const isOutfit = (look: LookName): look is NumberedLook => look.startsWith('look-');
 
 /** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */
 const SPINS: readonly string[] = ['tilda'];
