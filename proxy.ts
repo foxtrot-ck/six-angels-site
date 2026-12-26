@@ -9,6 +9,7 @@ import { CLUB_NOT_FOUND, CLUB_CLIP, clubIconFile, clubRoute } from '@/lib/club-s
 import { isSkin, SKIN_COOKIE, SKIN_HEADER, SKIN_MAX_AGE, SKIN_PARAM } from '@/lib/club-site/skin';
 import { CLUB_SESSION_COOKIE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
 import { realmRefusal } from '@/lib/realm';
+import { twinRoute } from '@/twin/route';
 
 const CLUB_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow, noimageindex', 'Cache-Control': 'private, no-store' };
 
@@ -54,6 +55,14 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
     to.pathname = icon;
     to.search = '';
     return withClubHeaders(NextResponse.rewrite(to), false);
+  }
+  // the harmless twin (twin/README.md) draws its pictures; the real site never has one here
+  const twin = twinRoute(pathname);
+  if (twin && route.kind !== 'notFound') {
+    const to = request.nextUrl.clone();
+    to.pathname = twin;
+    to.search = '';
+    return withClubHeaders(NextResponse.rewrite(to, { request: { headers: requestHeaders } }), route.kind !== 'pass');
   }
   // a clip is asked for again each time the visitor comes back to it: the visitor's own browser may keep it for an hour
   if (route.kind === 'pass' && CLUB_CLIP.test(pathname)) {

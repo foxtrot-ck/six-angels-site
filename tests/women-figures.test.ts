@@ -53,7 +53,7 @@ describe('the cut-out each woman stands in', () => {
     }
   });
 
-  it('has a file for every look', () => {
-    for (const [name, looks] of Object.entries(EXAMPLE_LOOKS)) for (const l of looks) expect(existsSync(`public${lookSrc(name, l)}`)).toBe(true);
+  it('has a file for every look, or the picture it is made from before a build (scripts/prepare-looks.mjs)', () => {
+    for (const [name, looks] of Object.entries(EXAMPLE_LOOKS)) for (const l of looks) expect(existsSync(`public${lookSrc(name, l)}`) || existsSync(`public/club-art/six-angels/${name}/${l}.png`), `${name}-${l}`).toBe(true);
   });
 });

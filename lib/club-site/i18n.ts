@@ -1,5 +1,6 @@
 // The club site's own strings (the shared profile sections keep their English for now). en / de / fr / it; anything
 // else is English. TODO(native speaker): review the German, French and Italian.
+import { asWritten } from '@/lib/club-site/as-written';
 import type { ClubLanguage } from './config';
 
 const STRINGS = {
@@ -480,13 +481,14 @@ const STRINGS = {
   },
 } as const;
 
+const WORDS = asWritten(STRINGS);
 export type ClubStrings = { [K in keyof (typeof STRINGS)['en']]: string };
 
 export const clubLanguage = (locale: string | undefined): ClubLanguage => {
   const l = locale?.slice(0, 2).toLowerCase();
   return l === 'de' || l === 'fr' || l === 'it' ? l : 'en';
 };
-export const clubStrings = (locale: string | undefined): ClubStrings => STRINGS[clubLanguage(locale)];
+export const clubStrings = (locale: string | undefined): ClubStrings => WORDS[clubLanguage(locale)];
 
 /** the visitor's own choices, set on the entry screen (components/club-site/intro, lib/club-site/entry-actions.ts):
  *  the page language (one of the club's `languages`) and that they said they are an adult. Both last 30 days. */

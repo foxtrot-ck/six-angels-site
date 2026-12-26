@@ -2,6 +2,7 @@
 // profile and the page's shared words from evening/words.ts; these are only what the two phone layouts add. Swiss
 // conventions, no ß. TODO(owner): have a native speaker review fr and it.
 
+import { asWritten } from '@/lib/club-site/as-written';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 
 export interface PhoneWords {
@@ -128,5 +129,5 @@ const it: PhoneWords = {
   rosterTitle: 'Oggi qui',
 };
 
-const ALL: Record<string, PhoneWords> = { en, de, fr, it };
+export const ALL: Record<string, PhoneWords> = asWritten({ en, de, fr, it });
 export const phoneWords = (locale: string): PhoneWords => ALL[locale.slice(0, 2).toLowerCase()] ?? de;

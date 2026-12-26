@@ -25,7 +25,7 @@
 import type { CSSProperties } from 'react';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import type { EveningProfile } from '../evening/evening-page';
-import { Silhouette } from '../evening/silhouettes';
+import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { EveningWords } from '../evening/words';
 import { AboutBlock, FactPills, HouseBlock, LimitsBlock, OffersBlock, VisitBlock, type BlockProps } from './blocks';
 import { ContactActions } from './contact-actions';

@@ -1,5 +1,7 @@
 // The words of 6 Angels' try-out page /glow (components/club-site/angels/glow.tsx), where a visitor says what they are
 // looking for in place of reading lists (Matthew, 2026-12-24). fr and it are our translations, as in words.ts.
+import { asWritten } from '@/lib/club-site/as-written';
+
 export interface GlowWords {
   title: string;
   placeholder: string;
@@ -109,4 +111,5 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
 };
 
-export const glowWords = (locale: string): GlowWords => WORDS[locale.slice(0, 2).toLowerCase() as keyof typeof WORDS] ?? WORDS.en;
+const SAID = asWritten(WORDS);
+export const glowWords = (locale: string): GlowWords => SAID[locale.slice(0, 2).toLowerCase() as keyof typeof WORDS] ?? SAID.en;

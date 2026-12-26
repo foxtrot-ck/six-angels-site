@@ -151,11 +151,15 @@ export const EDITS = {
     [/\/\*\* the Girlshouse's own hours.*\*\//, "/** one house with hours of its own */"],
     ["{ mia: 'waedenswil', pamela: 'staefa', kassy: 'zug' }", '{}'],
   ],
-  [`${CLUB}/looks.ts`]: [
+  [`${CLUB}/look-lists.ts`]: [
     [/ {2}\/\/ Raluca, coming soon[\s\S]*?raluca: \[[^\]]*\],\n/, ''],
+    [/ {2}raluca: \['\/club-art[^\]]*\],\n/, ''],
+  ],
+  // the twin travels along (twin/README.md); the patterns of the club's own facts in it have nothing left to find
+  'twin/as-written.ts': [[/VUK\|6 \?angels\|76 542 87 33\|765428733/, 'six-angels'], [/ {2}\/\/ whose site it is[\s\S]*?(?= {2}\/\/ whole lines)/, "  [/6 Angels/g, '6 Shapes'],\n"], [/ {2}\/\/ who runs it\n.*\n/, '']],
+  [`${CLUB}/looks.ts`]: [
     // three women to stand in for the others, not one three times over
     ['EXAMPLE_LOOKS[STAND_IN]!.map(look => lookSrc(STAND_IN, look))', "[lookSrc('tilda', 'dress'), lookSrc('zuzana', 'coat'), lookSrc('vera', 'robe'), lookSrc('tilda', 'everyday'), lookSrc('tilda', 'ski')]"],
-    [/ {2}raluca: \['\/club-art[^\]]*\],\n/, ''],
   ],
   'package.json': [[/,\n {4}"unbranded": "[^"]*"/, '']],
   'scripts/prepare-looks.mjs': [['{ raluca: 5 }', '{}']],

@@ -10,7 +10,8 @@ public API, with [`@f-ck/lubekit`](packages/lubekit/README.md).
 ```bash
 npm ci
 cp .env.example .env.local     # CLUB_SITE=six-angels, FCKCO_REALM=sandbox
-npm run dev                    # http://localhost:3000 (no password in development)
+npm run dev                    # http://localhost:3000: the harmless twin, drawn figures in place of the women (twin/README.md)
+npm run dev:real               # the same with the site's own pictures and words (no password in development)
 npm run lint && npm run typecheck && npm test && CLUB_SITE=six-angels npm run build
 ```
 
@@ -56,6 +57,12 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   says what they are looking for and Glow, a language model on our Modal account, names two or three women with a reason each. It
   needs `GLOW_API_KEY` and `GLOW_BASE_URL` and only runs in the sandbox realm with invented women: Modal has not agreed
   to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here.
+
+## The harmless twin
+
+`npm run dev`, `npm run build:twin` and `npm run start:twin` run this same code as "6 Shapes": six figures made of blocks, drawn
+rooms, neutral words. It is where the design is worked on and tested; every change there is a change here, because only the content
+differs. How it works, and what to do when its test fails: `twin/README.md`.
 
 ## The site without its club
 

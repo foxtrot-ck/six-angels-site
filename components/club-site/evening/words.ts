@@ -1,6 +1,8 @@
 // The evening page's own words (evening-page.tsx), in the club's four languages. Her words come from her profile; these
 // are only the page's labels. Swiss conventions, no ß. TODO(owner): have a native speaker review fr and it.
 
+import { asWritten } from '@/lib/club-site/as-written';
+
 export interface EveningWords {
   back: string;
   house: (town: string) => string;
@@ -149,5 +151,5 @@ const it: EveningWords = {
   stage: { nav: 'Le sue pagine', photos: 'Foto', about: 'Su di lei', visit: 'Visita', more: 'Altre donne', next: 'Avanti', backTo: name => `Torna a ${name}`, moving: 'In movimento', still: 'Fermo', today: 'Oggi anche qui' },
 };
 
-const ALL: Record<string, EveningWords> = { en, de, fr, it };
+export const ALL: Record<string, EveningWords> = asWritten({ en, de, fr, it });
 export const eveningWords = (locale: string): EveningWords => ALL[locale.slice(0, 2).toLowerCase()] ?? de;

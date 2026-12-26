@@ -2,47 +2,20 @@
 // full-length cut-outs, one pose and framing per woman, top look first. AI-generated (scripts/make-looks.mjs, LU Cloud,
 // nano-banana-3-edit) from her example photos; every one fully dressed. A real woman's looks come from her own
 // pictures, never from here.
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, SPINS, STAND_IN } from '@/clubs/six-angels/look-lists';
+
+export { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, STAND_IN } from '@/clubs/six-angels/look-lists';
+
 export const LOOKS_DIR = '/club-art/six-angels/looks';
 
 export type NumberedLook = `look-${1 | 2 | 3 | 4 | 5}`;
 export type LookName = 'coat' | 'dress' | 'robe' | 'ski' | 'everyday' | NumberedLook;
 
-/** her looks by her name (lowercase), top first */
-export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
-  vera: ['coat', 'dress', 'robe'],
-  // Zuzana, Wohlen (sandbox worker w27-zuzana): from an AI-generated picture Matthew supplied (2026-12-24)
-  zuzana: ['coat'],
-  // Tilda, coming soon (sandbox worker w30-tilda): an invented woman made at Modal (scripts/animate-looks, dana30).
-  // Three outfits, not layers of one, and she turns once in each (SPINS)
-  tilda: ['dress', 'ski', 'everyday'],
-  // Raluca, coming soon (sandbox worker w31-raluca): her pictures are whatever lies in public/club-art/six-angels/raluca
-  // (README there); scripts/prepare-looks.mjs makes the looks from them before each build. Placeholders until replaced
-  raluca: ['look-1', 'look-2', 'look-3', 'look-4', 'look-5'],
-};
-
-/** her ordinary clips by her name (lowercase): they play in a frame among her photos (evening/photo-media.tsx) */
-export const EXAMPLE_CLIPS: Record<string, string[]> = {
-  raluca: ['/club-art/six-angels/raluca/clip-1.mp4', '/club-art/six-angels/raluca/clip-2.mp4'],
-};
-
 /** a look that is a whole outfit of its own, not a layer under the one before it */
 export const isOutfit = (look: LookName): look is NumberedLook => look.startsWith('look-');
 
-/** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */
-const SPINS: readonly string[] = ['tilda'];
-
 /** the clip of her turning in this look, without its ending (.av1.mp4 and .mp4; components/club-site/evening/spin.tsx) */
 export const spinSrc = (name: string, look: LookName) => (SPINS.includes(name.toLowerCase()) ? `/club-art/six-angels/spins/${name.toLowerCase()}-${look}` : undefined);
-
-/**
- * Sandbox women who wear an example woman's pictures (her three photos and her looks) in place of their own: the
- * sandbox's profile id → the example's name. These ids are derived from the sandbox's worker keys, so no real profile
- * can have one. /prototype does not read this.
- */
-export const BORROWED_PICTURES: Readonly<Record<string, string>> = {
-  // Marisol, Wohlen (sandbox worker w29-marisol): had placeholder plates only (Matthew, 2026-12-24)
-  '2d3c9e8f-e8b6-4f50-a8ea-bbc1fb5ba5eb': 'Vera',
-};
 
 export const lookSrc = (name: string, look: LookName) => `${LOOKS_DIR}/${name.toLowerCase()}-${look}.webp`;
 
@@ -55,8 +28,6 @@ export function looksFrom(src: string): { look: LookName; src: string }[] {
   return [];
 }
 
-/** whose cut-outs stand in for an invented woman who has none of her own yet */
-export const STAND_IN = 'vera';
 /** the stand-in's looks, in the order they are handed out */
 const STAND_INS: readonly string[] = EXAMPLE_LOOKS[STAND_IN]!.map(look => lookSrc(STAND_IN, look));
 

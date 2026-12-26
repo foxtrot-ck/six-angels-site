@@ -44,7 +44,7 @@
 //   - her look crossfades in 280 ms around the middle of the move, ending a little before it lands; a jump crossfades
 //     straight from the first look to the last, and through the curtain it fades through white instead of dropping
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Silhouette } from './silhouettes';
+import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import { Backdrop } from './backdrop';
 import type { StageLook } from './evening-stage';
 import sc from './scrub.module.css';
