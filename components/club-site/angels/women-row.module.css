@@ -22,6 +22,8 @@
 .head { flex: none; display: grid; gap: 14px; padding: calc(env(safe-area-inset-top) + 20px) var(--side) 0; }
 
 .kicker { font-size: 13px; line-height: 18px; color: var(--a-dim); }
+/* the menu button floats over the right end of this line */
+@media (max-width: 767px) { .kicker { padding-right: 52px; } }
 
 .row {
   flex: 1;
