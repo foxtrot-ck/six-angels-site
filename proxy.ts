@@ -56,9 +56,10 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
     to.search = '';
     return withClubHeaders(NextResponse.rewrite(to), false);
   }
-  // the harmless twin (twin/README.md) draws its pictures; the real site never has one here
+  // the harmless twin (twin/README.md) draws its pictures; the real site never has one here. Its try-out pages
+  // (/fly-through) are addresses the real site does not know
   const twin = twinRoute(pathname);
-  if (twin && route.kind !== 'notFound') {
+  if (twin && (route.kind !== 'notFound' || twin.startsWith('/club-site/'))) {
     const to = request.nextUrl.clone();
     to.pathname = twin;
     to.search = '';

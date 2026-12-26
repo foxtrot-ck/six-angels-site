@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLES } from '@/clubs/six-angels/example-women';
+import { clubRoute } from '@/lib/club-site/routes';
 import { glowWords } from '@/clubs/six-angels/glow-words';
 import * as realLists from '@/clubs/six-angels/look-lists';
 import { ANGELS_WORDS } from '@/clubs/six-angels/words';
@@ -113,12 +114,14 @@ describe('the twin’s pictures', () => {
     for (const [name, looks] of Object.entries(twinLists.EXAMPLE_LOOKS)) if (twinLists.SPINS.includes(name)) for (const look of looks) for (const end of ['mp4', 'av1.mp4']) expect(existsSync(path.join(ROOT, `public/twin/${name}-${look}.${end}`)), `${name}-${look}.${end}`).toBe(true);
     expect(twinRoute('/guide')).toBe('/club-site/how-it-works');
     expect(twinRoute('/women')).toBeUndefined();
+    expect(twinRoute('/fly-through')).toBe('/club-site/fly-through');
     expect(drawingFor('looks/cone-dress')).toMatch(/^<svg [^>]*width="810" height="2490"/);
     expect(drawingFor('no/such-thing')).toMatch(/^<svg /);
   });
 
   it('are the real site’s own there', () => {
     vi.stubEnv('SITE_TWIN', '');
-    for (const p of ['/club-art/six-angels/hero-800.webp', '/guide', '/club-art/six-angels/somebody/clip-1.mp4']) expect(twinRoute(p)).toBeUndefined();
+    expect(clubRoute('/fly-through')).toEqual({ kind: 'notFound', api: false });
+    for (const p of ['/fly-through', '/club-art/six-angels/hero-800.webp', '/guide', '/club-art/six-angels/somebody/clip-1.mp4']) expect(twinRoute(p)).toBeUndefined();
   });
 });
