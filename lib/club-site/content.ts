@@ -22,6 +22,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { cache } from 'react';
 import { toClubView, type ClubProjection, type ClubView } from '@/lib/directory/club-view';
+import { asWritten } from '@/lib/club-site/as-written';
 import { CLUB_LABELS_IT } from './club-labels-it';
 import { ClubFile, ProfileFile, RosterFile } from './content-schema';
 import type { ClubSiteConfig } from './config';
@@ -299,6 +300,7 @@ export const getClubSite = cache(async (): Promise<ClubSite> => {
   const config = applySettings(requireClubConfig(), await getSettings());
   const raw = contentSource() === 'database' ? await readDatabase(config.id) : readFolder(contentDir(config));
   if (contentSource() === 'gateway') raw.club = (await keptClub()) ?? raw.club;
+  raw.club = asWritten(raw.club);
   const now = new Date();
   const locale = await clubLocale();
   const fromGateway = clubProfileSource() === 'gateway';

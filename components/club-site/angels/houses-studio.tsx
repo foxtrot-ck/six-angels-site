@@ -18,7 +18,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { cn } from '@/lib/utils';
 import { useBackClose } from '../use-back-close';
 import { groundAt, groundOf, halfGroup, isWide, LINE, lineOf, nameOnLine, onGround, standAtTown, standInHouse, standOnLine, type Size, type Stand } from './houses-layout';
-import { StandIn } from './stand-in';
+import { StandIn } from '@/components/club-site/angels/stand-in';
 import s from './houses-studio.module.css';
 
 export interface StudioHouse {

@@ -12,12 +12,14 @@
   ],
   "scripts": {
     "looks": "node scripts/prepare-looks.mjs",
-    "dev": "npm run looks && next dev",
+    "dev": "node scripts/twin/run.mjs dev",
+    "dev:real": "npm run looks && next dev",
     "build": "npm run looks && next build",
+    "build:twin": "node scripts/twin/run.mjs build",
+    "start:twin": "node scripts/twin/run.mjs start",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "pretest": "npm run looks",
     "test": "vitest run",
     "lubekit:sync": "node scripts/sync-lubekit.mjs",
     "unbranded": "node scripts/unbranded/make.mjs"

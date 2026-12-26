@@ -11,7 +11,7 @@
 //
 // Reduced motion: one still look (her first), no door; the closing block is plain.
 import { useEffect, useRef, useState } from 'react';
-import { Silhouette, type LookId } from './silhouettes';
+import { Silhouette, type LookId } from '@/components/club-site/evening/silhouettes';
 import s from './evening.module.css';
 
 // her look crossfade on the scrolling page: 280 ms, as on the stage (the motion brief)

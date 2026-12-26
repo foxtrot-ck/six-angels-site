@@ -23,7 +23,7 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { EveningStage } from './evening-stage';
-import { Silhouette } from './silhouettes';
+import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import { Backdrop } from './backdrop';
 import { ChatLink } from '../chat-link';
 import { EncoreCurtain } from './encore-curtain';

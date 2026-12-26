@@ -6,6 +6,7 @@
 // address of a flat is never on the site: it comes with the confirmation (the club's rule). Nothing about the club's
 // women: the profiles shown are invented examples.
 
+import { asWritten } from '@/lib/club-site/as-written';
 import config from './config';
 import type { ProfileAttributeKey } from '@/lib/directory/profile-view';
 import { HOUSES } from './houses';
@@ -1508,6 +1509,6 @@ const it: AngelsWords = {
   },
 };
 
-export const ANGELS_WORDS = { de, en, fr, it } as const;
+export const ANGELS_WORDS = asWritten({ de, en, fr, it } as const);
 /** the club's words in the page language (German, English, French, Italian; English for anything else) */
 export const angelsWords = (locale: string): AngelsWords => ANGELS_WORDS[(['de', 'fr', 'it'] as const).find(l => locale.toLowerCase().startsWith(l)) ?? 'en'];

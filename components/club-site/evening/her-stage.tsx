@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { StudioRoom } from '../studio-room';
 import { Backdrop } from './backdrop';
-import { Silhouette } from './silhouettes';
+import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from './evening-stage';
 import { Spin } from './spin';
 import s from './evening.module.css';

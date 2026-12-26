@@ -29,6 +29,7 @@ import { isPhoneChoice, isPhoneLayout, PHONE_CHOICE_COOKIE, phoneChoice, phoneLa
 import { exampleLooks, placeholderLooks } from '@/components/club-site/evening/from-club';
 import { eveningWords } from '@/components/club-site/evening/words';
 import { EXAMPLE_PHOTO, EXAMPLES, examplePhoto, type ExampleProfile } from '@/clubs/six-angels/examples';
+import { STAND_IN } from '@/clubs/six-angels/looks';
 import { houseById, housePhotoSrc, HOUSES } from '@/clubs/six-angels/houses';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { clubOnly } from '@/lib/club-site/guard';
@@ -120,8 +121,8 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
 function Roster({ query, standin }: { query: string; standin: boolean }) {
   const PW = phoneWords(L);
   const all = Object.values(EXAMPLES);
-  // Vera first: she is the one with generated looks
-  const order = [...all.filter(e => e.name === 'Vera'), ...all.filter(e => e.name !== 'Vera')];
+  // Vera first (the stand-in): she is the one with generated looks
+  const order = [...all.filter(e => slugOf(e) === STAND_IN), ...all.filter(e => slugOf(e) !== STAND_IN)];
   return (
     <main className={ph.roster}>
       <RosterOpen prefixes={['/prototype?v=stage']} />
@@ -198,7 +199,7 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   const cut = Math.min(4, Math.max(0, Number(looks) || 0));
   const query = `${isPhoneLayout(asked) ? `&layout=${asked}` : ''}${standin ? '&figure=standin' : ''}${cut ? `&looks=${cut}` : ''}${panels === 'raised' ? '&panels=raised' : ''}`;
   if (v === 'roster') return <Roster query={query} standin={standin} />;
-  const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? 'vera').toLowerCase());
+  const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? STAND_IN).toLowerCase());
   if (!ex) notFound();
   // the grey studio behind her (?bg=off: the dark page as before); the plain CSS sweep until its picture exists
   const p = { ...profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)), clothCurtain: curtain === 'cloth' };

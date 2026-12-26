@@ -6,7 +6,7 @@
 //
 // Each look is a still or a clip. A clip replaces its still in the same box, so real footage changes neither the
 // stage's size, nor the cover, nor the bars. Still never mounts a <video>, so no clip is loaded.
-import { Silhouette } from '../evening/silhouettes';
+import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from '../evening/evening-stage';
 import { Spin } from '../evening/spin';
 import { usePhone } from './phone-state';

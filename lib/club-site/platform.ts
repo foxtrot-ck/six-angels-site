@@ -1,5 +1,6 @@
 // What every club site says about the platform it runs on: f-ck.co's name and address, the footer's "Powered by"
 // line and the words around f-ck.co's guide (/guide). Pure: the footers, the guide page and the tests read it.
+import { asWritten } from '@/lib/club-site/as-written';
 import { COMPANY_LOCALES, type CompanyLocale } from '@/content/company/locales';
 
 export const PLATFORM_NAME = 'f-ck.co';
@@ -20,12 +21,12 @@ interface PlatformWords {
   guideSource: string;
 }
 
-const WORDS: Record<Lang, PlatformWords> = {
+const WORDS: Record<Lang, PlatformWords> = asWritten({
   en: { poweredBy: 'Powered by', guide: 'The f-ck.co guide', guideShort: 'Guide', guideByline: 'This is the f-ck.co guide to sex work, shown here by {club}.', guideSource: 'Read it on f-ck.co' },
   de: { poweredBy: 'Läuft mit', guide: 'Der f-ck.co-Guide', guideShort: 'Guide', guideByline: 'Das ist der f-ck.co-Guide zur Sexarbeit, hier gezeigt von {club}.', guideSource: 'Auf f-ck.co lesen' },
   fr: { poweredBy: 'Propulsé par', guide: 'Le guide f-ck.co', guideShort: 'Guide', guideByline: 'Ceci est le guide f-ck.co du travail du sexe, présenté ici par {club}.', guideSource: 'Le lire sur f-ck.co' },
   it: { poweredBy: 'Realizzato con', guide: 'La guida f-ck.co', guideShort: 'Guida', guideByline: 'Questa è la guida f-ck.co al lavoro sessuale, presentata qui da {club}.', guideSource: 'Leggila su f-ck.co' },
-};
+});
 
 export function platformWords(locale: string): PlatformWords {
   return WORDS[locale.slice(0, 2).toLowerCase() as Lang] ?? WORDS.en;
