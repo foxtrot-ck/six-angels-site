@@ -40,9 +40,9 @@ export function tabOf(path: string): number {
 }
 
 /** pushed screens and the gates: no tab bar (a house has its sheet, as her page has) */
-const NO_TABS = /^\/(?:(?:girls|women)\/[^/]+|venues\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
+const NO_TABS = /^\/(?:(?:girls|women|fly-through)\/[^/]+|venues\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
 /** the screens drawn for the phone: they bring their own large title */
-const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|venues(?:\/[^/]+)?|how-it-works|prices|glow|fly-through|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
+const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|venues(?:\/[^/]+)?|how-it-works|prices|glow|fly-through(?:\/[^/]+)?|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
 
 const TABS = [
   { href: '/', key: 'home', Icon: HomeIcon },

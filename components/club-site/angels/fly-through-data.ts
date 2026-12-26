@@ -10,14 +10,15 @@ export interface FlyWoman extends RowWoman {
   day: string;
 }
 
-export function flyWomen(data: ClubPageData, girls: ClubPageData['girls']): FlyWoman[] {
+/** @param flights her page is a flight too (fly-profile.tsx), so a woman opens that one */
+export function flyWomen(data: ClubPageData, girls: ClubPageData['girls'], flights: boolean): FlyWoman[] {
   const words = angelsWords(data.locale);
   const next = new Map(appGirls(data, girls).map(a => [a.id, a.next]));
   const weekday = new Intl.DateTimeFormat(data.locale, { weekday: 'long', timeZone: 'UTC' });
   return rowWomen(data, girls).map(w => {
     const shift = next.get(w.id);
     const day = w.today ? words.app.today : !shift ? words.stage.later : shift.inDays === 1 ? words.app.tomorrow : weekday.format(new Date(`${shift.date}T12:00:00Z`));
-    return { ...w, day: day.charAt(0).toLocaleUpperCase(data.locale) + day.slice(1) };
+    return { ...w, ...(flights ? { href: w.href.replace(/^\/women\//, '/fly-through/') } : {}), day: day.charAt(0).toLocaleUpperCase(data.locale) + day.slice(1) };
   });
 }
 

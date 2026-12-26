@@ -1,7 +1,9 @@
-// /fly-through of the harmless twin (twin/route.ts): a try-out, linked from nowhere (Matthew, 2026-12-26). The women page's women
-// as a flight through the days they are in (components/club-site/angels/fly-through.tsx). The real site answers 404: to
-// put it there too, add '/fly-through' to PAGES in lib/club-site/routes.ts and take its line out of twin/route.ts.
+// /fly-through: the women page's women as a flight through the days they are in (components/club-site/angels/fly-through.tsx),
+// beside the women page and linked from nowhere, to compare the two (Matthew, 2026-12-26). 6 Angels only. A woman opens her
+// ordinary page; on the harmless twin (twin/route.ts) her page is a flight as well, still a try-out. To have that on the
+// real site too: a rule for /fly-through/<slug> in lib/club-site/routes.ts, and `flights` below always true.
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { FlyThrough } from '@/components/club-site/angels/fly-through';
 import { flyWomen } from '@/components/club-site/angels/fly-through-data';
@@ -22,12 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FlyThroughPage() {
   clubOnly();
   const data = await clubPageData();
+  if (data.site.config.chrome !== 'angels') notFound();
   const { today, rest } = orderGirls(data.girls);
   const words = angelsWords(data.locale);
   const labels = clubListLabels(data.locale);
   return (
     <PageTransition>
-      <FlyThrough title={clubStrings(data.locale).girlsTitle} women={flyWomen(data, [...today, ...rest])} open={words.app.open} prev={words.stage.prev} next={words.stage.next} nobody={labels.nobody} example={labels.exampleProfile} />
+      <FlyThrough title={clubStrings(data.locale).girlsTitle} women={flyWomen(data, [...today, ...rest], process.env.SITE_TWIN === 'on')} open={words.app.open} prev={words.stage.prev} next={words.stage.next} nobody={labels.nobody} example={labels.exampleProfile} />
     </PageTransition>
   );
 }
