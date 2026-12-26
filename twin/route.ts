@@ -7,6 +7,8 @@ export function twinRoute(pathname: string): string | undefined {
   if (process.env.SITE_TWIN !== 'on') return undefined;
   // what is about the trade itself and not the design: the menu's link to the guide opens "How it works" instead
   if (/^\/(?:guide|straight-talk|for-the-house)\/?$/.test(pathname)) return '/club-site/how-it-works';
+  // a try-out for the twin alone: the real site has no such address (lib/club-site/routes.ts)
+  if (/^\/fly-through\/?$/.test(pathname)) return '/club-site/fly-through';
   const art = ART.exec(pathname);
   if (!art) return undefined;
   if (art[2] !== 'mp4') return `/twin-art/${art[1]}.webp`;

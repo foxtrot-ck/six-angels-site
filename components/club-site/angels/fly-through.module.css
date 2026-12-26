@@ -1,0 +1,52 @@
+/* The women as a flight (fly-through.tsx). One screen tall on every size; the studio behind it is the chrome's, the colours
+   the theme's --a-* tokens. The script places everything in .space by transform. */
+
+.screen { position: relative; height: 100svh; min-height: 500px; max-width: none; margin: 0; overflow: hidden; }
+/* without a footer under it the page ends with this screen */
+:global(html):has(.screen):not(:has(body > footer)) :global(#main) { padding-bottom: 0; }
+
+.title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nobody { padding: 120px 24px; color: var(--a-dim); }
+
+.space { position: absolute; inset: 0; isolation: isolate; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; cursor: grab; }
+.space:active { cursor: grabbing; }
+
+.word, .figure { position: absolute; left: 50%; top: 50%; opacity: 0; will-change: transform, opacity; }
+.word { font-family: var(--a-title-face, inherit); font-size: min(50vh, calc(128vw / var(--letters))); line-height: .9; font-weight: var(--a-title-weight, 700); letter-spacing: -.05em; white-space: nowrap; color: var(--a-text); pointer-events: none; }
+
+.figure { display: flex; align-items: flex-end; justify-content: center; height: 74svh; -webkit-user-drag: none; }
+.figure[data-kind='cutout'] { aspect-ratio: 810 / 2490; }
+.figure img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+/* her shadow on the floor */
+.figure[data-kind='cutout']::before { content: ''; position: absolute; inset: auto -8% -8px; height: 28px; background: radial-gradient(closest-side, rgb(0 0 0 / .32), rgb(0 0 0 / .11) 45%, transparent); }
+/* no cut-out: her own photo as a print, or her initial */
+.figure[data-kind='photo'] { height: 52svh; aspect-ratio: 4 / 5; }
+.figure[data-kind='photo'] img { object-fit: cover; }
+.figure[data-kind='none'] { height: 52svh; aspect-ratio: 4 / 5; align-items: center; background: var(--a-card); }
+.figure[data-kind='none'] b { font-size: 24svh; line-height: 1; color: rgb(var(--a-rgb) / .24); }
+
+.foot { position: absolute; z-index: 1; inset: auto 0 0; display: flex; align-items: flex-end; gap: 8px; padding: 12px 16px calc(var(--tabs-room) + 12px); pointer-events: none; }
+.foot > a, .foot > button { pointer-events: auto; }
+.about { flex: 1; min-width: 0; }
+.name { font-family: var(--a-name-face, inherit); font-size: 30px; line-height: 1; font-weight: var(--a-name-weight, 700); letter-spacing: var(--a-name-tracking, -.04em); }
+.line { margin-top: 6px !important; font-size: 14px; line-height: 1.35; color: var(--a-dim); }
+.note { margin-top: 2px !important; font-size: 11.5px; line-height: 1.4; color: var(--a-dim); }
+.open, .arrow { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 99px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.open { padding: 0 18px; background: var(--a-text); }
+.screen .open { color: var(--background); }
+.arrow { width: 44px; border: 1px solid rgb(var(--a-rgb) / .3); color: var(--a-text); cursor: pointer; }
+.arrow:disabled { opacity: .35; cursor: default; }
+
+/* a phone: the day stands above the women, and the swipe does what the arrows do */
+@media (max-width: 767px) {
+  .figure { height: 52svh; }
+  .figure[data-kind='photo'], .figure[data-kind='none'] { height: 40svh; }
+  .word { font-size: min(18vh, calc(150vw / var(--letters))); }
+  .arrow { display: none; }
+}
+@media (min-width: 768px) {
+  .screen { height: calc(100svh - 64px); }
+  .foot { padding: 20px max(32px, calc((100vw - 1280px) / 2)); }
+  .name { font-size: 44px; }
+  .line { font-size: 15px; }
+}
