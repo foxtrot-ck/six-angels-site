@@ -187,6 +187,8 @@ export function FlyThrough({ title, women, open, prev, next, nobody, example }: 
   };
 
   const keys = (e: KeyboardEvent) => {
+    // Enter on a woman after a swipe is a real click
+    flight.current.moved = false;
     const by = { ArrowUp: 1, ArrowRight: 1, PageDown: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
