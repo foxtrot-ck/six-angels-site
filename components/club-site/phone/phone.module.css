@@ -276,6 +276,8 @@
 .sheetFoot :is(.call, .write) { height: 48px; }
 .sheetFoot .call { width: 48px; }
 .sheetFoot .write { padding: 0 26px; }
+/* a narrow phone: her whole name and age before the width of the button */
+@media (max-width: 359px) { .sheet[data-open='false'] .sheetFoot .write { padding: 0 16px; } .restName button { font-size: 21px; } }
 .who { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
 .where { margin-top: 4px; font-size: 14px; color: var(--ink2); }
 .who .where { margin-top: 0; }
