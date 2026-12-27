@@ -1,14 +1,18 @@
 // 6 Angels' home ("/"), on the phone and the desktop: the hero and nothing else, one screen tall, no scroll and no footer
 // (Matthew, 2026-12-24). One picture (HERO_PHOTO in clubs/six-angels/houses.ts, a PLACEHOLDER interior moving slowly),
-// the name, one line, "Wer ist heute da", which opens the women's page on those in today, and "Schreiben". The venues, how
+// the name, one line, "Wer ist heute da", which opens the women's page on those in today, "Schreiben", and Glow's
+// "Sag mir, was du suchst" where Glow can answer. The venues, how
 // a visit works and the prices have their own pages, in the bar and the menu.
 import Link from 'next/link';
 import { HERO_PHOTO } from '@/clubs/six-angels/houses';
+import { glowWords } from '@/clubs/six-angels/glow-words';
+import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubWords } from '@/lib/club-site/wording';
 import type { ClubHomeProps } from '@/components/club-site/placeholder-home';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
 import { clubContactOf } from './app-data';
+import { GlowOrb } from './glow-orb';
 import a from './app.module.css';
 import l from './landing.module.css';
 
@@ -37,6 +41,12 @@ export async function AngelsLanding({ data }: ClubHomeProps) {
                 {L.write}
               </MessageButton>
             )}
+            {glowLinks().map(({ href }) => (
+              <Link key={href} href={href} className={cn(l.btnGlass, l.btnGlow, a.press)}>
+                <GlowOrb thinking={false} className={l.orb} />
+                {glowWords(locale).title}
+              </Link>
+            ))}
           </div>
         </div>
       </div>
