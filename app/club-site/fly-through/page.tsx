@@ -1,18 +1,12 @@
-// /fly-through: the women page's women as a flight through the days they are in (components/club-site/angels/fly-through.tsx),
-// beside the women page and linked from nowhere, to compare the two (Matthew, 2026-12-26). 6 Angels only. A woman opens her
-// ordinary page; on the harmless twin (twin/route.ts) her page is a flight as well, still a try-out. To have that on the
-// real site too: a rule for /fly-through/<slug> in lib/club-site/routes.ts, and `flights` below always true.
+// /fly-through of the harmless twin (twin/route.ts): the women page, where a woman opens her page as a flight ([slug]), still
+// a try-out. On the real site the address goes to /women (lib/club-site/routes.ts).
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { clubWords, womenTitle } from '@/lib/club-site/wording';
-import { FlyThrough } from '@/components/club-site/angels/fly-through';
-import { flyWomen } from '@/components/club-site/angels/fly-through-data';
-import { PageTransition } from '@/components/site/page-transition';
+import { WomenFlight } from '@/components/club-site/angels/women-flight';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubLocale } from '@/lib/club-site/locale';
 import { isClubMode } from '@/lib/club-site/mode';
-import { clubPageData, orderGirls } from '@/lib/club-site/page-data';
-import { clubListLabels } from '@/lib/club-site/profile-labels';
+import { clubPageData } from '@/lib/club-site/page-data';
+import { womenTitle } from '@/lib/club-site/wording';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,16 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return isClubMode() ? { title: await womenTitle(await clubLocale()) } : {};
 }
 
-export default async function FlyThroughPage() {
+export default async function FlyThroughPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   clubOnly();
-  const data = await clubPageData();
-  if (data.site.config.chrome !== 'angels') notFound();
-  const { today, rest } = orderGirls(data.girls);
-  const words = await clubWords(data.locale);
-  const labels = clubListLabels(data.locale, words);
-  return (
-    <PageTransition>
-      <FlyThrough title={await womenTitle(data.locale)} women={flyWomen(data, [...today, ...rest], process.env.SITE_TWIN === 'on', words)} open={words.app.open} prev={words.stage.prev} next={words.stage.next} nobody={labels.nobody} example={labels.exampleProfile} />
-    </PageTransition>
-  );
+  return <WomenFlight data={await clubPageData()} query={await searchParams} flights />;
 }

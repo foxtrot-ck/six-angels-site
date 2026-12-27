@@ -2,8 +2,8 @@
 // roster line ("Roster for the week of …" says which week it shows); or, with config `girlsList: "directory"` (Club
 // Maxim), the directory's own list (components/club-site/club-girls-list.tsx: the filter over a grid of overlay cards,
 // two columns on phones), under the club's own title. 6 Angels (the angels chrome) shows one screen instead: the women
-// as a row of cut-outs that the wheel moves sideways (components/club-site/angels/women-row.tsx). There ?in=today opens
-// it on who is in today and ?venue=<id> on one venue.
+// as a flight (components/club-site/angels/women-flight.tsx). There ?in=today opens it on who is in today and ?venue=<id>
+// on one venue.
 import { clubLocale } from '@/lib/club-site/locale';
 import type { Metadata } from 'next';
 import { GirlGrid } from '@/components/club-site/girl-card';
@@ -11,11 +11,9 @@ import { PageTransition } from '@/components/site/page-transition';
 import { clubGirls } from '@/components/club-site/club-cards';
 import { ClubGirlsList } from '@/components/club-site/club-girls-list';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
-import { WomenRow } from '@/components/club-site/angels/women-row';
-import { rowWomen } from '@/components/club-site/angels/women-row-data';
-import { RosterOpen } from '@/components/club-site/phone/open-from-roster';
+import { WomenFlight } from '@/components/club-site/angels/women-flight';
 import { clubListLabels } from '@/lib/club-site/profile-labels';
-import { clubWords, womenTitle } from '@/lib/club-site/wording';
+import { womenTitle } from '@/lib/club-site/wording';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings, dateText, fill } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
@@ -36,15 +34,7 @@ export default async function GirlsPage({ searchParams }: { searchParams: Promis
   const status = site.view.hours?.status?.text;
   const week = site.roster ? fill(t.rosterWeekOf, { date: dateText(site.roster.weekOf, locale) }) : null;
   if (site.config.chrome === 'angels') {
-    const { in: when, venue } = await searchParams;
-    const words = await clubWords(locale);
-    return (
-      <PageTransition>
-        {/* on a phone her page opens as a circle from the woman that was tapped */}
-        <RosterOpen prefixes={['/women/']} />
-        <WomenRow title={await womenTitle(locale)} kicker={week ?? status} women={rowWomen(data, [...today, ...rest])} labels={clubListLabels(locale, words)} open={words.app.open} start={when === 'today' ? 'today' : typeof venue === 'string' ? venue : 'all'} />
-      </PageTransition>
-    );
+    return <WomenFlight data={data} query={await searchParams} />;
   }
   if (site.config.girlsList === 'directory') {
     const kicker = week ?? status;

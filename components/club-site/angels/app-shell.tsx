@@ -30,7 +30,7 @@ export function markMessagesSeen() {
 /** pushed screens and the gates: no row at the top (a house has its sheet, as her page has) */
 const NO_BAR = /^\/(?:(?:girls|women|fly-through)\/[^/]+|venues\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
 /** the screens drawn for the phone: they leave the room for the row themselves */
-const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|venues(?:\/[^/]+)?|how-it-works|prices|glow|fly-through(?:\/[^/]+)?|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
+const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|women-row|venues(?:\/[^/]+)?|how-it-works|prices|glow|fly-through(?:\/[^/]+)?|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
 
 /** the pages behind this one, this one last: what Back goes to. Empty after a reload or on arrival, then Back goes home */
 const trail: { path: string; href: string }[] = [];

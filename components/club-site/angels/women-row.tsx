@@ -1,5 +1,6 @@
 'use client';
-// 6 Angels' women page: one screen, the women standing side by side as cut-outs in the studio (Matthew, 2026-12-24).
+// 6 Angels' women side by side as cut-outs in the studio, one screen (Matthew, 2026-12-24). It was the women page until the
+// flight took its place on 2026-12-27 (fly-through.tsx), and stands at /women-row since.
 // The wheel does not move the page but the row, sideways, until the last of them has passed. The row is an ordinary
 // sideways scroller, so a finger, a trackpad's sideways swipe, Tab and a screen reader need nothing of ours; only the
 // upright wheel is translated.

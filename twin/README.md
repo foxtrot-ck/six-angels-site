@@ -22,7 +22,8 @@ npm run dev:real                            # the real content
 | the placeholder figures | `evening/silhouettes.tsx`, `angels/stand-in.tsx` | `silhouettes.tsx` |
 | every picture and clip | `public/club-art` | drawn by `draw.ts` from its address; clips in `public/twin` (`scripts/twin/make-clips.mjs`) |
 | `/guide` | f-ck.co's guide | "How it works" |
-| `/fly-through/<slug>` | 404 | a try-out: her page as a flight, opened from `/fly-through` |
+| `/fly-through` | goes to `/women` | the women page again, but a woman opens the try-out below |
+| `/fly-through/<slug>` | 404 | a try-out: her page as a flight |
 
 `next.config.ts` swaps the modules, `proxy.ts` (through `route.ts`) the pictures. The twin takes no gateway and no database: a build
 with one stops. The logo and the towns are the site's own.
