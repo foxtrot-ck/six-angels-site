@@ -3,12 +3,13 @@
 // 768px up a slim top bar with the site's pages and f-ck.co's guide (desk-bar.tsx). There is no footer (Matthew, 2026-12-24: short
 // pages): the legal page, the number and the fine print are in the menu on both (site-menu.tsx). The entry screen (age gate) comes from the shared chrome.
 import type { ReactNode } from 'react';
-import { clubWords } from '@/lib/club-site/wording';
+import { clubWords, herPhoneWords } from '@/lib/club-site/wording';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { StudioRoom } from '@/components/club-site/studio-room';
 import { phoneText, telHref } from '@/lib/club-site/contact';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubStrings } from '@/lib/club-site/i18n';
+import { phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
 import { platformWords } from '@/lib/club-site/platform';
 import { DeskBar } from './desk-bar';
 import { AppBar } from './app-shell';
@@ -72,6 +73,8 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         call={w.app.call}
         languages={languages}
         flowers={flowers}
+        settings={w.footer.settings}
+        layout={config.phoneLayoutSwitch ? { labels: (await herPhoneWords(locale)).layouts, start: phoneChoice(phoneLayout(config.phoneProfile)) } : undefined}
       />
       {entry}
       {layer}

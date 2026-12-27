@@ -13,7 +13,7 @@
 // and by the arrow keys.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
-import { usePhoneChoice } from './layout-switch';
+import { usePhoneChoice } from './layout-choice';
 
 export const LOOK_SECONDS = 6;
 export const COVER_MS = 600;
@@ -52,7 +52,7 @@ export function usePhone(): PhoneState {
   return v;
 }
 
-export function PhoneRoot({ looks, start, switchable, className, children }: { /** how many looks she has */ looks: number; /** the layout her page opens in */ start: PhoneChoice; /** the pitch's switch is on her page (layout-switch.tsx) */ switchable: boolean; className?: string; children: ReactNode }) {
+export function PhoneRoot({ looks, start, switchable, className, children }: { /** how many looks she has */ looks: number; /** the layout her page opens in */ start: PhoneChoice; /** the pitch's switch is on (layout-switch.tsx) */ switchable: boolean; className?: string; children: ReactNode }) {
   const count = Math.max(1, looks);
   const choice = usePhoneChoice(start, switchable);
   const still = useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
@@ -100,4 +100,9 @@ export function PhoneRoot({ looks, start, switchable, className, children }: { /
       </div>
     </Ctx.Provider>
   );
+}
+
+/** the shell of the layout on show */
+export function LayoutShell({ sheet, tabs }: { sheet: ReactNode; tabs: ReactNode }) {
+  return usePhone().choice === 'sheet' ? sheet : tabs;
 }

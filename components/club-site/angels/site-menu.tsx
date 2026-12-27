@@ -1,7 +1,8 @@
 'use client';
 // 6 Angels' menu: the site has no footer, so what a footer holds is here, on every screen size, behind the three lines at
 // the top right. On a phone (app-shell.tsx) it is the site's whole navigation, in four groups: the pages, the call, the
-// settings (language, light or dark, and in the installed app the PIN and the flower shop), and the fine print with the legal page. From 768px up
+// settings (folded away: language, look and, while the club is choosing, the layout of her page; in the installed app also
+// the PIN and the flower shop), and the fine print with the legal page. From 768px up
 // (desk-bar.tsx), where the bar itself has the rest, only the look, the legal page, the number and the fine print. The
 // fine print is the adults-only line, the pitch notice, the operator and the platform ("Powered by f-ck.co"). Escape, a
 // tap outside, Back or a link closes it.
@@ -9,10 +10,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { PLATFORM_NAME, PLATFORM_URL } from '@/lib/club-site/platform';
+import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import { cn } from '@/lib/utils';
 import { disguiseOn } from '../disguise/disguise';
 import { FooterLanguage } from '../footer-language';
 import { PinRow } from '../lock/pin-row';
+import { LayoutSwitch, type LayoutLabels } from '../phone/layout-switch';
 import { useBackClose } from '../use-back-close';
 import { ChevronIcon, MenuIcon, PhoneIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
@@ -30,6 +33,20 @@ export interface SiteMenuProps {
   poweredBy: string;
 }
 
+/** what the menu holds on a phone only */
+export interface PhoneMenu {
+  pages: { href: string; label: string }[];
+  /** "Call", before the club's number */
+  call: string;
+  languages: string[];
+  /** the fold's title */
+  settings: string;
+  /** the pitch's switch between her page's phone layouts, and the one it opens in */
+  layout?: { labels: LayoutLabels; start: PhoneChoice };
+  /** the flower shop's name, where the disguise is on */
+  flowers?: string;
+}
+
 export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk, className, dark, phoneMenu }: SiteMenuProps & {
   /** in the top bar (from 768px up): the panel hangs from the button */
   desk?: boolean;
@@ -37,8 +54,7 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
   className: string;
   /** the button stands on a dark picture */
   dark?: boolean;
-  /** on a phone: the pages, "Call" before the number, and the settings (`flowers`: the flower shop's name, where the disguise is on) */
-  phoneMenu?: { pages: { href: string; label: string }[]; call: string; languages: string[]; flowers?: string };
+  phoneMenu?: PhoneMenu;
 }) {
   const id = useId();
   const path = usePathname();
@@ -83,16 +99,28 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
                 {phoneMenu.call} {phone.text}
               </a>
             )}
-            <div className={a.menuSet}>
-              {phoneMenu.languages.length > 1 && (
-                <>
-                  <p className={a.menuLabel}>{labels.language}</p>
-                  <FooterLanguage languages={phoneMenu.languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
-                </>
-              )}
-              <p className={a.menuLabel}>{(labels.look ?? labels.scheme).label}</p>
-              {labels.look ? <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} /> : <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />}
-            </div>
+            <details className={a.menuFold}>
+              <summary>
+                {phoneMenu.settings}
+                <ChevronIcon size={16} />
+              </summary>
+              <div className={a.menuSet}>
+                {phoneMenu.languages.length > 1 && (
+                  <>
+                    <p className={a.menuLabel}>{labels.language}</p>
+                    <FooterLanguage languages={phoneMenu.languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
+                  </>
+                )}
+                <p className={a.menuLabel}>{(labels.look ?? labels.scheme).label}</p>
+                {labels.look ? <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} /> : <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />}
+                {phoneMenu.layout && (
+                  <>
+                    <p className={a.menuLabel}>{phoneMenu.layout.labels.label}</p>
+                    <LayoutSwitch {...phoneMenu.layout} className={a.seg} activeClass={a.segOn} />
+                  </>
+                )}
+              </div>
+            </details>
             <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
             {phoneMenu.flowers && (
               <button

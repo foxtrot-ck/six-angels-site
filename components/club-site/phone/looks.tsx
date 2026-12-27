@@ -3,6 +3,7 @@
 //
 //   LookBars    a bar per look, 3px tall; the current one fills in six seconds and its end shows the next look. Her
 //               last look stays. With one look nothing renders.
+//   LookMade    "AI", on a look whose picture is generated
 //   LookCover   a panel drops, the look swaps behind it, the panel lifts: 600 ms, the swap at 300. Not while Still,
 //               not with one look.
 //   LookTaps    the surface over her: a tap on the right half shows the next look, on the left half the one before;
@@ -13,32 +14,30 @@ import type { StageLook } from '../evening/evening-stage';
 import { usePhone } from './phone-state';
 import c from './phone.module.css';
 
-export function LookBars({ looks, note }: { looks: StageLook[]; /** a small label beside the look's name (a placeholder, an AI label) */ note?: string }) {
+export function LookBars({ looks }: { looks: StageLook[] }) {
   const { look, count, still, free, step } = usePhone();
-  const cur = looks[look];
-  const text = [count > 1 ? cur?.name : null, note ?? cur?.aiLabel].filter(Boolean).join(' · ');
-  if (count < 2 && !text) return null;
+  if (count < 2) return null;
   return (
     <div className={c.lookHead}>
-      {count > 1 && (
-        <div className={c.bars} aria-hidden>
-          {looks.map((l, i) => (
-            <span key={l.id} data-s={i < look ? 'past' : i > look ? 'next' : still ? 'past' : free ? 'now' : 'hold'}>
-              <i onAnimationEnd={i === look ? () => step(1) : undefined} />
-            </span>
-          ))}
-        </div>
-      )}
-      <p className={c.lookLabel} aria-live="polite">
-        <b>{text}</b>
-        {count > 1 && (
-          <span>
-            {look + 1}/{count}
+      <div className={c.bars} aria-hidden>
+        {looks.map((l, i) => (
+          <span key={l.id} data-s={i < look ? 'past' : i > look ? 'next' : still ? 'past' : free ? 'now' : 'hold'}>
+            <i onAnimationEnd={i === look ? () => step(1) : undefined} />
           </span>
-        )}
+        ))}
+      </div>
+      {/* the bars say it to the eye (Matthew, 2026-12-27: no caption, no "3/3"); this says it to a screen reader */}
+      <p className="sr-only" aria-live="polite">
+        {looks[look]?.name} {look + 1}/{count}
       </p>
     </div>
   );
+}
+
+/** a generated picture of her says so, small, near her feet */
+export function LookMade({ looks }: { looks: StageLook[] }) {
+  const label = looks[usePhone().look]?.aiLabel;
+  return label ? <small className={c.made}>{label}</small> : null;
 }
 
 export function LookCover() {

@@ -12,7 +12,7 @@ export const PHONE_LAYOUTS = ['sheet', 'tabs'] as const;
 export type PhoneLayout = (typeof PHONE_LAYOUTS)[number];
 export const DEFAULT_PHONE_LAYOUT: PhoneLayout = 'sheet';
 
-/** the layouts as the pitch's switch on her page offers them (components/club-site/phone/layout-switch.tsx): Tabs comes
+/** the layouts as the pitch's switch in the menu offers them (components/club-site/phone/layout-switch.tsx): Tabs comes
  *  in two versions, `flat` (three screens side by side) and `raised` (her screen is a sheet lying over the other two) */
 export const PHONE_CHOICES = ['sheet', 'flat', 'raised'] as const;
 export type PhoneChoice = (typeof PHONE_CHOICES)[number];

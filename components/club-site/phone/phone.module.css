@@ -70,14 +70,17 @@
   --rest: 104px;
   --rest-h: calc(var(--rest) + var(--safe-b));
   --fig-bottom: calc(var(--rest-h) + 40px);
-  --fig-h: min(760px, calc(100cqh - var(--rest-h) - 144px - var(--safe-t)));
+  --fig-h: min(760px, calc(100cqh - var(--rest-h) - 124px - var(--safe-t)));
 }
 .root[data-layout='tabs'] {
-  /* she stands 18px above the tabs (their top is 66px up), her name to the left of her feet and the album to the right */
-  --fig-bottom: calc(84px + var(--safe-b));
-  --fig-h: min(760px, calc(100cqh - 188px - var(--safe-b) - var(--safe-t)));
+  /* the tabs (44px tall) stand at the very bottom, just clear of the phone's home bar (its top edge is 13px up; the
+     safe area is 34px) */
+  --tab-b: max(6px, calc(var(--safe-b) - 18px));
+  /* she stands 18px above the tabs, her name to the left of her feet and the album to the right */
+  --fig-bottom: calc(62px + var(--tab-b));
+  --fig-h: min(760px, calc(100cqh - 146px - var(--tab-b) - var(--safe-t)));
   /* on a side screen this much of her box still stands at the edge: about a third of her */
-  --peek: calc(min(600px, 100cqh - 280px - var(--safe-b) - var(--safe-t)) * .215);
+  --peek: calc(min(600px, 100cqh - 238px - var(--tab-b) - var(--safe-t)) * .215);
   --gap: 12px;
   --panel: calc(100cqw - var(--peek) - var(--gap));
   --shift: calc(50cqw + var(--fig-w) / 2 - var(--peek));
@@ -167,9 +170,9 @@
 .bars span[data-s='now'] i, .bars span[data-s='hold'] i { animation: fill 6s linear forwards; }
 .bars span[data-s='hold'] i { animation-play-state: paused; }
 @keyframes fill { to { transform: scaleX(1); } }
-.lookLabel { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; font-weight: 600; line-height: 1.3; }
-.lookLabel b { font-weight: 600; }
-.lookLabel span { font-variant-numeric: tabular-nums; color: var(--ink2); }
+.made { font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--ink2); }
+.root[data-layout='sheet'] .made { position: absolute; z-index: 3; left: 20px; bottom: calc(var(--rest-h) + 14px); pointer-events: none; transition: opacity .3s ease; }
+.nameplate .made { display: block; margin-top: 3px; }
 
 /* ------------------------------------------------------------------ the top controls (shared) */
 
@@ -179,15 +182,11 @@
 .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; transition: transform .25s var(--spring); }
 .round svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .25s var(--spring); }
-/* the pitch's switch between the phone layouts (layout-switch.tsx) */
-.layouts { display: flex; height: 44px; padding: 3px; border-radius: 22px; }
-.layouts button { min-width: 44px; padding: 0 12px; border-radius: 19px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--ink2); transition: background-color .2s, color .2s; }
-.layouts button[aria-pressed='true'] { background: var(--ink); color: var(--surface); }
 .round:active, .pill:active, .write:active, .call:active { transform: scale(.95); }
 .album svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .albumSlot { position: absolute; z-index: 4; }
 .root[data-layout='sheet'] .albumSlot { right: 16px; bottom: calc(var(--rest-h) + 12px); }
-.root[data-layout='tabs'] .albumSlot { right: 20px; bottom: calc(98px + var(--safe-b)); }
+.root[data-layout='tabs'] .albumSlot { right: 20px; bottom: calc(76px + var(--tab-b)); }
 
 /* ------------------------------------------------------------------ her name and status */
 
@@ -299,7 +298,7 @@
 /* her head and shoulders stay above the open sheet: she rises until her head is just under the top controls, and the
    look bars step aside (the section's title says where you are) */
 .root[data-layout='sheet']:has(.sheet[data-open='true']) .figure { transform: translateY(calc(62px + var(--safe-t) - (100cqh - var(--fig-bottom) - var(--fig-h)))); }
-.root[data-layout='sheet']:has(.sheet[data-open='true']) :is(.lookHead, .backName, .albumSlot) { opacity: 0; pointer-events: none; }
+.root[data-layout='sheet']:has(.sheet[data-open='true']) :is(.lookHead, .backName, .albumSlot, .made) { opacity: 0; pointer-events: none; }
 .albumSlot { transition: opacity .3s ease; }
 
 /* ------------------------------------------------------------------ the Tabs layout (bar and slide after Beamline) */
@@ -350,7 +349,7 @@
 .root[data-panels='raised'] .screen[data-screen='profile'] { transform: translateX(calc((-1 - var(--pos, 0)) * 50%)); }
 .root[data-panels='raised'] .screen[data-screen='write'] { transform: translateX(calc((1 - var(--pos, 0)) * 50%)); }
 /* pan-y on the scroller itself: sideways belongs to the pager, up and down to this screen */
-.scroll { position: absolute; inset: 0; touch-action: pan-y; overflow-y: auto; overscroll-behavior: contain; padding: calc(76px + var(--safe-t)) 20px calc(118px + var(--safe-b)); display: flex; flex-direction: column; gap: 28px; }
+.scroll { position: absolute; inset: 0; touch-action: pan-y; overflow-y: auto; overscroll-behavior: contain; padding: calc(76px + var(--safe-t)) 20px calc(96px + var(--tab-b)); display: flex; flex-direction: column; gap: 28px; }
 .strip { display: flex; align-items: center; gap: 14px; flex: none; }
 .strip h2 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
 .strip .status { margin-top: 4px; align-items: flex-start; }
@@ -358,21 +357,21 @@
 .face { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--tile); box-shadow: inset 0 0 0 1px var(--rule); }
 .face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .face svg { display: block; width: 150px; height: auto; margin: -4px 0 0 -43px; }
-.nameplate { position: absolute; left: 20px; bottom: calc(98px + var(--safe-b)); z-index: 3; max-width: calc(50% - 60px); pointer-events: none; }
+.nameplate { position: absolute; left: 20px; bottom: calc(76px + var(--tab-b)); z-index: 3; max-width: calc(50% - 60px); pointer-events: none; }
 .nameplate h1 { font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
 .nameplate h1 span { font-weight: 500; color: var(--ink2); }
 .nameplate .status { margin-top: 4px; align-items: flex-start; }
 .nameplate .live { margin-top: 6px; }
 
 /* the tabs, after the Claude app's own: three small icons in a row, no bar behind them and no labels; the current one
-   sits in a soft pill. 22px above the bottom safe area. The row slides the way the incoming screen lies, so on a side
+   sits in a soft pill. At the very bottom (--tab-b). The row slides the way the incoming screen lies, so on a side
    screen it is centred under that screen. */
 .tabBar {
   --tab-w: 64px;
   --tab-gap: 12px;
   position: absolute;
   left: 50%;
-  bottom: calc(22px + var(--safe-b));
+  bottom: var(--tab-b);
   z-index: 8;
   display: flex;
   gap: var(--tab-gap);
@@ -389,7 +388,7 @@
 .tab[data-act] { color: var(--accent-ink); }
 /* a side screen's text fades out before it reaches the tabs, which have no bar of their own */
 .screen:is([data-screen='profile'], [data-screen='write']) { --panel-bg: var(--a-ground); }
-.screen:is([data-screen='profile'], [data-screen='write'])::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(104px + var(--safe-b)); border-radius: inherit; background: linear-gradient(to bottom, transparent, var(--panel-bg) 42%); pointer-events: none; }
+.screen:is([data-screen='profile'], [data-screen='write'])::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(82px + var(--tab-b)); border-radius: inherit; background: linear-gradient(to bottom, transparent, var(--panel-bg) 42%); pointer-events: none; }
 /* while the finger has the screen, everything follows it at once */
 .root[data-drag] :is(.stage, .screen, .plate, .tabBar) { transition: none !important; }
 
