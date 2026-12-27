@@ -230,6 +230,8 @@ describe('A failure of Glow', () => {
   });
   it('takes only its own kinds from a browser, and never a question', () => {
     expect(readReport({ key, kind: 'reported', note: ' No French ', question: 'secret wish', code: 'X' })).toEqual({ key, kind: 'reported', note: 'No French' });
-    for (const bad of [null, {}, { key, kind: 'step' }, { key: 'failed:1', kind: 'answer' }, { key, kind: 'answer', note: 'x'.repeat(501) }]) expect(readReport(bad)).toBeNull();
+    for (const bad of [null, {}, { key, kind: 'step' }, { key: 'failed:1', kind: 'answer' }]) expect(readReport(bad)).toBeNull();
+    // a message that is too long is shortened: the failure still arrives
+    expect(readReport({ key, kind: 'answer', note: 'x'.repeat(501) })).toEqual({ key, kind: 'answer', note: 'x'.repeat(500) });
   });
 });

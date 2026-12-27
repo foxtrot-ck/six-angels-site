@@ -22,8 +22,8 @@ export const canReport = (env: Env = process.env): boolean => !!target(env);
 export function readReport(body: unknown): GlowErrorReport | null {
   const { key, kind, note } = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const text = typeof note === 'string' ? note.trim() : '';
-  if (typeof key !== 'string' || !/^visit:[0-9a-f-]{36}$/.test(key) || !KINDS.includes(kind as ReportKind) || text.length > REPORT_NOTE_MAX) return null;
-  return { key, kind: kind as ReportKind, ...(text ? { note: text } : {}) };
+  if (typeof key !== 'string' || !/^visit:[0-9a-f-]{36}$/.test(key) || !KINDS.includes(kind as ReportKind)) return null;
+  return { key, kind: kind as ReportKind, ...(text ? { note: text.slice(0, REPORT_NOTE_MAX) } : {}) };
 }
 
 /** true once it is on the operator's list; never throws. The same key again is the same failure, and adds the message */
@@ -33,6 +33,7 @@ export async function tellOperator(report: GlowErrorReport, env: Env = process.e
   try {
     const r = await send(to.url, { method: 'POST', headers: { Authorization: `Bearer ${to.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(report), cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!r.ok) console.warn(`[glow] the gateway answered ${r.status} to an error report`);
+    void r.body?.cancel().catch(() => {});
     return r.ok;
   } catch (e) {
     console.warn(`[glow] an error report did not reach the gateway: ${e instanceof Error ? e.name : 'error'}`);

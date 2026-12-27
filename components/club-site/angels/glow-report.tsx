@@ -30,7 +30,9 @@ export function GlowReport({ failure, words: w }: { failure: Failure; words: Glo
   const open = async () => {
     setStep('open');
     // an answer is only wrong once the visitor says so with Send; a failure is told of at once
-    if (!wrong) setLogged((await report(failure)) ? 'yes' : 'no');
+    if (wrong || logged === 'yes') return;
+    setLogged('sending');
+    setLogged((await report(failure)) ? 'yes' : 'no');
   };
   const send = async () => {
     setSending(true);
@@ -52,7 +54,7 @@ export function GlowReport({ failure, words: w }: { failure: Failure; words: Glo
       {failed && <p role="alert">{w.failed}</p>}
       <div>
         <button type="submit" className={s.send} disabled={sending || (!wrong && logged === 'yes' && !note.trim())}>{w.send}</button>
-        <button type="button" className={s.button} onClick={() => setStep('closed')}>{w.close}</button>
+        <button type="button" className={s.button} onClick={() => { setStep('closed'); setFailed(false); }}>{w.close}</button>
       </div>
     </form>
   );

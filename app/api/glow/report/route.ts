@@ -6,7 +6,7 @@ import { isClubMode } from '@/lib/club-site/mode';
 export const dynamic = 'force-dynamic';
 
 /** reports this server passes on in ten minutes: the gateway takes 60 an hour from a site */
-const MOST = 20;
+const MOST = 10;
 const WINDOW_MS = 600_000;
 let passed: number[] = [];
 
