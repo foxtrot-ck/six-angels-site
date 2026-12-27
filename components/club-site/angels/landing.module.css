@@ -26,12 +26,21 @@
 /* on a phone the text keeps to what shows while the browser's bars are out (svh); the photo is as tall as the screen
    gets without them (lvh), fixed, so it runs behind the browser's bar and still gives the page nothing to scroll */
 @media (max-width: 767.98px) { .heroPhoto { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; } }
+/* opened from the home screen, iOS can lay the page out short by the height of the status bar and leave a strip at the
+   bottom of the screen where it paints nothing but the ground of <html> (WebKit bug 313800). So on a phone the ground is
+   the hero's own black, and the photo ends in it (below): the strip reads as the end of the hero. Not while something
+   else covers the home: the entry screen, the PIN and the disguise have the theme's own ground */
+@media (max-width: 767.98px) { :global(html:not(.club-intro-wait, .app-locked, .disguised):not(:has([data-club-intro]))):has(.landing) { background-color: #0b0a09; } }
 .heroPhoto img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 60% 40%; animation: drift 40s ease-in-out infinite alternate; }
 @keyframes drift {
   from { transform: scale(1.02); }
   to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
 }
 .heroPhoto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .75) 100%); }
+/* the status bar's height again at the foot, solid: where 100lvh is the whole screen, that much of the photo is cut off */
+@media (max-width: 767.98px) {
+  .heroPhoto::after { background: linear-gradient(0deg, #0b0a09 env(safe-area-inset-top, 0px), rgb(11 10 9 / 0) calc(env(safe-area-inset-top, 0px) + 96px)), linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .75) 100%); }
+}
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: grid; gap: 16px; }
 /* the house's name as her name stands on her page: heavy, set tight, no capitals throughout (Matthew, 2026-12-24) */
 .name { margin: 0; font-size: clamp(52px, min(16vw, 28svh), 168px); line-height: .82; padding-bottom: .14em; font-weight: 800; letter-spacing: -.055em; }
