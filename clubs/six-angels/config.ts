@@ -11,7 +11,7 @@ const config: ClubSiteConfig = {
   theme: 'angels',
   // her page on phones: 'sheet' (one sheet grows over her) or 'tabs' (her profile and Write a swipe to each side)
   phoneProfile: 'sheet',
-  // for the pitch, until the club has chosen: a switch on her page between the phone layouts
+  // for the pitch, until the club has chosen: a switch in the menu between her page's phone layouts
   phoneLayoutSwitch: true,
   // and one in the menu between the grey studio and the warm look (Matthew, 2026-12-24)
   skinSwitch: true,

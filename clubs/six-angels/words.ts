@@ -187,6 +187,8 @@ export interface AngelsWords {
     system: string;
     /** the pitch's light looks, offered beside `dark` (lib/club-site/skin.ts) */
     look: { white: string; grey: string };
+    /** the menu's fold with language, look and layout, on a phone */
+    settings: string;
     /** the menu button (three lines), for screen readers */
     more: string;
   };
@@ -581,6 +583,7 @@ const de: AngelsWords = {
     light: 'Hell',
     system: 'System',
     look: { white: 'Weiss', grey: 'Grau' },
+    settings: 'Einstellungen',
     more: 'Menü',
   },
 };
@@ -889,6 +892,7 @@ const en: AngelsWords = {
     light: 'Light',
     system: 'System',
     look: { white: 'White', grey: 'Grey' },
+    settings: 'Settings',
     more: 'Menu',
   },
 };
@@ -1197,6 +1201,7 @@ const fr: AngelsWords = {
     light: 'Clair',
     system: 'Système',
     look: { white: 'Blanc', grey: 'Gris' },
+    settings: 'Réglages',
     more: 'Menu',
   },
 };
@@ -1505,6 +1510,7 @@ const it: AngelsWords = {
     light: 'Chiaro',
     system: 'Sistema',
     look: { white: 'Bianco', grey: 'Grigio' },
+    settings: 'Impostazioni',
     more: 'Menu',
   },
 };

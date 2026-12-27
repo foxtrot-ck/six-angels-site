@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- her photos come from the gated media routes; the optimizer would cache them */
 // Her page on a phone (below 900px), in the layout her club chose (lib/club-site/phone-layout.ts), or, while the club is
-// still choosing, in the one picked with the switch at the top (layout-switch.tsx):
+// still choosing, in the one picked in the menu (layout-switch.tsx):
 //
 //   sheet   she fills the screen and never leaves it; one sheet rests low and grows over her (after Stay)
 //   tabs    she stands on the middle screen under a floating tab bar; her profile is a swipe to one side and Write a
@@ -31,10 +31,9 @@ import { AboutBlock, FactPills, HouseBlock, LimitsBlock, OffersBlock, VisitBlock
 import { ContactActions } from './contact-actions';
 import { AlbumButton } from './controls';
 import { FigureStage } from './figure-stage';
-import { LayoutShell, LayoutSwitch } from './layout-switch';
-import { LookBars, LookCover, LookTaps } from './looks';
+import { LookBars, LookCover, LookMade, LookTaps } from './looks';
 import { Arrived, RosterBack } from './open-from-roster';
-import { PhoneRoot } from './phone-state';
+import { LayoutShell, PhoneRoot } from './phone-state';
 import { SheetShell } from './sheet-shell';
 import { TabsShell } from './tabs-shell';
 import type { PhoneWords } from './words';
@@ -50,7 +49,7 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
   pw: PhoneWords;
   /** the layout her page opens in */
   start: PhoneChoice;
-  /** the pitch's switch between the layouts is on the page */
+  /** the pitch's switch between the layouts is in the menu */
   switchable?: boolean;
   back?: string;
 }) {
@@ -84,6 +83,7 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
       <FigureStage looks={p.looks} name={p.name} label={placeholder} />
     </div>
   );
+  // on the right of this row stands the menu's button, which belongs to the site (angels/app-shell.tsx)
   const top = (
     <header className={c.top}>
       <RosterBack href={back} className={`${c.glass} ${c.round}`} label={pw.back}>
@@ -91,7 +91,6 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
           <path d="M14.5 5.5 8 12l6.5 6.5" />
         </svg>
       </RosterBack>
-      {switchable && <LayoutSwitch {...pw.layouts} />}
     </header>
   );
   const portrait = p.photos.find(ph => !ph.video);
@@ -116,10 +115,11 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
                 <>
                   <LookTaps label={pw.looks} />
                   <LookCover />
-                  <LookBars looks={p.looks} note={placeholder} />
+                  <LookBars looks={p.looks} />
                   <div className={c.nameplate}>
                     <h1>{name}</h1>
                     {status}
+                    <LookMade looks={p.looks} />
                   </div>
                   {album}
                 </>
@@ -158,7 +158,8 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
             <>
               <LookTaps label={pw.looks} swipe />
               <LookCover />
-              <LookBars looks={p.looks} note={placeholder} />
+              <LookBars looks={p.looks} />
+              <LookMade looks={p.looks} />
               {album}
               <SheetShell
                 label={`${p.name}: ${pw.herPage}`}

@@ -3,14 +3,15 @@
 // bottom (Matthew, 2026-12-27: the home page sends visitors straight to the women, and from there they go back). On the
 // left the way back and the club's symbol, which goes home; on the right the menu with every page, the call and the
 // settings (site-menu.tsx). Clear at the top of a page, glass once the page scrolls under it. Her page, a venue's page and a
-// message thread are pushed screens with a way back of their own: there the row is not drawn.
+// message thread are pushed screens with a way back of their own: there the row is not drawn;
+// her page keeps the menu's button, at the right of its own top row (app.module.css .herMenu).
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
 import { BackIcon } from './app-icons';
 import { LogoSymbol } from './club-logo';
-import { SiteMenu, type SiteMenuProps } from './site-menu';
+import { SiteMenu, type PhoneMenu, type SiteMenuProps } from './site-menu';
 import a from './app.module.css';
 
 /** localStorage: the messages preview has been opened */
@@ -29,6 +30,7 @@ export function markMessagesSeen() {
 
 /** pushed screens and the gates: no row at the top (a house has its sheet, as her page has) */
 const NO_BAR = /^\/(?:(?:girls|women|fly-through)\/[^/]+|venues\/[^/]+|messages\/[^/]+|login|settings)\/?$/;
+const HER_PAGE = /^\/(?:girls|women)\/[^/]+\/?$/;
 /** the screens drawn for the phone: they leave the room for the row themselves */
 const OWN_HEADER = /^\/(?:|(?:girls|women)(?:\/[^/]+)?|women-row|venues(?:\/[^/]+)?|how-it-works|prices|glow|fly-through(?:\/[^/]+)?|club|messages(?:\/[^/]+)?|login|settings)\/?$/;
 
@@ -40,21 +42,15 @@ function visit(path: string) {
   else trail.push({ path, href: path + window.location.search });
 }
 
-export interface AppBarProps {
+export interface AppBarProps extends PhoneMenu {
   name: string;
   /** the words of the way back */
   back: string;
   /** the menu at the top right */
   menu: SiteMenuProps;
-  pages: { href: string; label: string }[];
-  /** "Call", before the club's number */
-  call: string;
-  languages: string[];
-  /** the flower shop's name, where the disguise is on */
-  flowers?: string;
 }
 
-export function AppBar({ name, back, menu, pages, call, languages, flowers }: AppBarProps) {
+export function AppBar({ name, back, menu, ...phoneMenu }: AppBarProps) {
   const path = usePathname() ?? '/';
   const router = useRouter();
   const home = path === '/';
@@ -66,6 +62,7 @@ export function AppBar({ name, back, menu, pages, call, languages, flowers }: Ap
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, [path]);
+  if (HER_PAGE.test(path)) return <SiteMenu {...menu} className={cn(a.moreKey, a.glass, a.herMenu)} phoneMenu={phoneMenu} />;
   if (NO_BAR.test(path)) return null;
 
   const goBack = (e: MouseEvent) => {
@@ -89,7 +86,7 @@ export function AppBar({ name, back, menu, pages, call, languages, flowers }: Ap
           <LogoSymbol />
         </Link>
       </div>
-      <SiteMenu {...menu} className={cn(a.moreKey, a.glass)} dark={home} phoneMenu={{ pages, call, languages, flowers }} />
+      <SiteMenu {...menu} className={cn(a.moreKey, a.glass)} dark={home} phoneMenu={phoneMenu} />
     </>
   );
 }

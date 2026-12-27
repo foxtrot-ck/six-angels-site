@@ -24,8 +24,9 @@
 @media (min-width: 768px) { .hero { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); padding: 12px var(--edge) clamp(24px, 7vh, 64px); } }
 .heroPhoto { position: absolute; inset: 0; z-index: -1; }
 /* on a phone the text keeps to what shows while the browser's bars are out (svh); the photo is as tall as the screen
-   gets without them (lvh), fixed, so it runs behind the browser's bar and still gives the page nothing to scroll */
-@media (max-width: 767.98px) { .heroPhoto { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; } }
+   gets without them (lvh), fixed, so it runs behind the browser's bar and still gives the page nothing to scroll. At least the whole window: in
+   an app opened from the home screen iOS can count lvh too short (WebKit bug 316008) */
+@media (max-width: 767.98px) { .heroPhoto { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; min-height: 100%; } }
 /* opened from the home screen, iOS can lay the page out short by the height of the status bar and leave a strip at the
    bottom of the screen where it paints nothing but the ground of <html> (WebKit bug 313800). So on a phone the ground is
    the hero's own black, and the photo ends in it (below): the strip reads as the end of the hero. Not while something

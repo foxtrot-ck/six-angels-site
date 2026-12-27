@@ -237,6 +237,13 @@
 @media (max-width: 767.98px) { .moreKey { display: grid; } }
 @media (min-width: 768px) { .morePanel:not([data-desk]) { display: none !important; } }
 @media (max-width: 767.98px) { .morePanel[data-desk] { display: none; } }
+/* her page on a phone lies over the site (phone.module.css: z-index 60, below 900px, a column of at most 520px), and the
+   button stands in its top row, across from the way back */
+.herMenu { display: none; }
+@media (max-width: 899.98px) {
+  :global(html):has([data-phone-profile]) .moreKey { z-index: 61; display: grid; top: calc(var(--bar-top) + 8px); right: max(16px, calc(50vw - 244px)); }
+  :global(html):has([data-phone-profile]) .moreKey + .morePanel:not([hidden]) { z-index: 62; display: grid !important; top: calc(var(--bar-top) + 58px); right: max(10px, calc(50vw - 250px)); max-height: calc(100dvh - var(--bar-top) - 70px); }
+}
 /* in the top bar it hangs from its button (desk-bar.tsx); solid, since the bar itself may already be glass */
 .morePanel[data-desk] { width: 300px; position: absolute; top: calc(100% + 8px); right: 0; max-height: calc(100dvh - 72px); background: rgb(var(--a-sheet)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .morePanel[data-desk] .moreLink:first-child { margin-top: -8px; box-shadow: none; }
@@ -269,7 +276,14 @@
 /* where the visitor is */
 .menuPages a[aria-current='page']::after { content: ''; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; }
 .menuCall { min-height: 52px; margin: 4px 0 6px; padding: 0 18px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--a-inv); color: var(--a-inv-fg); font-size: 16px; font-weight: 600; letter-spacing: -.2px; text-decoration: none; font-variant-numeric: tabular-nums; }
-.menuSet { display: grid; grid-template-columns: minmax(76px, auto) minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 12px 0 4px 4px; box-shadow: inset 0 1px 0 var(--a-hair); }
+.menuSet { display: grid; grid-template-columns: minmax(76px, auto) minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 2px 0 8px 4px; }
+/* the settings, folded away until asked for */
+.menuFold { box-shadow: inset 0 1px 0 var(--a-hair); }
+.menuFold summary { min-height: 48px; padding: 0 0 0 4px; display: flex; align-items: center; justify-content: space-between; list-style: none; font-size: 15px; font-weight: 550; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menuFold summary::-webkit-details-marker { display: none; }
+.menuFold summary:focus-visible { outline: 2px solid var(--accent, #2b8eff); outline-offset: -2px; border-radius: 12px; }
+.menuFold summary svg { transition: transform 200ms ease; }
+.menuFold[open] summary svg { transform: rotate(90deg); }
 .morePanel .menuSet p { margin: 0; }
 .menuFine .menuLegal { justify-self: start; min-height: 36px; display: inline-flex; align-items: center; font-size: 14px; text-decoration: none; }
 
