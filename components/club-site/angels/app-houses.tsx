@@ -6,6 +6,7 @@
 import { HOUSES, housesOfPage, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
 import { womenFigures } from '@/clubs/six-angels/looks';
 import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import { houseDays } from '@/lib/club-site/gateway-houses';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { HousesStudio, type StudioDay, type StudioWoman } from './houses-studio';
@@ -26,9 +27,8 @@ function weekday(date: string, locale: string, style: 'short' | 'long') {
   return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)).replace(/\.$/, '');
 }
 
-export function studioDays(data: ClubPageData): StudioDay[] {
+export function studioDays(data: ClubPageData, w = angelsWords(data.locale)): StudioDay[] {
   const { site, locale, now } = data;
-  const w = angelsWords(locale);
   const t = w.houses.studio;
   const names = new Map(data.girls.map(g => [g.profile.profileId, g.profile.name]));
   // rosters that name the houses decide alone; only the site's own content falls back to each woman's one house
@@ -67,15 +67,16 @@ function studioWomen(data: ClubPageData): StudioWoman[] {
   });
 }
 
-export function AppHouses({ data }: { data: ClubPageData }) {
-  const h = angelsWords(data.locale).houses;
+export async function AppHouses({ data }: { data: ClubPageData }) {
+  const words = await clubWords(data.locale);
+  const h = words.houses;
   const women = studioWomen(data);
   const perWoman = (text: (name: string) => string) => Object.fromEntries(women.map(w => [w.id, text(w.name)]));
   return (
     <HousesStudio
       ground={GROUND}
       women={women}
-      days={studioDays(data)}
+      days={studioDays(data, words)}
       houses={HOUSES.map(house => ({
         id: house.id,
         town: house.town,

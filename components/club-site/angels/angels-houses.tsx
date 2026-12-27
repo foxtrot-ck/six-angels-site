@@ -15,7 +15,7 @@ import { HOUSES, housesOfPage, housePhotoSrc, houseText, type House } from '@/cl
 import { housesToday } from '@/lib/club-site/gateway-houses';
 import { localDayRange, wallClock } from '@/lib/directory/roster-view';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import { telHref } from '@/lib/club-site/contact';
 import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
 import { ClubGrid } from '../club-cards';
@@ -82,9 +82,9 @@ function Rows({ items }: { items: { label: string; value: string }[] }) {
 
 const Para = ({ children }: { children: ReactNode }) => <p className="max-w-2xl text-body text-pretty">{children}</p>;
 
-export function AngelsHouse({ data, house }: { data: ClubPageData; house: House }) {
+export async function AngelsHouse({ data, house }: { data: ClubPageData; house: House }) {
   const { locale, site } = data;
-  const w = angelsWords(locale);
+  const w = await clubWords(locale);
   const h = w.houses;
   const group = houseGroups(data).byHouse.get(house.id) ?? { all: [], today: [] };
   const contact = clubContactOf(site.config);

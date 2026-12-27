@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AngelsClub } from '@/components/club-site/angels/angels-club';
 import { PageTransition } from '@/components/site/page-transition';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubLocale } from '@/lib/club-site/locale';
 import { clubSiteConfig, isClubMode } from '@/lib/club-site/mode';
@@ -14,7 +14,7 @@ import { clubPageData } from '@/lib/club-site/page-data';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return isClubMode() && clubSiteConfig()?.clubPage === 'angels' ? { title: angelsWords(await clubLocale()).how.title } : {};
+  return isClubMode() && clubSiteConfig()?.clubPage === 'angels' ? { title: (await clubWords(await clubLocale())).how.title } : {};
 }
 
 export default async function HowItWorksPage() {

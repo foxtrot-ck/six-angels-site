@@ -15,7 +15,7 @@ import { WomenRow } from '@/components/club-site/angels/women-row';
 import { rowWomen } from '@/components/club-site/angels/women-row-data';
 import { RosterOpen } from '@/components/club-site/phone/open-from-roster';
 import { clubListLabels } from '@/lib/club-site/profile-labels';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords, womenTitle } from '@/lib/club-site/wording';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings, dateText, fill } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
@@ -24,7 +24,7 @@ import { clubPageData, orderGirls } from '@/lib/club-site/page-data';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return isClubMode() ? { title: clubStrings(await clubLocale()).girlsTitle } : {};
+  return isClubMode() ? { title: await womenTitle(await clubLocale()) } : {};
 }
 
 export default async function GirlsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -37,11 +37,12 @@ export default async function GirlsPage({ searchParams }: { searchParams: Promis
   const week = site.roster ? fill(t.rosterWeekOf, { date: dateText(site.roster.weekOf, locale) }) : null;
   if (site.config.chrome === 'angels') {
     const { in: when, venue } = await searchParams;
+    const words = await clubWords(locale);
     return (
       <PageTransition>
         {/* on a phone her page opens as a circle from the woman that was tapped */}
         <RosterOpen prefixes={['/women/']} />
-        <WomenRow title={t.girlsTitle} kicker={week ?? status} women={rowWomen(data, [...today, ...rest])} labels={clubListLabels(locale)} open={angelsWords(locale).app.open} start={when === 'today' ? 'today' : typeof venue === 'string' ? venue : 'all'} />
+        <WomenRow title={await womenTitle(locale)} kicker={week ?? status} women={rowWomen(data, [...today, ...rest])} labels={clubListLabels(locale, words)} open={words.app.open} start={when === 'today' ? 'today' : typeof venue === 'string' ? venue : 'all'} />
       </PageTransition>
     );
   }

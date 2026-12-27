@@ -4,7 +4,7 @@
 // a visit works and the prices have their own pages, in the bar and the menu.
 import Link from 'next/link';
 import { HERO_PHOTO } from '@/clubs/six-angels/houses';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import type { ClubHomeProps } from '@/components/club-site/placeholder-home';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
@@ -12,9 +12,9 @@ import { clubContactOf } from './app-data';
 import a from './app.module.css';
 import l from './landing.module.css';
 
-export function AngelsLanding({ data }: ClubHomeProps) {
+export async function AngelsLanding({ data }: ClubHomeProps) {
   const { site, locale } = data;
-  const L = angelsWords(locale).landing;
+  const L = (await clubWords(locale)).landing;
   const contact = clubContactOf(site.config);
 
   return (

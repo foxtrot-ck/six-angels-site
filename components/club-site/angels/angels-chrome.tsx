@@ -3,7 +3,7 @@
 // 768px up a slim top bar with the site's pages and f-ck.co's guide (desk-bar.tsx). There is no footer (Matthew, 2026-12-24: short
 // pages): the legal page, the number and the fine print are in the menu on both (site-menu.tsx). The entry screen (age gate) comes from the shared chrome.
 import type { ReactNode } from 'react';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { StudioRoom } from '@/components/club-site/studio-room';
 import { phoneText, telHref } from '@/lib/club-site/contact';
@@ -16,8 +16,8 @@ import { SchemeColor } from './scheme-switch';
 import type { SiteMenuProps } from './site-menu';
 import app from './app.module.css';
 
-export function AngelsChrome({ config, locale, children, entry, layer, pitchSandbox, flowers }: { config: ClubSiteConfig; locale: string; children: ReactNode; entry?: ReactNode; layer?: ReactNode; pitchSandbox?: boolean; /** the way to the flower shop, where the disguise is on */ flowers?: string }) {
-  const w = angelsWords(locale);
+export async function AngelsChrome({ config, locale, children, entry, layer, pitchSandbox, flowers }: { config: ClubSiteConfig; locale: string; children: ReactNode; entry?: ReactNode; layer?: ReactNode; pitchSandbox?: boolean; /** the way to the flower shop, where the disguise is on */ flowers?: string }) {
+  const w = await clubWords(locale);
   const t = clubStrings(locale);
   const platform = platformWords(locale);
   const guide = platform.guideShort;

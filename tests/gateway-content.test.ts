@@ -9,6 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 
+/** what a page leaves for after its answer */
+const later = vi.hoisted(() => [] as (() => Promise<void>)[]);
+vi.mock('next/server', async original => ({ ...(await original<object>()), after: (f: () => Promise<void>) => { later.push(f); } }));
+
 const CLUB = readdirSync(path.resolve(import.meta.dirname, '../clubs'), { withFileTypes: true }).find(d => d.isDirectory())!.name;
 const CONTENT = path.resolve(import.meta.dirname, '../clubs', CLUB, 'content');
 const builtIn = () => JSON.parse(readFileSync(path.join(CONTENT, 'club.json'), 'utf8')) as { record: { identity: { trading_name: string } }; photos?: { file: string; sha256: string; width: number; height: number }[] };
@@ -99,6 +103,92 @@ describe('what the site shows', () => {
     vi.stubEnv('CLUB_CONTENT_SOURCE', 'folder');
     await (await load()).getClubSite();
     expect(calls).toEqual([]);
+  });
+});
+
+describe('headlines and buttons', () => {
+  const words = async () => { later.length = 0; return import('@/lib/club-site/wording'); };
+  const afterwards = async () => { for (const f of later.splice(0)) await f(); };
+  const puts = () => calls.filter(c => c.startsWith('PUT'));
+
+  it('shows what the club made of them, in their language, and the designed ones for the rest', async () => {
+    const { clubWords } = await words();
+    const designed = await clubWords('de');
+    // the site has no words of its own at the second to fourth: they change nothing
+    kept.set('words.json', bytes({ 'landing.line': { de: 'Willkommen.', en: 'Welcome.' }, 'landing.write': { es: 'x' }, 'hero.title': { de: 'x' }, constructor: { de: 'x' } }));
+    vi.resetModules();
+    const { houses: { house, ...houses }, ...own } = await (await words()).clubWords('de-CH');
+    expect(own.landing).toEqual({ ...designed.landing, line: 'Willkommen.' });
+    expect(own.hero).toEqual(designed.hero);
+    // the texts with a name in them are functions, and stay
+    expect(house('Zug')).toBe(designed.houses.house('Zug'));
+    expect(houses.title).toBe(designed.houses.title);
+  });
+  it("and on the women's page and a woman's own", async () => {
+    kept.set('words.json', bytes({ 'women.title': { fr: 'Elles' }, 'her.week': { fr: 'Bientôt' }, 'herPhone.write': { fr: 'Écris' } }));
+    const own = await words();
+    expect([await own.womenTitle('fr'), (await own.herWords('fr')).week, (await own.herPhoneWords('fr')).write]).toEqual(['Elles', 'Bientôt', 'Écris']);
+    expect((await own.herWords('fr')).write('Ana')).toContain('Ana');
+  });
+  it('the designed one where a changed text is empty, no text, or lost what the site fills in', async () => {
+    const designed = JSON.stringify(await (await words()).clubWords('en'));
+    kept.set('words.json', bytes({ 'club.bonusCard.count': { en: 'no number' }, 'landing.write': { en: ' ' }, 'landing.line': null, 'nav.how': { en: 3 } }));
+    vi.resetModules();
+    expect(JSON.stringify(await (await words()).clubWords('en'))).toEqual(designed);
+  });
+  it('never what may not be changed, whoever wrote it into the file', async () => {
+    const { clubWords, herWords } = await words();
+    const designed = [(await clubWords('en')).footer, (await herWords('en')).limits.condom];
+    kept.set('words.json', bytes({ 'footer.adults': { en: 'x' }, 'footer.sandbox': { en: 'x' }, 'her.limits.condom': { en: 'x' } }));
+    vi.resetModules();
+    const own = await words();
+    expect([(await own.clubWords('en')).footer, (await own.herWords('en')).limits.condom]).toEqual(designed);
+  });
+  it('sends the designed ones once, and not when they are there already', async () => {
+    const { clubWords, herWords, designedWording } = await words();
+    await clubWords('en');
+    await herWords('de');
+    await afterwards();
+    expect(puts()).toEqual(['PUT wording.json']);
+    expect(JSON.parse(Buffer.from(kept.get('wording.json')!).toString())).toEqual(designedWording());
+    vi.resetModules();
+    await (await words()).clubWords('en');
+    await afterwards();
+    expect(puts()).toHaveLength(1);
+  });
+  it('tries again a minute after it could not', async () => {
+    const { clubWords } = await words();
+    await clubWords('en');
+    status = 500;
+    await afterwards();
+    status = 200;
+    await clubWords('en');
+    await afterwards();
+    expect([puts().length, kept.has('wording.json')]).toEqual([1, false]);
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 61_000);
+    await clubWords('en');
+    await afterwards();
+    expect([puts().length, kept.has('wording.json')]).toEqual([2, true]);
+  });
+  it.each([['CLUB_CONTENT_SOURCE', 'folder'], ['VERCEL_ENV', 'preview']])('sends nothing with %s=%s', async (k, v) => {
+    vi.stubEnv(k, v);
+    await (await words()).clubWords('en');
+    await afterwards();
+    expect(puts()).toEqual([]);
+  });
+  it('sends every word that is listed, in all four languages', async () => {
+    const { designedWording, SOURCES } = await words();
+    const all = designedWording(), keys = Object.keys(all);
+    for (const { prefix, shown } of SOURCES) for (const s of shown) {
+      const way = new RegExp(`^${(prefix + s).replaceAll('.', '\\.').replaceAll('*', '[^.]+')}$`);
+      expect(keys.some(k => way.test(k)), prefix + s).toBe(true);
+    }
+    for (const [key, texts] of Object.entries(all)) expect(Object.keys(texts), key).toEqual(['de', 'en', 'fr', 'it']);
+  });
+  it('keeps back the age rule, what is invented or generated, and what a woman says for herself', async () => {
+    const keys = Object.keys((await words()).designedWording());
+    expect(keys.filter(k => /^footer|^profile|^parts|^app\.messages|limits|condom|herTerms|sandbox|adults|\.ai$|example|demo|\.key$|\.icon$/i.test(k))).toEqual(['herPhone.sections.limits']);
   });
 });
 

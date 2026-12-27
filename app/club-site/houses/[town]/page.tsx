@@ -7,7 +7,7 @@ import { PageTransition } from '@/components/site/page-transition';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubLocale } from '@/lib/club-site/locale';
 import { isClubMode } from '@/lib/club-site/mode';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import { clubPageData } from '@/lib/club-site/page-data';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,9 @@ type Props = { params: Promise<{ town: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { town } = await params;
   const house = houseById(town);
-  return isClubMode() ? { title: house ? angelsWords(await clubLocale()).houses.house(house.town) : angelsWords(await clubLocale()).houses.title } : {};
+  if (!isClubMode()) return {};
+  const { houses } = await clubWords(await clubLocale());
+  return { title: house ? houses.house(house.town) : houses.title };
 }
 
 export default async function HousePage({ params }: Props) {

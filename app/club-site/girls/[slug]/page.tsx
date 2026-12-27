@@ -18,14 +18,13 @@ import { ClubVisit } from '@/components/club-site/club-visit';
 import { HerStagePage } from '@/components/club-site/evening/her-stage-page';
 import { deskLooks, eveningFromClub } from '@/components/club-site/evening/from-club';
 import { GuestChat } from '@/components/club-site/guest-chat';
-import { eveningWords } from '@/components/club-site/evening/words';
 import { PhoneProfile } from '@/components/club-site/phone/phone-profile';
-import { phoneWords } from '@/components/club-site/phone/words';
 import { isPhoneChoice, PHONE_CHOICE_COOKIE, phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
 import { angelsWords } from '@/clubs/six-angels/words';
+import { herPhoneWords, herWords } from '@/lib/club-site/wording';
 import { guestChat } from '@/lib/club-site/gateway';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings } from '@/lib/club-site/i18n';
@@ -73,7 +72,7 @@ export default async function GirlPage({ params }: Props) {
 
 /** 6 Angels: she stands in the middle, four pages around her (components/club-site/evening), her own profile in the page language */
 async function AngelsEvening({ data, girl }: { data: ClubPageData; girl: ClubPageData['girls'][number] }) {
-  const w = eveningWords(data.locale);
+  const w = await herWords(data.locale);
   const p = eveningFromClub(data, girl, w);
   const { phoneProfile, phoneLayoutSwitch = false } = data.site.config;
   const kept = phoneLayoutSwitch ? (await cookies()).get(PHONE_CHOICE_COOKIE)?.value : undefined;
@@ -82,7 +81,7 @@ async function AngelsEvening({ data, girl }: { data: ClubPageData; girl: ClubPag
     <HerStagePage
       p={{ ...p, looks: deskLooks(data, girl, w) ?? p.looks, backdrop: true }}
       w={w}
-      phone={<PhoneProfile p={p} w={w} pw={phoneWords(data.locale)} start={isPhoneChoice(kept) ? kept : phoneChoice(phoneLayout(phoneProfile))} switchable={phoneLayoutSwitch} />}
+      phone={<PhoneProfile p={p} w={w} pw={await herPhoneWords(data.locale)} start={isPhoneChoice(kept) ? kept : phoneChoice(phoneLayout(phoneProfile))} switchable={phoneLayoutSwitch} />}
     />
   );
 }

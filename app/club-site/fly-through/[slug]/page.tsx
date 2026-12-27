@@ -3,11 +3,10 @@
 // (evening/from-club.ts). The real site answers 404 (../page.tsx says how to change that).
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords, herWords } from '@/lib/club-site/wording';
 import { FlyProfile } from '@/components/club-site/angels/fly-profile';
 import { flyPictures, flyScenes, flyTexts } from '@/components/club-site/angels/fly-profile-data';
 import { deskLooks, eveningFromClub } from '@/components/club-site/evening/from-club';
-import { eveningWords } from '@/components/club-site/evening/words';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubOnly } from '@/lib/club-site/guard';
 import { isClubMode } from '@/lib/club-site/mode';
@@ -32,8 +31,8 @@ export default async function FlyProfilePage({ params }: Props) {
   const data = await clubPageData();
   const girl = data.girls.find(g => g.profile.slug === slug);
   if (!girl) notFound();
-  const w = eveningWords(data.locale);
-  const words = angelsWords(data.locale);
+  const w = await herWords(data.locale);
+  const words = await clubWords(data.locale);
   const p = eveningFromClub(data, girl, w);
   // never a placeholder silhouette: without a cut-out she opens with her first photo
   const [opener, ...looks] = (deskLooks(data, girl, w) ?? p.looks).filter(l => l.src);

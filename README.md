@@ -42,7 +42,8 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   change in its console there (Site, Edit), without a deploy. What the sandbox does not have, or while it does not
   answer, comes from `clubs/six-angels/content/`, which holds the name and invented examples only: real club content is
   never committed. Also from Postgres (`database`, table `club_content`, `CLUB_DATABASE_URL`) or a folder (`folder`,
-  `CLUB_CONTENT_DIR`).
+  `CLUB_CONTENT_DIR`). With `gateway` the headlines, buttons and other words of the code are sent there too, and the club
+  changes them by asking Glow in its console. `lib/club-site/wording.ts` lists which: a new word on a page is added there.
 - **Consent**: a profile is shown only under the rules in `lib/club-site/admin/visibility.ts` (hidden, withdrawn, or
   a consent of an older text version: not shown; no signed consent at all: shown only in the sandbox realm).
 - **From the gateway**: with `CLUB_PROFILE_SOURCE=gateway` the profiles are the ones workers granted this site
