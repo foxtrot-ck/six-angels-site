@@ -3,11 +3,14 @@
 // finger or the arrow keys fly forward and back; let go, and it settles on the next stop.
 //
 // What stands in the space says where in its own attributes: data-z how far along; data-at "x y" and data-phone "x y" its
-// place at full size, in parts of the screen from the middle; data-fade "word" (gone before one is through it) or "text"
-// (there only while it can be read); data-stop which stop it belongs to, so that the camera follows the keyboard.
+// place at full size, in parts of the screen from the middle; data-fade "text" (there only while it can be read); data-stop which stop it belongs to, so that the camera follows the keyboard.
 //
 // Nothing re-renders in flight: every frame writes transform and opacity to those elements. React only hears which stop is
 // in front.
+//
+// data-flying stands on the space only while it moves: the style sheet hands the pictures to the graphics card for as long
+// (will-change). Left there at rest, the browser keeps a picture resampled twice and it looks soft and smoothed, most of all
+// a small one; without it, whoever stands still is drawn anew from her own picture, sharp.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
 
 /** the lens: smaller, and what passes at the edges rushes by faster */
@@ -24,8 +27,9 @@ const LINE_PX = 34;
 const REST_MS = 220;
 /** how far to go before it settles on the next stop, not back on the last one */
 const ENOUGH = 0.8;
-/** px a finger may move and still be a tap */
-const TAP_PX = 7;
+/** px a mouse and a finger may move and still be a click or a tap: a thumb rolls, and the tap has to open her page */
+const CLICK_PX = 7;
+const TAP_PX = 14;
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const nearest = (stops: readonly number[], z: number) => stops.reduce((best, at, i) => (Math.abs(at - z) < Math.abs(stops[best]! - z) ? i : best), 0);
@@ -33,7 +37,6 @@ const pair = (v = '0 0') => v.split(' ').map(Number) as [number, number];
 
 function clearness(z: number, fade: string | undefined): number {
   const far = Math.min(1, (FAR - z) / (FAR - 4));
-  if (fade === 'word') return far * Math.min(1, Math.max(0, (z + 1.5) / 3));
   if (fade === 'text') return Math.max(0, Math.min(1, 1.6 - Math.abs(z) / 2.4));
   return z < -0.4 ? far * Math.max(0, 1 + (z + 0.4) / 2.6) : far;
 }
@@ -58,7 +61,7 @@ export function useFlight<T extends HTMLElement>(stops: readonly number[], start
       const z = Number(o.dataset.z) - at;
       const clear = z < -4.6 || z > FAR ? 0 : clearness(z, o.dataset.fade);
       o.style.opacity = clear.toFixed(3);
-      o.style.pointerEvents = o.dataset.fade === 'word' || clear < 0.35 || (o.dataset.fade === 'text' && Math.abs(z) > 1) ? 'none' : 'auto';
+      o.style.pointerEvents = clear < 0.35 || (o.dataset.fade === 'text' && Math.abs(z) > 1) ? 'none' : 'auto';
       if (!clear) continue;
       const scale = LENS / (LENS + z);
       const [x, y] = pair(w < 768 ? o.dataset.phone : o.dataset.at);
@@ -72,10 +75,14 @@ export function useFlight<T extends HTMLElement>(stops: readonly number[], start
       const f = flight.current;
       f.to = Math.max(-1.2, Math.min((stops.at(-1) ?? 0) + 1.2, to));
       if (jump || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cancelAnimationFrame(f.raf);
+        f.raf = 0;
+        area.current?.removeAttribute('data-flying');
         f.at = f.to;
         return draw();
       }
       if (f.raf) return;
+      area.current?.setAttribute('data-flying', '');
       f.last = performance.now();
       const tick = (now: number) => {
         const dt = Math.min(0.05, Math.max(0, now - f.last) / 1000);
@@ -85,6 +92,7 @@ export function useFlight<T extends HTMLElement>(stops: readonly number[], start
         if (there) f.at = f.to;
         draw();
         f.raf = there ? 0 : requestAnimationFrame(tick);
+        if (there) area.current?.removeAttribute('data-flying');
       };
       f.raf = requestAnimationFrame(tick);
     },
@@ -170,7 +178,7 @@ export function useFlight<T extends HTMLElement>(stops: readonly number[], start
       const dx = f.drag.x - e.clientX;
       const dy = f.drag.y - e.clientY;
       const by = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (!f.moved && Math.abs(by) > TAP_PX) {
+      if (!f.moved && Math.abs(by) > (e.pointerType === 'mouse' ? CLICK_PX : TAP_PX)) {
         f.moved = true;
         e.currentTarget.setPointerCapture(e.pointerId);
       }

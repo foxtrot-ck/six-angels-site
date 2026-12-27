@@ -5,7 +5,7 @@
 //   home's wide capitals in the middle of the screen, nothing else but a small "Skip". Each sentence slides up out of
 //   its own line, the second a beat after the first, and leaves the same way.
 //   The gate: after the last line (and on any page for a visitor who has not answered yet) one screen with the age
-//   question and the language choice. "Enter" says they are an adult and sets the language, remembered for 30 days
+//   question and the language choice; where the profiles are invented also a box to tick that says so. "Enter" says they are an adult and sets the language, remembered for 30 days
 //   (lib/club-site/entry-actions.ts); "Leave" goes to a search engine. A visitor who has answered sees only the lines.
 // Any click, tap, wheel, swipe, Escape, Enter or Space during the lines jumps to the gate (or, once answered, ends
 // the intro). Nothing but its two buttons passes the gate: no key, no click beside them, and a button does not take
@@ -22,7 +22,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { asWritten } from '@/lib/club-site/as-written';
 import type { ClubLanguage } from '@/lib/club-site/config';
 import { enterClub } from '@/lib/club-site/entry-actions';
-import { CLUB_AGE_COOKIE, CLUB_ENTRY_MAX_AGE, CLUB_LANG_COOKIE } from '@/lib/club-site/i18n';
+import { ageAnswer, CLUB_AGE_COOKIE, CLUB_ENTRY_MAX_AGE, CLUB_LANG_COOKIE } from '@/lib/club-site/i18n';
 import { cn } from '@/lib/utils';
 import { DISGUISE_KEY, ENTRY_FREE, INTRO_KEY, INTRO_LINES_CLASS, INTRO_WAIT_CLASS, entryPath } from './intro-boot';
 import s from './club-intro.module.css';
@@ -51,6 +51,8 @@ export interface ClubIntroProps {
   art?: readonly IntroPicture[];
   /** the club plays its lines on the home (the pitch setting, and it has lines) */
   playLines: boolean;
+  /** the profiles are invented (a pitch, the sandbox): the visitor ticks that they understand it before they enter */
+  invented: boolean;
   /** this visitor has passed the age gate before */
   agePassed: boolean;
   /** the page language */
@@ -60,11 +62,11 @@ export interface ClubIntroProps {
   languageChosen: boolean;
 }
 
-export const GATE: Record<ClubLanguage, { label: string; question: string; rule: string; enter: string; leave: string; skip: string; language: string }> = asWritten({
-  en: { label: 'Entry', question: 'Are you 18 or older?', rule: 'This site is for adults. Enter only if you are 18 or older.', enter: 'Enter', leave: 'Leave', skip: 'Skip', language: 'Language' },
-  de: { label: 'Eingang', question: 'Bist du 18 oder älter?', rule: 'Diese Website ist für Erwachsene. Eintritt nur ab 18 Jahren.', enter: 'Eintreten', leave: 'Gehen', skip: 'Überspringen', language: 'Sprache' },
-  fr: { label: 'Entrée', question: 'As-tu 18 ans ou plus ?', rule: 'Ce site est réservé aux adultes. Entre seulement si tu as 18 ans ou plus.', enter: 'Entrer', leave: 'Partir', skip: 'Passer', language: 'Langue' },
-  it: { label: 'Ingresso', question: 'Hai 18 anni o più?', rule: 'Questo sito è per adulti. Entra solo se hai almeno 18 anni.', enter: 'Entra', leave: 'Esci', skip: 'Salta', language: 'Lingua' },
+export const GATE: Record<ClubLanguage, { label: string; question: string; rule: string; invented: string; enter: string; leave: string; skip: string; language: string }> = asWritten({
+  en: { label: 'Entry', question: 'Are you 18 or older?', rule: 'This site is for adults. Enter only if you are 18 or older.', invented: 'I understand that the profiles here are invented examples and the pictures are AI-generated.', enter: 'Enter', leave: 'Leave', skip: 'Skip', language: 'Language' },
+  de: { label: 'Eingang', question: 'Bist du 18 oder älter?', rule: 'Diese Website ist für Erwachsene. Eintritt nur ab 18 Jahren.', invented: 'Ich habe verstanden: Die Profile hier sind erfundene Beispiele, die Bilder sind KI-generiert.', enter: 'Eintreten', leave: 'Gehen', skip: 'Überspringen', language: 'Sprache' },
+  fr: { label: 'Entrée', question: 'As-tu 18 ans ou plus ?', rule: 'Ce site est réservé aux adultes. Entre seulement si tu as 18 ans ou plus.', invented: 'J’ai compris : les profils ici sont des exemples inventés et les images sont générées par IA.', enter: 'Entrer', leave: 'Partir', skip: 'Passer', language: 'Langue' },
+  it: { label: 'Ingresso', question: 'Hai 18 anni o più?', rule: 'Questo sito è per adulti. Entra solo se hai almeno 18 anni.', invented: 'Ho capito: i profili qui sono esempi inventati e le immagini sono generate con IA.', enter: 'Entra', leave: 'Esci', skip: 'Salta', language: 'Lingua' },
 });
 const LANGUAGE_NAME: Record<ClubLanguage, string> = { en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano' };
 /** where "Leave" goes */
@@ -90,7 +92,7 @@ const stored = (key: string) => {
   }
 };
 
-export function ClubIntro({ words, art = [], playLines, agePassed, locale, languages, languageChosen }: ClubIntroProps) {
+export function ClubIntro({ words, art = [], playLines, invented, agePassed, locale, languages, languageChosen }: ClubIntroProps) {
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>('idle');
   const [view, setView] = useState<'lines' | 'gate'>('lines');
@@ -98,6 +100,7 @@ export function ClubIntro({ words, art = [], playLines, agePassed, locale, langu
   const [still, setStill] = useState(false);
   const [lang, setLang] = useState<ClubLanguage>(languages.find(l => locale.startsWith(l)) ?? languages[0] ?? 'en');
   const [busy, setBusy] = useState(false);
+  const [understood, setUnderstood] = useState(!invented);
   const [answered, setAnswered] = useState(agePassed);
   const at = useRef<Phase>('idle');
   const passed = useRef(agePassed);
@@ -271,14 +274,14 @@ export function ClubIntro({ words, art = [], playLines, agePassed, locale, langu
   useEffect(() => () => release(), [release]);
 
   const enter = async () => {
-    if (busy || Date.now() < armed.current) return;
+    if (busy || !understood || Date.now() < armed.current) return;
     setBusy(true);
     try {
-      await enterClub(lang);
+      await enterClub(lang, invented);
     } catch {
       // the server did not answer: remember it here, the next page reads it
       const keep = `; path=/; max-age=${CLUB_ENTRY_MAX_AGE}; samesite=lax`;
-      document.cookie = `${CLUB_AGE_COOKIE}=1${keep}`;
+      document.cookie = `${CLUB_AGE_COOKIE}=${ageAnswer(invented)}${keep}`;
       document.cookie = `${CLUB_LANG_COOKIE}=${lang}${keep}`;
     }
     passed.current = true;
@@ -365,8 +368,14 @@ export function ClubIntro({ words, art = [], playLines, agePassed, locale, langu
                 ))}
               </div>
             )}
+            {invented && (
+              <label className={s.understood}>
+                <input type="checkbox" checked={understood} onChange={e => setUnderstood(e.target.checked)} />
+                <span>{t.invented}</span>
+              </label>
+            )}
             <div className={s.actions}>
-              <button type="button" className={s.enter} onClick={enter} disabled={busy}>
+              <button type="button" className={s.enter} onClick={enter} disabled={busy || !understood}>
                 {t.enter}
               </button>
               <button type="button" className={cn(s.micro, s.leave)} onClick={leave}>

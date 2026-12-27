@@ -494,6 +494,8 @@ export const clubStrings = (locale: string | undefined): ClubStrings => WORDS[cl
  *  the page language (one of the club's `languages`) and that they said they are an adult. Both last 30 days. */
 export const CLUB_LANG_COOKIE = 'club-lang';
 export const CLUB_AGE_COOKIE = 'club-adult';
+/** its value: an adult, or an adult who has also ticked that the profiles are invented (a pitch) */
+export const ageAnswer = (understoodInvented: boolean) => (understoodInvented ? '2' : '1');
 export const CLUB_ENTRY_MAX_AGE = 30 * 24 * 60 * 60;
 
 /** the page language: the visitor's choice when the club speaks it, else the club's first language */
