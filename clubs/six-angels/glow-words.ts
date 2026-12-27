@@ -4,6 +4,7 @@ import { asWritten } from '@/lib/club-site/as-written';
 
 export interface GlowWords {
   title: string;
+  /** one line of about 28 letters: the field is not wider on a phone */
   placeholder: string;
   send: string;
   whoIsIn: string;
@@ -31,7 +32,7 @@ export interface GlowWords {
 const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   de: {
     title: 'Sag mir, was du suchst',
-    placeholder: 'Eine, die Französisch spricht und heute da ist',
+    placeholder: 'Französisch, heute da',
     send: 'Glow fragen',
     whoIsIn: 'Wer ist heute da',
     thinking: 'Glow liest die Profile',
@@ -51,7 +52,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
   en: {
     title: 'Tell me what you are looking for',
-    placeholder: 'Someone who speaks French and is in tonight',
+    placeholder: 'Speaks French, in tonight',
     send: 'Ask Glow',
     whoIsIn: 'See who’s in',
     thinking: 'Glow is reading the profiles',
@@ -71,7 +72,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
   fr: {
     title: 'Dis-moi ce que tu cherches',
-    placeholder: 'Une femme qui parle français et qui est là ce soir',
+    placeholder: 'Parle français, là ce soir',
     send: 'Demander à Glow',
     whoIsIn: 'Qui est là aujourd’hui',
     thinking: 'Glow lit les profils',
@@ -91,7 +92,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
   it: {
     title: 'Dimmi che cosa cerchi',
-    placeholder: 'Una donna che parla francese e c’è stasera',
+    placeholder: 'Parla francese, c’è stasera',
     send: 'Chiedi a Glow',
     whoIsIn: 'Chi c’è oggi',
     thinking: 'Glow legge i profili',

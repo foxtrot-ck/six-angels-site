@@ -22,7 +22,7 @@ export interface Ground extends Point { scale: number }
 /** the row of days with the air around it */
 export const DAYS = 88;
 /** the phone's title above the lines, and the least height of a line */
-const TITLE = 104;
+const TITLE = 92;
 export const LINE = 54;
 /** a cut-out is about a third as wide as tall: how far apart two stand, as a part of their height */
 const APART = 0.34;

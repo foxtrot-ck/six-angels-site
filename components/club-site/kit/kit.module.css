@@ -50,8 +50,7 @@
 
 /* the switches along the bottom, as the tabs she stands on */
 .bar { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: 18px; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 8px; pointer-events: none; }
-/* phones: above the site's own tab bar */
-@media (max-width: 767px) { .bar { bottom: 96px; } .seg button { height: 34px; padding: 0 12px; font-size: 13px; } }
+@media (max-width: 767px) { .seg button { height: 34px; padding: 0 12px; font-size: 13px; } }
 .seg { position: relative; flex: none; pointer-events: auto; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--k-glass); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35); }
 .seg button { position: relative; z-index: 1; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--a-dim); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color var(--duration-3) ease; }
 .seg button:hover { color: var(--a-text); }

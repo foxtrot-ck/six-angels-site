@@ -1,10 +1,12 @@
 'use client';
-// 6 Angels' menu: the site has no footer, so what a footer holds is here, on every screen size. Behind the three lines
-// at the top right: on a phone (app-shell.tsx) the language, light or dark, the PIN, the pages the tab bar leaves out and
-// the flower shop; from 768px up (desk-bar.tsx), where the bar itself has the language and the scheme, the legal page
-// alone. Under them on both: the club's number, the adults-only line, the pitch notice, the operator and the platform
-// ("Powered by f-ck.co"). Escape, a tap outside, Back or a link closes it.
+// 6 Angels' menu: the site has no footer, so what a footer holds is here, on every screen size, behind the three lines at
+// the top right. On a phone (app-shell.tsx) it is the site's whole navigation, in four groups: the pages, the call, the
+// settings (language, light or dark, and in the installed app the PIN and the flower shop), and the fine print with the legal page. From 768px up
+// (desk-bar.tsx), where the bar itself has the rest, only the look, the legal page, the number and the fine print. The
+// fine print is the adults-only line, the pitch notice, the operator and the platform ("Powered by f-ck.co"). Escape, a
+// tap outside, Back or a link closes it.
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { PLATFORM_NAME, PLATFORM_URL } from '@/lib/club-site/platform';
 import { cn } from '@/lib/utils';
@@ -12,7 +14,7 @@ import { disguiseOn } from '../disguise/disguise';
 import { FooterLanguage } from '../footer-language';
 import { PinRow } from '../lock/pin-row';
 import { useBackClose } from '../use-back-close';
-import { ChevronIcon, MenuIcon } from './app-icons';
+import { ChevronIcon, MenuIcon, PhoneIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
 import { LookSwitch, type LookLabels } from './skin-switch';
 import a from './app.module.css';
@@ -28,15 +30,18 @@ export interface SiteMenuProps {
   poweredBy: string;
 }
 
-export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk, className, settings }: SiteMenuProps & {
+export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk, className, dark, phoneMenu }: SiteMenuProps & {
   /** in the top bar (from 768px up): the panel hangs from the button */
   desk?: boolean;
   /** the button's own look */
   className: string;
-  /** the phone's settings: the language, light or dark, the PIN, the flower shop (its name, where the disguise is on) */
-  settings?: { languages: string[]; flowers?: string };
+  /** the button stands on a dark picture */
+  dark?: boolean;
+  /** on a phone: the pages, "Call" before the number, and the settings (`flowers`: the flower shop's name, where the disguise is on) */
+  phoneMenu?: { pages: { href: string; label: string }[]; call: string; languages: string[]; flowers?: string };
 }) {
   const id = useId();
+  const path = usePathname();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -59,60 +64,79 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
   }, [open]);
   return (
     <>
-      <button ref={button} type="button" className={className} aria-label={labels.menu} aria-expanded={open} aria-controls={id} onClick={() => setOpen(o => !o)}>
+      <button ref={button} type="button" className={className} data-dark={dark ? '' : undefined} aria-label={labels.menu} aria-expanded={open} aria-controls={id} onClick={() => setOpen(o => !o)}>
         <MenuIcon size={desk ? 20 : 24} on={open} />
       </button>
       <div ref={panel} id={id} className={a.morePanel} data-desk={desk || undefined} role="dialog" aria-label={labels.menu} hidden={!open}>
-        {settings && (
+        {phoneMenu ? (
           <>
-            {settings.languages.length > 1 && (
-              <>
-                <p className={a.menuLabel}>{labels.language}</p>
-                <FooterLanguage languages={settings.languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
-              </>
+            <nav className={a.menuPages} aria-label={labels.menu}>
+              {phoneMenu.pages.map(l => (
+                <Link key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined} onClick={close}>
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+            {phone && (
+              <a href={phone.href} className={a.menuCall} data-club-contact="">
+                <PhoneIcon size={20} />
+                {phoneMenu.call} {phone.text}
+              </a>
+            )}
+            <div className={a.menuSet}>
+              {phoneMenu.languages.length > 1 && (
+                <>
+                  <p className={a.menuLabel}>{labels.language}</p>
+                  <FooterLanguage languages={phoneMenu.languages} current={locale} label={labels.language} className={a.seg} activeClass={a.segOn} />
+                </>
+              )}
+              <p className={a.menuLabel}>{(labels.look ?? labels.scheme).label}</p>
+              {labels.look ? <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} /> : <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />}
+            </div>
+            <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />
+            {phoneMenu.flowers && (
+              <button
+                type="button"
+                className={cn(a.moreLink, a.moreButton)}
+                onClick={() => {
+                  close();
+                  disguiseOn();
+                }}
+              >
+                {phoneMenu.flowers}
+                <ChevronIcon size={16} />
+              </button>
             )}
           </>
-        )}
-        {labels.look ? (
-          <>
-            <p className={a.menuLabel}>{labels.look.label}</p>
-            <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} />
-          </>
         ) : (
-          settings && (
-            <>
-              <p className={a.menuLabel}>{labels.scheme.label}</p>
-              <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />
-            </>
-          )
-        )}
-        {settings && <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />}
-        {links.map(l => (
-          <Link key={l.href} href={l.href} className={a.moreLink} onClick={close}>
-            {l.label}
-            <ChevronIcon size={16} />
-          </Link>
-        ))}
-        {settings?.flowers && (
-          <button
-            type="button"
-            className={cn(a.moreLink, a.moreButton)}
-            onClick={() => {
-              close();
-              disguiseOn();
-            }}
-          >
-            {settings.flowers}
-            <ChevronIcon size={16} />
-          </button>
+          <>
+            {labels.look && (
+              <>
+                <p className={a.menuLabel}>{labels.look.label}</p>
+                <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} />
+              </>
+            )}
+            {links.map(l => (
+              <Link key={l.href} href={l.href} className={a.moreLink} onClick={close}>
+                {l.label}
+                <ChevronIcon size={16} />
+              </Link>
+            ))}
+          </>
         )}
         <div className={a.menuFine}>
           {/* the club's own number: her stage hides it, as it hides the bar's call (her-stage.module.css) */}
-          {phone && (
+          {phone && !phoneMenu && (
             <a href={phone.href} className={a.menuNumber} data-club-contact="">
               {phone.text}
             </a>
           )}
+          {phoneMenu &&
+            links.map(l => (
+              <Link key={l.href} href={l.href} className={a.menuLegal} onClick={close}>
+                {l.label}
+              </Link>
+            ))}
           {notes.map(n => (
             <p key={n}>{n}</p>
           ))}

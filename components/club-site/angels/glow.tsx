@@ -3,7 +3,7 @@
 // suggestions come up under the prompt, each with its reason and the way to her page; the page is one screen until then.
 // The prompt is the one of the consoles' Glow page (directory, gateway/ui/helper/glow-prompt.tsx), in this site's tokens.
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GlowReply } from '@/app/api/glow/route';
 import type { GlowWords } from '@/clubs/six-angels/glow-words';
 import { cn } from '@/lib/utils';
@@ -64,6 +64,13 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
   const input = useRef<HTMLTextAreaElement>(null);
   const answer = useRef<HTMLDivElement>(null);
   useEffect(() => () => running.current?.abort(), []);
+  // the field is as tall as what is written in it, up to its max-height; by hand, for browsers without `field-sizing`
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (question) el.style.height = `${el.scrollHeight}px`;
+  }, [question]);
   // the answer comes up under the prompt: on a phone the keyboard makes room for it, on a low screen the page moves to it
   useEffect(() => {
     const el = answer.current;

@@ -25,7 +25,7 @@
 .figure[data-kind='none'] { height: 52svh; aspect-ratio: 4 / 5; align-items: center; background: var(--a-card); }
 .figure[data-kind='none'] b { font-size: 24svh; line-height: 1; color: rgb(var(--a-rgb) / .24); }
 
-.foot { position: absolute; z-index: 1; inset: auto 0 0; display: flex; align-items: flex-end; gap: 8px; padding: 12px 16px calc(var(--tabs-room) + 12px); pointer-events: none; }
+.foot { position: absolute; z-index: 1; inset: auto 0 0; display: flex; align-items: flex-end; gap: 8px; padding: 12px 16px calc(var(--foot-room) + 12px); pointer-events: none; }
 .foot > a, .foot > button { pointer-events: auto; }
 .about { flex: 1; min-width: 0; }
 .name { font-family: var(--a-name-face, inherit); font-size: 30px; line-height: 1; font-weight: var(--a-name-weight, 700); letter-spacing: var(--a-name-tracking, -.04em); }
@@ -53,8 +53,7 @@
 
 /* ---------- her page as a flight (fly-profile.tsx) ---------- */
 
-.back { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 8px); left: 16px; display: inline-flex; align-items: center; height: 44px; font-size: 15px; font-weight: 600; }
-/* a pushed screen has no tab bar */
+.back { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 8px + var(--system-fade)); left: 16px; display: inline-flex; align-items: center; height: 44px; font-size: 15px; font-weight: 600; }
 .screen[data-pushed] .foot { padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
 
 .print { position: absolute; left: 50%; top: 50%; height: 62svh; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: var(--a-card); opacity: 0; will-change: transform, opacity; }

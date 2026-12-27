@@ -1,6 +1,6 @@
 /*
  * 6 Angels' home (angels-landing.tsx): the hero alone, exactly one screen tall, so the page never scrolls: under the top
- * bar from 768px up, behind the floating bar on a phone. The hero is dark in both schemes ([data-dark]): its type stays
+ * bar from 768px up, behind the row with the logo and the menu on a phone. The hero is dark in both schemes ([data-dark]): its type stays
  * white over the photo, with a plain scrim. Only a window too low for its text (under about 340px) makes it taller.
  */
 
@@ -16,7 +16,7 @@
   min-height: 100svh;
   display: flex;
   align-items: flex-end;
-  padding: calc(env(safe-area-inset-top) + 56px) var(--edge) calc(var(--tabs-room) + 28px);
+  padding: var(--bar-room) var(--edge) calc(var(--foot-room) + 20px);
   background: #0b0a09;
   color: #fff;
 }
@@ -35,7 +35,7 @@
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: grid; gap: 16px; }
 /* the house's name as her name stands on her page: heavy, set tight, no capitals throughout (Matthew, 2026-12-24) */
 .name { margin: 0; font-size: clamp(52px, min(16vw, 28svh), 168px); line-height: .82; padding-bottom: .14em; font-weight: 800; letter-spacing: -.055em; }
-/* a phone on its side: a smaller name, so the buttons still clear the floating bar */
+/* a phone on its side: a smaller name, so it all fits */
 @media (max-width: 767.98px) and (max-height: 420px) { .name { font-size: 52px; } .heroText { gap: 12px; } }
 .line { margin: 0; max-width: 20ch; font-size: clamp(20px, 5vw, 32px); line-height: 1.2; font-weight: 500; letter-spacing: -.03em; color: rgb(255 255 255 / .86); text-wrap: balance; }
 .heroCtas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
