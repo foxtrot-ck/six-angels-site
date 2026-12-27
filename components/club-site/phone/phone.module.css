@@ -342,6 +342,11 @@
 .root[data-panels='raised'] .screen[data-screen='her'] { z-index: 3; opacity: var(--faded); transform: translateX(calc(var(--pos, 0) * -1 * var(--panel))); transition: transform .6s var(--pager), opacity .6s var(--pager); }
 /* the side screens lie still under the sheet but for a short slide, and never over each other */
 .root[data-panels='raised'] .screen:is([data-screen='profile'], [data-screen='write']) { z-index: 0; box-shadow: none; }
+/* their ground goes on under the sheet's edge: without it the room behind everything shows in the cut-off corners, as
+   dark as the sheet itself in the grey look, and the corners look square */
+.root[data-panels='raised'] .screen:is([data-screen='profile'], [data-screen='write'])::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; width: var(--strip); background: var(--a-ground); pointer-events: none; }
+.root[data-panels='raised'] .screen[data-screen='profile']::before { left: 100%; }
+.root[data-panels='raised'] .screen[data-screen='write']::before { right: 100%; }
 .root[data-panels='raised'] .screen[data-screen='profile'] { transform: translateX(calc((-1 - var(--pos, 0)) * 50%)); }
 .root[data-panels='raised'] .screen[data-screen='write'] { transform: translateX(calc((1 - var(--pos, 0)) * 50%)); }
 /* pan-y on the scroller itself: sideways belongs to the pager, up and down to this screen */
