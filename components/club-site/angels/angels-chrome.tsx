@@ -7,6 +7,7 @@ import { clubWords } from '@/lib/club-site/wording';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { StudioRoom } from '@/components/club-site/studio-room';
 import { phoneText, telHref } from '@/lib/club-site/contact';
+import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { platformWords } from '@/lib/club-site/platform';
 import { DeskBar } from './desk-bar';
@@ -22,6 +23,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
   const platform = platformWords(locale);
   const guide = platform.guideShort;
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
+  const glow = glowLinks();
   const languages = [...config.languages];
   const legal = { href: '/legal', label: w.footer.legal };
   const menu: SiteMenuProps = {
@@ -47,6 +49,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         links={[
           { href: '/women', label: w.app.tabs.girls },
           { href: '/venues', label: w.app.tabs.houses },
+          ...glow,
           { href: '/how-it-works', label: w.nav.how },
           { href: '/prices', label: w.club.pricesTitle },
           { href: '/guide', label: guide },
@@ -63,8 +66,8 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         name={config.name}
         call={contact ? telHref(contact.phone) : null}
         labels={{ home: w.app.tabs.home, girls: w.app.tabs.girls, houses: w.app.tabs.houses, prices: w.club.pricesTitle, sections: w.app.sections, call: `${w.app.call} ${contact ? phoneText(contact.phone) : ''}`.trim(), back: w.app.back }}
-        // the tab bar has no room for these two
-        menu={{ ...menu, links: [{ href: '/how-it-works', label: w.nav.how }, { href: '/guide', label: guide }, legal] }}
+        // the tab bar has no room for these
+        menu={{ ...menu, links: [...glow, { href: '/how-it-works', label: w.nav.how }, { href: '/guide', label: guide }, legal] }}
         languages={languages}
         flowers={flowers}
       />

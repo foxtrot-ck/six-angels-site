@@ -54,7 +54,7 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
   account. The button appears once the club switches the chat on in its console (Messages → Guests). It needs
   `GATEWAY_URL`, `DIRECTORY_ID` and `DIRECTORY_TOKEN`; how it works is in the gateway's README, "Guest chat". What it
   stores is in the privacy text (`lib/club-site/i18n.ts`).
-- **Glow for visitors** (`/glow`, `app/api/glow`, `lib/club-site/glow.ts`): a try-out, linked from nowhere. A visitor
+- **Glow for visitors** (`/glow`, `app/api/glow`, `lib/club-site/glow.ts`): a try-out, linked from the home and the menus where Glow can answer (`glow-link.ts`). A visitor
   says what they are looking for and Glow, a language model on our Modal account, names two or three women with a reason each. It
   needs `GLOW_API_KEY` and `GLOW_BASE_URL` and only runs in the sandbox realm with invented women: Modal has not agreed
   to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here.

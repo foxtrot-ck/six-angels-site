@@ -1,6 +1,7 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked } from '@/lib/club-site/glow';
+import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubGate } from '@/lib/club-site/gate';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { clubRoute } from '@/lib/club-site/routes';
@@ -193,5 +194,15 @@ describe('Glow for visitors', () => {
     expect(clubRoute('/glow')).toEqual({ kind: 'rewrite', to: '/club-site/glow' });
     expect(clubRoute('/api/glow')).toEqual({ kind: 'pass' });
     expect(clubGate({ pathname: '/api/glow', signedIn: false, passwordSet: true, secretSet: true, production: true, method: 'POST' })).toEqual({ kind: 'deny' });
+  });
+});
+
+describe('the way to Glow', () => {
+  const env = { FCKCO_REALM: 'sandbox', GLOW_API_KEY: 'id.secret', GLOW_BASE_URL: 'https://glow.invalid/v1' };
+  it('is in the menus and on the home where Glow can answer, and nowhere else', () => {
+    expect(glowLinks(env)).toEqual([{ href: '/glow', label: 'Glow' }]);
+    expect(glowLinks({ ...env, FCKCO_REALM: 'live' })).toEqual([]);
+    expect(glowLinks({ ...env, GLOW_API_KEY: '' })).toEqual([]);
+    expect(glowLinks({ ...env, GLOW_BASE_URL: '' })).toEqual([]);
   });
 });

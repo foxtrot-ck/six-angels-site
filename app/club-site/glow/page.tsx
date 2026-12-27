@@ -1,4 +1,4 @@
-// /glow of a club deployment: a try-out, linked from nowhere (Matthew, 2026-12-24). One question in place of lists of
+// /glow of a club deployment: a try-out (Matthew, 2026-12-24), linked from the home and the menus (lib/club-site/glow-link.ts). One question in place of lists of
 // services: Glow names two or three women whose profiles fit (lib/club-site/glow.ts), or "See who's in". Only clubs
 // with the angels club page have it; elsewhere the route answers 404.
 import type { Metadata } from 'next';
