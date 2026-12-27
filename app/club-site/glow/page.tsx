@@ -5,8 +5,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AskGlow } from '@/components/club-site/angels/glow';
 import { PageTransition } from '@/components/site/page-transition';
+import { glowReportWords } from '@/clubs/six-angels/glow-report-words';
 import { glowWords } from '@/clubs/six-angels/glow-words';
 import { glowKey, MAX_QUESTION } from '@/lib/club-site/glow';
+import { canReport } from '@/lib/club-site/glow-errors';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubLocale } from '@/lib/club-site/locale';
 import { clubSiteConfig, isClubMode } from '@/lib/club-site/mode';
@@ -20,9 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GlowPage() {
   clubOnly();
   if (clubSiteConfig()?.clubPage !== 'angels') notFound();
+  const locale = await clubLocale();
   return (
     <PageTransition>
-      <AskGlow words={glowWords(await clubLocale())} on={!!glowKey()} maxLength={MAX_QUESTION} />
+      <AskGlow words={glowWords(locale)} report={canReport() ? glowReportWords(locale) : null} on={!!glowKey()} maxLength={MAX_QUESTION} />
     </PageTransition>
   );
 }

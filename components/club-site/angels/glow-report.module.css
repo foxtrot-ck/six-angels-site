@@ -1,0 +1,13 @@
+.button, .send { min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--surface); color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: inset 0 0 0 1px var(--hair); }
+.send { background: #ffb03b; color: #2b1400; box-shadow: none; }
+.send:disabled { opacity: .45; cursor: default; }
+.quiet { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--dim); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.button, .quiet { display: block; }
+:is(.button, .quiet, .thanks, .form):not(.form *) { margin: 18px auto 0 !important; }
+.thanks { max-width: 44ch; font-size: 15px; line-height: 1.45; text-align: center; }
+.form { box-sizing: border-box; width: 100%; max-width: 440px; padding: 20px; display: grid; gap: 10px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); font-size: 15px; line-height: 1.45; text-align: left; }
+.form p, .form label, .form small { margin: 0; }
+.form label, .form small { color: var(--dim); }
+.form small { font-size: 13px; }
+.form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--surface-2); color: inherit; font: inherit; font-size: 16px; resize: vertical; }
+.form div { display: flex; gap: 8px; }

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLES } from '@/clubs/six-angels/example-women';
 import { clubRoute } from '@/lib/club-site/routes';
+import { glowReportWords } from '@/clubs/six-angels/glow-report-words';
 import { glowWords } from '@/clubs/six-angels/glow-words';
 import * as realLists from '@/clubs/six-angels/look-lists';
 import { ANGELS_WORDS } from '@/clubs/six-angels/words';
@@ -28,6 +29,7 @@ const inAll = (words: (locale: string) => unknown) => Object.fromEntries(['de', 
 /** every dictionary of the site that passes through lib/club-site/as-written.ts, by its file */
 const DICTIONARIES: Record<string, unknown> = {
   'clubs/six-angels/words.ts': ANGELS_WORDS,
+  'clubs/six-angels/glow-report-words.ts': inAll(glowReportWords),
   'clubs/six-angels/glow-words.ts': inAll(glowWords),
   'components/club-site/evening/words.ts': inAll(eveningWords),
   'components/club-site/phone/words.ts': inAll(phoneWords),
