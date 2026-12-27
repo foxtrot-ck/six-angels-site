@@ -1,7 +1,8 @@
-/* The women as a flight (fly-through.tsx). One screen tall on every size; the studio behind it is the chrome's, the colours
+/* The women as a flight (fly-through.tsx). One screen tall on every size (dvh: nothing scrolls here, so what shows now is
+   what there is; svh left a band free at the bottom of an iPhone); the studio behind it is the chrome's, the colours
    the theme's --a-* tokens. The script places everything in .space by transform. */
 
-.screen { position: relative; height: 100svh; min-height: 500px; max-width: none; margin: 0; overflow: hidden; }
+.screen { position: relative; height: 100dvh; min-height: 500px; max-width: none; margin: 0; overflow: hidden; }
 /* without a footer under it the page ends with this screen */
 :global(html):has(.screen):not(:has(body > footer)) :global(#main) { padding-bottom: 0; }
 
@@ -14,12 +15,19 @@
 .space { position: absolute; inset: 0; isolation: isolate; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; cursor: grab; }
 .space:active { cursor: grabbing; }
 
-.word, .figure { position: absolute; left: 50%; top: 50%; opacity: 0; will-change: transform, opacity; }
-.word { font-family: var(--a-title-face, inherit); font-size: min(50vh, calc(128vw / var(--letters))); line-height: .9; font-weight: var(--a-title-weight, 700); letter-spacing: -.05em; white-space: nowrap; color: var(--a-text); pointer-events: none; }
+.figure { position: absolute; left: 50%; top: 50%; opacity: 0; }
+/* only in flight: at rest she is drawn anew, sharp (use-flight.ts) */
+.space[data-flying] :is(.figure, .print, .text) { will-change: transform, opacity; }
 
 .figure { display: flex; align-items: flex-end; justify-content: center; height: 74svh; -webkit-user-drag: none; }
 .figure[data-kind='cutout'] { aspect-ratio: 810 / 2490; }
 .figure img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+/* the women page: from under the filter down to her name, all of it hers, however wide she stands */
+.women { --over: calc(var(--bar-room) + 54px); --under: calc(var(--foot-room) + 62px); }
+.women .figure { top: calc((100% + var(--over) - var(--under)) / 2); height: calc(100% - var(--over) - var(--under)); }
+.women .figure[data-kind='cutout'] { aspect-ratio: auto; }
+.women .figure[data-kind='cutout'] img { width: auto; max-width: 100vw; }
+.women .figure:is([data-kind='photo'], [data-kind='none']) { height: calc((100% - var(--over) - var(--under)) * .72); }
 /* her shadow on the floor */
 .figure[data-kind='cutout']::before { content: ''; position: absolute; inset: auto -8% -8px; height: 28px; background: radial-gradient(closest-side, rgb(0 0 0 / .32), rgb(0 0 0 / .11) 45%, transparent); }
 /* no cut-out: her own photo as a print, or her initial */
@@ -44,27 +52,34 @@
 @media (max-width: 767px) {
   .figure { height: 52svh; }
   .figure[data-kind='photo'], .figure[data-kind='none'] { height: 40svh; }
-  .word { font-size: min(18vh, calc(150vw / var(--letters))); }
   .arrow { display: none; }
+  /* her name stands on the very bottom, just clear of the phone's own bar */
+  .women + .foot { align-items: center; padding: 6px 16px var(--foot-room); }
+  .women + .foot .name { font-size: 26px; }
+  .women + .foot .line { margin-top: 3px !important; }
 }
 @media (min-width: 768px) {
-  .screen { height: calc(100svh - 64px); }
+  .screen { height: calc(100dvh - 64px); }
   .filter { inset: 8px max(32px, calc((100vw - 1280px) / 2)) auto; }
   .nobody { padding: 72px max(32px, calc((100vw - 1280px) / 2)) 0; }
   .foot { padding: 20px max(32px, calc((100vw - 1280px) / 2)); }
+  .women { --over: 62px; --under: 104px; }
   .name { font-size: 44px; }
   .line { font-size: 15px; }
 }
+
+/* wide enough for her name and the buttons to stand beside her: down to the floor */
+@media (min-width: 1100px) { .women { --under: 28px; } }
 
 /* ---------- her page as a flight (fly-profile.tsx) ---------- */
 
 .back { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 8px + var(--system-fade)); left: 16px; display: inline-flex; align-items: center; height: 44px; font-size: 15px; font-weight: 600; }
 .screen[data-pushed] .foot { padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
 
-.print { position: absolute; left: 50%; top: 50%; height: 62svh; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: var(--a-card); opacity: 0; will-change: transform, opacity; }
+.print { position: absolute; left: 50%; top: 50%; height: 62svh; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: var(--a-card); opacity: 0; }
 .print :is(img, video) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
-.text { position: absolute; left: 50%; top: 50%; width: min(30vw, 420px); font-size: 17px; line-height: 1.5; opacity: 0; will-change: transform, opacity; }
+.text { position: absolute; left: 50%; top: 50%; width: min(30vw, 420px); font-size: 17px; line-height: 1.5; opacity: 0; }
 .text h2 { font-family: var(--a-title-face, inherit); font-size: clamp(26px, 3.2vw, 44px); line-height: 1.08; font-weight: var(--a-title-weight, 700); letter-spacing: var(--a-title-tracking, -.03em); text-wrap: balance; }
 .text h2 + * { margin-top: 16px; }
 .text ul + p, .text .textLink { margin-top: 14px; }
