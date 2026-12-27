@@ -7,8 +7,8 @@
 // Only what SOURCES lists is sent: the dictionaries also hold words no page shows any more, and a club that changed one
 // would see nothing happen. Left out on purpose: the age rule, the imprint, that the women are invented and their pictures
 // generated, what a woman's page says in her name (her boundaries, the condom, her own terms), and "Today", which stands in a
-// row of days that has no room for more. Never sent either, by
-// HONEST: every text that says this is a pitch, a demo, a placeholder or an example. Server-only.
+// row of days that has no room for more. HONEST also holds back every text that says this is a pitch, a demo, a placeholder
+// or an example. A house's transport and rooms are not on a page until the club gives them: list their titles then. Server-only.
 import 'server-only';
 import { after } from 'next/server';
 import { angelsWords, type AngelsWords } from '@/clubs/six-angels/words';
@@ -31,7 +31,7 @@ const PAGES: Source<AngelsWords> = {
     'how.title', 'how.lead', 'how.screen.*.title', 'how.screen.*.text', 'how.hours.*', 'how.paymentTitle', 'how.paymentText', 'how.entry', 'how.included',
     'club.pricesTitle', 'club.ownPrices.*', 'club.bonusTitle', 'club.bonusFigure', 'club.bonusLead', 'club.bonus.*.title', 'club.bonus.*.sub', 'club.bonusCard.*', 'club.hoursFlats',
     'houses.title', 'houses.all', 'houses.open', 'houses.msg', 'houses.none', 'houses.nobody', 'houses.inToday', 'houses.girlshouse', 'houses.toConfirm',
-    'houses.hoursTitle', 'houses.clubHours', 'houses.gettingThere', 'houses.transit', 'houses.parking', 'houses.addressText', 'houses.roomsTitle', 'houses.more', 'houses.mapNote',
+    'houses.hoursTitle', 'houses.clubHours', 'houses.addressTitle', 'houses.addressText', 'houses.more', 'houses.mapNote',
     'houses.studio.days', 'houses.studio.next', 'houses.studio.unread',
   ],
 };
