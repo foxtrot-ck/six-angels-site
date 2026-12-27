@@ -8,13 +8,13 @@ import { PageTransition } from '@/components/site/page-transition';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubLocale } from '@/lib/club-site/locale';
 import { isClubMode } from '@/lib/club-site/mode';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import { clubPageData } from '@/lib/club-site/page-data';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return isClubMode() ? { title: angelsWords(await clubLocale()).houses.title } : {};
+  return isClubMode() ? { title: (await clubWords(await clubLocale())).houses.title } : {};
 }
 
 export default async function HousesPage() {

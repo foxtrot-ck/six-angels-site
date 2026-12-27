@@ -2,7 +2,7 @@
 // gives them, else that each woman agrees her own; Slip, kit/slip.module.css), the entry, what is included, the bonus for every 6th visit and its terms, and how to pay. Everything from the
 // club's record and words; a part without data is left out. No booking and no payment here.
 import Link from 'next/link';
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { cn } from '@/lib/utils';
 import { clubNote } from './app-data';
@@ -12,9 +12,9 @@ import a from './app.module.css';
 import { BonusCard } from './bonus-card';
 import k from '../kit/slip.module.css';
 
-export function AppPrices({ data }: { data: ClubPageData }) {
+export async function AppPrices({ data }: { data: ClubPageData }) {
   const { site } = data;
-  const w = angelsWords(data.locale);
+  const w = await clubWords(data.locale);
   const c = w.club;
   const { view, config } = site;
   const status = view.hours?.status;

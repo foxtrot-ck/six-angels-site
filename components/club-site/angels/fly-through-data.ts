@@ -1,7 +1,7 @@
 // What the fly-through (fly-through.tsx) shows: the women of the women page, in the same order, each with the day she is
 // next in as the huge word one flies through ("Today", "Tomorrow", "Saturday", then "Coming up" for everyone whose
 // roster names no day). Everything else about her is the row's own data (women-row-data.ts). Pure.
-import { angelsWords } from '@/clubs/six-angels/words';
+import type { AngelsWords } from '@/clubs/six-angels/words';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { appGirls } from './app-data';
 import { rowWomen, type RowWoman } from './women-row-data';
@@ -11,8 +11,7 @@ export interface FlyWoman extends RowWoman {
 }
 
 /** @param flights her page is a flight too (fly-profile.tsx), so a woman opens that one */
-export function flyWomen(data: ClubPageData, girls: ClubPageData['girls'], flights: boolean): FlyWoman[] {
-  const words = angelsWords(data.locale);
+export function flyWomen(data: ClubPageData, girls: ClubPageData['girls'], flights: boolean, words: Pick<AngelsWords, 'app' | 'stage'>): FlyWoman[] {
   const next = new Map(appGirls(data, girls).map(a => [a.id, a.next]));
   const weekday = new Intl.DateTimeFormat(data.locale, { weekday: 'long', timeZone: 'UTC' });
   return rowWomen(data, girls).map(w => {

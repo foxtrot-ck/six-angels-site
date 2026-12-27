@@ -2,7 +2,7 @@
 // visit in three numbered rows on hairlines, what the women decide themselves, then the hours and WhatsApp; from 768px up
 // the title and the women's line stand on the left, the rows and the hours on the right. Prices, the bonus and paying are
 // on /prices, the towns on /venues, the operator on /legal. A window too low for the text grows and scrolls: nothing is cut.
-import { angelsWords } from '@/clubs/six-angels/words';
+import { clubWords } from '@/lib/club-site/wording';
 import { whatsappHref } from '@/lib/club-site/contact';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { cn } from '@/lib/utils';
@@ -12,9 +12,9 @@ import { WriteIcon } from './app-icons';
 import a from './app.module.css';
 import h from './how.module.css';
 
-export function AppHow({ data }: { data: ClubPageData }) {
+export async function AppHow({ data }: { data: ClubPageData }) {
   const { site, locale, now } = data;
-  const w = angelsWords(locale);
+  const w = await clubWords(locale);
   const contact = clubContactOf(site.config);
   const wa = contact ? whatsappHref(contact.whatsapp) : null;
   const hours = site.view.hours;
@@ -35,7 +35,7 @@ export function AppHow({ data }: { data: ClubPageData }) {
 
       <ol className={h.steps}>
         {w.how.screen.map((s, i) => (
-          <li key={s.title} className={h.step}>
+          <li key={i} className={h.step}>
             <span className={h.no} aria-hidden>
               {i + 1}
             </span>

@@ -4,6 +4,8 @@
 //
 //   club.json        the club's record and texts, as in the content folder (content-schema.ts ClubFile)
 //   settings.json    the looks
+//   words.json       the headlines and buttons the club changed; wording.json, which this site sends, holds the designed
+//                    ones (wording.ts)
 //   v/<sha256>.jpg   a picture club.json names
 //
 // The women's profiles are not among them: they come from the gateway (gateway.ts), else the built-in examples. What
@@ -66,8 +68,25 @@ async function withFirstTexts(files: SiteFiles, kept: SiteFile[]): Promise<SiteF
 }
 
 /** the content of one text kept at the sandbox; undefined when there is none */
-export async function keptJson(name: 'club.json' | 'settings.json'): Promise<unknown> {
+export async function keptJson(name: 'club.json' | 'settings.json' | 'words.json'): Promise<unknown> {
   return (await keptFiles()).find(f => f.name === name)?.json;
+}
+
+/** what this server has sent already, and when it may be sent again: never, or a minute after a failure */
+const sent = new Map<string, number>();
+
+/** keeps a text at the sandbox unless it is the one there; asked on every page, sent once */
+export async function sendJson(name: 'wording.json', json: unknown): Promise<void> {
+  const bytes = new TextEncoder().encode(JSON.stringify(json)), sha = shaOf(bytes);
+  if (!last || Date.now() < (sent.get(sha) ?? 0)) return;
+  sent.set(sha, Infinity);
+  if (last.find(f => f.name === name)?.sha256 === sha) return;
+  try {
+    await siteFiles()?.put(name, bytes);
+  } catch (e) {
+    sent.set(sha, Date.now() + 60_000);
+    console.warn(`[club-site] ${name} was not sent:`, (e as Error).message);
+  }
 }
 
 /** the club's texts from the sandbox, or undefined when there are none a page could use */

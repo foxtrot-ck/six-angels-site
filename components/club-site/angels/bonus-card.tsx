@@ -39,7 +39,8 @@ export function BonusCard({ w, figure }: { w: AngelsWords['club']['bonusCard']; 
           onConfirm={redeem}
         >
           <p className={s.label}>{w.sixthVisit}</p>
-          <p className={s.figure}>{figure}</p>
+          {/* a longer figure of the club's own is set smaller, so it stays on its side of the tear line */}
+          <p className={s.figure} style={figure.length > 5 ? { fontSize: `${Math.floor(300 / figure.length)}px` } : undefined}>{figure}</p>
           <p className={s.on}>{w.on}</p>
         </TearStub>
       </div>
