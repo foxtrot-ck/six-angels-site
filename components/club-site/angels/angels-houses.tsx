@@ -3,7 +3,7 @@
 // (components/profile/stage-profile.tsx: the room photo, the sheet with who is in today as the directory's cards, the
 // hours, getting there and parking, the rooms, and "write to this house"; from 1024px photo left, facts right). A
 // house's room photo is a PLACEHOLDER interior (public/club-art/six-angels/CREDITS.md; TODO(owner): real photo), never
-// the building. Facts the club has not given show as "coming soon", never invented; the address is never on the page.
+// the building. Facts the club has not given are left out until it gives them, never invented; the address is never on the page.
 import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -94,9 +94,14 @@ export async function AngelsHouse({ data, house }: { data: ClubPageData; house: 
   const chips = [...(house.girlshouse ? [h.girlshouse] : []), ...(status ? [status.text] : [])];
   const once = Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
   const n = group.today.length;
-  const soon = <p className="text-ui text-muted-foreground">{h.soon}</p>;
   const hours = own('hours');
   const rooms = own('rooms');
+  const travel = [
+    { label: h.transit, value: own('transit') },
+    { label: h.parking, value: own('parking') },
+  ].filter((r): r is { label: string; value: string } => Boolean(r.value));
+  // a house still to be confirmed has no hours to promise
+  const showHours = Boolean(hours || clubHours.length || !house.toConfirm);
   return (
     <DirectoryParts ownFooter>
       <main className="page-width">
@@ -142,21 +147,20 @@ export async function AngelsHouse({ data, house }: { data: ClubPageData; house: 
                 <Para>{h.toConfirm}</Para>
               </Section>
             )}
-            <Section id="hours" title={h.hoursTitle} intro={!hours && clubHours.length ? h.clubHours : undefined}>
-              {hours ? <Para>{hours}</Para> : clubHours.length ? <Rows items={clubHours} /> : house.toConfirm ? soon : <Para>{w.club.hoursFlats}</Para>}
+            {showHours && (
+              <Section id="hours" title={h.hoursTitle} intro={!hours && clubHours.length ? h.clubHours : undefined}>
+                {hours ? <Para>{hours}</Para> : clubHours.length ? <Rows items={clubHours} /> : <Para>{w.club.hoursFlats}</Para>}
+              </Section>
+            )}
+            <Section id="arrive" title={travel.length ? h.gettingThere : h.addressTitle}>
+              {travel.length > 0 && <Rows items={travel} />}
+              <p className={`max-w-2xl text-ui text-pretty text-muted-foreground${travel.length ? ' mt-5' : ''}`}>{h.addressText}</p>
             </Section>
-            <Section id="arrive" title={h.gettingThere}>
-              <Rows
-                items={[
-                  { label: h.transit, value: own('transit') ?? h.soon },
-                  { label: h.parking, value: own('parking') ?? h.soon },
-                ]}
-              />
-              <p className="mt-5 max-w-2xl text-ui text-pretty text-muted-foreground">{h.addressText}</p>
-            </Section>
-            <Section id="rooms" title={h.roomsTitle}>
-              {rooms ? <Para>{rooms}</Para> : soon}
-            </Section>
+            {rooms && (
+              <Section id="rooms" title={h.roomsTitle}>
+                <Para>{rooms}</Para>
+              </Section>
+            )}
             <Section id="how" title={w.nav.how}>
               <Para>{w.how.lead}</Para>
               <Link href="/how-it-works" className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-ui font-semibold underline-offset-4 hover:underline">

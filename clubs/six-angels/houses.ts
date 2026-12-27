@@ -1,6 +1,6 @@
 // 6 Angels' eight houses (docs/six-angels-houses-concept.md). The towns are the club's `locations` (clubs/six-angels/
-// content/club.json); the page's facts per house (hours, transport, rooms) are not given yet, so the pages show them
-// as "coming soon" and never invent them. The address is never on the site (the concept's rule).
+// content/club.json); the page's facts per house (hours, transport, rooms) are not given yet, so the pages leave
+// them out and never invent them. The address is never on the site (the concept's rule).
 // TODO(owner): per house: hours, transport and parking, the door in words, rooms; Zug is not on 6angels.ch yet.
 import type { ClubSite } from '@/lib/club-site/content';
 import type { ClubProfile } from '@/lib/club-site/profile-adapter';
@@ -22,7 +22,7 @@ export interface House {
   /** the room photo: a PLACEHOLDER from Unsplash (public/club-art/six-angels/CREDITS.md), never the real flat.
    *  TODO(owner): real photo */
   photo: { name: string; placeholder: true };
-  /** the house's own facts, per page language; each one left out shows as "coming soon", never guessed.
+  /** the house's own facts, per page language; each one left out is not on the page, never guessed.
    *  TODO(owner): hours, getting there, parking and the rooms, for every house */
   facts?: {
     /** this flat's hours ("Mo–So 10:00–24:00"); without them the club record's hours apply, else words.ts hoursFlats */
