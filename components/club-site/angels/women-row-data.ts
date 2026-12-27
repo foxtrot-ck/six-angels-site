@@ -1,4 +1,4 @@
-// What the women page's row (women-row.tsx) shows of each woman, as plain data. Everything about her is from her own
+// What the women page (fly-through.tsx) and the row (women-row.tsx) show of each woman, as plain data. Everything about her is from her own
 // profile; what she has not filled in is left out. The figure: her own cut-out (media role "cutout"), else, for an
 // invented woman only, a generated one (clubs/six-angels/looks.ts). A real woman without a cut-out stands there with
 // her own first photo, never with somebody else's picture.

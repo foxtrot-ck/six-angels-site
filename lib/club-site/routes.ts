@@ -4,7 +4,8 @@
 // the preview …) answers 404 here, and so does a direct /club-site/… address.
 //
 //   /                 → /club-site                the club's own home (clubs/<id>/Home.tsx)
-//   /women            → /club-site/girls          who's in today, then everyone (the app folder keeps its old name)
+//   /women            → /club-site/girls          who's in today, then everyone (the app folder keeps its old name; 6 Angels: a flight)
+//   /women-row        → /club-site/women-row      the women side by side, the women page before the flight (6 Angels; linked from nowhere)
 //   /women/<slug>     → /club-site/girls/<slug>   her page
 //   /girls, /girls/<slug>                          permanent redirect to /women… (the dignity rename, fix pack §8)
 //   /for-the-house    → /club-site/for-the-house  the owner layer of a pitch preview (pitch mode only; else 404)
@@ -23,7 +24,7 @@
 //   /legal            → /club-site/legal          imprint, privacy, the report link
 //   /login            → /club-site/login          the password page (CLUB_SITE_PASSWORD)
 //   /prototype        → /club-site/prototype      her page as an evening, a scroll prototype (6 Angels; invented examples, linked from nowhere)
-//   /fly-through      → /club-site/fly-through    the women as a flight (6 Angels; beside /women, linked from nowhere)
+//   /fly-through                                   permanent redirect to /women, which it became
 //   /club-media/…, /robots.txt, the icons, Next's own files: as they are
 //   /club-map/…        the real map's style and tiles, fetched by this server (app/club-map, signed in only): as they are
 //   /disguise/flowers/…  the flower shop's photos (components/club-site/disguise), signed in only: as they are
@@ -71,7 +72,7 @@ const OLD_SLUG = /^\/girls\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const VENUE = /^\/venues\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const OLD_VENUE = /^\/houses\/([a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?)\/?$/;
 const THREAD = /^\/messages\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
-const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/glow': '/glow', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/prototype': '/prototype', '/fly-through': '/fly-through' };
+const PAGES: Record<string, string> = { '/': '', '/women': '/girls', '/women-row': '/women-row', '/for-the-house': '/for-the-house', '/today': '/today', '/club': '/club', '/venues': '/houses', '/how-it-works': '/how-it-works', '/prices': '/prices', '/glow': '/glow', '/messages': '/messages', '/legal': '/legal', '/manifesto': '/manifesto', '/straight-talk': '/straight-talk', '/guide': '/guide', '/login': '/login', '/prototype': '/prototype' };
 
 /** an address inside one of the apps: path segments of letters, digits, `-` and `_` (an invite token is base64url) */
 const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
@@ -85,7 +86,7 @@ export function clubRoute(pathname: string, adminOn = false): ClubRoute {
     if (app) return { kind: 'rewrite', to: `${CLUB_SITE_PREFIX}/${app[1]}${app[2] ?? ''}` };
   }
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  if (clean === '/girls') return { kind: 'redirect', to: '/women' };
+  if (clean === '/girls' || clean === '/fly-through') return { kind: 'redirect', to: '/women' };
   const oldSlug = OLD_SLUG.exec(pathname);
   if (oldSlug) return { kind: 'redirect', to: `/women/${oldSlug[1]}` };
   if (clean === '/houses') return { kind: 'redirect', to: '/venues' };

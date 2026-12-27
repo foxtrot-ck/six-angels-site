@@ -6,7 +6,10 @@
 :global(html):has(.screen):not(:has(body > footer)) :global(#main) { padding-bottom: 0; }
 
 .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.nobody { padding: 120px 24px; color: var(--a-dim); }
+.nobody { padding: calc(var(--bar-room) + 72px) 16px 0; color: var(--a-dim); }
+/* over the flight, and only its button takes the finger */
+.filter { position: absolute; z-index: 2; inset: calc(var(--bar-room) + 4px) 16px auto; pointer-events: none; }
+.filter button { pointer-events: auto; }
 
 .space { position: absolute; inset: 0; isolation: isolate; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; cursor: grab; }
 .space:active { cursor: grabbing; }
@@ -46,6 +49,8 @@
 }
 @media (min-width: 768px) {
   .screen { height: calc(100svh - 64px); }
+  .filter { inset: 8px max(32px, calc((100vw - 1280px) / 2)) auto; }
+  .nobody { padding: 72px max(32px, calc((100vw - 1280px) / 2)) 0; }
   .foot { padding: 20px max(32px, calc((100vw - 1280px) / 2)); }
   .name { font-size: 44px; }
   .line { font-size: 15px; }

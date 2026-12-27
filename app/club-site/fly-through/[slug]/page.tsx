@@ -1,6 +1,7 @@
 // /fly-through/<slug> of the harmless twin (twin/route.ts): her page as a flight, a try-out opened from /fly-through
 // (Matthew, 2026-12-26; components/club-site/angels/fly-profile.tsx). What it shows is what her page shows
-// (evening/from-club.ts). The real site answers 404 (../page.tsx says how to change that).
+// (evening/from-club.ts). The real site answers 404. To have it there
+// as her page: a rule in lib/club-site/routes.ts, and `flights` true on the women page (app/club-site/girls/page.tsx).
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { clubWords, herWords } from '@/lib/club-site/wording';
