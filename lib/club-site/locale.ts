@@ -5,7 +5,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import type { ClubLanguage } from './config';
-import { CLUB_AGE_COOKIE, CLUB_LANG_COOKIE, pickClubLocale } from './i18n';
+import { ageAnswer, CLUB_AGE_COOKIE, CLUB_LANG_COOKIE, pickClubLocale } from './i18n';
 import { requireClubConfig } from './mode';
 
 const read = cache(async (): Promise<{ lang?: string; age?: string }> => {
@@ -24,5 +24,8 @@ export const clubLocale = async (): Promise<ClubLanguage> => pickClubLocale((awa
 /** whether this visitor has chosen a language themselves (else the entry screen may guess from the browser) */
 export const clubLocaleChosen = async (): Promise<boolean> => Boolean((await read()).lang);
 
-/** whether this visitor has passed the age gate */
-export const clubAgePassed = async (): Promise<boolean> => (await read()).age === '1';
+/** whether this visitor has passed the age gate; `invented`: there they also had to tick that the profiles are invented */
+export const clubAgePassed = async (invented = false): Promise<boolean> => {
+  const { age } = await read();
+  return age === ageAnswer(true) || (!invented && age === ageAnswer(false));
+};

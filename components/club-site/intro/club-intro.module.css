@@ -330,6 +330,33 @@ h2.line .sentence > span {
   text-underline-offset: 0.45em;
 }
 
+/* the box to tick: a sentence to read, so not in the small capitals */
+.understood {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 21rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.understood input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.understood input:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
 .actions {
   display: grid;
   justify-items: center;
@@ -362,7 +389,7 @@ h2.line .sentence > span {
 }
 
 .enter:disabled {
-  opacity: 0.6;
+  opacity: 0.35;
   cursor: default;
 }
 

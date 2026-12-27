@@ -2,7 +2,7 @@
 // roster line ("Roster for the week of …" says which week it shows); or, with config `girlsList: "directory"` (Club
 // Maxim), the directory's own list (components/club-site/club-girls-list.tsx: the filter over a grid of overlay cards,
 // two columns on phones), under the club's own title. 6 Angels (the angels chrome) shows one screen instead: the women
-// as a flight (components/club-site/angels/women-flight.tsx). There ?in=today opens it on who is in today and ?venue=<id>
+// as a flight (components/club-site/angels/women-flight.tsx). There only who is in today; ?venue=<id> opens it
 // on one venue.
 import { clubLocale } from '@/lib/club-site/locale';
 import type { Metadata } from 'next';

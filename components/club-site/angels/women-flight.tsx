@@ -8,15 +8,15 @@ import { RosterOpen } from '../phone/open-from-roster';
 import { FlyThrough } from './fly-through';
 import { flyWomen } from './fly-through-data';
 
-/** @param query the address's own: ?in=today or ?venue=<id>, the filter it starts on */
+/** @param query the address's own: ?venue=<id>, the venue it starts on; else everyone who is in today */
 export async function WomenFlight({ data, query, flights = false }: { data: ClubPageData; query: Record<string, string | string[] | undefined>; flights?: boolean }) {
-  const { today, rest } = orderGirls(data.girls);
+  const { today } = orderGirls(data.girls);
   const words = await clubWords(data.locale);
   return (
     <PageTransition>
       {/* on a phone her page opens as a circle from the woman that was tapped */}
       <RosterOpen prefixes={['/women/']} />
-      <FlyThrough title={await womenTitle(data.locale)} women={flyWomen(data, [...today, ...rest], flights, words)} open={words.app.open} prev={words.stage.prev} next={words.stage.next} labels={clubListLabels(data.locale, words)} start={query.in === 'today' ? 'today' : typeof query.venue === 'string' ? query.venue : 'all'} />
+      <FlyThrough title={await womenTitle(data.locale)} women={flyWomen(data, today, flights)} open={words.app.open} prev={words.stage.prev} next={words.stage.next} labels={clubListLabels(data.locale, words)} start={typeof query.venue === 'string' ? query.venue : 'today'} />
     </PageTransition>
   );
 }
