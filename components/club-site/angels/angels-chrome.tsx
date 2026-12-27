@@ -1,5 +1,5 @@
 // 6 Angels' chrome (config `chrome: "angels"`): one product on every screen size. On a phone (below 768px) the app
-// shell (app-shell.tsx): a floating tab bar with a round call key, a "more" corner, each screen's own large title. From
+// shell (app-shell.tsx): a way back and the logo at the top left, the menu at the top right, each screen's own large title. From
 // 768px up a slim top bar with the site's pages and f-ck.co's guide (desk-bar.tsx). There is no footer (Matthew, 2026-12-24: short
 // pages): the legal page, the number and the fine print are in the menu on both (site-menu.tsx). The entry screen (age gate) comes from the shared chrome.
 import type { ReactNode } from 'react';
@@ -11,7 +11,7 @@ import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { platformWords } from '@/lib/club-site/platform';
 import { DeskBar } from './desk-bar';
-import { AppTabs } from './app-shell';
+import { AppBar } from './app-shell';
 import { angels as s } from './kit';
 import { SchemeColor } from './scheme-switch';
 import type { SiteMenuProps } from './site-menu';
@@ -25,6 +25,14 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
   const glow = glowLinks();
   const languages = [...config.languages];
+  const pages = [
+    { href: '/women', label: w.app.tabs.girls },
+    { href: '/venues', label: w.app.tabs.houses },
+    ...glow,
+    { href: '/how-it-works', label: w.nav.how },
+    { href: '/prices', label: w.club.pricesTitle },
+    { href: '/guide', label: guide },
+  ];
   const legal = { href: '/legal', label: w.footer.legal };
   const menu: SiteMenuProps = {
     locale,
@@ -46,14 +54,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         name={config.name}
         locale={locale}
         languages={languages}
-        links={[
-          { href: '/women', label: w.app.tabs.girls },
-          { href: '/venues', label: w.app.tabs.houses },
-          ...glow,
-          { href: '/how-it-works', label: w.nav.how },
-          { href: '/prices', label: w.club.pricesTitle },
-          { href: '/guide', label: guide },
-        ]}
+        links={pages}
         phone={contact?.phone ?? null}
         call={contact ? telHref(contact.phone) : null}
         menu={menu}
@@ -62,12 +63,13 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
       <div id="main" className={`${s.main} ${app.mainPad}`} style={{ width: '100%' }}>
         {children}
       </div>
-      <AppTabs
+      <AppBar
         name={config.name}
-        call={contact ? telHref(contact.phone) : null}
-        labels={{ home: w.app.tabs.home, girls: w.app.tabs.girls, houses: w.app.tabs.houses, prices: w.club.pricesTitle, sections: w.app.sections, call: `${w.app.call} ${contact ? phoneText(contact.phone) : ''}`.trim(), back: w.app.back }}
-        // the tab bar has no room for these
-        menu={{ ...menu, links: [...glow, { href: '/how-it-works', label: w.nav.how }, { href: '/guide', label: guide }, legal] }}
+        back={w.app.back}
+        menu={menu}
+        // the same pages, in the same order, as the bar from 768px up
+        pages={pages}
+        call={w.app.call}
         languages={languages}
         flowers={flowers}
       />

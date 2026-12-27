@@ -23,13 +23,13 @@
   --t-walk: 850ms;
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --pad: 20px;
-  /* the site's own bars over the stage: the menu at the top (desk-bar.tsx), the tab bar at the bottom of a phone */
-  --top: 0px;
-  --tabs: 76px;
+  /* the site's own bars over the stage: the row or the bar at the top (app-shell.tsx, desk-bar.tsx), a phone's home bar at the bottom */
+  --top: var(--bar-room);
+  --foot: var(--foot-room);
   position: relative;
   height: 100svh;
   /* never less than a finger's line per house: a small phone scrolls a little */
-  min-height: calc(var(--n) * var(--line) + 252px);
+  min-height: calc(var(--n) * var(--line) + 164px + var(--top) + var(--foot));
   overflow: hidden;
   isolation: isolate;
   /* no ground of its own: the room behind every page (studio-room.tsx) shows through */
@@ -52,7 +52,7 @@
 }
 @media (min-width: 768px) {
   /* up under the menu, which is clear until the page scrolls: the studio runs to the top of the window */
-  .studio { --top: 64px; --tabs: 0px; --pad: 32px; margin-top: -64px; }
+  .studio { --top: 64px; --foot: 0px; --pad: 32px; margin-top: -64px; }
 }
 .studio :where(h1, p, ul) { margin: 0; padding: 0; }
 .studio :where(ul) { list-style: none; }
@@ -70,7 +70,7 @@
 
 /* ------------------------------------------------------------------ the title */
 
-.title { position: absolute; z-index: 1; left: var(--pad); top: calc(var(--top) + 18px); transition: opacity var(--t-out) ease; }
+.title { position: absolute; z-index: 1; left: var(--pad); top: calc(var(--top) + 6px); transition: opacity var(--t-out) ease; }
 .title h1 { font-size: 32px; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
 .live { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 550; }
 .studio .later { margin-top: 10px; padding-left: 4px; }
@@ -112,14 +112,14 @@
 .studio[data-view='house'] .big { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-out) var(--t-wait), transform var(--t-in) var(--ease-out) var(--t-wait); }
 .back, .name, .side, .next { animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
 @keyframes come { from { opacity: 0; } }
-.studio .back { position: absolute; z-index: 1200; left: var(--pad); top: calc(var(--top) + 6px); display: inline-flex; align-items: center; gap: 8px; height: 44px; font-size: 15px; font-weight: 600; }
+.studio .back { position: absolute; z-index: 1200; left: var(--pad); top: var(--top); display: inline-flex; align-items: center; gap: 8px; height: 44px; font-size: 15px; font-weight: 600; }
 .studio .name { position: absolute; z-index: 1200; left: 0; top: 0; min-height: 44px; padding: 10px 12px; font-size: 16px; font-weight: 600; color: var(--a-dim); }
 .studio .name[aria-pressed='true'] { color: var(--a-text); }
 .name small { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); font-size: 11px; font-weight: 400; white-space: nowrap; color: var(--a-dim); }
 .shared { position: absolute; z-index: 1200; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--a-dim); pointer-events: none; animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
 .name[aria-pressed='true'] span { border-bottom: 1.5px solid; }
 .side { position: absolute; z-index: 1100; }
-.left { left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 126px); text-align: center; }
+.left { left: var(--pad); right: var(--pad); bottom: calc(var(--foot) + 126px); text-align: center; }
 .right { display: none; }
 .said { font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; padding-bottom: .14em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .said[data-long] { font-size: 21px; line-height: 1.12; -webkit-line-clamp: 3; }
@@ -128,19 +128,19 @@
 .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-size: 15px; font-weight: 600; text-decoration: none; }
 .link svg { transition: transform var(--duration-3) var(--ease-out); }
 .link:hover svg { transform: translateX(3px); }
-.studio .next { position: absolute; z-index: 1200; right: var(--pad); bottom: calc(var(--tabs) + 74px); height: 44px; font-size: 15px; font-weight: 600; white-space: nowrap; }
-a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(var(--tabs) + 74px); animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
+.studio .next { position: absolute; z-index: 1200; right: var(--pad); bottom: calc(var(--foot) + 74px); height: 44px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(var(--foot) + 74px); animation: come var(--t-in) var(--ease-out) var(--t-wait) both; }
 @media (max-width: 359px) { .studio .next, a.toHouse, .studio .name { font-size: 13px; } }
 .next span { font-weight: 400; color: var(--a-dim); }
 
 /* ------------------------------------------------------------------ the days */
 
-.days { position: absolute; z-index: 1300; left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 14px); display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); padding: 4px; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35); }
+.days { position: absolute; z-index: 1300; left: var(--pad); right: var(--pad); bottom: calc(var(--foot) + 14px); display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); padding: 4px; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35); }
 .studio .days button { position: relative; height: 44px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--a-dim); transition: color var(--duration-3) ease; }
 .studio .days button[aria-pressed='true'] { color: var(--a-ground); }
 .days small { display: none; }
 .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--of)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--day) * 100%)); transition: transform var(--t-in) var(--ease-out); }
-.note { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: calc(var(--tabs) + 1px); font-size: min(10px, 2.8vw); line-height: 12px; text-align: center; color: var(--a-dim); white-space: nowrap; }
+.note { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: calc(var(--foot) + 1px); font-size: min(10px, 2.8vw); line-height: 12px; text-align: center; color: var(--a-dim); white-space: nowrap; }
 
 /* ------------------------------------------------------------------ the map */
 

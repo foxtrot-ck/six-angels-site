@@ -402,10 +402,43 @@ html.app-locked body > :not([data-app-lock]) {
   --guest-chat-open-z: 62;
 }
 
-/* on phones the button sits above the tab bar (components/club-site/angels/app.module.css) */
+/* on phones it keeps clear of the home bar */
 @media (max-width: 767.98px) {
   [data-guest-chat] {
-    --guest-chat-bottom: calc(84px + max(0px, env(safe-area-inset-bottom) - 16px));
+    --guest-chat-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+/* 6 Angels on a phone: what the row at the top (components/club-site/angels/app-shell.tsx) and the phone's home bar take.
+   Registered, so a script can read them in px (houses-studio.tsx).
+   --system-fade: opened from the home screen, iOS 26 and later blur the page for a few px below the status bar (WebKit
+   bug 301994) and nothing on the page can switch that off, so whatever has to be sharp starts under it. */
+@property --bar-top {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --bar-room {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --foot-room {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+:root {
+  --system-fade: 0px;
+  --bar-top: calc(env(safe-area-inset-top, 0px) + 6px + var(--system-fade));
+  --bar-room: calc(env(safe-area-inset-top, 0px) + 58px + var(--system-fade));
+  --foot-room: max(12px, env(safe-area-inset-bottom, 0px));
+}
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --system-fade: 20px;
+    }
   }
 }
 

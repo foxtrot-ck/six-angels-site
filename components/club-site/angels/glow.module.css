@@ -1,5 +1,5 @@
 /*
- * 6 Angels' /glow (glow.tsx): one screen, the question in its middle, behind the floating bar on a phone and under the
+ * 6 Angels' /glow (glow.tsx): one screen, the question in its middle, under the row with the logo and the menu on a phone and under the
  * 64px top bar from 768px up. With the suggestions it grows and the question moves up. The light is Glow's amber, never red.
  */
 .page {
@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(env(safe-area-inset-top) + 72px) 16px calc(var(--tabs-room) + 16px);
+  padding: calc(var(--bar-room) + 16px) 16px calc(var(--foot-room) + 8px);
 }
 @media (min-width: 768px) {
   .page { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); padding: 6svh var(--desk-edge, 32px) 28px; }
@@ -23,7 +23,7 @@
 
 /* small phones: less air, so the question is on the first screen */
 @media (max-width: 767.98px) and (max-height: 640px) {
-  .page { padding-top: calc(env(safe-area-inset-top) + 40px); }
+  .page { padding-top: var(--bar-room); }
   .orb { --size: 56px; margin-bottom: 24px; }
 }
 
@@ -54,8 +54,10 @@
   transition: border-color .3s, box-shadow .3s;
 }
 .prompt:focus-within .box { border-color: #f08a24; box-shadow: 0 0 0 3px rgb(255 154 60 / .28); }
-.box textarea { field-sizing: content; flex: 1; min-width: 0; min-height: 48px; max-height: 168px; padding: 12px 0; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font: inherit; font-size: 17px; line-height: 24px; }
+.box textarea { field-sizing: content; flex: 1; min-width: 0; min-height: 48px; max-height: min(216px, 36svh); padding: 12px 0; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font: inherit; font-size: 17px; line-height: 24px; }
 .box textarea::placeholder { color: var(--dim); opacity: 1; }
+/* the start text is one line, never a cut second one */
+.box textarea:placeholder-shown { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .box button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #ffb03b; color: #2b1400; cursor: pointer; transition: background-color .2s, opacity .2s; }
 .box button:disabled { background: transparent; color: var(--dim); cursor: default; }
 @media (hover: hover) { .box button:not(:disabled):hover { background: #ffc15f; } }

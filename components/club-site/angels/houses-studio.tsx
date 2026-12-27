@@ -83,7 +83,7 @@ function useStageSize() {
     const read = () => {
       const css = getComputedStyle(el);
       const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
-      setSize({ width: el.clientWidth, height: el.clientHeight, top: px('--top'), bottom: px('--tabs') });
+      setSize({ width: el.clientWidth, height: el.clientHeight, top: px('--top'), bottom: px('--foot') });
     };
     read();
     const watch = new ResizeObserver(read);
@@ -311,7 +311,7 @@ export function HousesStudio({ houses, women, days, ground, words }: { houses: S
 
       {open && size && (
         <>
-          <button ref={backKey} type="button" className={s.back} onClick={close}>
+          <button ref={backKey} type="button" className={s.back} data-own-back="" onClick={close}>
             <Arrow back />
             {words.all}
           </button>

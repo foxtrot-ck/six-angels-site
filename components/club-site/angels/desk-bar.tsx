@@ -3,7 +3,7 @@
 // the middle (Frauen, Standorte, So läuft's, Preise, f-ck.co's guide), and on the right the language
 // (a small menu, language-menu.tsx), light or dark (one icon: the sun in the dark, the moon in the light), the call,
 // "Schreiben" and the menu (three lines, site-menu.tsx: the legal page and the fine print; the site has no footer).
-// Clear over the page at the top, glass once the page scrolls under it. Below 768px the phone's tab bar (app-shell.tsx)
+// Clear over the page at the top, glass once the page scrolls under it. Below 768px the phone's own row (app-shell.tsx)
 // takes its place.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

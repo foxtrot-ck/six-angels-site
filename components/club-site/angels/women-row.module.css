@@ -13,17 +13,14 @@
   min-height: 500px;
   max-width: none;
   margin: 0;
-  /* the room of the floating tab bar */
-  padding: 0 0 var(--tabs-room);
+  padding: 0 0 var(--foot-room);
 }
 /* without a footer under it the page ends with this screen */
 :global(html):has(.screen):not(:has(footer)) :global(#main) { padding-bottom: 0; }
 
-.head { flex: none; display: grid; gap: 14px; padding: calc(env(safe-area-inset-top) + 20px) var(--side) 0; }
+.head { flex: none; display: grid; gap: 14px; padding: calc(var(--bar-room) + 4px) var(--side) 0; }
 
 .kicker { font-size: 13px; line-height: 18px; color: var(--a-dim); }
-/* the menu button floats over the right end of this line */
-@media (max-width: 767px) { .kicker { padding-right: 52px; } }
 
 .row {
   flex: 1;

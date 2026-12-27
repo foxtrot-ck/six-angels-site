@@ -1,10 +1,10 @@
 /*
- * 6 Angels on a phone (below 768px): the app shell and its tabs (app-shell.tsx), the collapsing large title
+ * 6 Angels on a phone (below 768px): the row at the top and the menu (app-shell.tsx, site-menu.tsx), the collapsing large title
  * (app-title.tsx), and the club tab. The girls list, her page and a
  * house are the directory's own parts (components/club-site/directory-parts.tsx); the messages preview has its own
  * file (messages.module.css). The angels theme's tokens: black
  * ground, white type, hairlines at 12% white, the one blue for actions, Inter Tight, 24px cards, mono labels. Glass
- * only on the floating bar (and the sheet and bubbles in the other files), never on a content card. From 768px up
+ * only on the menu button (and the sheet and bubbles in the other files), never on a content card. From 768px up
  * none of this shows: the desktop design is untouched.
  */
 
@@ -15,12 +15,10 @@
 .phone { display: block; }
 .desk { display: none !important; }
 @media (max-width: 767.98px) {
-  /* the room under the last row for the floating bar */
-  .mainPad { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
-  /* a page without its own phone layout sits under the slim solid bar */
-  /* the home page is one screen, with the bar floating over its photo */
+  .mainPad { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .mainPad:has([data-one-screen]) { padding-bottom: 0; }
-  :global(html):has(.top[data-plain]) .mainPad { padding-top: calc(24px + env(safe-area-inset-top)); }
+  /* a page without its own phone layout starts under the row at the top */
+  :global(html):has(.bar[data-plain]) .mainPad { padding-top: calc(var(--bar-room) - 20px); }
 }
 
 .app {
@@ -34,8 +32,6 @@
   --ink: #110f0e;
   --blue: var(--primary, #0063e1);
   --edge: 16px;
-  /* what the floating bar takes from the bottom of the screen (.tabs: the pill and the room under it) */
-  --tabs-room: calc(62px + max(10px, calc(env(safe-area-inset-bottom) - 6px)));
   color: var(--a-text);
   font-family: var(--typeface-sans);
   font-feature-settings: 'case' on;
@@ -55,30 +51,7 @@
 .press { transition: transform 420ms var(--spring), opacity 200ms ease; }
 .press:active { transform: scale(.96); transition-duration: 90ms; }
 
-/* ---------------------------------------------------------------- the floating tab bar ---------------------------------------------------------------- */
-
-.tabs {
-  position: fixed;
-  z-index: 55;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0 16px max(10px, calc(env(safe-area-inset-bottom) - 6px));
-  display: none;
-  gap: 10px;
-  align-items: center;
-  pointer-events: none;
-  font-family: var(--typeface-sans);
-  -webkit-tap-highlight-color: transparent;
-}
-@media (max-width: 767.98px) {
-  .tabs { display: flex; }
-}
-/* a soft dark floor so the glass never sits on a bright photo edge alone */
-.tabs::before { content: ''; position: absolute; inset: -28px 0 0; background: linear-gradient(180deg, transparent, var(--a-floor) 70%); pointer-events: none; z-index: -1; transition: opacity 240ms ease; }
-/* over the home page's full-screen photo, which has its own scrim, the floor would only fog the picture */
-.tabs[data-photo]::before { opacity: 0; }
-.tabs[data-hidden] { display: none; }
+/* ---------------------------------------------------------------- glass ---------------------------------------------------------------- */
 
 .glass {
   background: var(--a-glass);
@@ -87,66 +60,19 @@
   box-shadow: inset 0 0 0 1px var(--a-glass-ring), inset 0 1.5px 0 var(--a-glass-hi), 0 14px 30px -14px var(--a-shadow);
 }
 
-.tabPill {
-  --n: 4;
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 62px;
-  border-radius: 31px;
-  padding: 4px;
-  display: flex;
-  pointer-events: auto;
-}
-.loz {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: calc(4px + var(--i) * (100% - 8px) / var(--n));
-  right: calc(4px + (var(--n) - 1 - var(--i)) * (100% - 8px) / var(--n));
-  border-radius: 27px;
-  background: var(--a-selected, rgb(var(--a-rgb) / .1));
-  box-shadow: inset 0 1px 0 rgb(var(--a-rgb) / .06);
-}
-/* the front edge leaves first; the back follows and overshoots a little as it lands */
-.loz[data-dir='1'] { transition: right 260ms var(--out), left 520ms var(--spring) 70ms; }
-.loz[data-dir='-1'] { transition: left 260ms var(--out), right 520ms var(--spring) 70ms; }
-.loz[data-off] { opacity: 0; }
+/* ---------------------------------------------------------------- the row at the top: back, the logo, the menu ---------------------------------------------------------------- */
 
-.tab {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-width: 0;
-  min-height: 54px;
-  border-radius: 27px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 2px;
-  color: rgb(var(--a-rgb) / .62);
-  transition: color 260ms ease 60ms;
-}
-.tab[aria-current='page'] { color: var(--a-text); }
-.tab svg { display: block; transition: transform 460ms var(--spring); }
-.tab:active svg { transform: scale(.84); transition-duration: 90ms; }
-.tabLabel { font-size: 10.5px; line-height: 13px; font-weight: 500; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 2px; }
-.tabIcon { position: relative; }
-.unread { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--a-text); box-shadow: 0 0 0 2.5px var(--a-door); }
-
-.key {
-  flex: none;
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--a-text);
-  pointer-events: auto;
-  transition: transform 420ms var(--spring);
-}
-.key:active { transform: scale(.88); transition-duration: 90ms; }
-.key svg { display: block; }
+/* the glass is a layer of its own, under a screen's small title (app-title.tsx, 50) and under the row (55) */
+.barGlass { position: fixed; z-index: 49; inset: 0 0 auto; height: var(--bar-room); display: none; opacity: 0; pointer-events: none; background: var(--a-bar); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 -1px 0 var(--a-hair); transition: opacity 240ms ease; }
+.barGlass[data-on] { opacity: 1; }
+.bar { position: fixed; z-index: 55; top: var(--bar-top); left: 6px; height: 44px; display: none; align-items: center; color: var(--a-text); -webkit-tap-highlight-color: transparent; }
+@media (max-width: 767.98px) { .bar { display: flex; } .barGlass { display: block; } }
+.barBack, .barMark { min-width: 44px; height: 44px; display: grid; place-items: center; color: inherit; }
+.barBack + .barMark { margin-left: -4px; }
+.barMark svg { height: 32px; }
+.bar a:focus-visible { outline: 2px solid var(--accent, #2b8eff); outline-offset: -2px; border-radius: 12px; }
+/* an open venue has its own way back, in words (houses-studio.tsx) */
+:global(html):has([data-own-back]) .barBack { display: none; }
 
 /* ---------------------------------------------------------------- the slim top bar and the large title ---------------------------------------------------------------- */
 
@@ -154,8 +80,8 @@
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
-  height: calc(env(safe-area-inset-top) + 44px);
-  padding-top: env(safe-area-inset-top);
+  height: var(--bar-room);
+  padding: var(--bar-top) 0 8px;
   display: none;
   align-items: center;
   justify-content: center;
@@ -167,16 +93,9 @@
 .top[data-compact] { background: var(--a-bar); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 -1px 0 var(--a-hair); pointer-events: auto; }
 .topTitle { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.3px; opacity: 0; transform: translateY(6px); transition: opacity 200ms ease, transform 320ms var(--out); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top[data-compact] .topTitle { opacity: 1; transform: none; }
-.topBack { position: absolute; left: 8px; bottom: 0; height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 2px; padding: 0 8px 0 4px; font-size: 17px; letter-spacing: -.3px; pointer-events: auto; }
-.topMark { display: inline-flex; align-items: center; pointer-events: auto; min-height: 44px; color: inherit; }
-.topMark svg { height: 34px; }
-/* a page without its own phone layout (legal, …): the bar is clear over the studio at the top of the page, glass once
-   the page scrolls under it (app-shell.tsx) */
-.top[data-plain] { pointer-events: auto; }
-.top[data-plain][data-scrolled] { background: var(--a-bar); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 -1px 0 var(--a-hair); }
 
 .head {
-  padding: calc(env(safe-area-inset-top) + 52px) var(--edge) 0;
+  padding: calc(var(--bar-room) + 12px) var(--edge) 0;
 }
 .kicker { display: flex; align-items: center; gap: 8px; color: var(--dim); min-height: 16px; }
 .live { width: 7px; height: 7px; border-radius: 50%; background: var(--positive, #18936f); box-shadow: 0 0 0 3px rgb(24 147 111 / .25); flex: none; }
@@ -272,10 +191,10 @@
 .moreKey {
   position: fixed;
   z-index: 56;
-  top: calc(env(safe-area-inset-top) + 2px);
+  top: var(--bar-top);
   right: 10px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   padding: 0;
   border-radius: 50%;
@@ -285,7 +204,6 @@
   cursor: pointer;
   transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1);
 }
-.moreKey::after { content: ''; position: absolute; inset: -2px; }
 .moreKey:active { transform: scale(.88); transition-duration: 90ms; }
 .moreKey svg { display: block; }
 .morePanel {
@@ -293,9 +211,9 @@
   --dim: var(--a-dim);
   position: fixed;
   z-index: 57;
-  top: calc(env(safe-area-inset-top) + 46px);
+  top: calc(var(--bar-top) + 50px);
   right: 10px;
-  width: min(300px, calc(100vw - 20px));
+  width: min(380px, calc(100vw - 20px));
   padding: 14px 14px 6px;
   border-radius: 22px;
   display: grid;
@@ -306,7 +224,7 @@
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
   box-shadow: inset 0 0 0 1px var(--a-glass-ring), 0 24px 50px -20px var(--a-shadow);
-  max-height: calc(100dvh - env(safe-area-inset-top) - 56px);
+  max-height: calc(100dvh - var(--bar-top) - 62px);
   overflow-y: auto;
   overscroll-behavior: contain;
   transform-origin: top right;
@@ -320,7 +238,7 @@
 @media (min-width: 768px) { .morePanel:not([data-desk]) { display: none !important; } }
 @media (max-width: 767.98px) { .morePanel[data-desk] { display: none; } }
 /* in the top bar it hangs from its button (desk-bar.tsx); solid, since the bar itself may already be glass */
-.morePanel[data-desk] { position: absolute; top: calc(100% + 8px); right: 0; max-height: calc(100dvh - 72px); background: rgb(var(--a-sheet)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.morePanel[data-desk] { width: 300px; position: absolute; top: calc(100% + 8px); right: 0; max-height: calc(100dvh - 72px); background: rgb(var(--a-sheet)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .morePanel[data-desk] .moreLink:first-child { margin-top: -8px; box-shadow: none; }
 
 /* a segmented control: the language and the scheme */
@@ -345,6 +263,16 @@
 .moreLink { min-height: 48px; margin-top: 2px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 550; color: var(--a-text); box-shadow: inset 0 1px 0 var(--a-hair); text-decoration: none; }
 .moreButton { width: 100%; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 
+/* on a phone, in this order: the pages, the call, how the site looks, and the fine print */
+.menuPages { display: grid; }
+.menuPages a { min-height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 21px; line-height: 1.2; font-weight: 650; letter-spacing: -.03em; color: var(--a-text); text-decoration: none; }
+/* where the visitor is */
+.menuPages a[aria-current='page']::after { content: ''; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.menuCall { min-height: 52px; margin: 4px 0 6px; padding: 0 18px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--a-inv); color: var(--a-inv-fg); font-size: 16px; font-weight: 600; letter-spacing: -.2px; text-decoration: none; font-variant-numeric: tabular-nums; }
+.menuSet { display: grid; grid-template-columns: minmax(76px, auto) minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 12px 0 4px 4px; box-shadow: inset 0 1px 0 var(--a-hair); }
+.morePanel .menuSet p { margin: 0; }
+.menuFine .menuLegal { justify-self: start; min-height: 36px; display: inline-flex; align-items: center; font-size: 14px; text-decoration: none; }
+
 /* the menu's last lines, what a footer would hold: the number, adults only, the notice, the operator, the platform */
 .menuFine { margin-top: 2px; padding: 12px 2px 10px; display: grid; gap: 6px; font-size: 12px; line-height: 17px; color: var(--dim); box-shadow: inset 0 1px 0 var(--a-hair); }
 .morePanel .menuFine p { margin: 0; text-wrap: pretty; }
@@ -353,13 +281,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .morePanel { animation: none; }
-  .app *, .tabs *, .top * { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
-  .loz { transition: none !important; }
+  .app *, .bar *, .top * { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
 }
 
 /* ---------------------------------------------------------------- from 768px up: the same screens, wide ---------------------------------------------------------------- */
-/* the directory's content column (at most 1280px, generous side margins), the phone's cards and words; the floating tab
- * bar gives way to the top bar (desk.module.css). One idea per section, hairlines, no glows. */
+/* the directory's content column (at most 1280px, generous side margins), the phone's cards and words; the row at
+ * the top gives way to the top bar (desk.module.css). One idea per section, hairlines, no glows. */
 
 @media (min-width: 768px) {
   .app { --edge: 0px; max-width: calc(1280px + 2 * var(--desk-edge, 32px)); margin-inline: auto; padding-inline: var(--desk-edge, 32px); }
