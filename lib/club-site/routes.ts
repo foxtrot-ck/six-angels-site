@@ -31,6 +31,7 @@
 //   /club-balloons/…     the balloons' models (components/club-site/balloons), signed in only: as they are
 //   /api/version       which version of the site is live (app/api/version), before the password: as it is
 //   /api/glow          a visitor's question to Glow (app/api/glow), signed in only: as it is
+//   /api/glow/report   a visitor says that Glow failed (app/api/glow/report), signed in only: as it is
 //   /api/guest-chat    visitors write to the club (app/api/guest-chat), signed in only: as it is
 //   with CLUB_ADMIN=on (lib/club-site/admin/flag.ts), the club's two apps, outside the site password:
 //   /console/…        → /club-site/console/…      the operator console (owner and managers)
@@ -66,6 +67,7 @@ const GUEST_CHAT = '/api/guest-chat';
 
 /** a visitor's question to Glow (app/api/glow): behind the password like every page */
 const GLOW = '/api/glow';
+const GLOW_REPORT = '/api/glow/report';
 
 const SLUG = /^\/women\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
 const OLD_SLUG = /^\/girls\/([a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)\/?$/;
@@ -79,7 +81,7 @@ const APP = /^\/(console|me)((?:\/[A-Za-z0-9_-]{1,64}){0,4})\/?$/;
 
 export function clubRoute(pathname: string, adminOn = false): ClubRoute {
   if (ALWAYS_PUBLIC.test(pathname) || /^\/club-media\/[^?#]+$/.test(pathname) || /^\/club-map\/[^?#]+$/.test(pathname) || DISGUISE_PHOTO.test(pathname) || BALLOON_MODEL.test(pathname) || CLUB_ART.test(pathname) || CLUB_CLIP.test(pathname) || MAP_WORKER_FILE.test(pathname)) return { kind: 'pass' };
-  if (pathname === GUEST_CHAT || pathname === GLOW) return { kind: 'pass' };
+  if (pathname === GUEST_CHAT || pathname === GLOW || pathname === GLOW_REPORT) return { kind: 'pass' };
   if (adminOn) {
     if (/^\/admin-media\/[^?#]+$/.test(pathname)) return { kind: 'pass' };
     const app = APP.exec(pathname);

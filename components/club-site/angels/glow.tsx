@@ -5,9 +5,11 @@
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GlowReply } from '@/app/api/glow/route';
+import type { GlowReportWords } from '@/clubs/six-angels/glow-report-words';
 import type { GlowWords } from '@/clubs/six-angels/glow-words';
 import { cn } from '@/lib/utils';
 import { GlowOrb } from './glow-orb';
+import { type Failure, failureKey, GlowReport } from './glow-report';
 import a from './app.module.css';
 import s from './glow.module.css';
 
@@ -56,10 +58,12 @@ function Suggestion({ w, words }: { w: Women[number]; words: GlowWords }) {
   );
 }
 
-export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glow has a key */ on: boolean; maxLength: number }) {
+export function AskGlow({ words: w, report, on, maxLength }: { words: GlowWords; /** null: nobody would read a report */ report: GlowReportWords | null; /** Glow has a key */ on: boolean; maxLength: number }) {
   const [question, setQuestion] = useState('');
   const [thinking, setThinking] = useState(false);
   const [reply, setReply] = useState<GlowReply | null>(null);
+  /** what a report would be about: the failure, or an answer that is wrong */
+  const [failure, setFailure] = useState<Failure | null>(null);
   const running = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const answer = useRef<HTMLDivElement>(null);
@@ -88,17 +92,24 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
     // the server answers within 30 seconds; after that nothing more comes
     const late = setTimeout(() => run.abort('late'), 35_000);
     setThinking(true);
-    let said: GlowReply = { kind: 'failed' };
+    setFailure(null);
+    let said: GlowReply = { kind: 'failed' }, answered = false;
     try {
       const response = await fetch('/api/glow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: question.trim() }), signal: run.signal });
       const body = (await response.json()) as Partial<GlowReply>;
-      if (body.kind) said = body as GlowReply;
+      if (body.kind) {
+        said = body as GlowReply;
+        answered = true;
+      }
     } catch {
       // no connection: the same calm line
     }
     clearTimeout(late);
     if (run.signal.aborted && run.signal.reason !== 'late') return;
     setReply(said);
+    // not where danger or force came up, nor where it only has too many questions
+    if (said.kind === 'failed') setFailure({ key: said.report ?? failureKey(), kind: answered ? 'answer' : 'connection' });
+    else if (said.kind === 'women' || said.kind === 'nobody') setFailure({ key: failureKey(), kind: 'reported' });
     setThinking(false);
   };
 
@@ -171,6 +182,7 @@ export function AskGlow({ words: w, on, maxLength }: { words: GlowWords; /** Glo
         ) : (
           reply && <p className={s.said}>{line(reply, w)}</p>
         )}
+        {!thinking && failure && report && <GlowReport key={failure.key} failure={failure} words={report} />}
       </div>
 
       {on && (

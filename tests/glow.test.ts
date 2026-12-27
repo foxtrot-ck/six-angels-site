@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked } from '@/lib/club-site/glow';
 import { glowLinks } from '@/lib/club-site/glow-link';
+import { canReport, readReport, tellOperator } from '@/lib/club-site/glow-errors';
 import { clubGate } from '@/lib/club-site/gate';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { clubRoute } from '@/lib/club-site/routes';
@@ -193,6 +194,8 @@ describe('Glow for visitors', () => {
   it('stands behind the password', () => {
     expect(clubRoute('/glow')).toEqual({ kind: 'rewrite', to: '/club-site/glow' });
     expect(clubRoute('/api/glow')).toEqual({ kind: 'pass' });
+    expect(clubRoute('/api/glow/report')).toEqual({ kind: 'pass' });
+    expect(clubGate({ pathname: '/api/glow/report', signedIn: false, passwordSet: true, secretSet: true, production: true, method: 'POST' })).toEqual({ kind: 'deny' });
     expect(clubGate({ pathname: '/api/glow', signedIn: false, passwordSet: true, secretSet: true, production: true, method: 'POST' })).toEqual({ kind: 'deny' });
   });
 });
@@ -204,5 +207,31 @@ describe('the way to Glow', () => {
     expect(glowLinks({ ...env, FCKCO_REALM: 'live' })).toEqual([]);
     expect(glowLinks({ ...env, GLOW_API_KEY: '' })).toEqual([]);
     expect(glowLinks({ ...env, GLOW_BASE_URL: '' })).toEqual([]);
+  });
+});
+
+describe('A failure of Glow', () => {
+  const key = 'visit:0b0e7c1a-3f0e-4f4e-9d59-0f2f4c1f7a11', gateway = { GATEWAY_URL: 'https://gateway.test/', DIRECTORY_TOKEN: 'secret' };
+  it('goes to the gateway with this site\'s token', async () => {
+    const send = vi.fn<typeof fetch>(async () => Response.json({ logged: true }, { status: 201 }));
+    expect(await tellOperator({ key, kind: 'answer', code: 'NO_ANSWER' }, gateway, send)).toBe(true);
+    const [url, init] = send.mock.calls[0]!;
+    expect(url).toBe('https://gateway.test/api/v1/directory/glow-errors');
+    expect(new Headers(init!.headers).get('authorization')).toBe('Bearer secret');
+    expect(JSON.parse(String(init!.body))).toEqual({ key, kind: 'answer', code: 'NO_ANSWER' });
+  });
+  it('says so when it did not arrive', async () => {
+    const quiet = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await tellOperator({ key, kind: 'answer' }, gateway, async () => new Response('', { status: 500 }))).toBe(false);
+    expect(await tellOperator({ key, kind: 'answer' }, gateway, async () => { throw new Error('down'); })).toBe(false);
+    expect(await tellOperator({ key, kind: 'answer' }, {})).toBe(false);
+    expect([canReport({}), canReport(gateway)]).toEqual([false, true]);
+    quiet.mockRestore();
+  });
+  it('takes only its own kinds from a browser, and never a question', () => {
+    expect(readReport({ key, kind: 'reported', note: ' No French ', question: 'secret wish', code: 'X' })).toEqual({ key, kind: 'reported', note: 'No French' });
+    for (const bad of [null, {}, { key, kind: 'step' }, { key: 'failed:1', kind: 'answer' }]) expect(readReport(bad)).toBeNull();
+    // a message that is too long is shortened: the failure still arrives
+    expect(readReport({ key, kind: 'answer', note: 'x'.repeat(501) })).toEqual({ key, kind: 'answer', note: 'x'.repeat(500) });
   });
 });
