@@ -19,10 +19,12 @@ export function isShort(): boolean {
 let nudging = false;
 
 function nudge() {
-  const field = document.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
+  const at = document.activeElement;
+  const field = at instanceof HTMLElement && (at.matches('input, textarea, select') || at.isContentEditable);
   if (nudging || field) return;
   nudging = true;
   const parts = [document.documentElement, document.body];
+  const locked = parts.some(p => /hidden|clip/.test(getComputedStyle(p).overflowY));
   const undo = parts.map(p => {
     const [was, how] = [p.style.getPropertyValue('overflow'), p.style.getPropertyPriority('overflow')];
     // an opening screen or a dialog may have locked or freed the page meanwhile: then its word stands
@@ -36,8 +38,9 @@ function nudge() {
   document.body.append(room);
   window.scrollTo({ top: from + 1, behavior: 'instant' });
   setTimeout(() => {
-    // only its own pixel: a finger that moved the page meanwhile keeps its place
-    if (Math.abs(window.scrollY - from - 1) < 1) window.scrollTo({ top: from, behavior: 'instant' });
+    // a page that is still locked goes back to its place; otherwise only its own pixel, so that a finger's scroll stays
+    const isStillLocked = locked && document.documentElement.style.overflow === 'visible';
+    if (isStillLocked || Math.abs(window.scrollY - from - 1) < 1) window.scrollTo({ top: from, behavior: 'instant' });
     room.remove();
     undo.forEach(back => back());
     nudging = false;
@@ -56,10 +59,12 @@ export function keepWholeScreen(): () => void {
   window.addEventListener('pageshow', start);
   window.addEventListener('orientationchange', start);
   document.addEventListener('visibilitychange', start);
+  document.addEventListener('focusout', start); // it waits while a field is in use
   return () => {
     tries.forEach(clearTimeout);
     window.removeEventListener('pageshow', start);
     window.removeEventListener('orientationchange', start);
     document.removeEventListener('visibilitychange', start);
+    document.removeEventListener('focusout', start);
   };
 }
