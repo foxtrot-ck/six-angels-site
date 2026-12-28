@@ -79,6 +79,9 @@ export function TabsShell({ her, profile, write, tabs, label }: {
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // a row that scrolls sideways itself (the section names, section-scroll.tsx) keeps its own swipe
+    const row = (e.target as Element).closest('[data-sideways]');
+    if (row && row.scrollWidth > row.clientWidth) return;
     // the panel's own width is what a full swipe travels, so the screen's edge stays under the finger
     const panel = pager.current?.querySelector<HTMLElement>('[data-screen="write"]');
     live.current.pd = { x: e.clientX, y: e.clientY, dx: 0, lock: false, id: e.pointerId, width: panel?.offsetWidth || window.innerWidth };
