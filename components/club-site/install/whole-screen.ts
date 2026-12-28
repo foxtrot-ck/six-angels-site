@@ -36,7 +36,8 @@ function nudge() {
   document.body.append(room);
   window.scrollTo({ top: from + 1, behavior: 'instant' });
   setTimeout(() => {
-    window.scrollTo({ top: from, behavior: 'instant' });
+    // only its own pixel: a finger that moved the page meanwhile keeps its place
+    if (Math.abs(window.scrollY - from - 1) < 1) window.scrollTo({ top: from, behavior: 'instant' });
     room.remove();
     undo.forEach(back => back());
     nudging = false;
