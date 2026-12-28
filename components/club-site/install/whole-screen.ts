@@ -25,7 +25,8 @@ function nudge() {
   const parts = [document.documentElement, document.body];
   const undo = parts.map(p => {
     const [was, how] = [p.style.getPropertyValue('overflow'), p.style.getPropertyPriority('overflow')];
-    return () => p.style.setProperty('overflow', was, how);
+    // an opening screen or a dialog may have locked or freed the page meanwhile: then its word stands
+    return () => void (p.style.getPropertyValue('overflow') === 'visible' && p.style.setProperty('overflow', was, how));
   });
   const from = window.scrollY;
   const room = document.createElement('div');
