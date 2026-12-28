@@ -196,7 +196,7 @@
 /* ------------------------------------------------------------------ content blocks (shared) */
 
 .block { display: flex; flex-direction: column; gap: 12px; flex: none; }
-.kicker { font-size: 13px; font-weight: 600; color: var(--ink2); }
+.kicker { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
 .lead { font-size: 19px; line-height: 1.35; text-wrap: pretty; }
 .text { font-size: 16px; line-height: 1.5; text-wrap: pretty; }
 .note { font-size: 14px; line-height: 1.45; color: var(--ink2); }
@@ -205,11 +205,15 @@
 .rows small { font-size: 14px; color: var(--ink2); }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .pills li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; padding: 5px 10px; border-radius: 13px; box-shadow: inset 0 0 0 1px var(--rule); }
-.facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--rule); }
-.facts > div:last-child { border-bottom: 1px solid var(--rule); }
+.facts { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--rule); }
+.facts > div { display: flex; justify-content: space-between; gap: 4px 16px; padding: 11px 14px; }
+.facts > div + div { border-top: 1px solid var(--rule); }
 .facts dt { flex: none; font-size: 14px; color: var(--ink2); }
 .facts dd { font-size: 16px; text-align: right; }
-.days li { display: flex; justify-content: flex-end; gap: 12px; }
+/* a date never breaks: where the days don't fit beside their label they go under it */
+.facts > div:has(.days) { flex-wrap: wrap; }
+.facts dd:has(.days) { margin-left: auto; }
+.days li { white-space: nowrap; display: flex; justify-content: flex-end; gap: 12px; }
 .rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .rooms li { aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: var(--tile); box-shadow: inset 0 0 0 1px var(--rule); }
 .rooms img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -233,6 +237,9 @@
 .call { width: 54px; box-shadow: inset 0 0 0 1px var(--ink3); }
 .call svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .write { padding: 0 30px; background: var(--accent); color: var(--on-accent); }
+.contact[data-shape='icons'] { flex: none; }
+.contact[data-shape='icons'] :is(.call, .write) { width: 44px; height: 44px; padding: 0; }
+.write svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .contact[data-shape='stack'] { flex-direction: column; align-items: stretch; gap: 16px; }
 .contact[data-shape='stack'] .costTitle { font-size: 30px; letter-spacing: -.035em; }
 .contact[data-shape='stack'] .costSub { margin-top: 8px; font-size: 14px; line-height: 1.45; }
@@ -277,22 +284,30 @@
 .sheetFoot .write { padding: 0 26px; }
 /* a narrow phone: her whole name and age before the width of the button */
 @media (max-width: 359px) { .sheet[data-open='false'] .sheetFoot .write { padding: 0 16px; } .restName button { font-size: 21px; } }
-.who { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.who { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .where { margin-top: 4px; font-size: 14px; color: var(--ink2); }
 .who .where { margin-top: 0; }
 .who .pills { margin-top: 6px; }
-.sheetHead { display: flex; justify-content: space-between; align-items: center; flex: none; }
-.sheetHead h2 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
+.sheetHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .close { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; margin-right: -4px; }
 .close span { width: 36px; height: 36px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; }
 .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.sectionTabs { display: flex; gap: 6px; margin: 10px -20px 0; padding: 0 20px 12px; overflow-x: auto; flex: none; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+
+/* her page as one scroll under a head that stays (section-scroll.tsx): the open sheet and her profile screen */
+.pinned { flex: none; }
+.whoName { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.whoName h2 { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 26px; font-weight: 700; letter-spacing: -.035em; line-height: 1.15; font-family: var(--a-name-face, inherit); }
+.whoName h2 span { font-weight: 500; color: var(--ink2); }
+/* labels, not buttons to look at: plain type, and a line under the current one */
+.sectionTabs { position: relative; display: flex; justify-content: space-between; gap: 18px; margin: 0 -20px; padding: 0 20px; touch-action: pan-x; overflow-x: auto; overscroll-behavior-x: contain; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
 .sectionTabs::-webkit-scrollbar { display: none; }
-.sectionTabs button { flex: none; height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; font-weight: 600; color: var(--ink2); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color .2s, color .2s; }
-.sectionTabs button[aria-current] { background: var(--ink); color: var(--surface); box-shadow: none; }
-.panes { flex: 1; min-height: 0; touch-action: pan-y; overflow-y: auto; overscroll-behavior: contain; padding: 16px 0; }
-.pane:not([hidden]) { animation: rise .25s cubic-bezier(.22, 1, .36, 1); }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.sectionTabs button { position: relative; flex: none; height: 44px; min-width: 32px; font-size: 15px; font-weight: 500; color: var(--ink2); transition: color .2s; }
+.sectionTabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--ink); transform: scaleX(0); transition: transform .25s var(--pager); }
+.sectionTabs button[aria-current] { color: var(--ink); }
+.sectionTabs button[aria-current]::after { transform: none; }
+.sectionTabs button:focus-visible { outline-offset: -2px; }
+.sections { position: relative; flex: 1; min-height: 0; margin: 0 -20px; padding: 0 20px; touch-action: pan-y; overflow-y: auto; overscroll-behavior: contain; }
+.section { padding: 18px 0 14px; }
 .sheetFoot { position: absolute; left: 20px; right: 20px; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 12px 0 calc(12px + var(--safe-b)); border-top: 1px solid var(--rule); background: var(--surface); }
 
 /* her head and shoulders stay above the open sheet: she rises until her head is just under the top controls, and the
@@ -350,6 +365,11 @@
 .root[data-panels='raised'] .screen[data-screen='write'] { transform: translateX(calc((1 - var(--pos, 0)) * 50%)); }
 /* pan-y on the scroller itself: sideways belongs to the pager, up and down to this screen */
 .scroll { position: absolute; inset: 0; touch-action: pan-y; overflow-y: auto; overscroll-behavior: contain; padding: calc(76px + var(--safe-t)) 20px calc(96px + var(--tab-b)); display: flex; flex-direction: column; gap: 28px; }
+/* her profile screen: the head starts under the top controls, the rest scrolls beneath it */
+.side { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(66px + var(--safe-t)) 20px 0; }
+.side .sections { padding-bottom: calc(88px + var(--tab-b)); }
+.sideHead { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; }
+.sideHead .whoName h2 { font-size: 23px; }
 .strip { display: flex; align-items: center; gap: 14px; flex: none; }
 .strip h2 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
 .strip .status { margin-top: 4px; align-items: flex-start; }
@@ -407,8 +427,8 @@
 
 /* ------------------------------------------------------------------ reduced motion */
 
-.root[data-still] :is(.bars i, .snow i, .cover, .pane) { animation: none !important; }
+.root[data-still] :is(.bars i, .snow i, .cover) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .root :is(.sheet, .sheetOpen, .figure, .stage, .screen, .plate, .tabBar, .scrim, .backName, .lookHead) { transition: none !important; }
-  .root :is(.bars i, .snow i, .cover, .pane) { animation: none !important; }
+  .root :is(.bars i, .snow i, .cover) { animation: none !important; }
 }

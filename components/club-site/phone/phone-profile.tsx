@@ -7,12 +7,13 @@
 //           swipe to the other, and on those she has slid only partway (bar and slide after Beamline); `raised` makes her
 //           screen a sheet lying over the other two
 //
-// Both are built from the same six parts and differ only in the outer shell:
+// Both are built from the same seven parts and differ only in the outer shell:
 //
 //   figure stage      figure-stage.tsx     her figure on a lit floor, a contact shadow, a faint reflection (after Volt)
 //   looks             looks.tsx            up to five looks that step like stories, a bar per look
 //   cover             looks.tsx            hides every look change
 //   content blocks    blocks.tsx           About, Offers, Limits, Visit, House, fed by her profile
+//   section scroll    section-scroll.tsx   her page as one scroll under a head that stays (sheet and profile screen)
 //   contact actions   contact-actions.tsx  Write and Call, and one line on cost
 //   open from roster  open-from-roster.tsx her page opens as a circle from the card that was tapped (after Kino)
 //
@@ -22,18 +23,19 @@
 // Who chooses what: the club chooses the layout and nothing else here. Her looks, their order and her last look are
 // `p.looks`, from her profile; with one look there are no bars and no cover. A server component; the
 // moving parts are small client islands.
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import type { EveningProfile } from '../evening/evening-page';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { EveningWords } from '../evening/words';
-import { AboutBlock, FactPills, HouseBlock, LimitsBlock, OffersBlock, VisitBlock, type BlockProps } from './blocks';
+import { AboutBlock, FactPills, HouseBlock, LimitsBlock, OffersBlock, VisitBlock, type BlockId, type BlockProps } from './blocks';
 import { ContactActions } from './contact-actions';
 import { AlbumButton } from './controls';
 import { FigureStage } from './figure-stage';
 import { LookBars, LookCover, LookMade, LookTaps } from './looks';
 import { Arrived, RosterBack } from './open-from-roster';
 import { LayoutShell, PhoneRoot } from './phone-state';
+import { SectionScroll } from './section-scroll';
 import { SheetShell } from './sheet-shell';
 import { TabsShell } from './tabs-shell';
 import type { PhoneWords } from './words';
@@ -42,6 +44,9 @@ import c from './phone.module.css';
 
 /** she shows at most this many looks on a phone, in her own order */
 export const MAX_LOOKS = 5;
+
+/** which of her looks each section of the sheet shows, counted from 0 */
+const SECTION_LOOK: Record<BlockId, number> = { about: 1, offers: 2, limits: 2, visit: 2, house: 3 };
 
 export function PhoneProfile({ p: given, w, pw, start, switchable = false, back = '/women' }: {
   p: EveningProfile;
@@ -93,6 +98,26 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
       </RosterBack>
     </header>
   );
+  // her page in order, the same in every layout; a section she has nothing for is left out
+  const sections: { id: BlockId; title: string; node: ReactNode }[] = [
+    {
+      id: 'about' as const,
+      title: pw.sections.about,
+      node: (
+        <>
+          <div className={c.who}>
+            {where && <p className={c.where}>{where}</p>}
+            <FactPills p={p} label={pw.sections.about} />
+          </div>
+          <AboutBlock {...blocks} />
+        </>
+      ),
+    },
+    { id: 'offers' as const, title: pw.sections.offers, node: <OffersBlock {...blocks} heading /> },
+    { id: 'limits' as const, title: pw.sections.limits, node: <LimitsBlock {...blocks} heading /> },
+    { id: 'visit' as const, title: pw.sections.visit, node: <VisitBlock {...blocks} heading /> },
+    { id: 'house' as const, title: pw.sections.house, node: <HouseBlock {...blocks} heading /> },
+  ].filter(s => (s.id === 'offers' ? p.offers.all.length > 0 : s.id === 'visit' ? p.questions.length > 0 : true));
   const portrait = p.photos.find(ph => !ph.video);
   const face = (
     <div className={c.face} aria-hidden>
@@ -125,18 +150,21 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
                 </>
               }
               profile={
-                <div className={c.scroll}>
-                  <div className={c.strip}>
-                    {face}
-                    <div>
-                      <h2>{name}</h2>
-                      {where && <p className={c.where}>{where}</p>}
-                    </div>
-                  </div>
-                  <AboutBlock {...blocks} />
-                  <OffersBlock {...blocks} heading />
-                  <LimitsBlock {...blocks} heading />
-                  <HouseBlock {...blocks} heading />
+                <div className={c.side}>
+                  <SectionScroll
+                    label={pw.sectionsNav}
+                    sections={sections.filter(s => s.id !== 'visit')}
+                    head={
+                      // no portrait here: she stands beside this screen, and her name needs the room
+                      <div className={c.sideHead}>
+                        <div className={c.whoName}>
+                          <h2>{name}</h2>
+                          {status}
+                        </div>
+                        <ContactActions p={p} w={w} pw={pw} shape="icons" />
+                      </div>
+                    }
+                  />
                 </div>
               }
               write={
@@ -165,28 +193,9 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
                 label={`${p.name}: ${pw.herPage}`}
                 words={{ close: pw.closePage, grab: pw.grab, sections: pw.sectionsNav, open: pw.herPage }}
                 name={name}
+                status={status}
                 // sections drive her look: About her second, Offers, Limits and Visit her third, House her fourth
-                sections={[
-                  {
-                    id: 'about',
-                    title: pw.sections.about,
-                    look: Math.min(1, last),
-                    node: (
-                      <>
-                        <div className={c.who}>
-                          {where && <p className={c.where}>{where}</p>}
-                          {status}
-                          <FactPills p={p} label={pw.sections.about} />
-                        </div>
-                        <AboutBlock {...blocks} />
-                      </>
-                    ),
-                  },
-                  { id: 'offers', title: pw.sections.offers, look: Math.min(2, last), node: <OffersBlock {...blocks} /> },
-                  { id: 'limits', title: pw.sections.limits, look: Math.min(2, last), node: <LimitsBlock {...blocks} /> },
-                  { id: 'visit', title: pw.sections.visit, look: Math.min(2, last), node: <VisitBlock {...blocks} /> },
-                  { id: 'house', title: pw.sections.house, look: Math.min(3, last), node: <HouseBlock {...blocks} /> },
-                ]}
+                sections={sections.map(s => ({ ...s, look: Math.min(SECTION_LOOK[s.id], last) }))}
                 actions={<ContactActions p={p} w={w} pw={pw} shape="row" />}
               />
             </>

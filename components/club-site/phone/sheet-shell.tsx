@@ -5,28 +5,31 @@
 //
 //   at rest   one row and nothing else, so her picture is as large as it can be: her name (it opens the sheet) and
 //             the contact actions
-//   open      a title, a row of section labels and the current section; her head and shoulders stay above the sheet
-//             (phone.module.css raises her). Each section shows one of her looks, behind the cover.
+//   open      her name and status, the section names, and her whole page as one scroll (section-scroll.tsx); her head and
+//             shoulders stay above the sheet (phone.module.css raises her). Each section shows one of her looks,
+//             behind the cover, once the reader has settled on it.
 //
 // Opened by her name, the grabber (a tap, or a drag up); closed by the close button, a tap on the dimmed area, a drag
 // down on the grabber, or Escape. While it is open the looks do not step on by themselves.
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { usePhone } from './phone-state';
+import { SectionScroll, type PhoneSection } from './section-scroll';
 import c from './phone.module.css';
 
-export interface SheetSection {
-  id: string;
-  title: string;
+export interface SheetSection extends PhoneSection {
   /** which of her looks this section shows (clamped to the looks she has) */
   look: number;
-  node: ReactNode;
 }
 
 const DRAG_PX = 30;
+/** a section scrolled past quickly doesn't change her look */
+const SETTLE_MS = 250;
 
-export function SheetShell({ name, sections, actions, label, words }: {
+export function SheetShell({ name, status, sections, actions, label, words }: {
   /** her name, the one thing the sheet says at rest; tapping it opens her page */
   name: ReactNode;
+  /** "In today", beside her name on the open sheet */
+  status?: ReactNode;
   sections: SheetSection[];
   /** the contact actions, pinned at the foot in both states */
   actions: ReactNode;
@@ -35,19 +38,18 @@ export function SheetShell({ name, sections, actions, label, words }: {
 }) {
   const { go, hold } = usePhone();
   const [open, setOpenState] = useState(false);
-  const [at, setAt] = useState(0);
   const sheet = useRef<HTMLElement>(null);
-  const panes = useRef<HTMLDivElement>(null);
+  const section = useRef({ at: 0, timer: 0 });
   const rowButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
 
-  const show = useCallback(
+  const onSection = useCallback(
     (i: number) => {
-      setAt(i);
-      if (panes.current) panes.current.scrollTop = 0;
-      const s = sections[i];
-      if (s) go(s.look);
+      const st = section.current;
+      st.at = i;
+      window.clearTimeout(st.timer);
+      st.timer = window.setTimeout(() => go(sections[i]?.look ?? 0), SETTLE_MS);
     },
     [go, sections],
   );
@@ -55,14 +57,21 @@ export function SheetShell({ name, sections, actions, label, words }: {
     (v: boolean, focus = true) => {
       setOpenState(v);
       hold('sheet', v);
-      if (v) show(at);
+      window.clearTimeout(section.current.timer);
+      if (v) go(sections[section.current.at]?.look ?? 0);
       if (focus) window.requestAnimationFrame(() => (v ? closeButton.current : rowButton.current)?.focus({ preventScroll: true }));
     },
-    [at, hold, show],
+    [go, hold, sections],
   );
 
   // the pitch's switch can take this shell away while it is open
-  useEffect(() => () => hold('sheet', false), [hold]);
+  useEffect(() => {
+    const st = section.current;
+    return () => {
+      window.clearTimeout(st.timer);
+      hold('sheet', false);
+    };
+  }, [hold]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,7 +115,6 @@ export function SheetShell({ name, sections, actions, label, words }: {
     else if (!d.moved) setOpen(!open, false);
   };
 
-  const cur = sections[at];
   return (
     <>
       <div className={c.scrim} data-on={open ? '' : undefined} aria-hidden onClick={() => setOpen(false)} />
@@ -127,30 +135,26 @@ export function SheetShell({ name, sections, actions, label, words }: {
         />
 
         <div className={c.sheetOpen} inert={!open}>
-          <div className={c.sheetHead}>
-            <h2>{cur?.title}</h2>
-            <button ref={closeButton} type="button" className={c.close} aria-label={words.close} onClick={() => setOpen(false)}>
-              <span>
-                <svg viewBox="0 0 24 24" aria-hidden>
-                  <path d="m7 7 10 10M17 7 7 17" />
-                </svg>
-              </span>
-            </button>
-          </div>
-          <nav className={c.sectionTabs} aria-label={words.sections}>
-            {sections.map((s, i) => (
-              <button key={s.id} type="button" aria-current={i === at ? 'true' : undefined} onClick={() => show(i)}>
-                {s.title}
-              </button>
-            ))}
-          </nav>
-          <div ref={panes} className={c.panes}>
-            {sections.map((s, i) => (
-              <div key={s.id} className={c.pane} hidden={i !== at}>
-                {s.node}
+          <SectionScroll
+            label={words.sections}
+            sections={sections}
+            onSection={onSection}
+            head={
+              <div className={c.sheetHead}>
+                <div className={c.whoName}>
+                  <h2>{name}</h2>
+                  {status}
+                </div>
+                <button ref={closeButton} type="button" className={c.close} aria-label={words.close} onClick={() => setOpen(false)}>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <path d="m7 7 10 10M17 7 7 17" />
+                    </svg>
+                  </span>
+                </button>
               </div>
-            ))}
-          </div>
+            }
+          />
         </div>
 
         <div className={c.sheetFoot}>
