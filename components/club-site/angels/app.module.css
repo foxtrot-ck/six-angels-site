@@ -55,9 +55,9 @@
 
 .glass {
   background: var(--a-glass);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px var(--a-glass-ring), inset 0 1.5px 0 var(--a-glass-hi), 0 14px 30px -14px var(--a-shadow);
+  -webkit-backdrop-filter: var(--a-glass-filter, blur(20px) saturate(1.6));
+  backdrop-filter: var(--a-glass-filter, blur(20px) saturate(1.6));
+  box-shadow: var(--a-glass-shadow, inset 0 0 0 1px var(--a-glass-ring), inset 0 1.5px 0 var(--a-glass-hi), 0 14px 30px -14px var(--a-shadow));
 }
 
 /* ---------------------------------------------------------------- the row at the top: back, the logo, the menu ---------------------------------------------------------------- */
@@ -215,15 +215,15 @@
   right: 10px;
   width: min(380px, calc(100vw - 20px));
   padding: 14px 14px 6px;
-  border-radius: 22px;
+  border-radius: var(--a-menu-round, 22px);
   display: grid;
   gap: 8px;
   color: var(--a-text);
   font-family: var(--typeface-sans);
-  background: rgb(var(--a-sheet) / .94);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: inset 0 0 0 1px var(--a-glass-ring), 0 24px 50px -20px var(--a-shadow);
+  background: rgb(var(--a-sheet) / var(--a-menu-clear, .94));
+  -webkit-backdrop-filter: var(--a-menu-filter, blur(24px) saturate(1.5));
+  backdrop-filter: var(--a-menu-filter, blur(24px) saturate(1.5));
+  box-shadow: var(--a-glass-shadow, inset 0 0 0 1px var(--a-glass-ring), 0 24px 50px -20px var(--a-shadow));
   max-height: calc(100dvh - var(--bar-top) - 62px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -249,13 +249,13 @@
 .morePanel[data-desk] .moreLink:first-child { margin-top: -8px; box-shadow: none; }
 
 /* a segmented control: the language and the scheme */
-.seg { display: flex; padding: 3px; border-radius: 16px; background: rgb(var(--a-rgb) / .07); box-shadow: inset 0 0 0 1px var(--a-hair); }
+.seg { display: flex; padding: 3px; border-radius: var(--a-seg-round, 16px); background: var(--a-seg, rgb(var(--a-rgb) / .07)); box-shadow: var(--a-seg-line, inset 0 0 0 1px var(--a-hair)); }
 .seg button {
   flex: 1;
   min-width: 0;
   min-height: 40px;
   border: 0;
-  border-radius: 13px;
+  border-radius: calc(var(--a-seg-round, 16px) - 3px);
   background: none;
   color: var(--a-dim);
   font: inherit;
@@ -266,7 +266,7 @@
   transition: background-color 200ms ease, color 200ms ease;
 }
 .seg button[lang] { font-family: var(--typeface-mono); font-size: 12.5px; letter-spacing: .5px; }
-.segOn { background: var(--a-seg-on, var(--a-card)) !important; color: var(--a-text) !important; box-shadow: 0 1px 3px rgb(0 0 0 / .18), inset 0 0 0 1px var(--a-hair); }
+.segOn { background: var(--a-seg-on, var(--a-card)) !important; color: var(--a-text) !important; box-shadow: var(--a-seg-lift, 0 1px 3px rgb(0 0 0 / .18), inset 0 0 0 1px var(--a-hair)); }
 .moreLink { min-height: 48px; margin-top: 2px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 550; color: var(--a-text); box-shadow: inset 0 1px 0 var(--a-hair); text-decoration: none; }
 .moreButton { width: 100%; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 
