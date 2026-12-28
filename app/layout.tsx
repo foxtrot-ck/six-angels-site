@@ -5,6 +5,7 @@ import { ClubChrome } from '@/components/club-site/club-chrome';
 import { Visits } from '@/components/club-site/visits';
 import { GuestChat } from '@/components/club-site/guest-chat';
 import { FreshApp } from '@/components/club-site/install/fresh-app';
+import { WholeScreen } from '@/components/club-site/install/whole-screen-app';
 import { AppLock, AppLockBoot } from '@/components/club-site/lock/app-lock';
 import { InstallBoot, InstallDrawer } from '@/components/club-site/install/install-drawer';
 import { ClubEntry, ClubEntryBoot } from '@/components/club-site/intro/club-entry';
@@ -106,6 +107,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.id}-192.png`} locale={locale} look={look?.id ?? null} />}
         {applied.installPrompt && <AppLock icon={look ? lookIcon(look.id, 192) : `/icons/app-club-${applied.id}-192.png`} name={look?.name ?? applied.name} locale={locale} />}
         <FreshApp version={siteVersion()} />
+        <WholeScreen />
         {countsVisit(await headers()) && <Visits />}
       </body>
     </html>
