@@ -11,6 +11,7 @@ import { ClubFilter } from '../kit/club-filter';
 import { flyPlaces } from './fly-through-data';
 import { useFlight } from './use-flight';
 import type { RowWoman } from './women-row-data';
+import { isShort } from '../install/whole-screen';
 import app from './app.module.css';
 import s from './fly-through.module.css';
 
@@ -68,12 +69,17 @@ export function FlyThrough({ title, women, open, prev, next, labels, start }: Fl
     if (was && was !== filter && [...bar.items, ...bar.group.items].some(i => i.id === was && i.count > 0)) show(was);
   }, []);
 
-  // opened from the home screen, iOS can lay the page out short by the status bar's height (WebKit bug 313800): the strip
-  // that leaves already keeps clear of the phone's own bar, so her name needs no second gap above it
+  // opened from the home screen, iOS can lay the page out short by the status bar's height (WebKit bug 313800): while it
+  // does, the strip that leaves already keeps clear of the phone's own bar, so her name needs no second gap above it
   const screen = useRef<HTMLElement>(null);
   useEffect(() => {
-    const short = window.matchMedia('(display-mode: standalone) and (max-width: 767px) and (orientation: portrait)').matches && window.screen.height - window.innerHeight >= 20;
-    if (short) screen.current?.style.setProperty('--foot-room', '8px');
+    const look = () => {
+      if (isShort()) screen.current?.style.setProperty('--foot-room', '8px');
+      else screen.current?.style.removeProperty('--foot-room');
+    };
+    look();
+    window.addEventListener('resize', look);
+    return () => window.removeEventListener('resize', look);
   }, []);
 
   return (
