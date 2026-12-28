@@ -14,7 +14,7 @@
   gap: 12px;
   padding: var(--bar-room) 16px calc(var(--foot-room) + 12px);
 }
-.title { flex: none; min-height: 44px; display: flex; align-items: center; font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; }
+.title { flex: none; min-height: 44px; display: flex; align-items: center; font-size: var(--a-page-title, 26px); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; }
 
 .steps { border-bottom: 1px solid var(--hair); }
 .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; padding: 15px 0; border-top: 1px solid var(--hair); }

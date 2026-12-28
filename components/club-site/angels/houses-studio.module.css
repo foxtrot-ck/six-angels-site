@@ -71,7 +71,7 @@
 /* ------------------------------------------------------------------ the title */
 
 .title { position: absolute; z-index: 1; left: var(--pad); top: calc(var(--top) + 6px); transition: opacity var(--t-out) ease; }
-.title h1 { font-size: 32px; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
+.title h1 { font-size: var(--a-page-title, 32px); line-height: 1; font-weight: 750; letter-spacing: -.04em; }
 .live { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 550; }
 .studio .later { margin-top: 10px; padding-left: 4px; }
 .title .live { margin-top: 12px; padding-left: 4px; }
@@ -135,7 +135,7 @@ a.toHouse { position: absolute; z-index: 1200; left: var(--pad); bottom: calc(va
 
 /* ------------------------------------------------------------------ the days */
 
-.days { position: absolute; z-index: 1300; left: var(--pad); right: var(--pad); bottom: calc(var(--foot) + 14px); display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); padding: 4px; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgb(0 0 0 / .35); }
+.days { position: absolute; z-index: 1300; left: var(--pad); right: var(--pad); bottom: calc(var(--foot) + 14px); display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); padding: 4px; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--a-glass-filter, blur(12px)); backdrop-filter: var(--a-glass-filter, blur(12px)); box-shadow: var(--a-glass-shadow, 0 10px 30px -18px rgb(0 0 0 / .35)); }
 .studio .days button { position: relative; height: 44px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--a-dim); transition: color var(--duration-3) ease; }
 .studio .days button[aria-pressed='true'] { color: var(--a-ground); }
 .days small { display: none; }

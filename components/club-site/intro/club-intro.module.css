@@ -75,11 +75,11 @@
   margin: 0;
   font-family: var(--typeface-display);
   font-stretch: 125%;
-  font-size: var(--micro);
+  font-size: var(--entry-size, var(--micro));
   line-height: 1.4;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--entry-tracking, 0.04em);
+  text-transform: var(--entry-case, uppercase);
 }
 
 .faint {
@@ -105,6 +105,11 @@
   font-size: clamp(1.375rem, 1rem + 1.1vw, 1.875rem);
   line-height: 1.04;
   text-wrap: balance;
+}
+
+/* the question, where a look sets it larger than the lines */
+h2.line {
+  font-size: var(--entry-title, clamp(1.375rem, 1rem + 1.1vw, 1.875rem));
 }
 
 .sentence {
@@ -307,7 +312,7 @@ h2.line .sentence > span {
 
 .languages {
   display: flex;
-  gap: 1.5rem;
+  gap: var(--entry-gap, 1.5rem);
 }
 
 .language,
@@ -368,19 +373,19 @@ h2.line .sentence > span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 11rem;
-  height: 2.75rem;
+  min-width: var(--entry-button, 11rem);
+  height: var(--entry-height, 2.75rem);
   padding: 0 1.25rem;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--entry-round, 2px);
   background: var(--primary);
   color: var(--primary-foreground);
   font-family: var(--typeface-display);
   font-stretch: 125%;
-  font-size: var(--micro);
+  font-size: var(--entry-size, var(--micro));
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--entry-tracking, 0.06em);
+  text-transform: var(--entry-case, uppercase);
   cursor: pointer;
 }
 
@@ -396,7 +401,7 @@ h2.line .sentence > span {
 .root :is(button):focus-visible {
   outline: 1px solid var(--foreground);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: var(--entry-round, 2px);
 }
 
 /* ---------- less motion: the lines change in place, the screen fades ---------- */

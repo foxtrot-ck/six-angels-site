@@ -178,7 +178,7 @@
 
 .top { position: absolute; top: calc(14px + var(--safe-t)); left: 16px; right: 16px; z-index: 9; display: flex; justify-content: space-between; pointer-events: none; }
 .top > * { pointer-events: auto; }
-.glass { background: var(--a-glass); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 .5px var(--a-glass-ring); color: var(--ink); }
+.glass { background: var(--a-glass); -webkit-backdrop-filter: var(--a-glass-filter, blur(20px) saturate(1.6)); backdrop-filter: var(--a-glass-filter, blur(20px) saturate(1.6)); box-shadow: var(--a-glass-shadow, inset 0 0 0 .5px var(--a-glass-ring)); color: var(--ink); }
 .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; transition: transform .25s var(--spring); }
 .round svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .25s var(--spring); }
