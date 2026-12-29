@@ -47,8 +47,9 @@
   /* her figure is three times as tall as wide: half her width, and the air kept free beside her */
   --fig-h: calc(var(--stage-h) - var(--bar) - 18px);
   --half: calc(var(--fig-h) * .163 + clamp(18px, 2.4vw, 40px));
-  /* her name on the cover: as wide as the stage allows, never taller than a third of it */
-  --name: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)), 36svh);
+  /* her name on the cover: a title, not a wall. Short names cap at ~12vw / a fifth of the stage; long names shrink by
+     their length so they always fit across about two thirds of the window */
+  --name: max(44px, min(12vw, 210px, calc(105vw / var(--chars, 6)), 21svh));
   position: relative;
   height: calc(var(--stage-h) + var(--lift));
   min-height: calc(540px + var(--lift));
@@ -118,8 +119,13 @@
 .page[data-id='her'] .side[data-side='left'] { text-align: right; }
 .page[data-id='her'] .side[data-side='left'] .text { margin-left: auto; }
 .page[data-id='her'] .side[data-side='right'] .sideIn { padding-top: 6px; }
-/* her photos get the room */
-.page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
+/* About and Visit: both columns hang from one shared line instead of each centring on its own height, so the two
+   sides start level and read as a pair */
+.page[data-id='about'] .sideIn, .page[data-id='visit'] .sideIn { margin-block: clamp(16px, 5svh, 56px) auto; }
+/* her photos: two prints of one size, level with each other, with air around her */
+.page[data-id='photos'] .side { --col: clamp(360px, 30vw, 560px); }
+.page[data-id='photos'] .print { --under: 96px; }
+.page[data-id='photos'] .side[data-side='left'] .photoSide { padding-bottom: 96px; }
 
 /* ------------------------------------------------------------------ the type */
 
