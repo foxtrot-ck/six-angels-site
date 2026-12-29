@@ -45,7 +45,7 @@ type Media = DirectoryView['media'];
 
 /**
  * A photo can have a wide version for computers: the landscape picture right after an upright one, with the same
- * description (the directory's scripts/swap-photos.mjs saves them so). It is the same photo, so it is taken out of her
+ * description and the same AI label (the directory's scripts/swap-photos.mjs saves them so). It is the same photo, so it is taken out of her
  * photos here and kept by the upright one's id; only her page asks for it (evening/from-club.ts).
  */
 function splitWide(media: Media): { media: Media; wide: Record<string, string> } {
@@ -54,7 +54,7 @@ function splitWide(media: Media): { media: Media; wide: Record<string, string> }
   const items = media?.items.filter((m, i, all) => {
     const before = all[i - 1];
     if (!before || !isPhoto(m) || !isPhoto(before) || m.cover) return true;
-    if (m.width! <= m.height! || before.width! >= before.height! || !m.alt || m.alt !== before.alt) return true;
+    if (m.width! <= m.height! || before.width! >= before.height! || !m.alt || m.alt !== before.alt || m.aiLabel !== before.aiLabel) return true;
     wide[before.id] = m.url;
     return false;
   });

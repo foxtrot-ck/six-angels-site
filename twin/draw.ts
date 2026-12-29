@@ -89,6 +89,8 @@ export function drawingFor(path: string): string {
   const name = path.replace(/-(?:800|1600)$/, '');
   const look = /^looks\/([a-z0-9]+)-([a-z0-9-]+)$/.exec(name);
   if (look) return drawFigure(look[1]!, look[2]!);
+  const film = /^moving\/([a-z0-9]+?)(-still)?$/.exec(name);
+  if (film) return drawFigure(film[1]!, film[2] ? 'still' : 'moving');
   const photo = /^examples\/([a-z0-9-]+?)-(\d+)$/.exec(name);
   if (photo) return drawPhoto(photo[1]!, Number(photo[2]), ...(small ? ([800, 1000] as const) : []));
   if (name.startsWith('curtain/')) return drawCloth();

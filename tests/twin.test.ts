@@ -119,6 +119,8 @@ describe('the twin’s pictures', () => {
     expect(twinRoute('/fly-through')).toBe('/club-site/fly-through');
     expect(twinRoute('/fly-through/cone')).toBe('/club-site/fly-through/cone');
     expect(drawingFor('looks/cone-dress')).toMatch(/^<svg [^>]*width="810" height="2490"/);
+    expect(drawingFor('moving/cube')).toMatch(/^<svg [^>]*width="810" height="2490"/);
+    expect(drawingFor('moving/cube-still')).toMatch(/^<svg [^>]*width="810" height="2490"/);
     expect(drawingFor('no/such-thing')).toMatch(/^<svg /);
   });
 
