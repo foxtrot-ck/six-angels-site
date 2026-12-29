@@ -239,7 +239,7 @@ export function WomenRow({ title, kicker, women, labels, open, start }: WomenRow
   const example = shown.some(w => w.example) ? labels.exampleProfile : undefined;
 
   return (
-    <main ref={area} className={`${app.app} ${s.screen}`}>
+    <main ref={area} className={`${app.app} ${s.screen}`} data-screen-frame="">
       <header className={s.head}>
         <div className={s.heading}>
           {kicker && <p className={s.kicker}>{kicker}</p>}

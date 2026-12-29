@@ -83,7 +83,7 @@ export function FlyThrough({ title, women, open, prev, next, labels, start }: Fl
   }, []);
 
   return (
-    <main ref={screen} className={`${app.app} ${s.screen}`} data-one-screen>
+    <main ref={screen} className={`${app.app} ${s.screen}`} data-one-screen data-screen-frame="">
       <h1 className={s.title}>{title}</h1>
       <div className={s.filter}>
         <ClubFilter
