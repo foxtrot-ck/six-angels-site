@@ -151,9 +151,9 @@ describe('a sandbox woman with borrowed pictures', () => {
     expect(amara!.view.media).toBeUndefined();
   });
 
-  it('wears the example’s looks', () => {
+  it('wears the example’s looks, after her own film if she has one', () => {
     const [amara, marisol] = list(true);
-    expect(looksOf(marisol!, eveningWords('en'), 'AI')?.map(l => l.src)).toEqual(['coat', 'dress', 'robe'].map(l => `/club-art/six-angels/looks/vera-${l}.webp`));
+    expect(looksOf(marisol!, eveningWords('en'), 'AI')?.filter(l => !l.moving).map(l => l.src)).toEqual(['coat', 'dress', 'robe'].map(l => `/club-art/six-angels/looks/vera-${l}.webp`));
     expect(looksOf(amara!, eveningWords('en'), 'AI')).toBeNull();
   });
 
