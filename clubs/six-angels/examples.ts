@@ -5,6 +5,7 @@
 //
 // Every woman here is INVENTED: the names, ages, texts and the AI-generated photos (public/club-art/six-angels/examples,
 // README.md there) describe no real person and none of the club's own women. No prices: the club's are club-wide.
+import { ART_DIR } from '@/clubs/six-angels/names';
 import type { ProfileFile } from '@/lib/club-site/content-schema';
 import type { ClubShift } from '@/lib/club-site/roster';
 import { EXAMPLES } from '@/clubs/six-angels/example-women';
@@ -37,7 +38,7 @@ export interface ExampleProfile {
 }
 
 /** where the photos are (public/club-art/six-angels/examples/<slug>-<n>.webp and -800.webp, 4:5) */
-export const EXAMPLE_PHOTO_DIR = '/club-art/six-angels/examples';
+export const EXAMPLE_PHOTO_DIR = `${ART_DIR}/examples`;
 export const EXAMPLE_PHOTO = { width: 912, height: 1140 } as const;
 
 export { EXAMPLES };

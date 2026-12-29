@@ -6,11 +6,11 @@ import type { ReactNode } from 'react';
 import { clubWords, herPhoneWords } from '@/lib/club-site/wording';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { StudioRoom } from '@/components/club-site/studio-room';
-import { phoneText, telHref } from '@/lib/club-site/contact';
+import { callHref, contactWays, phoneText } from '@/lib/club-site/contact';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
-import { platformWords } from '@/lib/club-site/platform';
+import { PLATFORM_NAME, PLATFORM_URL, platformWords } from '@/lib/club-site/platform';
 import { DeskBar } from './desk-bar';
 import { AppBar } from './app-shell';
 import { angels as s } from './kit';
@@ -23,7 +23,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
   const t = clubStrings(locale);
   const platform = platformWords(locale);
   const guide = platform.guideShort;
-  const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
+  const contact = contactWays(config.contact);
   const glow = glowLinks();
   const languages = [...config.languages];
   const phoneWords = await herPhoneWords(locale);
@@ -33,17 +33,18 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
     ...glow,
     { href: '/how-it-works', label: w.nav.how },
     { href: '/prices', label: w.club.pricesTitle },
-    { href: '/guide', label: guide },
+    ...(config.noGuide ? [] : [{ href: '/guide', label: guide }]),
   ];
   const legal = { href: '/legal', label: w.footer.legal };
   const menu: SiteMenuProps = {
     locale,
     labels: { menu: w.footer.more, language: w.footer.language, scheme: { label: w.footer.scheme, dark: w.footer.dark, light: w.footer.light, system: w.footer.system }, look: config.skinSwitch ? { label: w.footer.scheme, ...w.footer.look, dark: w.footer.dark } : undefined },
     links: [legal],
-    phone: contact ? { href: telHref(contact.phone), text: phoneText(contact.phone) } : null,
+    phone: contact ? { href: callHref(contact), ...(contact.phone ? { text: phoneText(contact.phone) } : {}) } : null,
     // the pitch disclosure always shows on a sandbox-realm deployment (lib/realm.ts); it is on the legal page too
     notes: [w.footer.adults, ...(pitchSandbox || (config.exampleProfiles && config.exampleNoticeOnce) ? [w.footer.sandbox] : []), `© ${config.name} · ${w.footer.imprint}`],
     poweredBy: platform.poweredBy,
+    platform: { name: PLATFORM_NAME, href: PLATFORM_URL },
   };
   return (
     <div className={s.page} style={{ paddingBottom: 0, minHeight: '100dvh' }}>
@@ -58,7 +59,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         languages={languages}
         links={pages}
         phone={contact?.phone ?? null}
-        call={contact ? telHref(contact.phone) : null}
+        call={contact ? callHref(contact) : null}
         menu={menu}
         labels={{ sections: w.app.sections, language: w.footer.language, write: w.cta.label, call: w.app.call, dark: w.footer.dark, light: w.footer.light, scheme: w.footer.scheme }}
       />

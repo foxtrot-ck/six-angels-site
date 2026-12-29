@@ -2,6 +2,7 @@
 // content/club.json); the page's facts per house (hours, transport, rooms) are not given yet, so the pages leave
 // them out and never invent them. The address is never on the site (the concept's rule).
 // TODO(owner): per house: hours, transport and parking, the door in words, rooms; Zug is not on 6angels.ch yet.
+import { ART_DIR } from '@/clubs/six-angels/names';
 import type { ClubSite } from '@/lib/club-site/content';
 import type { ClubProfile } from '@/lib/club-site/profile-adapter';
 import type { ClubShift } from '@/lib/club-site/roster';
@@ -73,11 +74,11 @@ export const HOUSES: House[] = [
 ];
 
 /** the room photo at a width (800 or 1600 px) */
-export const housePhotoSrc = (h: House, w: 800 | 1600 = 1600) => `/club-art/six-angels/${h.photo.name}-${w}.webp`;
+export const housePhotoSrc = (h: House, w: 800 | 1600 = 1600) => `${ART_DIR}/${h.photo.name}-${w}.webp`;
 export const housePhotoSrcSet = (h: House) => `${housePhotoSrc(h, 800)} 800w, ${housePhotoSrc(h, 1600)} 1600w`;
 /** the home page's one picture: a PLACEHOLDER interior (CREDITS.md). To swap it, put the new file beside it in two widths and
  *  name them here. TODO(owner): real photo */
-export const HERO_PHOTO = { src: '/club-art/six-angels/hero-1600.webp', srcSet: '/club-art/six-angels/hero-800.webp 800w, /club-art/six-angels/hero-1600.webp 1600w', placeholder: true as const };
+export const HERO_PHOTO = { src: `${ART_DIR}/hero-1600.webp`, srcSet: `${ART_DIR}/hero-800.webp 800w, ${ART_DIR}/hero-1600.webp 1600w`, placeholder: true as const };
 
 /** a house fact in the page language (German, then English, as written) */
 export const houseText = (t: HouseText | undefined, locale: string) => (t ? (t[locale.slice(0, 2) as keyof HouseText] ?? t.de ?? t.en) : undefined);

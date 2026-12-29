@@ -53,7 +53,9 @@ export function clubGirls(data: ClubPageData, girls: Girl[]): ClubGirl[] {
  *  two across: it sits in the stage layout's profile column (her page's "more women", a house's "in today") */
 export function ClubGrid({ data, girls, eager = 4 }: { data: ClubPageData; girls: Girl[]; eager?: number }) {
   const items = new Map(clubGirls(data, girls).map(g => [g.card.profileId, g]));
-  const labels = clubProfileLabels(data.locale);
+  // only what a card says: these go to the browser
+  const { photoOf, noPhoto, previousPhotoOf, nextPhotoOf } = clubProfileLabels(data.locale);
+  const labels = { photoOf, noPhoto, previousPhotoOf, nextPhotoOf };
   return (
     <ProfileGrid
       cards={[...items.values()].map(g => g.card)}

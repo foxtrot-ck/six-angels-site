@@ -8,9 +8,3 @@ import { rowWomen, type RowWoman } from './women-row-data';
 export function flyWomen(data: ClubPageData, today: ClubPageData['girls'], flights: boolean): RowWoman[] {
   return rowWomen(data, today).map(w => (flights ? { ...w, href: w.href.replace(/^\/women\//, '/fly-through/') } : w));
 }
-
-/** the distance between two women; the camera looks along it */
-export const GAP = 6;
-
-/** how far along each woman stands */
-export const flyPlaces = (count: number): number[] => Array.from({ length: count }, (_, i) => i * GAP);

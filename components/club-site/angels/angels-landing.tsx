@@ -37,7 +37,7 @@ export async function AngelsLanding({ data }: ClubHomeProps) {
             </Link>
             {contact && (
               // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-              <MessageButton locale={locale} to="club" phone={contact.phone} className={cn(l.btnGlass, a.press)}>
+              <MessageButton locale={locale} to="club" phone={contact.phone} demo={!contact.phone} className={cn(l.btnGlass, a.press)}>
                 {L.write}
               </MessageButton>
             )}

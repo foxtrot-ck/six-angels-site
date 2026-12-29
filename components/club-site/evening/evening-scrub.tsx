@@ -43,7 +43,8 @@
 //     in --stage-in (250 ms) from its midpoint. A jump over several scenes shows only the two ends
 //   - her look crossfades in 280 ms around the middle of the move, ending a little before it lands; a jump crossfades
 //     straight from the first look to the last, and through the curtain it fades through white instead of dropping
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { CLOTH } from '@/clubs/six-angels/names';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import { Backdrop } from './backdrop';
 import type { StageLook } from './evening-stage';
@@ -718,7 +719,7 @@ export function EveningScrub({ steps, looks, label, name, age, dock, mark, after
       </button>
 
       {after && (
-        <div className={sc.curtain} data-curtain="" aria-hidden>
+        <div className={sc.curtain} style={{ '--cloth': CLOTH } as CSSProperties} data-curtain="" aria-hidden>
           <i data-veil="" />
           <span data-half="left" />
           <span data-half="right" />

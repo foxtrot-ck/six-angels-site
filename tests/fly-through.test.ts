@@ -1,6 +1,6 @@
-// The try-out flight through the women page (components/club-site/angels/fly-through-data.ts): who stands where.
+// The try-out flight through the women page (components/club-site/angels/fly-places.ts): who stands where.
 import { describe, expect, it } from 'vitest';
-import { flyPlaces, GAP } from '@/components/club-site/angels/fly-through-data';
+import { flyPlaces, GAP } from '@/components/club-site/angels/fly-places';
 import { deal, flyPictures, flyScenes, flyTexts } from '@/components/club-site/angels/fly-profile-data';
 import type { EveningProfile } from '@/components/club-site/evening/evening-page';
 import { eveningWords } from '@/components/club-site/evening/words';

@@ -9,7 +9,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { PLATFORM_NAME, PLATFORM_URL } from '@/lib/club-site/platform';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import { cn } from '@/lib/utils';
 import { disguiseOn } from '../disguise/disguise';
@@ -17,6 +16,7 @@ import { FooterLanguage } from '../footer-language';
 import { PinRow } from '../lock/pin-row';
 import { LayoutSwitch, type LayoutLabels } from '../phone/layout-switch';
 import { ZoomSwitch, type ZoomLabels } from '../phone/zoom-switch';
+import { ContactLink } from '../contact-link';
 import { useBackClose } from '../use-back-close';
 import { ChevronIcon, MenuIcon, PhoneIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
@@ -28,10 +28,12 @@ export interface SiteMenuProps {
   labels: { menu: string; language: string; scheme: SchemeLabels; /** where the pitch offers its looks: one choice in place of light or dark */ look?: LookLabels };
   links: { href: string; label: string }[];
   /** the club's central number, where it has one */
-  phone: { href: string; text: string } | null;
+  phone: { href: string; /** the number itself; a demo has none */ text?: string } | null;
   /** the fine print: adults only, the pitch notice, the operator */
   notes: string[];
   poweredBy: string;
+  /** its name and address, after `poweredBy` */
+  platform: { name: string; href: string };
 }
 
 /** what the menu holds on a phone only */
@@ -50,7 +52,7 @@ export interface PhoneMenu {
   flowers?: string;
 }
 
-export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk, className, dark, phoneMenu }: SiteMenuProps & {
+export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, platform, desk, className, dark, phoneMenu }: SiteMenuProps & {
   /** in the top bar (from 768px up): the panel hangs from the button */
   desk?: boolean;
   /** the button's own look */
@@ -97,10 +99,10 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
               ))}
             </nav>
             {phone && (
-              <a href={phone.href} className={a.menuCall} data-club-contact="">
+              <ContactLink href={phone.href} className={a.menuCall} data-club-contact="">
                 <PhoneIcon size={20} />
                 {phoneMenu.call} {phone.text}
-              </a>
+              </ContactLink>
             )}
             <details className={a.menuFold}>
               <summary>
@@ -159,7 +161,7 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
         )}
         <div className={a.menuFine}>
           {/* the club's own number: her stage hides it, as it hides the bar's call (her-stage.module.css) */}
-          {phone && !phoneMenu && (
+          {phone?.text && !phoneMenu && (
             <a href={phone.href} className={a.menuNumber} data-club-contact="">
               {phone.text}
             </a>
@@ -176,8 +178,8 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
           {/* the platform the site runs on: every club site says so (lib/club-site/platform.ts) */}
           <p>
             {poweredBy}{' '}
-            <a href={PLATFORM_URL} rel="noopener">
-              {PLATFORM_NAME}
+            <a href={platform.href} rel="noopener">
+              {platform.name}
             </a>
           </p>
         </div>

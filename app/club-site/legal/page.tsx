@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { Part, Rows } from '@/components/club-site/club-parts';
 import { PageTransition } from '@/components/site/page-transition';
 import { clubOnly } from '@/lib/club-site/guard';
+import { ReportDemoButton } from '@/components/club-site/report-demo';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
 import { clubPageData } from '@/lib/club-site/page-data';
@@ -19,6 +20,8 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   return isClubMode() ? { title: clubStrings(await clubLocale()).legalTitle } : {};
 }
+
+const REPORT = 'inline-flex min-h-11 items-center gap-2 justify-self-start rounded-sm text-ui font-semibold underline-offset-4 hover:underline';
 
 export default async function LegalPage() {
   clubOnly();
@@ -61,10 +64,14 @@ export default async function LegalPage() {
           </Part>
           <Part id="report" title={t.report}>
             <p className="max-w-prose text-body text-foreground/85">{t.reportLead}</p>
-            <a href={report.toString()} rel="nofollow" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-sm text-ui font-semibold underline-offset-4 hover:underline">
-              <Flag aria-hidden className="size-4" />
-              {t.report}
-            </a>
+            {site.config.contact.template === 'demo' ? (
+              <ReportDemoButton words={{ report: t.report, reportDemoTitle: t.reportDemoTitle, reportDemoText: t.reportDemoText, closeDemo: t.closeDemo }} className={REPORT} />
+            ) : (
+              <a href={report.toString()} rel="nofollow" className={REPORT}>
+                <Flag aria-hidden className="size-4" />
+                {t.report}
+              </a>
+            )}
           </Part>
         </div>
       </main>

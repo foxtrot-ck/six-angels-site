@@ -12,11 +12,13 @@ export type ClubLanguage = 'en' | 'de' | 'fr' | 'it';
  *   direct   her own channels, only those she chose to publish
  *   request  a form into the club's gateway inbox
  *   mixed    central, plus her own channels where she published them
+ *   demo     nobody: every way to write or call opens the demo notice (message-button.tsx), and no number is on a page
  */
 export type ClubContact =
   | { template: 'central'; /** E.164, "+41441234567" */ phone: string; /** E.164; when absent the second action calls */ whatsapp?: string }
   | { template: 'direct' }
   | { template: 'request' }
+  | { template: 'demo' }
   | { template: 'mixed'; phone: string; whatsapp?: string };
 
 /** the parts of the shared pages a club can switch off */
@@ -117,6 +119,13 @@ export interface ClubSiteConfig {
   /** with exampleProfiles and no roster of the club's own: give the invented women invented days at their houses, so that
    *  every page has somebody in today (the site without its club, scripts/unbranded) */
   exampleRoster?: boolean;
+  /** the folder of its content (club.json, profiles/), from the root; without it clubs/<id>/content */
+  contentFolder?: string;
+  /** no link to the guide in the navigation (it is f-ck.co's guide to the trade) */
+  noGuide?: boolean;
+  /** the id as the browser sees it (the name of its home-screen icon, public/icons/app-club-<id>-{180,192,512}.png, and the
+   *  page's data-club-site); without it the id */
+  publicId?: string;
   /** on a phone, offer once to put the site on the home screen (components/club-site/install) */
   installPrompt?: boolean;
 }

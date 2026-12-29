@@ -15,6 +15,7 @@
 // Nothing here is scrubbed or driven per frame: a page change is one state change, and the stylesheet moves everything
 // on the same few tokens (her-stage.module.css). Still (or the system's reduced-motion setting) swaps pages with no
 // movement. After her last page a white curtain falls and parts on the women before and after her.
+import { CLOTH } from '@/clubs/six-angels/names';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { StudioRoom } from '../studio-room';
 import { Backdrop } from './backdrop';
@@ -387,7 +388,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
       )}
 
       {after && (
-        <div className={c.curtain} data-state={curtain} aria-hidden>
+        <div className={c.curtain} style={{ '--cloth': CLOTH } as CSSProperties} data-state={curtain} aria-hidden>
           <span data-half="left" />
           <span data-half="right" />
           {mark && <b>{mark}</b>}

@@ -3,11 +3,9 @@
 // live report link to a staging directory. In the live version the report goes to f-ck.co and the house.
 import { Flag } from 'lucide-react';
 import { useRef } from 'react';
-import { clubStrings } from '@/lib/club-site/i18n';
 
-export function ReportDemoButton({ locale, name, className }: { locale: string; name?: string; className?: string }) {
+export function ReportDemoButton({ words: t, name, className }: { words: { report: string; reportDemoTitle: string; reportDemoText: string; closeDemo: string }; name?: string; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const t = clubStrings(locale);
   return (
     <>
       <button type="button" onClick={() => ref.current?.showModal()} className={className} data-testid="profile-report-demo">

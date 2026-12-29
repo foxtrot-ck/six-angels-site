@@ -292,7 +292,5 @@ export const de: Said = {
     chipNoCut: 'Kein Smalltalk',
     reportDemoText: 'In dieser Vorschau wird nichts gesendet.',
   },
-  gate: { question: 'Lust, jemanden kennenzulernen?', rule: 'Ufer ist eine kleine Dating-App rund um den Zürichsee. In dieser Vorschau ist alles erfunden, also versetzt dich auch niemand.', invented: 'Ich habe verstanden: Das Profil hier ist erfunden, seine Fotos sind KI-generiert.', enter: 'Hereinkommen' },
   platform: { poweredBy: 'Mehr auf', guide: 'Gute Manieren', guideShort: 'Guide', guideByline: 'Ein paar gute Manieren für das erste Treffen, von {club}.', guideSource: 'Mehr lesen' },
-  message: { club: 'Schreib uns', title: 'Der Chat kommt bald', text: 'Wir bauen noch daran. Bis dahin gibt es das Telefon. Manche finden das romantisch.' },
 };

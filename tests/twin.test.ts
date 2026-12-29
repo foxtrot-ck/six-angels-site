@@ -10,7 +10,7 @@ import { glowWords } from '@/clubs/six-angels/glow-words';
 import * as realLists from '@/clubs/six-angels/look-lists';
 import { ANGELS_WORDS } from '@/clubs/six-angels/words';
 import { eveningWords } from '@/components/club-site/evening/words';
-import { GATE } from '@/components/club-site/intro/club-intro';
+import { GATE } from '@/components/club-site/intro/gate-words';
 import { phoneWords } from '@/components/club-site/phone/words';
 import { asWritten as unchanged } from '@/lib/club-site/as-written';
 import { clubStrings } from '@/lib/club-site/i18n';
@@ -34,7 +34,7 @@ const DICTIONARIES: Record<string, unknown> = {
   'clubs/six-angels/glow-words.ts': inAll(glowWords),
   'components/club-site/evening/words.ts': inAll(eveningWords),
   'components/club-site/phone/words.ts': inAll(phoneWords),
-  'components/club-site/intro/club-intro.tsx': GATE,
+  'components/club-site/intro/gate-words.ts': GATE,
   'lib/club-site/i18n.ts': inAll(clubStrings),
   'lib/club-site/message-words.ts': MESSAGE_WORDS,
   'lib/club-site/platform.ts': inAll(platformWords),

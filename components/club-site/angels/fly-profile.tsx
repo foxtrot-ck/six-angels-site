@@ -8,6 +8,7 @@ import type { EveningProfile } from '../evening/evening-page';
 import { PhotoMedia } from '../evening/photo-media';
 import type { StageLook } from '../evening/evening-stage';
 import { ChatLink } from '../chat-link';
+import { ContactLink } from '../contact-link';
 import { SCENE, type FlyScene, type FlyText } from './fly-profile-data';
 import { rememberPlace } from './fly-through';
 import { useFlight } from './use-flight';
@@ -136,9 +137,9 @@ export function FlyProfile({ id, p, scenes, opener, openerPhoto, example, words 
               </ChatLink>
             )}
             {p.call && (
-              <a href={p.call} className={s.plain}>
+              <ContactLink href={p.call} className={s.plain}>
                 {words.call}
-              </a>
+              </ContactLink>
             )}
           </div>
           {p.others.length > 0 && (

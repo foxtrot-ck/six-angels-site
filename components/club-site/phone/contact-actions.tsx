@@ -5,6 +5,7 @@
 // control on the page. Write opens the chat where there is one,
 // else WhatsApp (../chat-link.tsx); Call is a plain tel: link.
 import { ChatLink } from '../chat-link';
+import { ContactLink } from '../contact-link';
 import type { EveningProfile } from '../evening/evening-page';
 import type { EveningWords } from '../evening/words';
 import type { PhoneWords } from './words';
@@ -21,12 +22,12 @@ export function ContactActions({ p, w, pw, shape }: { p: EveningProfile; w: Even
       )}
       <div className={c.acts}>
         {p.call && (
-          <a href={p.call} className={c.call} aria-label={shape === 'stack' ? undefined : w.call} data-action="call">
+          <ContactLink href={p.call} className={c.call} aria-label={shape === 'stack' ? undefined : w.call} data-action="call">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2Z" />
             </svg>
             {shape === 'stack' && <span>{w.call}</span>}
-          </a>
+          </ContactLink>
         )}
         {p.write && (
           <ChatLink href={p.write} className={c.write} data-action="write" aria-label={w.write(p.name)}>

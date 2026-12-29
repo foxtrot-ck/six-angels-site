@@ -26,6 +26,7 @@ import { EveningStage } from './evening-stage';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import { Backdrop } from './backdrop';
 import { ChatLink } from '../chat-link';
+import { ContactLink } from '../contact-link';
 import { EncoreCurtain } from './encore-curtain';
 import { Highlights, Offers, Questions, type EveningPhoto } from './evening-parts';
 import type { StageLook } from './evening-stage';
@@ -83,9 +84,9 @@ export function Actions({ p, w, large = false }: { p: EveningProfile; w: Evening
         </ChatLink>
       )}
       {p.call && (
-        <a href={p.call} className={s.secondary}>
+        <ContactLink href={p.call} className={s.secondary}>
           {w.call}
-        </a>
+        </ContactLink>
       )}
     </div>
   );

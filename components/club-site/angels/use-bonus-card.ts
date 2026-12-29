@@ -3,9 +3,10 @@
 // the last bonus was used, in this browser's localStorage only, never sent anywhere. Tearing the stub starts the count
 // again and keeps the used ticket showing until the next visit is marked. The club counts real visits itself; here
 // demo buttons do. Other tabs follow through the storage event.
+import { KEEPS } from '@/clubs/six-angels/names';
 import { useCallback, useSyncExternalStore } from 'react';
 
-export const BONUS_CARD_KEY = 'six-angels:bonus-card';
+export const BONUS_CARD_KEY = KEEPS.bonus;
 /** after five visits the sixth has the bonus (the club's own offer, 6angels.ch; its terms: clubs/six-angels/words.ts) */
 export const VISITS = 5;
 

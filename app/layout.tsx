@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: look ? `/manifest.webmanifest?${LOOK_PARAM}=${look.token}` : '/manifest.webmanifest',
     icons: look
       ? { icon: { url: lookIcon(look.id, 192), type: 'image/png', sizes: '192x192' }, apple: { url: lookIcon(look.id, 180), sizes: '180x180' } }
-      : { icon: own ? { url: `/icons/app-club-${club.id}-192.png`, type: 'image/png', sizes: '192x192' } : { url: '/icon.svg', type: 'image/svg+xml' }, apple: { url: own ? `/icons/app-club-${club.id}-180.png` : '/apple-icon.png', sizes: '180x180' } },
+      : { icon: own ? { url: `/icons/app-club-${club.publicId ?? club.id}-192.png`, type: 'image/png', sizes: '192x192' } : { url: '/icon.svg', type: 'image/svg+xml' }, apple: { url: own ? `/icons/app-club-${club.publicId ?? club.id}-180.png` : '/apple-icon.png', sizes: '180x180' } },
   };
 }
 
@@ -80,7 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const app = (await headers()).get(APP_HEADER);
   if (app === 'console' || app === 'me') {
     return (
-      <html lang={await appLocale()} data-theme={theme.name} data-club-site={club.id} data-club-app={app} className={themeFonts.variables} suppressHydrationWarning>
+      <html lang={await appLocale()} data-theme={theme.name} data-club-site={club.publicId ?? club.id} data-club-app={app} className={themeFonts.variables} suppressHydrationWarning>
         <body className="min-h-dvh font-sans text-body">
           <ThemeProvider defaultTheme="light" forcedTheme="light">
             {children}
@@ -95,7 +95,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const locale = await clubLocale();
   const look = await homeScreenLook();
   return (
-    <html lang={locale} data-theme={theme.name} data-skin={await siteSkin()} data-club-site={club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
+    <html lang={locale} data-theme={theme.name} data-skin={await siteSkin()} data-club-site={club.publicId ?? club.id} data-scroll-behavior="smooth" className={themeFonts.variables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col font-sans text-body">
         <ClubEntryBoot config={applied} />
         {applied.installPrompt && <AppLockBoot />}
@@ -106,8 +106,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </ClubChrome>
         </ThemeProvider>
         {guestChat() && <GuestChat locale={locale} />}
-        {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.id}-192.png`} locale={locale} look={look?.id ?? null} />}
-        {applied.installPrompt && <AppLock icon={look ? lookIcon(look.id, 192) : `/icons/app-club-${applied.id}-192.png`} name={look?.name ?? applied.name} locale={locale} />}
+        {applied.installPrompt && <InstallDrawer name={applied.name} icon={`/icons/app-club-${applied.publicId ?? applied.id}-192.png`} locale={locale} look={look?.id ?? null} />}
+        {applied.installPrompt && <AppLock icon={look ? lookIcon(look.id, 192) : `/icons/app-club-${applied.publicId ?? applied.id}-192.png`} name={look?.name ?? applied.name} locale={locale} />}
         <FreshApp version={siteVersion()} />
         <WholeScreen />
         {countsVisit(await headers()) && <Visits />}

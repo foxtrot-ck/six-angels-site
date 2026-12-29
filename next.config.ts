@@ -26,7 +26,16 @@ const TWIN_MODULES: Record<TwinFlavour, Record<string, string>> = {
     ...SHAPES_MODULES,
     '@/clubs/six-angels/example-women': './twin/dating/example-women.ts',
     '@/clubs/six-angels/look-lists': './twin/dating/look-lists.ts',
+    '@/clubs/six-angels/names': './twin/dating/names.ts',
     '@/lib/club-site/as-written': './twin/dating/as-written.ts',
+    // what reaches the browser's code, whole, so that nothing of the site's own comes with it
+    '@/lib/club-site/message-words': './twin/dating/message-words.ts',
+    '@/lib/directory/profile-labels': './twin/dating/profile-labels.ts',
+    '@/components/club-site/intro/gate-words': './twin/dating/gate-words.ts',
+    '@/components/club-site/disguise/flower-shop': './twin/dating/nothing.tsx',
+    '@/components/club-site/kit/kit-tryout': './twin/dating/nothing.tsx',
+    '@f-ck/lubekit/guest-open': './twin/dating/guest-open.ts',
+    '@f-ck/lubekit/guest-bubble': './twin/dating/guest-bubble.ts',
     '@/components/club-site/angels/club-logo': './twin/dating/club-logo.tsx',
     '@/components/club-site/evening/silhouettes': './twin/dating/silhouettes.tsx',
     '@/components/club-site/angels/stand-in': './twin/dating/silhouettes.tsx',
@@ -39,7 +48,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // the club's content JSON is read from disk at run time (CLUB_CONTENT_SOURCE=folder)
-  outputFileTracingIncludes: { '/**': ['./clubs/*/content/**/*.json'] },
+  outputFileTracingIncludes: { '/**': ['./clubs/*/content/**/*.json', ...(twin === 'dating' ? ['./twin/dating/content/**/*.json'] : [])] },
   serverExternalPackages: ['pg', 'sharp'],
   turbopack: { resolveAlias: { '@directory/theme-fonts': `./themes/${theme}/fonts.ts`, ...(twin ? TWIN_MODULES[twin] : {}) } },
   async headers() {

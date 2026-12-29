@@ -6,7 +6,8 @@
 // loading curtain on the Glimpse portfolio Matthew sent). The cloth is Matthew's white curtain photo; it drops with a small
 // decaying sway and its hem trails as it parts (after his curtain demo). About 0.6 s in all; once per pass (it re-arms when
 // you scroll back up above the section). Reduced motion: no curtain, the section is simply there.
-import { useEffect, useRef, useState } from 'react';
+import { CLOTH } from '@/clubs/six-angels/names';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import s from './evening.module.css';
 import { ClothCurtain } from './cloth-curtain';
 
@@ -58,7 +59,7 @@ export function EncoreCurtain({ target, top, mark, cloth }: { target: string; to
   }, [target, top, cloth]);
 
   return (
-    <div className={s.white} data-phase={phase} data-cloth={clothOn || undefined} aria-hidden>
+    <div className={s.white} style={{ '--cloth': CLOTH } as CSSProperties} data-phase={phase} data-cloth={clothOn || undefined} aria-hidden>
       <i data-veil="" />
       {clothOn ? (
         <ClothCurtain phase={phase} className={s.clothCanvas} />

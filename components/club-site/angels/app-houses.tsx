@@ -3,6 +3,7 @@
 // (lib/club-site/gateway-houses.ts), a woman's figure as on the women page (clubs/six-angels/looks.ts
 // womenFigures: her own full-length cut-out, else a borrowed one). Who is where is never invented: a house
 // with nobody in on a day is left out of that day. One house (/venues/<id>) is in angels-houses.tsx.
+import { ART_DIR } from '@/clubs/six-angels/names';
 import { HOUSES, housesOfPage, houseGround, houseText, type House } from '@/clubs/six-angels/houses';
 import { womenFigures } from '@/clubs/six-angels/looks';
 import { angelsWords } from '@/clubs/six-angels/words';
@@ -13,7 +14,7 @@ import { HousesStudio, type StudioDay, type StudioWoman } from './houses-studio'
 
 /** the days the page turns through; the site reads the rosters one day further (lib/club-site/content.ts) */
 const DAYS = 7;
-const GROUND = '/club-art/six-angels/houses-ground.svg';
+const GROUND = `${ART_DIR}/houses-ground.svg`;
 
 /** open or closed now, when hours are known: the house's own, else the club's (one record for all houses) */
 export function houseStatus(data: ClubPageData, house: House): { open: boolean; text: string } | null {

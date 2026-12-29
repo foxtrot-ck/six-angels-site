@@ -9,6 +9,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Section } from '@/components/profile/section';
 import { StageFooter } from '@/components/profile/stage-footer';
+import { stageLabels } from '@/components/profile/stage-labels';
 import { StageProfile } from '@/components/profile/stage-profile';
 import { Button } from '@/components/ui/button';
 import { HOUSES, housesOfPage, housePhotoSrc, houseText, type House } from '@/clubs/six-angels/houses';
@@ -16,7 +17,7 @@ import { housesToday } from '@/lib/club-site/gateway-houses';
 import { localDayRange, wallClock } from '@/lib/directory/roster-view';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
 import { clubWords } from '@/lib/club-site/wording';
-import { telHref } from '@/lib/club-site/contact';
+import { callHref } from '@/lib/club-site/contact';
 import { orderGirls, type ClubPageData } from '@/lib/club-site/page-data';
 import { ClubGrid } from '../club-cards';
 import { DirectoryParts } from '../directory-parts';
@@ -114,20 +115,20 @@ export async function AngelsHouse({ data, house }: { data: ClubPageData; house: 
               {n ? h.count(n) : h.none}
             </p>
           }
-          call={contact ? { href: telHref(contact.phone), label: w.app.call } : undefined}
+          call={contact ? { href: callHref(contact), label: w.app.call } : undefined}
           back={{ href: '/venues', label: w.app.back }}
           dock={
             contact && (
               <Button asChild size="lg" className="w-full">
                 {/* TODO(chat): the club's private chat opens here */}
-                <MessageButton locale={locale} to="club" phone={contact.phone} context={h.message(house.town)} data-testid="central-action">
+                <MessageButton locale={locale} to="club" phone={contact.phone} demo={!contact.phone} context={h.message(house.town)} data-testid="central-action">
                   <MessageCircle aria-hidden />
                   {h.msg}
                 </MessageButton>
               </Button>
             )
           }
-          labels={{ ...clubProfileLabels(locale), raise: h.more, lower: w.app.less }}
+          labels={{ ...stageLabels(clubProfileLabels(locale)), raise: h.more, lower: w.app.less }}
         >
           {chips.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-2">

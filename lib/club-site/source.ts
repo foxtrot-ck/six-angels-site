@@ -6,7 +6,7 @@ import type { ClubSiteConfig } from './config';
 
 export function contentDir(config: ClubSiteConfig): string {
   const dir = process.env.CLUB_CONTENT_DIR?.trim();
-  return dir ? path.resolve(dir) : path.join(process.cwd(), 'clubs', config.id, 'content');
+  return dir ? path.resolve(dir) : path.join(process.cwd(), config.contentFolder ?? `clubs/${config.id}/content`);
 }
 
 export type ContentSource = 'folder' | 'database' | 'gateway';

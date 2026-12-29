@@ -298,7 +298,5 @@ export const en: Said = {
     chipNoCut: 'No small talk',
     reportDemoText: 'Nothing is sent in this preview.',
   },
-  gate: { question: 'Ready to meet someone?', rule: 'Ufer is a small dating app around Lake Zurich. Everything in this preview is invented, so nobody can stand you up.', invented: 'I understand that the profile here is invented and its photos are AI-generated.', enter: 'Come in' },
   platform: { poweredBy: 'More at', guide: 'Good manners', guideShort: 'Guide', guideByline: 'A few good manners for first dates, from {club}.', guideSource: 'Read more' },
-  message: { club: 'Write to us', title: 'The chat is coming soon', text: 'We are still building it. Until then there is the telephone. Some people say it is romantic.' },
 };

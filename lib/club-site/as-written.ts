@@ -3,7 +3,7 @@
 // A new dictionary: wrap it too, give it a name here, and list it in tests/twin.test.ts and tests/twin-dating.test.ts.
 
 /** the name of a dictionary: a twin that writes texts of its own (twin/dating) finds them by it */
-export type WordsName = 'angels' | 'evening' | 'phone' | 'glow' | 'glow-report' | 'strings' | 'gate' | 'platform' | 'message';
+export type WordsName = 'angels' | 'evening' | 'phone' | 'glow' | 'glow-report' | 'strings' | 'platform';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `name` is for the module that takes this one's place
 export const asWritten = <T>(words: T, name?: WordsName): T => words;

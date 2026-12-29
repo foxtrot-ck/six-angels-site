@@ -4,7 +4,7 @@
 // visit in ink, the figure in the house's weight. A demo: the state lives in this browser (use-bonus-card.ts), and
 // labelled buttons mark a visit, jump to the sixth and start over. The terms stand under it, in the page.
 import type { AngelsWords } from '@/clubs/six-angels/words';
-import { fill } from '@/lib/club-site/i18n';
+import { fill } from '@/lib/club-site/entry';
 import { TearStub } from './tear-stub';
 import { VISITS, useBonusCard } from './use-bonus-card';
 import s from './bonus-card.module.css';

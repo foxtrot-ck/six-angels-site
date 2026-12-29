@@ -266,7 +266,7 @@
 
 .curtain { position: fixed; inset: 0; z-index: 60; display: flex; pointer-events: none; visibility: hidden; }
 .curtain[data-state='drop'], .curtain[data-state='part'] { visibility: visible; }
-.curtain span { position: relative; flex: 1; height: calc(100% + 7vh); background: url(/club-art/six-angels/curtain/white.webp) repeat-x 0 0 / auto 100%; transform: translateY(-104%); }
+.curtain span { position: relative; flex: 1; height: calc(100% + 7vh); background: var(--cloth) repeat-x 0 0 / auto 100%; transform: translateY(-104%); }
 .curtain span[data-half='right'] { background-position: 100% 0; }
 .curtain[data-state='drop'] span { animation: drop 1100ms var(--ease-out) forwards; }
 .curtain[data-state='part'] span[data-half='left'] { animation: partLeft 1300ms var(--ease-in-out) forwards; }

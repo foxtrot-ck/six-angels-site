@@ -1,17 +1,13 @@
 // The dating flavour's words (twin/README.md): takes the place of lib/club-site/as-written.ts. "6 Shapes" says the site's
 // sentences with other nouns; a dating app needs sentences of its own, so they are written here (words-<language>.ts) and laid
 // over the site's dictionaries. What nobody has written here yet is the site's own text, with the names in RULES replaced:
-// tests/twin-dating.test.ts fails when that says something of NOT_TAME, and names the place.
+// tests/twin-dating.test.ts fails when that says something of NOT_TAME (not-tame.ts), and names the place.
 import type { WordsName } from '@/lib/club-site/as-written';
 import type { Said } from './said';
 import { de } from './words-de';
 import { en } from './words-en';
 import { fr } from './words-fr';
 import { it } from './words-it';
-
-/** what this flavour never shows, beside what no twin shows (NOT_NEUTRAL in ../as-written.ts): the trade's everyday words */
-export const NOT_TAME =
-  /f-ck|\bCHF\b|\bFr\. ?\d|%|\bprices?\b|\bpreis|\bprix\b|\bprezz|\bvisit(?:s|ors?)?\b|\bbesuch|\bvisites?\b|\bvisit[ae]\b|\bvenues?\b|\bstandort|\bservices?\b|dienstleist|\bservizi|\bclub|\breceives?\b|empfäng|empfang|\breçoi|\bricev[eo]no\b|\briceve\b|\bclients?\b|\bkund|\bguests?\b|\bgäste|\bstammg|\bospiti\b|\bflats?\b|\bbonus|\broster|\bbook(?:ed|ing|ings|able)?\b|\bbuchung|\bgebucht|\bbuchbar|\bprenot|\bréserv|\bextras?\b|\bpitch|\bworker|\bhouse\b|\bstudios?\b|\bshapes?\b|zeichenstudio|\bfigures?\b|\bconsent|\bmassage|\bangels?\b/i;
 
 const RULES: readonly (readonly [RegExp, string])[] = [
   [/6 Angels/g, 'Ufer'],

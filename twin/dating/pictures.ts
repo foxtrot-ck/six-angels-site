@@ -18,6 +18,9 @@ const SCENERY: Readonly<Record<string, string>> = {
 };
 const LOOKS: readonly string[] = ['everyday', 'ski'];
 
+/** the drawn ground of the map: the site's own, there is nothing on it but lakes and borders */
+export const datingGround = (pathname: string): string | undefined => (/^\/club-art\/[a-z0-9-]+\/houses-ground\.svg$/.test(pathname) ? '/club-art/six-angels/houses-ground.svg' : undefined);
+
 /** `art`: the address under /club-art/<club>/ without its ending. Undefined: the drawing "6 Shapes" shows (cloth) */
 export function datingPicture(art: string): string | undefined {
   if (art.startsWith('curtain/')) return undefined;

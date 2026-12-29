@@ -1,6 +1,7 @@
 // What the phone app's cards need of a woman (6 Angels, below 768px), as plain data a client component can take: her
 // name, first photo, roster line, house. Only what the site already has; nothing invented. Pure.
 import { housesOfPage } from '@/clubs/six-angels/houses';
+import { contactWays, type ContactWays } from '@/lib/club-site/contact';
 import { clubStrings } from '@/lib/club-site/i18n';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { isInToday, type RosterLine, rosterLineText } from '@/lib/club-site/roster';
@@ -65,11 +66,8 @@ export function clubToday(now: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone }).format(now);
 }
 
-/** the club's central contact (the number and, when it has one, WhatsApp), or null for a template not built yet */
-export function clubContactOf(config: ClubPageData['site']['config']): { phone: string; whatsapp?: string } | null {
-  const c = config.contact;
-  return c.template === 'central' || c.template === 'mixed' ? { phone: c.phone, ...(c.whatsapp ? { whatsapp: c.whatsapp } : {}) } : null;
-}
+/** how the club is reached (lib/club-site/contact.ts), or null for a template not built yet */
+export const clubContactOf = (config: ClubPageData['site']['config']): ContactWays | null => contactWays(config.contact);
 
 /**
  * the club record's own note (prices, hours) only when the record's copy in the page language holds it: the record view falls

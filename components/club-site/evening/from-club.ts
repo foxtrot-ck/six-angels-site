@@ -8,7 +8,7 @@
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
 import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, movingSrcs, spinSrc, womenFigures, zoomsOf } from '@/clubs/six-angels/looks';
-import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
+import { callHref, contactMessage, contactWays, writeHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
 import type { EveningProfile } from './evening-page';
@@ -151,7 +151,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
 
   const house = appGirls(data, [girl])[0]?.house;
   const when = whenText(line, locale, 'long');
-  const contact = site.config.contact.template === 'central' || site.config.contact.template === 'mixed' ? site.config.contact : null;
+  const contact = contactWays(site.config.contact);
   const message = contactMessage(profile.name, line, locale);
 
   // the women before and after her in the club's order (in today first), wrapping round
@@ -193,8 +193,8 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     })(),
     week: sections.roster ? nextDays(data, profile.profileId) : [],
     others,
-    write: contact ? whatsappHref(contact.whatsapp ?? contact.phone, message) : null,
-    call: contact ? telHref(contact.phone) : null,
+    write: contact ? writeHref(contact, message) : null,
+    call: contact ? callHref(contact) : null,
     questions: w.questions.map(q => ({ title: q.title, body: q.body(profile.name) })),
   };
 }

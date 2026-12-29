@@ -164,7 +164,7 @@ export function ClubProfilePage({
   const helpHref = pitch ? (locale.startsWith('de') ? 'https://f-ck.co/de/straight-talk' : 'https://f-ck.co/straight-talk') : `${site.config.directoryOrigin.replace(/\/+$/, '')}/help`;
   const footer = pitch ? (
     <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule pt-6 text-ui text-muted-foreground" data-testid="profile-footer">
-      <ReportDemoButton locale={locale} name={identity.name} className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground" />
+      <ReportDemoButton words={{ report: t.report, reportDemoTitle: t.reportDemoTitle, reportDemoText: t.reportDemoText, closeDemo: t.closeDemo }} name={identity.name} className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground" />
       <a href={helpHref} className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground">
         {t.help}
       </a>

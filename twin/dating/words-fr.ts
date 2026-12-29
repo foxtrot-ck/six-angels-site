@@ -295,7 +295,5 @@ export const fr: Said = {
     chipNoCut: 'Pas de banalités',
     reportDemoText: 'Rien n’est envoyé dans cet aperçu.',
   },
-  gate: { question: 'Envie de rencontrer quelqu’un ?', rule: 'Ufer est une petite app de rencontre autour du lac de Zurich. Dans cet aperçu, tout est inventé : personne ne peut te poser un lapin.', invented: 'J’ai compris : le profil ici est inventé et ses photos sont générées par IA.', enter: 'Entrer' },
   platform: { poweredBy: 'En savoir plus :', guide: 'Les bonnes manières', guideShort: 'Guide', guideByline: 'Quelques bonnes manières pour un premier rendez-vous, par {club}.', guideSource: 'En lire plus' },
-  message: { club: 'Écris-nous', title: 'Le chat arrive bientôt', text: 'Nous y travaillons encore. En attendant, il y a le téléphone. Certains trouvent cela romantique.' },
 };

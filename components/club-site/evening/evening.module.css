@@ -544,7 +544,7 @@
   /* Matthew's white curtain photo (real folds and light, a wavy hem), repeated across each half; a touch taller than the
      screen, so the hem only shows while she drops and parts */
   height: calc(100% + 7vh);
-  background: url(/club-art/six-angels/curtain/white.webp) repeat-x 0 0 / auto 100%;
+  background: var(--cloth) repeat-x 0 0 / auto 100%;
   transform: translateY(-104%);
   transform-origin: 50% 0;
   will-change: transform;

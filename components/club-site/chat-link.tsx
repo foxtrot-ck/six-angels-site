@@ -1,12 +1,13 @@
 'use client';
 // A "Write" link that opens the chat (./guest-chat.tsx) where there is one, and is the plain WhatsApp link where there is
-// not: the chat switched off, not loaded yet, or no script at all.
-import type { ComponentPropsWithoutRef } from 'react';
+// not: the chat switched off, not loaded yet, or no script at all. In a demo it opens the demo notice (./contact-link.tsx).
+import type { ComponentProps } from 'react';
 import { openGuestChat } from '@f-ck/lubekit/guest-open';
+import { ContactLink } from './contact-link';
 
-export function ChatLink(props: ComponentPropsWithoutRef<'a'> & { href: string }) {
+export function ChatLink(props: ComponentProps<typeof ContactLink>) {
   return (
-    <a
+    <ContactLink
       {...props}
       onClick={e => {
         // a new tab or window was asked for: that is the link's

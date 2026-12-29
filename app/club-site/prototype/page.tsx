@@ -35,7 +35,7 @@ import { angelsWords } from '@/clubs/six-angels/words';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { requireClubConfig } from '@/lib/club-site/mode';
-import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
+import { callHref, contactMessage, contactWays, writeHref, type ContactWays } from '@/lib/club-site/contact';
 import { serviceLabel } from '@/lib/club-site/profile-adapter';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +59,7 @@ function sentences(text: string): string[] {
   return text.match(/[^.!?]+[.!?]+/g)?.map(t => t.trim()) ?? [text];
 }
 
-function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | null): EveningProfile {
+function profileOf(ex: ExampleProfile, contact: ContactWays | null): EveningProfile {
   const house = houseById(ex.house);
   const said = sentences(ex.bio[L]);
   const quote = said.length > 1 ? said.at(-1) : undefined;
@@ -80,7 +80,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     .filter((o): o is (typeof all)[number] => !!o && o.name !== ex.name)
     .map(o => ({ name: o.name, href: `/prototype?who=${slugOf(o)}`, status: IN_TODAY, ground: o.ground, figure: exampleLooks(o.name, W, AI)?.find(l => l.id === 'dress')?.src, photo: { src: examplePhoto(o, 1, 800), alt: '', aiLabel: AI } }));
   const rooms = [...(house ? [house] : []), ...HOUSES.filter(h => h.id !== ex.house)].slice(0, 3).map(h => ({ src: housePhotoSrc(h, 800), alt: W.house(h.town) }));
-  const write = whatsappHref(whatsapp ?? undefined, contactMessage(ex.name, null, L));
+  const write = contact && writeHref(contact, contactMessage(ex.name, null, L));
   return {
     name: ex.name,
     age: ex.age,
@@ -108,7 +108,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     week: [],
     others,
     write,
-    call: phone ? telHref(phone) : null,
+    call: contact && callHref(contact),
     questions: W.questions.map(q => ({ title: q.title, body: q.body(ex.name) })),
     notice: `Prototype · ${ex.name} is an invented example, not a real person · the pictures are placeholders or AI-generated`,
   };
@@ -187,9 +187,9 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   const config = requireClubConfig();
   if (config.chrome !== 'angels') notFound();
   const { who, v, bg, curtain, layout: asked, figure, looks, panels, ground, card, page } = await searchParams;
-  const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
+  const contact = contactWays(config.contact);
   // the stage's parts tried on the women grid and "How it works", with a ground switch
-  if (v === 'kit') return <KitTryout girls={tryGirls()} w={tryWords()} write={whatsappHref(contact?.whatsapp ?? contact?.phone ?? undefined) ?? null} call={contact?.phone ? telHref(contact.phone) : null} start={{ ground, card, page }} />;
+  if (v === 'kit') return <KitTryout girls={tryGirls()} w={tryWords()} write={contact && writeHref(contact)} call={contact && callHref(contact)} start={{ ground, card, page }} />;
   // the phone layout: ?layout= to look at one, else the pick kept by the switch on her page, else the club's setting
   const kept = config.phoneLayoutSwitch ? (await cookies()).get(PHONE_CHOICE_COOKIE)?.value : undefined;
   const start = isPhoneLayout(asked) ? phoneChoice(asked, panels === 'raised') : isPhoneChoice(kept) ? kept : phoneChoice(phoneLayout(config.phoneProfile));
@@ -200,7 +200,7 @@ export default async function PrototypePage({ searchParams }: { searchParams: Pr
   const ex = Object.values(EXAMPLES).find(e => slugOf(e) === (who ?? STAND_IN).toLowerCase());
   if (!ex) notFound();
   // the grey studio behind her (?bg=off: the dark page as before); the plain CSS sweep until its picture exists
-  const p = { ...profileOf(ex, contact?.phone ?? null, contact?.whatsapp ?? contact?.phone ?? null), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)), clothCurtain: curtain === 'cloth' };
+  const p = { ...profileOf(ex, contact), backdrop: bg === 'off' ? undefined : (BACKDROP ?? (true as const)), clothCurtain: curtain === 'cloth' };
   // the stage: four whole pages around her, tabs under her feet; ?v=scrub keeps the scrubbed evening it replaced, to compare
   if (v === 'stage') {
     const forPhone = { ...p, ...(standin ? { looks: placeholderLooks(W) } : {}) };

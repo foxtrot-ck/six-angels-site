@@ -5,6 +5,7 @@
 // windows and blocked storage simply start empty) and never sent anywhere. The server renders the empty state; the
 // stored one arrives right after hydration.
 import { useSyncExternalStore } from 'react';
+import { KEEPS } from '@/clubs/six-angels/names';
 import type { Picks } from '@/lib/guide/quiz-score';
 
 export type GuideCountry = 'ch' | 'de' | 'at';
@@ -14,7 +15,7 @@ interface State {
   country: GuideCountry;
 }
 
-const KEY = 'fckco-guide:v1';
+const KEY = KEEPS.guide;
 const SERVER: State = { picks: {}, country: 'ch' };
 let state: State = SERVER;
 /** the choices storage refused, the last one per question (null: taken back) and the country: made again on whatever

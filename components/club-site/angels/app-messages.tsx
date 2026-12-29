@@ -4,6 +4,7 @@
 // scripted. Both screens say so ("Preview: messages are not sent yet"). The inbox (conversation rows, unread badges)
 // and a thread on her photo (after Construct Design's photo-thread: her name heavy on the picture, glass bubbles on a
 // blurred sheet, white ones for you, typing dots, quick replies, a composer). TODO(chat): the real inbox replaces this.
+import { KEEPS } from '@/clubs/six-angels/names';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -16,7 +17,7 @@ import a from './app.module.css';
 import m from './messages.module.css';
 
 /** localStorage: the ids of the preview's threads that have been opened (their badge goes) */
-const READ_KEY = 'angels-threads-read';
+const READ_KEY = KEEPS.read;
 const READ_EVENT = 'angels-threads-read';
 const subscribe = (cb: () => void) => {
   window.addEventListener('storage', cb);

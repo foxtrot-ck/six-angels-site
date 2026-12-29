@@ -1,0 +1,25 @@
+{
+  "record": {
+    "schema_version": "1.0",
+    "club_id": "00000000-0000-4000-8000-0000000000fe",
+    "language_of_truth": "de",
+    "identity": {
+      "trading_name": "Ufer",
+      "kinds": [
+        "club"
+      ],
+      "languages": [
+        "de",
+        "en",
+        "fr",
+        "it"
+      ]
+    },
+    "location": {
+      "country": "CH"
+    },
+    "hours": {
+      "timezone": "Europe/Zurich"
+    }
+  }
+}

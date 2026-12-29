@@ -10,6 +10,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
+import { ContactLink } from '../contact-link';
 import { MessageButton } from '../message-button';
 import { LogoName } from '@/components/club-site/angels/club-logo';
 import { LanguageMenu } from './language-menu';
@@ -21,6 +22,7 @@ export interface DeskBarProps {
   locale: string;
   languages: string[];
   links: { href: string; label: string }[];
+  /** the club's number; null beside a `call`: a demo */
   phone: string | null;
   call: string | null;
   menu: SiteMenuProps;
@@ -75,13 +77,13 @@ export function DeskBar({ name, locale, languages, links, phone, call, menu, lab
           {/* the club's own call and Write: her stage hides them, where every Write is to her (her-stage.module.css) */}
           <span className={d.contact} data-club-contact="">
             {call && (
-              <a href={call} className={d.callLink}>
+              <ContactLink href={call} className={d.callLink}>
                 {labels.call}
-              </a>
+              </ContactLink>
             )}
-            {phone && (
+            {call && (
               // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-              <MessageButton locale={locale} to="club" phone={phone} className={cn(d.write)}>
+              <MessageButton locale={locale} to="club" phone={phone} demo={!phone} className={cn(d.write)}>
                 {labels.write}
               </MessageButton>
             )}

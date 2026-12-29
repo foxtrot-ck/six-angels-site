@@ -7,7 +7,7 @@
 // button. Back to the club: tap the shop's name three times.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FlowerShop } from './flower-shop';
+import { FlowerShop } from '@/components/club-site/disguise/flower-shop';
 
 const KEY = 'club-disguise';
 const TITLE = { en: 'Paradisea · Tropical flowers', de: 'Paradisea · Tropische Blumen' };

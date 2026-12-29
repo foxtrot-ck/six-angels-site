@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "ufer-example-1",
+  "status": "published",
+  "default_locale": "de",
+  "person": {
+    "stage_name": "Example 1"
+  },
+  "consent": {
+    "adult": true
+  },
+  "disclosure": {
+    "ai_generated_media": true
+  }
+}

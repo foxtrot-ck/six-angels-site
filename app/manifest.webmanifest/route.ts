@@ -19,7 +19,7 @@ export function GET(request: Request): Response {
   const look = readLook(new URL(request.url).searchParams.get(LOOK_PARAM));
   const name = look?.name ?? club.name;
   const start = look ? `/?${LOOK_PARAM}=${look.token}` : '/';
-  const own = CLUB_ICONS.includes(club.id) ? { icons: icons(size => `/icons/app-club-${club.id}-${size}.png`) } : {};
+  const own = CLUB_ICONS.includes(club.id) ? { icons: icons(size => `/icons/app-club-${club.publicId ?? club.id}-${size}.png`) } : {};
   const manifest: MetadataRoute.Manifest = {
     id: start,
     name,

@@ -5,6 +5,7 @@
 // and the cloth trails, swings and settles; on 'open' each rail slides out to its side and gathers, so the cloth lags
 // behind and its hem swings after it. Nothing is keyframed, so it never plays quite the same way twice.
 // EncoreCurtain drives it by phase; the photo curtain (plain CSS) stays the default and the fallback without WebGL.
+import { ART_DIR } from '@/clubs/six-angels/names';
 import { useEffect, useRef } from 'react';
 
 export type ClothPhase = 'idle' | 'down' | 'hold' | 'open';
@@ -13,7 +14,7 @@ const NX = 18; // points across one half
 const NY = 26; // points down
 const DROP_S = 1.0; // the rails lower over this long
 const OPEN_S = 1.3; // and draw apart over this long
-const TEX = '/club-art/six-angels/curtain/white.webp';
+const TEX = `${ART_DIR}/curtain/white.webp`;
 const TEX_ASPECT = 640 / 948; // one repeat of the photo, width over height
 
 type Pt = { x: number; y: number; z: number; px: number; py: number; pz: number; rx: number };

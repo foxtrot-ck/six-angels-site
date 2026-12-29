@@ -4,10 +4,8 @@
 // TODO(chat): `context` as the prefilled first message.
 import { useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { openGuestChat } from '@f-ck/lubekit/guest-open';
-import { demoSafeTelHref, phoneText } from '@/lib/club-site/contact';
-import { clubStrings } from '@/lib/club-site/i18n';
+import { demoSafeTelHref, phoneText } from '@/lib/club-site/phone-number';
 import { messageWords } from '@/lib/club-site/message-words';
-
 
 export interface MessageButtonProps extends Omit<ComponentPropsWithoutRef<'button'>, 'children'> {
   locale: string;
@@ -57,7 +55,7 @@ export function MessageButton({ locale, phone, context, to = 'her', demo = false
           <h2 id={title} style={{ margin: 0, fontSize: 24, lineHeight: 1.1, fontWeight: 500, letterSpacing: '-0.03em' }}>
             {w.title}
           </h2>
-          <p style={{ margin: 0, fontSize: 16, lineHeight: '24px', opacity: 0.7 }}>{demo ? clubStrings(locale).demoContact : w.text}</p>
+          <p style={{ margin: 0, fontSize: 16, lineHeight: '24px', opacity: 0.7 }}>{demo ? w.demo : w.text}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {phone && !demo && demoSafeTelHref(phone) && (
               <a href={demoSafeTelHref(phone)!} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 20px', borderRadius: 999, background: 'var(--primary, #0063e1)', color: 'var(--primary-foreground, #fff)', textDecoration: 'none', fontWeight: 600 }}>

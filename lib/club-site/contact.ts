@@ -6,24 +6,11 @@
 // it by value (not by a pitch flag alone, so a placeholder can never dial even if a config forgets the flag);
 // surfaces render the demo tag instead of a tel:/wa.me/Maps link.
 import type { ClubContact } from './config';
+import { DEMO_HREF, isPlaceholderPhone, phoneDigits, telHref } from './phone-number';
 import { clubStrings, fill } from './i18n';
 import { nextDayText, type RosterLine } from './roster';
 
-/** "+41 44 123 45 67" → "41441234567" */
-export const phoneDigits = (phone: string) => phone.replace(/[^\d]/g, '');
-
-/**
- * a number nobody can be reached on: too short, or a country code followed by zeros / a repeated placeholder
- * digit (+41 00 000 00 00, +41 000 000 000 …). A real Swiss number has a non-zero area part, so this never
- * matches one.
- */
-export function isPlaceholderPhone(number: string | undefined | null): boolean {
-  if (!number) return true;
-  const d = phoneDigits(number);
-  if (d.length < 9) return true;
-  const national = d.startsWith('41') ? d.slice(2) : d;
-  return /^0+$/.test(national) || /^(\d)\1+$/.test(national);
-}
+export * from './phone-number';
 
 /** a map pin that is a placeholder, not a place: the audit's 47,8, or no coordinates at all */
 export function isPlaceholderGeo(lat: number | undefined, lon: number | undefined): boolean {
@@ -37,9 +24,6 @@ export function isPlaceholderText(text: string | undefined | null): boolean {
   return /\b0000\b|placeholder|example\.(org|com|net)\b/i.test(text);
 }
 
-/** a tel: link, or null when the number is placeholder data (render the demo tag instead) */
-export const demoSafeTelHref = (number: string | undefined | null): string | null => (isPlaceholderPhone(number) ? null : telHref(number!));
-
 /** "Hi, I'd like to see Mia today around …" in the page language, by where she stands on the roster */
 export function contactMessage(name: string, line: RosterLine | null, locale: string): string {
   const t = clubStrings(locale);
@@ -47,8 +31,6 @@ export function contactMessage(name: string, line: RosterLine | null, locale: st
   if (line?.kind === 'next') return fill(t.waDay, { name, day: nextDayText(line, locale, 'long') });
   return fill(t.waAny, { name });
 }
-
-export const telHref = (number: string) => `tel:+${phoneDigits(number)}`;
 
 /** `href` is the call fallback (tel:), `text` the first message the club's chat will be prefilled with;
  *  `demo` marks placeholder data: the button explains the demo and offers no call */
@@ -71,17 +53,22 @@ export function directionsHref(place: { lat?: number; lon?: number; address?: st
   return `https://www.google.com/maps/dir/?${q.toString()}`;
 }
 
-/** "+41 00 000 00 00"-style display of an E.164 number (groups of the national part; good enough for CH / DE) */
-export function phoneText(number: string): string {
-  const d = phoneDigits(number);
-  const cc = d.slice(0, 2);
-  const rest = d.slice(cc.length);
-  return `+${cc} ${rest.slice(0, 2)} ${rest.slice(2, 5)} ${rest.slice(5, 7)} ${rest.slice(7)}`.trim().replace(/\s+/g, ' ');
-}
-
 /** a WhatsApp chat with the club's number, the first message prefilled; null when the club has no WhatsApp
  *  number, or only a placeholder one (a wa.me link to +41 00 … must never render) */
 export function whatsappHref(number: string | undefined, text?: string): string | null {
   if (!number || isPlaceholderPhone(number)) return null;
   return `https://wa.me/${phoneDigits(number)}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
+
+/** how the club is reached from its pages; `phone` null: a demo (config `contact.template: 'demo'`) */
+export interface ContactWays { phone: string | null; whatsapp?: string }
+
+/** the club's central number, and its WhatsApp where it has one, or a demo's nothing; null for a template not built yet */
+export function contactWays(c: ClubContact): ContactWays | null {
+  if (c.template === 'demo') return { phone: null };
+  return c.template === 'central' || c.template === 'mixed' ? { phone: c.phone, ...(c.whatsapp ? { whatsapp: c.whatsapp } : {}) } : null;
+}
+
+/** where "Call" and "Write" lead, for a ContactLink */
+export const callHref = (ways: ContactWays): string => (ways.phone === null ? DEMO_HREF : telHref(ways.phone));
+export const writeHref = (ways: ContactWays, text?: string): string | null => (ways.phone === null ? DEMO_HREF : whatsappHref(ways.whatsapp ?? ways.phone, text));

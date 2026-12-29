@@ -2,11 +2,12 @@
 // full-length cut-outs, one pose and framing per woman, top look first. AI-generated (scripts/make-looks.mjs, LU Cloud,
 // nano-banana-3-edit) from her example photos; every one fully dressed. A real woman's looks come from her own
 // pictures, never from here.
+import { ART_DIR } from '@/clubs/six-angels/names';
 import { BORROWED_PICTURES, EXAMPLE_LOOKS, MOVING_LOOKS, SPINS, STAND_IN, ZOOMS } from '@/clubs/six-angels/look-lists';
 
 export { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, STAND_IN } from '@/clubs/six-angels/look-lists';
 
-export const LOOKS_DIR = '/club-art/six-angels/looks';
+export const LOOKS_DIR = `${ART_DIR}/looks`;
 
 /** she shows at most this many looks on a phone, in her own order */
 export const MAX_LOOKS = 6;
@@ -18,7 +19,7 @@ export type LookName = 'coat' | 'dress' | 'robe' | 'ski' | 'everyday' | Numbered
 export const isOutfit = (look: LookName): look is NumberedLook => look.startsWith('look-');
 
 /** the clip of her turning in this look, without its ending (.av1.mp4 and .mp4; components/club-site/evening/spin.tsx) */
-export const spinSrc = (name: string, look: LookName) => (SPINS.includes(name.toLowerCase()) ? `/club-art/six-angels/spins/${name.toLowerCase()}-${look}` : undefined);
+export const spinSrc = (name: string, look: LookName) => (SPINS.includes(name.toLowerCase()) ? `${ART_DIR}/spins/${name.toLowerCase()}-${look}` : undefined);
 
 /** a slow camera move on one of her looks: 'in' goes closer to her face, 'out' starts there and widens to all of her */
 export type Zoom = 'in' | 'out';
@@ -45,7 +46,7 @@ export function zoomsOf(looks: readonly { src?: string; moving?: string }[], nam
 export function movingSrcs(name: string): { moving: string; src: string }[] {
   const hers = plain(name);
   return MOVING_LOOKS.filter(file => file.replace(/-\d+$/, '') === hers).map(file => {
-    const path = `/club-art/six-angels/moving/${file}`;
+    const path = `${ART_DIR}/moving/${file}`;
     return { moving: `${path}.webp`, src: `${path}-still.webp` };
   });
 }

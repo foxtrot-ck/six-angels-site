@@ -5,6 +5,7 @@
 // settings (site-menu.tsx). Clear at the top of a page, glass once the page scrolls under it. Her page, a venue's page and a
 // message thread are pushed screens with a way back of their own: there the row is not drawn;
 // her page keeps the menu's button, at the right of its own top row (app.module.css .herMenu).
+import { KEEPS } from '@/clubs/six-angels/names';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type MouseEvent } from 'react';
@@ -15,7 +16,7 @@ import { SiteMenu, type PhoneMenu, type SiteMenuProps } from './site-menu';
 import a from './app.module.css';
 
 /** localStorage: the messages preview has been opened */
-export const MESSAGES_SEEN_KEY = 'angels-messages-seen';
+export const MESSAGES_SEEN_KEY = KEEPS.seen;
 const SEEN_EVENT = 'angels-messages-seen';
 
 /** the inbox calls this once it is on screen */

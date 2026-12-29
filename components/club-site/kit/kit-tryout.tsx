@@ -5,6 +5,7 @@
 // she stands on: which page, which ground (the studio sweep, flat studio grey, black), and on the grid which card (her
 // name under a square photo, the photo as a print, her name on the photo). The choices are kept in the address
 // (?ground=…&card=…&page=…) so a view can be shared. Everything shown is an invented example.
+import { ContactLink } from '../contact-link';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/instrument-serif/latin-ext-400-italic.css';
 import { useId, useState, type CSSProperties } from 'react';
@@ -194,14 +195,14 @@ export function KitTryout({ girls, w, write, call, start }: { girls: TryGirl[]; 
               {(write || call) && (
                 <div className={k.actions}>
                   {write && (
-                    <a href={write} className={k.btn} data-kind="write">
+                    <ContactLink href={write} className={k.btn} data-kind="write">
                       {w.write}
-                    </a>
+                    </ContactLink>
                   )}
                   {call && (
-                    <a href={call} className={k.btn}>
+                    <ContactLink href={call} className={k.btn}>
                       {w.call}
-                    </a>
+                    </ContactLink>
                   )}
                 </div>
               )}

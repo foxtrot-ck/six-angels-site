@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useGirlFilter, type ClubListLabels } from '../club-girls-list';
 import { ClubFilter } from '../kit/club-filter';
-import { flyPlaces } from './fly-through-data';
+import { flyPlaces } from './fly-places';
 import { useFlight } from './use-flight';
 import type { RowWoman } from './women-row-data';
 import { isShort } from '../install/whole-screen';

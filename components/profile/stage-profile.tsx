@@ -12,10 +12,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState, ViewTransition, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { ProfilePhoto } from '@/components/directory/profile-photo';
-import { monogramOf } from '@/lib/club-site/profile-adapter';
-import { fillLabel, PROFILE_LABELS, type ProfileLabels } from '@/lib/directory/profile-labels';
+import { ContactLink } from '@/components/club-site/contact-link';
+import { monogramOf } from '@/lib/club-site/monogram';
+import { fillLabel, PROFILE_LABELS } from '@/lib/directory/profile-labels';
 import type { ProfileMedia } from '@/lib/directory/profile-view';
 import { cn } from '@/lib/utils';
+import type { StageLabels } from './stage-labels';
 import s from './stage-profile.module.css';
 import { sentFrom } from './motion';
 import { useSheet } from './use-sheet';
@@ -41,7 +43,7 @@ export interface StageProfileProps {
   dock?: ReactNode;
   /** the section bar (StickySectionNav with `scroller`), placed at the sheet's top edge */
   nav?: ReactNode;
-  labels?: Pick<ProfileLabels, 'photosOf' | 'photoOf' | 'previousPhoto' | 'nextPhoto' | 'slideOf' | 'raise' | 'lower'>;
+  labels?: StageLabels;
   /** the rest of the profile (the page's own parts) */
   children: ReactNode;
 }
@@ -165,9 +167,9 @@ export function StageProfile({ photos, name, age, line, call, back, note, dock, 
             </div>
             {line && <div className="mt-2 text-ui lg:mt-3">{line}</div>}
             {call && (
-              <a href={call.href} className={s.call} aria-label={call.label}>
+              <ContactLink href={call.href} className={s.call} aria-label={call.label}>
                 <Phone aria-hidden className="size-5" />
-              </a>
+              </ContactLink>
             )}
           </div>
           <div className={s.rest}>{children}</div>

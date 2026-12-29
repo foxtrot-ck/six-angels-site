@@ -20,6 +20,7 @@
     "dev:dating": "node scripts/twin/run.mjs dev dating",
     "build:dating": "node scripts/twin/run.mjs build dating",
     "start:dating": "node scripts/twin/run.mjs start dating",
+    "check:dating": "node scripts/twin/check-dating.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",

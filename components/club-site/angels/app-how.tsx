@@ -16,7 +16,7 @@ export async function AppHow({ data }: { data: ClubPageData }) {
   const { site, locale, now } = data;
   const w = await clubWords(locale);
   const contact = clubContactOf(site.config);
-  const wa = contact ? whatsappHref(contact.whatsapp) : null;
+  const wa = contact?.phone ? whatsappHref(contact.whatsapp) : null;
   const hours = site.view.hours;
   const todayKey = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: site.timezone }).format(now).slice(0, 3).toLowerCase();
   const today = hours?.days?.find(d => d.day.value.slice(0, 3).toLowerCase() === todayKey);
@@ -72,7 +72,7 @@ export async function AppHow({ data }: { data: ClubPageData }) {
             </a>
           ) : (
             // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-            <MessageButton locale={locale} to="club" phone={contact.phone} className={cn(h.write, a.press)}>
+            <MessageButton locale={locale} to="club" phone={contact.phone} demo={!contact.phone} className={cn(h.write, a.press)}>
               {w.nav.write}
             </MessageButton>
           ))}

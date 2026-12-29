@@ -291,7 +291,5 @@ export const it: Said = {
     chipNoCut: 'Niente chiacchiere vuote',
     reportDemoText: 'In questa anteprima non viene inviato nulla.',
   },
-  gate: { question: 'Ti va di conoscere qualcuno?', rule: 'Ufer è una piccola app di incontri intorno al lago di Zurigo. In questa anteprima è tutto inventato, quindi nessuno può darti buca.', invented: 'Ho capito: il profilo qui è inventato e le sue foto sono generate con IA.', enter: 'Entra' },
   platform: { poweredBy: 'Altro su', guide: 'Buone maniere', guideShort: 'Guida', guideByline: 'Un po’ di buone maniere per il primo appuntamento, da {club}.', guideSource: 'Leggi di più' },
-  message: { club: 'Scrivici', title: 'La chat arriva presto', text: 'Ci stiamo ancora lavorando. Nel frattempo c’è il telefono. Qualcuno lo trova romantico.' },
 };
