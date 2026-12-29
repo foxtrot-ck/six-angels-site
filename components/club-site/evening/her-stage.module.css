@@ -111,7 +111,13 @@
 
 /* the cover: both sides start on one line under her name */
 .page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * (.8 + var(--tail, 0)) + clamp(20px, 4svh, 44px)); }
-.page[data-id='her'] .sideIn { margin-block: 0 auto; }
+/* the two sides mirror each other around her: the same narrow measure, each held centred in the band beside her body,
+   the left one set flush against her like the right one, so the cover reads as one composition and not two columns */
+.page[data-id='her'] .side { --col: clamp(300px, 23vw, 400px); }
+.page[data-id='her'] .sideIn { margin-block: auto; }
+.page[data-id='her'] .side[data-side='left'] { text-align: right; }
+.page[data-id='her'] .side[data-side='left'] .text { margin-left: auto; }
+.page[data-id='her'] .side[data-side='right'] .sideIn { padding-top: 6px; }
 /* her photos get the room */
 .page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
 
@@ -212,12 +218,10 @@
 
 /* ------------------------------------------------------------------ the tabs she stands on */
 
+/* the tabs and the step onward sit together, centred under her: one place to look for where to go */
+.bottom { position: absolute; z-index: 5; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; }
 .tabs {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
+  position: relative;
   width: max-content;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
@@ -233,15 +237,12 @@
 .tabs button[aria-current] { color: var(--a-ground); }
 .tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform 800ms var(--ease-in-out); }
 
-.next { position: absolute; z-index: 5; right: var(--pad); bottom: 19px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
-.next span { color: var(--a-dim); transition: color var(--duration-2) ease; }
-.next strong { font-weight: 600; }
+.next { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px); color: var(--a-text); cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease, border-color var(--duration-2) ease; }
 .next svg { transition: transform var(--duration-3) var(--ease-out); }
-.next:hover { background: var(--a-text); color: var(--a-ground); }
-.next:hover span { color: inherit; opacity: .7; }
+.next:hover { background: var(--a-text); border-color: var(--a-text); color: var(--a-ground); }
 .next:hover svg { transform: translateY(2px); }
 
-.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 24px; display: flex; align-items: center; gap: 14px; font-size: 12px; line-height: 1.2; color: var(--a-dim); }
+.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 18px; height: 48px; display: flex; align-items: center; gap: 14px; font-size: 12px; line-height: 1.2; color: var(--a-dim); }
 .motion { display: inline-flex; padding: 3px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .motion span { padding: 5px 9px; border-radius: 999px; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
 .motion span[data-on] { background: var(--a-text); color: var(--a-ground); }

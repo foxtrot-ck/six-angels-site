@@ -343,25 +343,24 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
           {dock}
         </div>
 
-        {/* the tabs she stands on */}
-        <nav className={c.tabs} aria-label={words.tabs} style={{ ['--i' as string]: Math.min(at, tabs.length - 1), ['--n' as string]: tabs.length } as CSSProperties}>
-          <i className={c.tabPill} aria-hidden />
-          {tabs.map((t, i) => (
-            <button key={t} type="button" aria-current={i === at ? 'page' : undefined} onClick={() => go(i)}>
-              {t}
+        {/* the tabs she stands on, and the step onward beside them */}
+        <div className={c.bottom}>
+          <nav className={c.tabs} aria-label={words.tabs} style={{ ['--i' as string]: Math.min(at, tabs.length - 1), ['--n' as string]: tabs.length } as CSSProperties}>
+            <i className={c.tabPill} aria-hidden />
+            {tabs.map((t, i) => (
+              <button key={t} type="button" aria-current={i === at ? 'page' : undefined} onClick={() => go(i)}>
+                {t}
+              </button>
+            ))}
+          </nav>
+          {nextTab && (
+            <button type="button" className={c.next} onClick={() => go(live.current.at + 1)} aria-label={`${words.next}: ${nextTab}`} title={`${words.next}: ${nextTab}`}>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
             </button>
-          ))}
-        </nav>
-
-        {nextTab && (
-          <button type="button" className={c.next} onClick={() => go(live.current.at + 1)}>
-            <span>{words.next}</span>
-            <strong key={nextTab}>{nextTab}</strong>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-              <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          </button>
-        )}
+          )}
+        </div>
 
         <div className={c.corner}>
           {(label || looks[0]?.aiLabel) && <span>{label || looks[0]?.aiLabel}</span>}
