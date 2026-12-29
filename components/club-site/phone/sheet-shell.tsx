@@ -44,7 +44,7 @@ function heights(el: HTMLElement): Record<Stop, number> {
   return { rest: 104, half: Math.round(frame * 0.56), full: frame - 132 };
 }
 
-export function SheetShell({ name, status, sections, actions, label, words }: {
+export function SheetShell({ name, status, sections, actions, label, words, switchable = false }: {
   /** her name, the one thing the sheet says at rest; tapping it opens her page */
   name: ReactNode;
   /** "In today", beside her name on the open sheet */
@@ -54,9 +54,11 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
   actions: ReactNode;
   label: string;
   words: { close: string; grab: string; sections: string; open: string };
+  /** the menu offers the shapes of its top edge (edge-switch.tsx) */
+  switchable?: boolean;
 }) {
   const { go, hold } = usePhone();
-  const edge = useSheetEdge();
+  const edge = useSheetEdge(switchable);
   const [stop, setStopState] = useState<Stop>('rest');
   const open = stop !== 'rest';
   const sheet = useRef<HTMLElement>(null);

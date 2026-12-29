@@ -33,7 +33,8 @@ function pick(edge: Edge) {
   listeners.forEach(l => l());
 }
 
-export const useSheetEdge = () => useSyncExternalStore<Edge>(subscribe, current, () => 'round');
+/** the shape on show: the kept one while the menu offers the choice, else round, so nobody is left with one they can't change */
+export const useSheetEdge = (switchable: boolean) => useSyncExternalStore<Edge>(subscribe, () => (switchable ? current() : 'round'), () => 'round');
 
 export interface EdgeLabels {
   label: string;

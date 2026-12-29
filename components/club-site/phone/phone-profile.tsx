@@ -205,6 +205,7 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
                 // sections drive her look: About her second, Offers, Limits and Visit her third, House her fourth
                 sections={sections.map(s => ({ ...s, look: Math.min(SECTION_LOOK[s.id], last) }))}
                 actions={<ContactActions p={p} w={w} pw={pw} shape="row" />}
+                switchable={switchable}
               />
             </>
           }
