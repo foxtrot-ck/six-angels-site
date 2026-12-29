@@ -20,6 +20,9 @@ export interface BlockProps {
 export const BLOCK_IDS = ['about', 'offers', 'limits', 'visit', 'house'] as const;
 export type BlockId = (typeof BLOCK_IDS)[number];
 
+/** a fact longer than this many characters doesn't fit half the width of a phone */
+const WIDE_FACT = 16;
+
 function Heading({ on, children }: { on?: boolean; children: string }) {
   return on ? <h3 className={c.kicker}>{children}</h3> : null;
 }
@@ -52,9 +55,10 @@ export function AboutBlock({ p, pw, heading }: BlockProps) {
       ))}
       {p.quote && <p className={c.text}>{p.quote}</p>}
       {p.facts.length > 0 && (
-        <dl className={c.facts}>
+        <dl className={c.factGrid}>
           {p.facts.map(f => (
-            <div key={f.k}>
+            // a long value takes the whole row rather than breaking into a narrow column
+            <div key={f.k} data-wide={f.v.length > WIDE_FACT ? '' : undefined}>
               <dt>{f.k}</dt>
               <dd>{f.v}</dd>
             </div>
@@ -71,7 +75,7 @@ export function OffersBlock({ p, w, pw, heading }: BlockProps) {
   return (
     <section className={c.block} data-block="offers">
       <Heading on={heading}>{w.offers.title}</Heading>
-      <ul className={c.rows}>
+      <ul className={c.tiles}>
         {p.offers.all.map(o => (
           <li key={o.label}>
             <span>{o.label}</span>
@@ -88,7 +92,7 @@ export function LimitsBlock({ p, w, pw, heading }: BlockProps) {
   return (
     <section className={c.block} data-block="limits">
       <Heading on={heading}>{pw.sections.limits}</Heading>
-      <ul className={c.rows}>
+      <ul className={`${c.rows} ${c.marks}`}>
         {p.limits.condom && <li>{w.limits.condom}</li>}
         {p.limits.not.map(l => (
           <li key={l}>{w.limits.not(l)}</li>

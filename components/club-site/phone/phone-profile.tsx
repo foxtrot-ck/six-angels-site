@@ -111,11 +111,21 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
         </>
       ),
     },
-    { id: 'offers' as const, title: pw.sections.offers, node: <OffersBlock {...blocks} heading /> },
-    { id: 'limits' as const, title: pw.sections.limits, node: <LimitsBlock {...blocks} heading /> },
+    // what she offers and her limits answer one question, so they share a section and a label: one place to look, and
+    // one label fewer in a row that has to fit a phone
+    {
+      id: 'offers' as const,
+      title: p.offers.all.length > 0 ? `${pw.sections.offers} · ${pw.sections.limits}` : pw.sections.limits,
+      node: (
+        <>
+          <OffersBlock {...blocks} heading />
+          <LimitsBlock {...blocks} heading />
+        </>
+      ),
+    },
     { id: 'visit' as const, title: pw.sections.visit, node: <VisitBlock {...blocks} heading /> },
     { id: 'house' as const, title: pw.sections.house, node: <HouseBlock {...blocks} heading /> },
-  ].filter(s => (s.id === 'offers' ? p.offers.all.length > 0 : s.id === 'visit' ? p.questions.length > 0 : true));
+  ].filter(s => (s.id === 'visit' ? p.questions.length > 0 : true));
   const portrait = p.photos.find(ph => !ph.video);
   const face = (
     <div className={c.face} aria-hidden>
