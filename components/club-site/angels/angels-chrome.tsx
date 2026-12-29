@@ -26,6 +26,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
   const glow = glowLinks();
   const languages = [...config.languages];
+  const phoneWords = await herPhoneWords(locale);
   const pages = [
     { href: '/women', label: w.app.tabs.girls },
     { href: '/venues', label: w.app.tabs.houses },
@@ -74,7 +75,8 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         languages={languages}
         flowers={flowers}
         settings={w.footer.settings}
-        layout={config.phoneLayoutSwitch ? { labels: (await herPhoneWords(locale)).layouts, start: phoneChoice(phoneLayout(config.phoneProfile)) } : undefined}
+        zoom={phoneWords.zoom}
+        layout={config.phoneLayoutSwitch ? { labels: phoneWords.layouts, start: phoneChoice(phoneLayout(config.phoneProfile)) } : undefined}
       />
       {entry}
       {layer}

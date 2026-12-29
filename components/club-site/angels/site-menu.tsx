@@ -16,6 +16,7 @@ import { disguiseOn } from '../disguise/disguise';
 import { FooterLanguage } from '../footer-language';
 import { PinRow } from '../lock/pin-row';
 import { LayoutSwitch, type LayoutLabels } from '../phone/layout-switch';
+import { ZoomSwitch, type ZoomLabels } from '../phone/zoom-switch';
 import { useBackClose } from '../use-back-close';
 import { ChevronIcon, MenuIcon, PhoneIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
@@ -43,6 +44,8 @@ export interface PhoneMenu {
   settings: string;
   /** the pitch's switch between her page's phone layouts, and the one it opens in */
   layout?: { labels: LayoutLabels; start: PhoneChoice };
+  /** the slow zoom on the women's pages, on or off */
+  zoom: ZoomLabels;
   /** the flower shop's name, where the disguise is on */
   flowers?: string;
 }
@@ -119,6 +122,8 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
                     <LayoutSwitch {...phoneMenu.layout} className={a.seg} activeClass={a.segOn} />
                   </>
                 )}
+                <p className={a.menuLabel}>{phoneMenu.zoom.label}</p>
+                <ZoomSwitch labels={phoneMenu.zoom} className={a.seg} activeClass={a.segOn} />
               </div>
             </details>
             <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />

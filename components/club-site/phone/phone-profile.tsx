@@ -37,13 +37,11 @@ import { Arrived, RosterBack } from './open-from-roster';
 import { LayoutShell, PhoneRoot } from './phone-state';
 import { SectionScroll } from './section-scroll';
 import { SheetShell } from './sheet-shell';
+import { MAX_LOOKS } from '@/clubs/six-angels/looks';
 import { TabsShell } from './tabs-shell';
 import type { PhoneWords } from './words';
 import { StudioRoom } from '../studio-room';
 import c from './phone.module.css';
-
-/** she shows at most this many looks on a phone, in her own order */
-export const MAX_LOOKS = 6;
 
 /** which of her looks each section of the sheet shows, counted from 0 */
 const SECTION_LOOK: Record<BlockId, number> = { about: 1, offers: 2, limits: 2, visit: 2, house: 3 };

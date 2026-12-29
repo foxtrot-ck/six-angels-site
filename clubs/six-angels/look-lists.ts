@@ -24,11 +24,10 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
 export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol'];
 
 /**
- * which of her looks the phone page zooms slowly on, by her name and the look's number as the bars there count (from 1);
- * one or two each. Switched with: node scripts/zoom-look.mjs <her name> <number> in|out|off
+ * whose slow zooms on the phone page are not the usual two (looks.ts zoomsOf): only the looks written here, by their
+ * number as the bars there count (from 1), two at most; {} is none. Set with: node scripts/zoom-look.mjs
  */
 export const ZOOMS: Readonly<Record<string, Readonly<Record<number, Zoom>>>> = {
-  oceane: { 3: 'in', 5: 'out' },
 };
 
 /** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */

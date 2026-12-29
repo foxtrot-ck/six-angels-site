@@ -12,6 +12,7 @@ import { LookPicture } from '../evening/look-picture';
 import { Spin } from '../evening/spin';
 import { usePhone } from './phone-state';
 import { useSlowZoom } from './slow-zoom';
+import { useZoomOn } from './zoom-switch';
 import c from './phone.module.css';
 
 function Layers({ looks, look, moving, label }: { looks: StageLook[]; look: number; moving: boolean; label?: string }) {
@@ -52,7 +53,7 @@ export function FigureStage({ looks, name, label }: { looks: StageLook[]; name: 
   const { look, still, free } = usePhone();
   const cur = looks[look];
   const camera = useRef<HTMLDivElement>(null);
-  useSlowZoom(camera, look, cur?.zoom);
+  useSlowZoom(camera, look, cur?.zoom, useZoomOn());
   const alt = label ? `${label}: ${cur?.name ?? ''}` : `${name}, ${cur?.name ?? ''}`;
   return (
     <>

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MOVING_LOOKS, ZOOMS } from '@/clubs/six-angels/look-lists';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures, zoomOf } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, MAX_LOOKS, movingSrc, spinSrc, womenFigures, zoomsOf } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
 import { clubRoute } from '@/lib/club-site/routes';
@@ -56,14 +56,26 @@ describe('the cut-out each woman stands in', () => {
     }
   });
 
-  it('zooms slowly on two looks a woman at most, among the six her phone page shows', () => {
-    expect(zoomOf('Océane', 3)).toBe(ZOOMS.oceane?.[3]);
-    expect(zoomOf('Nobody', 1)).toBeUndefined();
+  it('zooms slowly on two looks of every woman, and lets her end standing whole', () => {
+    const still = { src: 'a' };
+    const film = { src: 'a', moving: 'b' };
+    expect(zoomsOf(Array(6).fill(still))).toEqual({ 2: 'in', 4: 'out' });
+    expect(zoomsOf([film, ...Array(10).fill(still)], 'Océane')).toEqual({ 3: 'in', 5: 'out' });
+    expect(zoomsOf([still, still, still])).toEqual({ 2: 'in', 3: 'out' });
+    expect(zoomsOf([still, still])).toEqual({ 2: 'out' });
+    expect(zoomsOf([film, still])).toEqual({ 2: 'out' });
+    expect(zoomsOf([film])).toEqual({ 1: 'out' });
+    expect(zoomsOf([{}])).toEqual({});
+    expect(zoomsOf([])).toEqual({});
+  });
+
+  it('has at most two looks to zoom on for a woman with her own choice, among those her phone page shows', () => {
     for (const [name, looks] of Object.entries(ZOOMS)) {
       expect(name).toMatch(/^[a-z]+$/);
       const numbers = Object.keys(looks).map(Number);
       expect(numbers.length, name).toBeLessThanOrEqual(2);
-      for (const n of numbers) expect(n >= 1 && n <= 6, `${name} ${n}`).toBe(true);
+      for (const n of numbers) expect(n >= 1 && n <= MAX_LOOKS, `${name} ${n}`).toBe(true);
+      expect(zoomsOf([{ src: 'a' }], name)).toEqual(looks);
     }
   });
 

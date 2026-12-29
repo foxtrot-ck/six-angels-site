@@ -17,7 +17,7 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
 export const MOVING_LOOKS: readonly string[] = ['cube'];
 
 export const ZOOMS: Readonly<Record<string, Readonly<Record<number, Zoom>>>> = {
-  cube: { 3: 'in', 5: 'out' },
+  cone: { 3: 'in' },
 };
 
 export const SPINS: readonly string[] = ['cone'];
