@@ -33,14 +33,19 @@ export function exampleLooks(name: string, w: EveningWords, aiLabel: string): St
   return list ? list.map(l => ({ id: l, name: lookName(l, w), src: lookSrc(name, l), spin: spinSrc(name, l), aiLabel, ...(isOutfit(l) ? { outfit: true } : {}), ...(l === 'coat' || l === 'ski' ? { ambient: 'snow' as const } : {}) })) : null;
 }
 
+/** an invented woman's moving picture (looks.ts movingSrc), which comes before whatever else she wears */
+function movingLook(profile: Pick<Girl['profile'], 'name' | 'example'>, w: EveningWords, aiLabel: string): StageLook[] {
+  const film = profile.example ? movingSrc(profile.name) : undefined;
+  return film ? [{ id: 'moving', name: w.numberedLook(1), ...film, aiLabel, outfit: true }] : [];
+}
+
 /**
  * Her looks: the pictures without a background on her own profile, whoever she is. Without any, an invented woman of the
  * club's site wears generated ones: the example's she borrows, else her own by name. An invented woman's moving picture
- * (looks.ts movingSrc) comes before them.
+ * comes before them.
  */
 export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'example' | 'cutouts'>, w: EveningWords, aiLabel: string): StageLook[] | null {
-  const film = profile.example ? movingSrc(profile.name) : undefined;
-  const first: StageLook[] = film ? [{ id: 'moving', name: w.numberedLook(1), ...film, aiLabel, outfit: true }] : [];
+  const first = movingLook(profile, w, aiLabel);
   if (profile.cutouts?.length) return [...first, ...profile.cutouts.map((m, i) => ({ id: `look-${i + 1}`, name: w.numberedLook(first.length + i + 1), src: m.url, aiLabel: m.aiLabel, outfit: true }))];
   const looks = profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
   return looks && [...first, ...looks];
@@ -55,10 +60,13 @@ export function deskLooks(data: ClubPageData, girl: Girl, w: EveningWords): Stag
   const { profile } = girl;
   const own = profile.figure && !profile.cutouts?.length ? null : looksOf(profile, w, aiLabelOf(profile));
   if (own) return own;
+  const first = movingLook(profile, w, aiLabelOf(profile));
   const figure = womenFigures(data.girls.map(g => g.profile), data.locale).get(profile.profileId);
-  if (!figure) return null;
+  if (!figure) return first.length ? first : null;
   const worn = figure.borrowed ? looksFrom(figure.src) : [];
-  if (!worn.length) return [{ id: 'own', name: w.looks.own, src: figure.src, aiLabel: figure.aiLabel }];
+  if (!worn.length) return [...first, { id: 'own', name: w.looks.own, src: figure.src, aiLabel: figure.aiLabel }];
+  // her own film never leads over to somebody else's looks
+  if (first.length) return first;
   return worn.map(l => ({ id: l.look, name: lookName(l.look, w), src: l.src, aiLabel: figure.aiLabel }));
 }
 

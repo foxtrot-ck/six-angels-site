@@ -1,7 +1,7 @@
 // A club site that shows a gateway's profiles (lib/club-site/gateway-profiles.ts): which source a deployment reads,
 // a granted profile as the club's pages want it, and the around-the-clock roster of a house that never closes.
 import { describe, expect, it } from 'vitest';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, movingSrc } from '@/clubs/six-angels/looks';
 import { clipsOf, deskLooks, looksOf } from '@/components/club-site/evening/from-club';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { eveningWords } from '@/components/club-site/evening/words';
@@ -96,6 +96,18 @@ describe('pictures without a background, as the gateway names them', () => {
   it('are photos like any other while the gateway names none, or when they are blurred', () => {
     expect(of(withMedia('a', 'Amara', media)).figure).toBeUndefined();
     expect(of(withMedia('a', 'Amara', [picture('one', { blurred: true })], ['one'])).cutouts).toBeUndefined();
+  });
+});
+
+describe('a moving picture of an invented woman', () => {
+  const data = (p: NonNullable<ReturnType<typeof clubProfileFromGateway>>) => ({ girls: [{ profile: p, line: null }], locale: 'en' }) as unknown as ClubPageData;
+
+  it('comes first on her page, also when she has no other looks, and never on a real woman’s', () => {
+    const film = movingSrc('Océane')!;
+    const invented = clubProfileFromGateway(granted('a', 'Océane'), 'en', { example: true })!;
+    expect(deskLooks(data(invented), { profile: invented, line: null }, eveningWords('en'))!.map(l => l.moving)).toEqual([film.moving]);
+    const real = clubProfileFromGateway(granted('a', 'Océane'), 'en')!;
+    expect(deskLooks(data(real), { profile: real, line: null }, eveningWords('en'))?.some(l => l.moving) ?? false).toBe(false);
   });
 });
 

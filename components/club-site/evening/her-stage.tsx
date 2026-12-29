@@ -20,6 +20,7 @@ import { StudioRoom } from '../studio-room';
 import { Backdrop } from './backdrop';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from './evening-stage';
+import { LookPicture } from './look-picture';
 import { Spin } from './spin';
 import s from './evening.module.css';
 import c from './her-stage.module.css';
@@ -312,8 +313,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
             <div key={l.id} className={c.look} data-on={i === look ? '' : undefined} data-move={lookMove(i)} style={{ zIndex: looks.length - i }}>
               {l.src ? (
                 <Spin src={still ? undefined : l.spin} on={i === look} wait={1100}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- her picture comes from the gated media route, as her photos */}
-                  <img src={still ? l.src : (l.moving ?? l.src)} alt="" className={s.lookImg} draggable={false} />
+                  <LookPicture src={l.src} moving={l.moving} play={!still} alt="" className={s.lookImg} />
                 </Spin>
               ) : (
                 <Silhouette look={l.silhouette ?? 'dress'} />

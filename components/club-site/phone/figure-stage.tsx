@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- her picture comes from the gated media route, as her photos */
 // The figure stage (after Volt in the Construct Design library): her figure standing on a lit floor, with a contact
 // shadow under her feet and a faint reflection. One part, used unchanged by both phone layouts; a layout only says
 // where the floor is and how tall she stands (--fig-bottom and --fig-h in phone.module.css).
@@ -8,6 +7,7 @@
 // stage's size, nor the cover, nor the bars. Still never mounts a <video>, so no clip is loaded.
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from '../evening/evening-stage';
+import { LookPicture } from '../evening/look-picture';
 import { Spin } from '../evening/spin';
 import { usePhone } from './phone-state';
 import c from './phone.module.css';
@@ -23,7 +23,7 @@ function Layers({ looks, look, moving, label }: { looks: StageLook[]; look: numb
               <video className={c.lookMedia} src={l.clip} poster={l.src} autoPlay muted loop playsInline aria-label={label} />
             ) : l.src ? (
               <Spin src={moving ? l.spin : undefined} on={on} wait={1000}>
-                <img className={c.lookMedia} src={moving ? (l.moving ?? l.src) : l.src} alt={on && label ? label : ''} draggable={false} />
+                <LookPicture className={c.lookMedia} src={l.src} moving={l.moving} play={moving} alt={on && label ? label : ''} />
               </Spin>
             ) : (
               <Silhouette look={l.silhouette ?? 'dress'} />
