@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MOVING_LOOKS } from '@/clubs/six-angels/look-lists';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { MOVING_LOOKS, ZOOMS } from '@/clubs/six-angels/look-lists';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures, zoomOf } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
 import { clubRoute } from '@/lib/club-site/routes';
@@ -53,6 +53,17 @@ describe('the cut-out each woman stands in', () => {
     for (const name of MOVING_LOOKS) for (const src of Object.values(movingSrc(name)!)) {
       expect(existsSync(`public${src}`), src).toBe(true);
       expect(clubRoute(src), src).toEqual({ kind: 'pass' });
+    }
+  });
+
+  it('zooms slowly on two looks a woman at most, among the six her phone page shows', () => {
+    expect(zoomOf('Océane', 3)).toBe(ZOOMS.oceane?.[3]);
+    expect(zoomOf('Nobody', 1)).toBeUndefined();
+    for (const [name, looks] of Object.entries(ZOOMS)) {
+      expect(name).toMatch(/^[a-z]+$/);
+      const numbers = Object.keys(looks).map(Number);
+      expect(numbers.length, name).toBeLessThanOrEqual(2);
+      for (const n of numbers) expect(n >= 1 && n <= 6, `${name} ${n}`).toBe(true);
     }
   });
 

@@ -35,6 +35,8 @@ interface PhoneState {
   choice: PhoneChoice;
   /** nothing holds the looks: they may step on, and taps and arrow keys on her change the look */
   free: boolean;
+  /** she stands aside: the sheet or one of the side screens is open */
+  aside: boolean;
   /** counts up each time the cover plays (its key, so the animation restarts) */
   coverRun: number;
   /** show look n (clamped); plays the cover unless Still */
@@ -90,7 +92,7 @@ export function PhoneRoot({ looks, start, switchable, className, children }: { /
   }, []);
 
   const value = useMemo<PhoneState>(
-    () => ({ look, count, still, choice, free: holds.length === 0, coverRun, go, step, hold }),
+    () => ({ look, count, still, choice, free: holds.length === 0, aside: holds.includes('sheet') || holds.includes('screen'), coverRun, go, step, hold }),
     [look, count, still, choice, holds, coverRun, go, step, hold],
   );
   return (

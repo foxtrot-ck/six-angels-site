@@ -2,7 +2,7 @@
 // full-length cut-outs, one pose and framing per woman, top look first. AI-generated (scripts/make-looks.mjs, LU Cloud,
 // nano-banana-3-edit) from her example photos; every one fully dressed. A real woman's looks come from her own
 // pictures, never from here.
-import { BORROWED_PICTURES, EXAMPLE_LOOKS, MOVING_LOOKS, SPINS, STAND_IN } from '@/clubs/six-angels/look-lists';
+import { BORROWED_PICTURES, EXAMPLE_LOOKS, MOVING_LOOKS, SPINS, STAND_IN, ZOOMS } from '@/clubs/six-angels/look-lists';
 
 export { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, STAND_IN } from '@/clubs/six-angels/look-lists';
 
@@ -17,9 +17,18 @@ export const isOutfit = (look: LookName): look is NumberedLook => look.startsWit
 /** the clip of her turning in this look, without its ending (.av1.mp4 and .mp4; components/club-site/evening/spin.tsx) */
 export const spinSrc = (name: string, look: LookName) => (SPINS.includes(name.toLowerCase()) ? `/club-art/six-angels/spins/${name.toLowerCase()}-${look}` : undefined);
 
+/** a slow camera move on one of her looks: 'in' goes closer to her face, 'out' starts there and widens to all of her */
+export type Zoom = 'in' | 'out';
+
+/** her name as the lists and files here write it */
+const plain = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** the slow zoom on her look number `n`, counted from 1 as the bars on her phone page do */
+export const zoomOf = (name: string, n: number): Zoom | undefined => ZOOMS[plain(name)]?.[n];
+
 /** the moving picture her page opens with (an animated .webp), and its first frame for a visitor who wants no motion */
 export function movingSrc(name: string): { moving: string; src: string } | undefined {
-  const file = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const file = plain(name);
   const path = `/club-art/six-angels/moving/${file}`;
   return MOVING_LOOKS.includes(file) ? { moving: `${path}.webp`, src: `${path}-still.webp` } : undefined;
 }

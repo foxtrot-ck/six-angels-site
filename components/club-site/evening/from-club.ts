@@ -7,7 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures, zoomOf } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -145,7 +145,10 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
   const worn = looksOf(profile, w, aiLabelOf(profile)) ?? [];
   // a film alone does not take the place of her cut-out
   const own: StageLook[] = profile.figure && worn.every(l => l.moving) ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : [];
-  const looks: StageLook[] = worn.length || own.length ? [...worn, ...own] : placeholderLooks(w);
+  const looks: StageLook[] = worn.length || own.length ? [...worn, ...own].map((l, i) => {
+    const zoom = profile.example ? zoomOf(profile.name, i + 1) : undefined;
+    return zoom ? { ...l, zoom } : l;
+  }) : placeholderLooks(w);
 
   const house = appGirls(data, [girl])[0]?.house;
   const when = whenText(line, locale, 'long');

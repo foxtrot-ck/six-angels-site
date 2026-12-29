@@ -1,6 +1,6 @@
 // Which example woman has which pictures and clips: only the lists, split from looks.ts so that the harmless twin
 // (twin/README.md) can put its own in their place.
-import type { LookName } from './looks';
+import type { LookName, Zoom } from './looks';
 
 /** her looks by her name (lowercase), top first */
 export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
@@ -22,6 +22,14 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
 
 /** whose page opens with a moving picture of her, before her other looks (scripts/moving-look.mjs) */
 export const MOVING_LOOKS: readonly string[] = ['oceane'];
+
+/**
+ * which of her looks the phone page zooms slowly on, by her name and the look's number as the bars there count (from 1);
+ * one or two each. Switched with: node scripts/zoom-look.mjs <her name> <number> in|out|off
+ */
+export const ZOOMS: Readonly<Record<string, Readonly<Record<number, Zoom>>>> = {
+  oceane: { 3: 'in', 5: 'out' },
+};
 
 /** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */
 export const SPINS: readonly string[] = ['tilda'];

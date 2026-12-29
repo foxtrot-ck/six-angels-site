@@ -105,6 +105,8 @@
   color: rgb(var(--a-rgb) / .1);
   transition: opacity .3s ease;
 }
+/* what the slow zoom moves (slow-zoom.ts); it closes in on her face */
+.camera { position: absolute; inset: 0; transform-origin: 50% calc(100cqh - var(--fig-bottom) - var(--fig-h) * .88); }
 .floorLight {
   position: absolute;
   left: 50%;
