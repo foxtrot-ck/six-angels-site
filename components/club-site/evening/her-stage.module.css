@@ -114,7 +114,12 @@
 .side[data-side='left'] .text, .side[data-side='left'] .facts { margin-left: auto; }
 .side[data-side='left'] .facts > div { text-align: left; }
 /* her photos: the chosen photo stands where she stands, so the columns step out to make room for it */
-.page[data-id='photos'] { --half: calc(var(--fig-h) * .34 + clamp(18px, 2.4vw, 40px)); }
+/* on a tall, narrow window the photo gives way, so that each column keeps 150px for the small prints and the arrows */
+.page[data-id='photos'] {
+  --gap: clamp(18px, 2.4vw, 40px);
+  --photo-w: min(var(--fig-h) * .688, 100vw - 2 * (var(--pad) + var(--gap) + 150px));
+  --half: calc(var(--photo-w) / 2 + var(--gap));
+}
 
 /* ------------------------------------------------------------------ the type */
 
@@ -219,7 +224,7 @@
 
 .center { position: absolute; left: 50%; bottom: calc(var(--bar) + 4px); transform: translate(-50%, 12px); opacity: 0; transition: opacity var(--t-out) var(--ease-in-out), transform var(--t-out) var(--ease-in-out); pointer-events: auto; }
 .page[data-on] .center { opacity: 1; transform: translateX(-50%); transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
-.center .print { --room: calc(var(--fig-h) * .86); width: calc(var(--room) * .8); }
+.center .print { width: var(--photo-w); }
 .center .print img { animation: photoIn var(--duration-4, 400ms) var(--ease-out, ease-out); }
 @keyframes photoIn { from { opacity: 0; } }
 .strip { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
