@@ -18,6 +18,8 @@ export interface EveningPhoto {
   src: string;
   /** a larger copy for the gallery */
   full?: string;
+  /** the same photo as a landscape picture, for computers (photo-media.tsx) */
+  wide?: string;
   alt: string;
   width?: number;
   height?: number;
@@ -94,7 +96,7 @@ export function Gallery({ photos, at, onClose, onMove, labels }: { photos: Eveni
         <>
           <button type="button" className={s.veil} aria-label={labels.close} onClick={onClose} tabIndex={-1} />
           <figure className={s.galleryPhoto}>
-            <PhotoMedia key={cur.src} photo={cur} full large className={s.contain} />
+            <PhotoMedia key={cur.src} photo={cur} full large wide className={s.contain} />
             {cur.aiLabel && <figcaption className={s.ai}>{cur.aiLabel}</figcaption>}
           </figure>
           {n > 1 && (

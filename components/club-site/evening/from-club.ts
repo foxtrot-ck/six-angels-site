@@ -7,7 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -35,11 +35,15 @@ export function exampleLooks(name: string, w: EveningWords, aiLabel: string): St
 
 /**
  * Her looks: the pictures without a background on her own profile, whoever she is. Without any, an invented woman of the
- * club's site wears generated ones: the example's she borrows, else her own by name.
+ * club's site wears generated ones: the example's she borrows, else her own by name. An invented woman's moving picture
+ * (looks.ts movingSrc) comes before them.
  */
 export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'example' | 'cutouts'>, w: EveningWords, aiLabel: string): StageLook[] | null {
-  if (profile.cutouts?.length) return profile.cutouts.map((m, i) => ({ id: `look-${i + 1}`, name: w.numberedLook(i + 1), src: m.url, aiLabel: m.aiLabel, outfit: true }));
-  return profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
+  const film = profile.example ? movingSrc(profile.name) : undefined;
+  const first: StageLook[] = film ? [{ id: 'moving', name: w.numberedLook(1), ...film, aiLabel, outfit: true }] : [];
+  if (profile.cutouts?.length) return [...first, ...profile.cutouts.map((m, i) => ({ id: `look-${i + 1}`, name: w.numberedLook(first.length + i + 1), src: m.url, aiLabel: m.aiLabel, outfit: true }))];
+  const looks = profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
+  return looks && [...first, ...looks];
 }
 
 /**
@@ -127,7 +131,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
   // her clips come first, each in a frame like a photo
   const photos = [...clipsOf(profile, w), ...(view.media?.items ?? [])
     .filter(m => m.kind === 'photo' && !m.blurred)
-    .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel }))];
+    .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel, ...(profile.wide?.[m.id] ? { wide: profile.wide[m.id] } : {}) }))];
 
   const looks: StageLook[] = looksOf(profile, w, aiLabelOf(profile)) ?? (profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w));
 
@@ -144,7 +148,7 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     .filter((g): g is (typeof order)[number] => !!g && g.profile.profileId !== profile.profileId)
     .map(g => {
       const ph = g.profile.view.media?.items.find(m => m.kind === 'photo' && !m.blurred);
-      const figure = looksOf(g.profile, w, aiLabelOf(g.profile))?.find(l => l.id === 'dress' || l.outfit)?.src ?? g.profile.figure?.url;
+      const figure = looksOf(g.profile, w, aiLabelOf(g.profile))?.find(l => !l.moving && (l.id === 'dress' || l.outfit))?.src ?? g.profile.figure?.url;
       return { name: g.profile.name, href: `/women/${g.profile.slug}`, status: whenText(g.line, locale), figure, photo: ph ? { src: ph.url, alt: '', aiLabel: ph.aiLabel } : undefined };
     });
 

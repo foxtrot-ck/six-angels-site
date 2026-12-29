@@ -99,6 +99,28 @@ describe('pictures without a background, as the gateway names them', () => {
   });
 });
 
+describe('landscape versions of her photos', () => {
+  const photo = (id: string, width: number, height: number, alt: string) => ({ id, kind: 'photo', url: `https://gw.test/${id}`, width, height, alt });
+  const of = (media: object[]) => {
+    const p = granted('a', 'Amara');
+    return clubProfileFromGateway({ ...p, public: { ...p.public, media } as unknown as DirectoryProfile['public'] }, 'en')!;
+  };
+
+  it('belong to the upright photo right before them with the same description, and are not photos of their own', () => {
+    const p = of([photo('one', 900, 1600, 'A'), photo('one-wide', 1600, 900, 'A'), photo('two', 900, 1600, 'B')]);
+    expect(p.view.media!.items.map(m => m.id)).toEqual(['one', 'two']);
+    expect(p.wide).toEqual({ one: 'https://gw.test/one-wide' });
+  });
+
+  it('are ordinary photos when the description differs or is missing, or nothing upright comes first', () => {
+    for (const media of [[photo('one', 900, 1600, 'A'), photo('w', 1600, 900, 'B')], [photo('one', 900, 1600, ''), photo('w', 1600, 900, '')], [photo('w', 1600, 900, 'A'), photo('one', 900, 1600, 'A')]]) {
+      const p = of(media);
+      expect(p.view.media!.items).toHaveLength(2);
+      expect(p.wide).toBeUndefined();
+    }
+  });
+});
+
 describe('a sandbox woman with borrowed pictures', () => {
   const id = Object.keys(BORROWED_PICTURES)[0]!;
   const list = (example: boolean) => withBorrowedPictures(clubProfilesFromGateway([granted(id, 'Marisol'), granted('a', 'Amara')], 'en', { example }), 'en');

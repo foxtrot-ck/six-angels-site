@@ -31,15 +31,35 @@ export function clubProfileFromGateway(profile: DirectoryProfile, locale: string
   const view = toProfileView(profile.public, { locale, clips: true });
   const identity = view.identity;
   if (!identity?.name?.trim()) return null;
-  const { photos, cutouts } = splitCutouts(view.media, profile.cutouts, opts.example ? aiLabelFor(locale) : undefined);
+  const { media, wide } = splitWide(view.media);
+  const { photos, cutouts } = splitCutouts(media, profile.cutouts, opts.example ? aiLabelFor(locale) : undefined);
   return {
     profileId: profile.profileId, slug: profile.slug, name: identity.name.trim(), view: { ...view, identity, media: photos }, rates: [],
     ...(opts.example ? { example: true } : {}),
     ...(cutouts.length ? { cutouts, figure: cutouts[0] } : {}),
+    ...(Object.keys(wide).length ? { wide } : {}),
   };
 }
 
 type Media = DirectoryView['media'];
+
+/**
+ * A photo can have a wide version for computers: the landscape picture right after an upright one, with the same
+ * description (the directory's scripts/swap-photos.mjs saves them so). It is the same photo, so it is taken out of her
+ * photos here and kept by the upright one's id; only her page asks for it (evening/from-club.ts).
+ */
+function splitWide(media: Media): { media: Media; wide: Record<string, string> } {
+  const wide: Record<string, string> = {};
+  const isPhoto = (m: ProfileMedia) => m.kind === 'photo' && !m.blurred && !!m.width && !!m.height;
+  const items = media?.items.filter((m, i, all) => {
+    const before = all[i - 1];
+    if (!before || !isPhoto(m) || !isPhoto(before) || m.cover) return true;
+    if (m.width! <= m.height! || before.width! >= before.height! || !m.alt || m.alt !== before.alt) return true;
+    wide[before.id] = m.url;
+    return false;
+  });
+  return { media: media && items ? { ...media, items } : media, wide };
+}
 
 /**
  * Her pictures without a background (the gateway cuts them to her outline and names their ids) are the looks she stands

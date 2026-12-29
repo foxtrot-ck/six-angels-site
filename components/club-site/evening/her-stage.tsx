@@ -313,7 +313,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
               {l.src ? (
                 <Spin src={still ? undefined : l.spin} on={i === look} wait={1100}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- her picture comes from the gated media route, as her photos */}
-                  <img src={l.src} alt="" className={s.lookImg} draggable={false} />
+                  <img src={still ? l.src : (l.moving ?? l.src)} alt="" className={s.lookImg} draggable={false} />
                 </Spin>
               ) : (
                 <Silhouette look={l.silhouette ?? 'dress'} />

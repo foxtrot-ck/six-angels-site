@@ -187,6 +187,8 @@
   overflow: hidden;
   cursor: zoom-in;
 }
+/* a photo with a landscape version for computers hangs as a wide print */
+.print[data-wide] { width: min(100%, calc(var(--room) * 16 / 9)); aspect-ratio: 16 / 9; }
 .print img, .smallPrint img, .other img { transition: transform var(--duration-4) var(--ease-out); }
 .print:hover img, .smallPrint:hover img { transform: scale(1.03); }
 /* the left print leans on her, the right one starts at her */

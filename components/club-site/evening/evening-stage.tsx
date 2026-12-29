@@ -27,6 +27,8 @@ export interface StageLook {
   silhouette?: LookId;
   /** a short silent clip of this look (the phone figure stage plays it while Moving; Still never loads it) */
   clip?: string;
+  /** the same look as a moving picture (an animated .webp), shown in place of `src`; Still never loads it */
+  moving?: string;
   /** a clip of her turning once in this look, without its ending (spin.tsx); Still never loads it */
   spin?: string;
   /** a whole outfit of its own, not a layer of one: the change to it is a quick one */

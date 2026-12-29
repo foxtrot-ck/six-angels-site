@@ -41,6 +41,8 @@ export interface ClubProfile {
   figure?: ProfileMedia;
   /** gateway profiles: all her pictures without a background, her cover first; the first one is `figure` */
   cutouts?: ProfileMedia[];
+  /** gateway profiles: the landscape versions of her photos, for computers, by the photo's id */
+  wide?: Record<string, string>;
   /** her moving figure: the turntable loop with a transparent background (scripts/club-turntable.mjs), in place of the figure */
   turntable?: { sources: { url: string; type: string }[]; poster?: string; width?: number; height?: number; aiLabel?: string };
 }
