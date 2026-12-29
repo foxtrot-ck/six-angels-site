@@ -21,7 +21,7 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
 };
 
 /** whose page opens with a moving picture of her, before her other looks (scripts/moving-look.mjs) */
-export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol'];
+export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol', 'nawal'];
 
 /**
  * whose slow zooms on the phone page are not the usual two (looks.ts zoomsOf): only the looks written here, by their
