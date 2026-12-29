@@ -15,7 +15,7 @@ const ASIDE_MS = 600;
 
 export function useSlowZoom(ref: RefObject<HTMLElement | null>, look: number, zoom: Zoom | undefined) {
   const { still, free, aside } = usePhone();
-  /** the move, and the way back to her ordinary place that lies over it while she stands aside */
+  /** the move, and over it the way to her ordinary place (id 'aside') or from there back into the move */
   const move = useRef<Animation | null>(null);
   const back = useRef<Animation | null>(null);
 
@@ -37,30 +37,17 @@ export function useSlowZoom(ref: RefObject<HTMLElement | null>, look: number, zo
     const el = ref.current;
     const run = move.current;
     if (!el || !run) return;
-    if (!free) run.pause();
-    if (aside) {
-      if (back.current) {
-        // she was on her way to the move again: turn round
-        back.current.onfinish = null;
-        if (back.current.playbackRate < 0) back.current.reverse();
-        return;
-      }
-      const away = el.animate({ transform: [getComputedStyle(el).transform, WHOLE] }, { duration: ASIDE_MS, easing: 'ease-out', fill: 'both' });
-      // a look that came on while she stands aside is in its ordinary place from the start
-      if (!run.currentTime) away.finish();
-      back.current = away;
-      return;
-    }
-    const away = back.current;
-    if (!away) {
-      if (free) run.play();
-      return;
-    }
-    if (away.playbackRate > 0) away.reverse();
-    away.onfinish = () => {
-      away.cancel();
-      back.current = null;
-      if (free) run.play();
-    };
+    // the move keeps the bar's time, also under the way back
+    if (free) run.play();
+    else run.pause();
+    const before = back.current;
+    if (aside === (before?.id === 'aside')) return;
+    const at = getComputedStyle(el).transform;
+    // without an end of its own, the way back ends wherever the move has got to by then
+    const way = aside ? el.animate({ transform: [at, WHOLE] }, { id: 'aside', duration: ASIDE_MS, easing: 'ease-out', fill: 'both' }) : el.animate([{ transform: at, offset: 0 }], { duration: ASIDE_MS, easing: 'ease-out' });
+    // a look that came on while she stands aside is in its ordinary place from the start
+    if (aside && !run.currentTime) way.finish();
+    before?.cancel();
+    back.current = way;
   }, [ref, look, zoom, still, free, aside]);
 }
