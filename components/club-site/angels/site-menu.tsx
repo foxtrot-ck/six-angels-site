@@ -16,6 +16,7 @@ import { disguiseOn } from '../disguise/disguise';
 import { FooterLanguage } from '../footer-language';
 import { PinRow } from '../lock/pin-row';
 import { LayoutSwitch, type LayoutLabels } from '../phone/layout-switch';
+import { EdgeSwitch, type EdgeLabels } from '../phone/edge-switch';
 import { ZoomSwitch, type ZoomLabels } from '../phone/zoom-switch';
 import { useBackClose } from '../use-back-close';
 import { ChevronIcon, MenuIcon, PhoneIcon } from './app-icons';
@@ -46,6 +47,8 @@ export interface PhoneMenu {
   layout?: { labels: LayoutLabels; start: PhoneChoice };
   /** the slow zoom on the women's pages, on or off */
   zoom: ZoomLabels;
+  /** the shape of the sheet's top edge, while the club chooses */
+  edge?: EdgeLabels;
   /** the flower shop's name, where the disguise is on */
   flowers?: string;
 }
@@ -120,6 +123,12 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
                   <>
                     <p className={a.menuLabel}>{phoneMenu.layout.labels.label}</p>
                     <LayoutSwitch {...phoneMenu.layout} className={a.seg} activeClass={a.segOn} />
+                  </>
+                )}
+                {phoneMenu.edge && (
+                  <>
+                    <p className={a.menuLabel}>{phoneMenu.edge.label}</p>
+                    <EdgeSwitch labels={phoneMenu.edge} className={`${a.seg} ${a.segMany}`} activeClass={a.segOn} />
                   </>
                 )}
                 <p className={a.menuLabel}>{phoneMenu.zoom.label}</p>

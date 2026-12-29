@@ -19,6 +19,7 @@
 // the nearest height; scrolling her page or tapping a section name at half takes it to full. Closed by the close
 // button, a tap on the dimmed area, a drag down, or Escape. While it is open the looks do not step on by themselves.
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useSheetEdge } from './edge-switch';
 import { usePhone } from './phone-state';
 import { SectionScroll, type PhoneSection } from './section-scroll';
 import c from './phone.module.css';
@@ -43,7 +44,7 @@ function heights(el: HTMLElement): Record<Stop, number> {
   return { rest: 104, half: Math.round(frame * 0.56), full: frame - 132 };
 }
 
-export function SheetShell({ name, status, sections, actions, label, words }: {
+export function SheetShell({ name, status, sections, actions, label, words, switchable = false }: {
   /** her name, the one thing the sheet says at rest; tapping it opens her page */
   name: ReactNode;
   /** "In today", beside her name on the open sheet */
@@ -53,8 +54,11 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
   actions: ReactNode;
   label: string;
   words: { close: string; grab: string; sections: string; open: string };
+  /** the menu offers the shapes of its top edge (edge-switch.tsx) */
+  switchable?: boolean;
 }) {
   const { go, hold } = usePhone();
+  const edge = useSheetEdge(switchable);
   const [stop, setStopState] = useState<Stop>('rest');
   const open = stop !== 'rest';
   const sheet = useRef<HTMLElement>(null);
@@ -167,7 +171,7 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
   return (
     <>
       <div className={c.scrim} data-on={open ? '' : undefined} aria-hidden onClick={() => setOpen(false)} />
-      <section ref={sheet} className={c.sheet} data-open={open} data-stop={stop} aria-label={label}>
+      <section ref={sheet} className={c.sheet} data-open={open} data-stop={stop} data-edge={edge} aria-label={label}>
         <button
           type="button"
           className={c.grab}
