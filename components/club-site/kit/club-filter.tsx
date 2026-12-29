@@ -54,12 +54,15 @@ interface ClubFilterProps {
   onSelect: (id: string) => void;
   /** one button from 768px up as well, in place of the bar */
   compact?: boolean;
+  /** the choice that narrows nothing (everyone): chosen, the button stays quiet and the choice is not lit like a filter */
+  base?: string;
 }
 
-export function ClubFilter({ labels, items, group, selected, onSelect, compact }: ClubFilterProps) {
+export function ClubFilter({ labels, items, group, selected, onSelect, compact, base }: ClubFilterProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   useBackClose(open, close);
+  const narrowed = base === undefined || selected !== base;
   const inGroup = group.items.find(i => i.id === selected);
   const now = inGroup ?? items.find(i => i.id === selected);
   const sheetList = (choices: ClubFilterItem[]) =>
@@ -70,6 +73,7 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact }
             <button
               type="button"
               aria-pressed={i.id === selected}
+              data-base={i.id === base ? '' : undefined}
               onClick={() => {
                 onSelect(i.id);
                 close();
@@ -105,7 +109,7 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact }
     <div className={f.compact}>
       {showing}
       <DropdownMenu.Root modal={false}>
-        <DropdownMenu.Trigger className={f.open}>
+        <DropdownMenu.Trigger className={f.open} data-active={base !== undefined && narrowed ? '' : undefined}>
           {sliders}
           {labels.filter}
         </DropdownMenu.Trigger>
@@ -152,7 +156,7 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact }
       <div className={f.bar}>
         {showing}
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger className={f.open}>
+          <DialogTrigger className={f.open} data-quiet={narrowed ? undefined : ''}>
             {sliders}
             {labels.filter}
           </DialogTrigger>

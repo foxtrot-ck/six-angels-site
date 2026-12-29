@@ -245,7 +245,7 @@ export function WomenRow({ title, kicker, women, labels, open, start }: WomenRow
           {kicker && <p className={s.kicker}>{kicker}</p>}
           <h1 className={app.large}>{title}</h1>
         </div>
-        <ClubFilter {...bar} onSelect={select} compact />
+        <ClubFilter {...bar} onSelect={select} compact base="all" />
       </header>
       <div
         ref={row}

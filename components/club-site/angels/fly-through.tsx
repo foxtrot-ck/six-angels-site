@@ -5,7 +5,7 @@
 // Tab and a screen reader go from woman to woman. The filter at the top narrows it to one venue. That the women of a pitch
 // are invented is said and confirmed at the age question (intro/club-intro.tsx), not here.
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useGirlFilter, type ClubListLabels } from '../club-girls-list';
 import { ClubFilter } from '../kit/club-filter';
 import { flyPlaces } from './fly-through-data';
@@ -90,6 +90,7 @@ export function FlyThrough({ title, women, open, prev, next, labels, start }: Fl
           {...bar}
           items={bar.items.filter(i => i.id === 'today')}
           selected={filter === 'all' ? 'today' : filter}
+          base="today"
           onSelect={id => {
             back.current = null;
             show(id);
@@ -119,13 +120,18 @@ function Flight({ title, women, open, prev, next, start, remember }: FlightProps
 
   const her = women[front]!;
 
+  // only the women around the front one fetch their picture; the rest wait until she is flown towards
+  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
+  const near = [front - 1, front, front + 1, front + 2].filter(i => i >= 0 && i < women.length);
+  if (near.some(i => !seen.has(i))) setSeen(new Set([...seen, ...near]));
+
   return (
     <>
       <section ref={area} className={`${s.space} ${s.women}`} aria-label={title} {...space}>
         {women.map((w, i) => (
           <Link key={w.id} href={w.href} className={s.figure} data-kind={w.figure ? 'cutout' : w.photo ? 'photo' : 'none'} data-z={places[i]} data-stop={i} data-at={`${i % 2 ? 0.14 : -0.14} 0`} data-phone={`${i % 2 ? 0.16 : -0.16} 0`} style={{ zIndex: women.length - i }} draggable={false} aria-label={[w.name, w.age, w.house?.town].filter(Boolean).join(', ')} onClickCapture={() => remember(w.id)}>
             {/* eslint-disable @next/next/no-img-element -- club pictures never go through /_next/image (README "Photos") */}
-            {w.figure ? <img src={w.figure.src} alt="" width={810} height={2490} decoding="async" draggable={false} /> : w.photo ? <img src={w.photo.url} alt="" decoding="async" draggable={false} /> : <b aria-hidden>{w.name.trim().charAt(0)}</b>}
+            {!seen.has(i) && (w.figure || w.photo) ? null : w.figure ? <img src={w.figure.src} alt="" width={810} height={2490} decoding="async" fetchPriority={i === front ? 'high' : 'low'} draggable={false} /> : w.photo ? <img src={w.photo.url} alt="" decoding="async" fetchPriority={i === front ? 'high' : 'low'} draggable={false} /> : <b aria-hidden>{w.name.trim().charAt(0)}</b>}
             {/* eslint-enable @next/next/no-img-element */}
           </Link>
         ))}
