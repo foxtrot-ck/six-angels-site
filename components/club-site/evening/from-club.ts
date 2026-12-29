@@ -48,7 +48,8 @@ export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'e
   const first = movingLook(profile, w, aiLabel);
   if (profile.cutouts?.length) return [...first, ...profile.cutouts.map((m, i) => ({ id: `look-${i + 1}`, name: w.numberedLook(first.length + i + 1), src: m.url, aiLabel: m.aiLabel, outfit: true }))];
   const looks = profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
-  return looks && [...first, ...looks];
+  if (looks) return [...first, ...looks];
+  return first.length ? first : null;
 }
 
 /**
@@ -141,7 +142,10 @@ export function eveningFromClub(data: ClubPageData, girl: Girl, w: EveningWords)
     .filter(m => m.kind === 'photo' && !m.blurred)
     .map((m, i) => ({ src: m.url, alt: m.alt || `${profile.name} ${i + 1}`, width: m.width, height: m.height, aiLabel: m.aiLabel, ...(profile.wide?.[m.id] ? { wide: profile.wide[m.id] } : {}) }))];
 
-  const looks: StageLook[] = looksOf(profile, w, aiLabelOf(profile)) ?? (profile.figure ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : placeholderLooks(w));
+  const worn = looksOf(profile, w, aiLabelOf(profile)) ?? [];
+  // a film alone does not take the place of her cut-out
+  const own: StageLook[] = profile.figure && worn.every(l => l.moving) ? [{ id: 'own', name: w.looks.own, src: profile.figure.url, aiLabel: profile.figure.aiLabel }] : [];
+  const looks: StageLook[] = worn.length || own.length ? [...worn, ...own] : placeholderLooks(w);
 
   const house = appGirls(data, [girl])[0]?.house;
   const when = whenText(line, locale, 'long');

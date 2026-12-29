@@ -106,6 +106,8 @@ describe('a moving picture of an invented woman', () => {
     const film = movingSrc('Océane')!;
     const invented = clubProfileFromGateway(granted('a', 'Océane'), 'en', { example: true })!;
     expect(deskLooks(data(invented), { profile: invented, line: null }, eveningWords('en'))!.map(l => l.moving)).toEqual([film.moving]);
+    // the phone page takes hers from looksOf
+    expect(looksOf(invented, eveningWords('en'), 'AI')!.map(l => l.moving)).toEqual([film.moving]);
     const real = clubProfileFromGateway(granted('a', 'Océane'), 'en')!;
     expect(deskLooks(data(real), { profile: real, line: null }, eveningWords('en'))?.some(l => l.moving) ?? false).toBe(false);
   });
