@@ -8,7 +8,7 @@
 // one as <name>-2.webp, and so on. They are listed in MOVING_LOOKS in clubs/six-angels/look-lists.ts. The phone page shows
 // six looks: clips first, then her cut-outs.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -101,13 +101,20 @@ for (const file of files) clips.push(await convert(file));
 
 const ofHers = file => file.replace(/-\d+$/, '') === name;
 mkdirSync(HOME, { recursive: true });
-for (const old of readdirSync(HOME)) if (ofHers(old.replace(/(-still)?\.webp$/, ''))) rmSync(join(HOME, old));
+// saved beside the old ones first: a full disk must not cost her the clips she has
+const saved = [];
+const save = (file, bytes) => {
+  saved.push(file);
+  writeFileSync(`${HOME}/${file}.new`, bytes);
+};
 const hers = clips.map((clip, i) => {
   const as = i ? `${name}-${i + 1}` : name;
-  writeFileSync(`${HOME}/${as}.webp`, clip.moving);
-  writeFileSync(`${HOME}/${as}-still.webp`, clip.still);
+  save(`${as}.webp`, clip.moving);
+  save(`${as}-still.webp`, clip.still);
   console.log(`${as}: ${clip.pages} frames, ${(clip.moving.length / 1e6).toFixed(1)} MB, ${clip.seeThrough ? 'see-through' : 'WITH A SOLID BACKGROUND, which will show on the page'}`);
   return as;
 });
+for (const file of saved) renameSync(join(HOME, `${file}.new`), join(HOME, file));
 const others = [...line[1].matchAll(/'([^']+)'/g)].map(m => m[1]).filter(file => !ofHers(file));
 writeFileSync(LISTS, lists.replace(line[0], () => `export const MOVING_LOOKS: readonly string[] = [${[...others, ...hers].map(n => `'${n}'`).join(', ')}];`));
+for (const old of readdirSync(HOME)) if (ofHers(old.replace(/(-still)?\.webp(\.new)?$/, '')) && !saved.includes(old)) rmSync(join(HOME, old));
