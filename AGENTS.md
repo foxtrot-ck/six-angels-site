@@ -20,4 +20,5 @@ site's changes: there is one code base, and nothing to copy over.
 - The task doesn't need these, so leave them closed, and list them by name only: the pictures and clips in
   `public/club-art/six-angels` (looks, spins, examples, and each woman's own folder), and the profile texts in
   `clubs/six-angels/example-women.ts`. `npm run looks`, `npm run build` and `npm run dev:real` read the pictures.
+- For people outside the industry there is a second flavour, "Ufer", a tame dating app with one invented profile: `npm run dev:dating`.
 - When a task is about the real pictures or profile texts themselves, the twin is no way around it: say so and ask Matthew.

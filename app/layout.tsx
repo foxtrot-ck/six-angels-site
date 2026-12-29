@@ -24,6 +24,7 @@ import { isSkin, SKIN_BARS, SKIN_HEADER, DEFAULT_SKIN, type Skin } from '@/lib/c
 import { effectiveConfig } from '@/lib/club-site/settings';
 import { isSandbox } from '@/lib/realm';
 import { activeTheme } from '@/themes';
+import { twinFlavour } from '@/twin/flavour';
 import './globals.css';
 
 // this deployment is one club's site (CLUB_SITE): its own chrome, never indexed
@@ -45,7 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // with a look, every page has the look's name, so the tab and the app switcher say nothing either
     title: look ? { default: look.name, template: look.name } : { default: club.name, template: `%s · ${club.name}` },
     robots: { index: false, follow: false, nocache: true },
-    other: { rating: 'adult' },
+    // the dating twin (twin/README.md) has nothing in it that a filter should hold back
+    ...(twinFlavour() === 'dating' ? {} : { other: { rating: 'adult' } }),
     // the phone layout is an app shell: added to the home screen it runs full screen under a dark status bar. The
     // name, icon and manifest are what the phone puts there (lib/club-site/looks.ts)
     appleWebApp: { capable: true, title: look?.name ?? club.name, statusBarStyle: 'black-translucent' },

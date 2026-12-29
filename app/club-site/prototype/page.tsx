@@ -110,7 +110,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     write,
     call: phone ? telHref(phone) : null,
     questions: W.questions.map(q => ({ title: q.title, body: q.body(ex.name) })),
-    notice: `Prototype · ${ex.name} is an invented example, not a real person · the figure is a placeholder · photos are AI-generated`,
+    notice: `Prototype · ${ex.name} is an invented example, not a real person · the pictures are placeholders or AI-generated`,
   };
 }
 
@@ -126,7 +126,8 @@ function Roster({ query, standin }: { query: string; standin: boolean }) {
       <h1>{PW.rosterTitle}</h1>
       <ul className={ph.rosterCards}>
         {order.map(ex => {
-          const look = standin ? undefined : exampleLooks(ex.name, W, AI)?.find(l => l.id === 'dress')?.src;
+          const looks = standin ? undefined : exampleLooks(ex.name, W, AI);
+          const look = (looks?.find(l => l.id === 'dress') ?? looks?.[0])?.src;
           const house = houseById(ex.house);
           return (
             <li key={ex.name}>
@@ -142,7 +143,7 @@ function Roster({ query, standin }: { query: string; standin: boolean }) {
           );
         })}
       </ul>
-      <p className={ph.rosterNote}>Prototype · invented examples, not real people · the figures are placeholders or AI-generated</p>
+      <p className={ph.rosterNote}>Prototype · invented examples, not real people · the pictures are placeholders or AI-generated</p>
     </main>
   );
 }

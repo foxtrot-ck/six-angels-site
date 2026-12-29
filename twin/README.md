@@ -1,5 +1,7 @@
 # The harmless twin
 
+It comes in two flavours: "6 Shapes", described first, and ["Ufer"](#ufer-the-dating-flavour), a tame dating app.
+
 The site with other content: "6 Shapes", six figures made of blocks who receive visitors in drawing studios. Same code, same
 pages, same layouts, in the same four languages. It exists so that anybody, an AI assistant too, can open, design and test the site
 without the women's pictures, their texts or the words of the trade. There is no second code base: a change made while looking at
@@ -27,6 +29,42 @@ npm run dev:real                            # the real content
 
 `next.config.ts` swaps the modules, `proxy.ts` (through `route.ts`) the pictures. The twin takes no gateway and no database: a build
 with one stops. The logo and the towns are the site's own.
+
+## Ufer, the dating flavour
+
+For showing the latest design to people outside the industry and asking them about it, where blocks are too abstract: the whole
+site as a small dating app around Lake Zurich, with one invented profile (Meret, 34, Wädenswil) and photographs. It is the same
+code again, swapped in the same places, so it follows every design change by itself.
+
+```bash
+npm run dev:dating                              # http://localhost:3000, no password
+npm run build:dating && npm run start:dating    # as in production; the password is "ufer"
+```
+
+`SITE_TWIN=dating` makes the difference (`flavour.ts`; any other value stops the build). Its files are in `dating/`; what is not
+named here it shares with "6 Shapes" (the guide, the try-outs under `/fly-through`, the drawn cloth).
+
+| What | File in `twin/dating` |
+| --- | --- |
+| the name | `facts.ts`, over the facts of "6 Shapes" |
+| the profile, her looks | `example-women.ts`, `look-lists.ts` |
+| the words | `words-de.ts`, `words-en.ts`, `words-fr.ts`, `words-it.ts`, laid over the site's dictionaries by `as-written.ts` |
+| which picture an address shows | `pictures.ts` |
+| the logo, the placeholders | `club-logo.tsx` and `mark.ts`, `silhouettes.tsx` |
+
+**Pictures.** All from this repository, none generated for it. Meret is the invented, AI-generated Tilda in her two everyday outfits
+(jumper and jeans, ski jacket), with the clip of one turn in each; her three photos are those cut-outs before the site's own flower
+photographs, out of focus. `scripts/twin/make-dating-pictures.mjs` makes them into `public/twin/dating` and reads no other picture
+of hers: keep it so. The home page and the meeting spots show the flower photographs of `public/disguise/flowers`.
+
+**A Vercel project for it** has the build command `npm run build:dating` and these variables, for the build and at run time:
+`SITE_TWIN=dating`, `CLUB_SITE=six-angels`, `FCKCO_REALM=sandbox`, `CLUB_CONTENT_SOURCE=folder`, `CLUB_SITE_PASSWORD` and
+`CLUB_SITE_SECRET` (32 or more random characters). No gateway, database, Glow or analytics variables: with a gateway or a database the build stops.
+
+**When `tests/twin-dating.test.ts` fails**, it names the text and the word. Write that text, by the same path, in all four
+`words-<language>.ts`; it is laid over the site's own. A key the site no longer has fails `npm run typecheck` instead: remove it. A
+new dictionary needs a name in `lib/club-site/as-written.ts` and a line in the test. The words may still sound odd after a
+change to what a page says, without a forbidden word in them: look at the page.
 
 ## When `tests/twin.test.ts` fails
 

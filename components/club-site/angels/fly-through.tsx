@@ -118,12 +118,15 @@ function Flight({ title, women, open, prev, next, start, remember }: FlightProps
   const { front, area, space, step } = useFlight<HTMLElement>(places, start);
 
   const her = women[front]!;
+  // left and right in turn; a woman alone stands in the middle, with nowhere to step to
+  const alone = women.length === 1;
+  const side = (i: number) => (alone ? 0 : i % 2 ? 1 : -1);
 
   return (
     <>
       <section ref={area} className={`${s.space} ${s.women}`} aria-label={title} {...space}>
         {women.map((w, i) => (
-          <Link key={w.id} href={w.href} className={s.figure} data-kind={w.figure ? 'cutout' : w.photo ? 'photo' : 'none'} data-z={places[i]} data-stop={i} data-at={`${i % 2 ? 0.14 : -0.14} 0`} data-phone={`${i % 2 ? 0.16 : -0.16} 0`} style={{ zIndex: women.length - i }} draggable={false} aria-label={[w.name, w.age, w.house?.town].filter(Boolean).join(', ')} onClickCapture={() => remember(w.id)}>
+          <Link key={w.id} href={w.href} className={s.figure} data-kind={w.figure ? 'cutout' : w.photo ? 'photo' : 'none'} data-z={places[i]} data-stop={i} data-at={`${side(i) * 0.14} 0`} data-phone={`${side(i) * 0.16} 0`} style={{ zIndex: women.length - i }} draggable={false} aria-label={[w.name, w.age, w.house?.town].filter(Boolean).join(', ')} onClickCapture={() => remember(w.id)}>
             {/* eslint-disable @next/next/no-img-element -- club pictures never go through /_next/image (README "Photos") */}
             {w.figure ? <img src={w.figure.src} alt="" width={810} height={2490} decoding="async" draggable={false} /> : w.photo ? <img src={w.photo.url} alt="" decoding="async" draggable={false} /> : <b aria-hidden>{w.name.trim().charAt(0)}</b>}
             {/* eslint-enable @next/next/no-img-element */}
@@ -138,12 +141,16 @@ function Flight({ title, women, open, prev, next, start, remember }: FlightProps
         <Link href={her.href} className={s.open} onClickCapture={() => remember(her.id)}>
           {open}
         </Link>
-        <button type="button" className={s.arrow} aria-label={prev} disabled={front === 0} onClick={() => step(-1)}>
-          <span aria-hidden>↓</span>
-        </button>
-        <button type="button" className={s.arrow} aria-label={next} disabled={front === women.length - 1} onClick={() => step(1)}>
-          <span aria-hidden>↑</span>
-        </button>
+        {!alone && (
+          <>
+            <button type="button" className={s.arrow} aria-label={prev} disabled={front === 0} onClick={() => step(-1)}>
+              <span aria-hidden>↓</span>
+            </button>
+            <button type="button" className={s.arrow} aria-label={next} disabled={front === women.length - 1} onClick={() => step(1)}>
+              <span aria-hidden>↑</span>
+            </button>
+          </>
+        )}
       </footer>
     </>
   );

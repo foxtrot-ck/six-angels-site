@@ -28,6 +28,8 @@ const TWIN_MODULES: Record<TwinFlavour, Record<string, string>> = {
     '@/clubs/six-angels/look-lists': './twin/dating/look-lists.ts',
     '@/lib/club-site/as-written': './twin/dating/as-written.ts',
     '@/components/club-site/angels/club-logo': './twin/dating/club-logo.tsx',
+    '@/components/club-site/evening/silhouettes': './twin/dating/silhouettes.tsx',
+    '@/components/club-site/angels/stand-in': './twin/dating/silhouettes.tsx',
   },
 };
 

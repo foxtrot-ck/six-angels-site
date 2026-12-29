@@ -17,10 +17,10 @@ for (const look of ['everyday', 'ski']) {
   for (const end of ['mp4', 'av1.mp4']) copyFileSync(path.join(ART, `spins/tilda-${look}.${end}`), path.join(OUT, `turn-${look}.${end}`));
 }
 
-// the site's photo frame (clubs/six-angels/examples.ts EXAMPLE_PHOTO); `wide` is her width in it, `top` where her picture begins
+// the site's photo frame (clubs/six-angels/examples.ts EXAMPLE_PHOTO); `wide` is her width in it, `top` where her picture begins (above the frame: her head is higher in it)
 const FRAME = { width: 912, height: 1140 };
 const PHOTOS = [
-  { look: 'everyday', ground: 'heliconia', side: 'left', blur: 48, wide: 1130, top: 20 },
+  { look: 'everyday', ground: 'heliconia', side: 'left', blur: 48, wide: 1130, top: -130 },
   { look: 'ski', ground: 'anthurium', side: 'right', blur: 40, wide: 800, top: 70 },
   { look: 'everyday', ground: 'king-protea', side: 'left', blur: 90, wide: 610, top: 90 },
 ];
@@ -29,8 +29,8 @@ for (const [i, { look, ground, side, blur, wide, top }] of PHOTOS.entries()) {
   const her = sharp(await sharp(path.join(OUT, `look-${look}.webp`)).resize({ width: wide }).png().toBuffer());
   const { height } = await her.metadata();
   const left = Math.max(0, Math.round((wide - FRAME.width) / 2));
-  const cut = await her.extract({ left, top: 0, width: Math.min(wide, FRAME.width), height: Math.min(height, FRAME.height - top) }).toBuffer();
-  const photo = await sharp(back).composite([{ input: cut, left: Math.max(0, Math.round((FRAME.width - wide) / 2)), top }]).png().toBuffer();
+  const cut = await her.extract({ left, top: Math.max(0, -top), width: Math.min(wide, FRAME.width), height: Math.min(height + Math.min(0, top), FRAME.height - Math.max(0, top)) }).toBuffer();
+  const photo = await sharp(back).composite([{ input: cut, left: Math.max(0, Math.round((FRAME.width - wide) / 2)), top: Math.max(0, top) }]).png().toBuffer();
   await sharp(photo).webp({ quality: 84 }).toFile(path.join(OUT, `photo-${i + 1}.webp`));
   await sharp(photo).resize(800, 1000).webp({ quality: 82 }).toFile(path.join(OUT, `photo-${i + 1}-800.webp`));
 }
