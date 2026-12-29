@@ -5,4 +5,4 @@ export const NOT_TAME =
 
 /** what is in nothing the browser gets, not even as a name in the code: the page's source and the scripts */
 export const NOT_SHIPPED =
-  /\bsex(?!tant|tet)|sexarbeit|erotic|erotik|érotis|condom|kondom|préservatif|preservativ|pubic|\bbra\b|\bescort|prostit|massage|\bnude|\badults?\b|erwachsene|\b18 ?\+|f-ck|fckco|six-angels|6 ?angels|\bVUK\b|\bCHF\b|wa\.me|whatsapp|\btel:\+?\d|\+41|\b0?79 ?000|76 ?542/i;
+  /\bsex(?!tant|tet)|sexarbeit|erotic|erotik|érotis|condom|kondom|préservatif|preservativ|pubic|\bbra\b|\bescort|prostit|massage|\bnude|\badults?\b|erwachsene|\b18 ?\+|f-ck|fckco|six-angels|6 ?angels|Solutions GmbH|\bCHF\b|wa\.me|whatsapp|\btel:\+?\d|\+41|\b0?79 ?000|76 ?542/i;
