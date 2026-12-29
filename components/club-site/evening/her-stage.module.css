@@ -304,13 +304,14 @@
 @media (max-width: 1239px) {
   .stage { --bar: 74px; }
   .tabs button { min-width: 0; padding: 0 14px; }
-  /* her name in the strip would run into her hair: the tab under her already says whose page this is */
-  .dockName { display: none; }
+  /* her name stays, this rail is where the page says it; a long one is cut short before it reaches her hair */
+  .dockName { max-width: 16vw; font-size: 22px; }
   .corner { flex-direction: column-reverse; align-items: flex-start; gap: 6px; bottom: 14px; }
   .next span { display: none; }
 }
 /* the tabs need the width: "Next" is its arrow, the tab it goes to stays its name for a screen reader */
 @media (max-width: 1099px) {
+  .dockName { max-width: 11vw; }
   .tabs button { padding: 0 8px; font-size: 13px; }
   .next { padding: 0 14px; }
   .next strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
