@@ -10,6 +10,8 @@
 //                    account session); an account's signed cookie also counts as signed in for everything else
 //   not configured   production without CLUB_SITE_PASSWORD and CLUB_SITE_SECRET → 503 everywhere but the always
 //                    public files (fail closed); outside production a missing password leaves the site open
+//   open             CLUB_SITE_OPEN=on and no password: everyone sees everything, in production too. It has to be said:
+//                    a password that went missing never opens a site. A password that is set wins over it
 import { APP_PATH } from './admin/flag';
 import { ALWAYS_PUBLIC } from './routes';
 
@@ -24,6 +26,8 @@ export interface GateRequest {
   signedIn: boolean;
   passwordSet: boolean;
   secretSet: boolean;
+  /** CLUB_SITE_OPEN=on: a site meant for everyone (siteOpen below); counts only without a password */
+  open?: boolean;
   /** NODE_ENV === 'production' */
   production: boolean;
   /** CLUB_ADMIN=on: the apps (/console, /me, /admin-media) pass here and check their own account session */
@@ -32,12 +36,15 @@ export interface GateRequest {
 
 export const LOGIN_PATH = '/login';
 
+/** the site is open to everyone on purpose: CLUB_SITE_OPEN=on, and no password set */
+export const siteOpen = (env: Record<string, string | undefined> = process.env): boolean => env.CLUB_SITE_OPEN?.trim() === 'on' && !env.CLUB_SITE_PASSWORD;
+
 export function clubGate(r: GateRequest): GateDecision {
   const { pathname: p, search = '' } = r;
   const method = (r.method ?? 'GET').toUpperCase();
   if (ALWAYS_PUBLIC.test(p)) return { kind: 'pass' };
   if (r.adminOn && APP_PATH.test(p)) return r.production && !r.secretSet ? { kind: 'closed' } : { kind: 'pass' };
-  if (!r.passwordSet) return r.production ? { kind: 'closed' } : { kind: 'pass' };
+  if (!r.passwordSet) return r.production && !r.open ? { kind: 'closed' } : { kind: 'pass' };
   if (r.production && !r.secretSet) return { kind: 'closed' };
   if (p === LOGIN_PATH || p === `${LOGIN_PATH}/`) return { kind: 'pass' };
   if (r.signedIn) return { kind: 'pass' };

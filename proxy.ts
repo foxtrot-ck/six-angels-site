@@ -3,7 +3,7 @@
 // Never indexed: every answer carries X-Robots-Tag noindex, and HTML is private, no-store.
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
-import { clubGate } from '@/lib/club-site/gate';
+import { clubGate, siteOpen } from '@/lib/club-site/gate';
 import { LOOK_COOKIE, LOOK_HEADER, LOOK_MAX_AGE, LOOK_PARAM, readLook } from '@/lib/club-site/looks';
 import { CLUB_NOT_FOUND, CLUB_CLIP, clubIconFile, clubRoute } from '@/lib/club-site/routes';
 import { isSkin, SKIN_COOKIE, SKIN_HEADER, SKIN_MAX_AGE, SKIN_PARAM } from '@/lib/club-site/skin';
@@ -29,6 +29,7 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
     signedIn: await verifySessionCookie(request.cookies.get(CLUB_SESSION_COOKIE)?.value, keys),
     passwordSet: !!keys.password,
     secretSet: !!keys.secret,
+    open: siteOpen(),
     production: process.env.NODE_ENV === 'production',
     adminOn: false,
   });
