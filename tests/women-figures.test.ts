@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MOVING_LOOKS, ZOOMS } from '@/clubs/six-angels/look-lists';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, MAX_LOOKS, movingSrc, spinSrc, womenFigures, zoomsOf } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, looksFrom, lookSrc, MAX_LOOKS, movingSrcs, spinSrc, womenFigures, zoomsOf } from '@/clubs/six-angels/looks';
 
 const woman = (profileId: string, name: string, more: object = {}) => ({ profileId, name, example: true, ...more });
 import { clubRoute } from '@/lib/club-site/routes';
@@ -47,10 +47,13 @@ describe('the cut-out each woman stands in', () => {
     expect(spinSrc('Vera', 'dress')).toBeUndefined();
   });
 
-  it('has a moving picture and its first frame for everyone whose page opens with one', () => {
-    expect(movingSrc('Océane')).toEqual({ moving: '/club-art/six-angels/moving/oceane.webp', src: '/club-art/six-angels/moving/oceane-still.webp' });
-    expect(movingSrc('Vera')).toBeUndefined();
-    for (const name of MOVING_LOOKS) for (const src of Object.values(movingSrc(name)!)) {
+  it('has a moving picture and its first frame for everyone whose page opens with one, or with several', () => {
+    expect(movingSrcs('Océane')).toEqual([{ moving: '/club-art/six-angels/moving/oceane.webp', src: '/club-art/six-angels/moving/oceane-still.webp' }]);
+    expect(movingSrcs('Vera')).toEqual([]);
+    expect(movingSrcs('Ornella').map(f => f.moving.split('/').pop())).toEqual(['ornella.webp', 'ornella-2.webp', 'ornella-3.webp']);
+    const women = [...new Set(MOVING_LOOKS.map(f => f.replace(/-\d+$/, '')))];
+    expect(women.flatMap(movingSrcs)).toHaveLength(MOVING_LOOKS.length);
+    for (const film of women.flatMap(movingSrcs)) for (const src of Object.values(film)) {
       expect(existsSync(`public${src}`), src).toBe(true);
       expect(clubRoute(src), src).toEqual({ kind: 'pass' });
     }

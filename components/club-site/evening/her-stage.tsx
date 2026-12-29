@@ -313,7 +313,7 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
             <div key={l.id} className={c.look} data-on={i === look ? '' : undefined} data-move={lookMove(i)} style={{ zIndex: looks.length - i }}>
               {l.src ? (
                 <Spin src={still ? undefined : l.spin} on={i === look} wait={1100}>
-                  <LookPicture src={l.src} moving={l.moving} play={!still} alt="" className={s.lookImg} />
+                  <LookPicture src={l.src} moving={l.moving} play={!still} near={i === look || i === look + 1} alt="" className={s.lookImg} />
                 </Spin>
               ) : (
                 <Silhouette look={l.silhouette ?? 'dress'} />

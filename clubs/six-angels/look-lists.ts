@@ -16,12 +16,10 @@ export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
 };
 
 /** her ordinary clips by her name (lowercase): they play in a frame among her photos (evening/photo-media.tsx) */
-export const EXAMPLE_CLIPS: Record<string, string[]> = {
-  raluca: ['/club-art/six-angels/raluca/clip-1.mp4', '/club-art/six-angels/raluca/clip-2.mp4'],
-};
+export const EXAMPLE_CLIPS: Record<string, string[]> = {};
 
-/** whose page opens with a moving picture of her, before her other looks (scripts/moving-look.mjs) */
-export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol', 'nawal'];
+/** whose page opens with moving pictures of her, before her other looks: her name, then name-2, name-3 (scripts/moving-look.mjs) */
+export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol', 'nawal', 'ornella', 'ornella-2', 'ornella-3', 'raluca', 'helene', 'zuzana', 'tilda'];
 
 /**
  * whose slow zooms on the phone page are not the usual two (looks.ts zoomsOf): only the looks written here, by their

@@ -7,7 +7,7 @@
 // her on this page for real needs her layered pictures; the placeholders are for the pitch.
 import { appGirls, whenText } from '@/components/club-site/angels/app-data';
 import { houseById, housePhotoSrc } from '@/clubs/six-angels/houses';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, movingSrc, spinSrc, womenFigures, zoomsOf } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, isOutfit, type LookName, looksFrom, lookSrc, movingSrcs, spinSrc, womenFigures, zoomsOf } from '@/clubs/six-angels/looks';
 import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { type ClubPageData, orderGirls } from '@/lib/club-site/page-data';
 import { clubProfileLabels } from '@/lib/club-site/profile-labels';
@@ -33,19 +33,19 @@ export function exampleLooks(name: string, w: EveningWords, aiLabel: string): St
   return list ? list.map(l => ({ id: l, name: lookName(l, w), src: lookSrc(name, l), spin: spinSrc(name, l), aiLabel, ...(isOutfit(l) ? { outfit: true } : {}), ...(l === 'coat' || l === 'ski' ? { ambient: 'snow' as const } : {}) })) : null;
 }
 
-/** an invented woman's moving picture (looks.ts movingSrc), which comes before whatever else she wears */
-function movingLook(profile: Pick<Girl['profile'], 'name' | 'example'>, w: EveningWords, aiLabel: string): StageLook[] {
-  const film = profile.example ? movingSrc(profile.name) : undefined;
-  return film ? [{ id: 'moving', name: w.numberedLook(1), ...film, aiLabel, outfit: true }] : [];
+/** an invented woman's moving pictures (looks.ts movingSrcs), which come before whatever else she wears */
+function movingLooks(profile: Pick<Girl['profile'], 'name' | 'example'>, w: EveningWords, aiLabel: string): StageLook[] {
+  const films = profile.example ? movingSrcs(profile.name) : [];
+  return films.map((film, i) => ({ id: `moving-${i + 1}`, name: w.numberedLook(i + 1), ...film, aiLabel, outfit: true }));
 }
 
 /**
  * Her looks: the pictures without a background on her own profile, whoever she is. Without any, an invented woman of the
- * club's site wears generated ones: the example's she borrows, else her own by name. An invented woman's moving picture
- * comes before them.
+ * club's site wears generated ones: the example's she borrows, else her own by name. An invented woman's moving pictures
+ * come before them.
  */
 export function looksOf(profile: Pick<Girl['profile'], 'profileId' | 'name' | 'example' | 'cutouts'>, w: EveningWords, aiLabel: string): StageLook[] | null {
-  const first = movingLook(profile, w, aiLabel);
+  const first = movingLooks(profile, w, aiLabel);
   if (profile.cutouts?.length) return [...first, ...profile.cutouts.map((m, i) => ({ id: `look-${i + 1}`, name: w.numberedLook(first.length + i + 1), src: m.url, aiLabel: m.aiLabel, outfit: true }))];
   const looks = profile.example ? exampleLooks(BORROWED_PICTURES[profile.profileId] ?? profile.name, w, aiLabel) : null;
   if (looks) return [...first, ...looks];
@@ -61,7 +61,7 @@ export function deskLooks(data: ClubPageData, girl: Girl, w: EveningWords): Stag
   const { profile } = girl;
   const own = profile.figure && !profile.cutouts?.length ? null : looksOf(profile, w, aiLabelOf(profile));
   if (own) return own;
-  const first = movingLook(profile, w, aiLabelOf(profile));
+  const first = movingLooks(profile, w, aiLabelOf(profile));
   const figure = womenFigures(data.girls.map(g => g.profile), data.locale).get(profile.profileId);
   if (!figure) return first.length ? first : null;
   const worn = figure.borrowed ? looksFrom(figure.src) : [];

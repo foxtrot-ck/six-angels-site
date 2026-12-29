@@ -41,11 +41,13 @@ export function zoomsOf(looks: readonly { src?: string; moving?: string }[], nam
   return { ...(list.length > 2 ? { [list[1]!.n]: 'in' as const } : {}), ...(out ? { [out.n]: 'out' as const } : {}) };
 }
 
-/** the moving picture her page opens with (an animated .webp), and its first frame for a visitor who wants no motion */
-export function movingSrc(name: string): { moving: string; src: string } | undefined {
-  const file = plain(name);
-  const path = `/club-art/six-angels/moving/${file}`;
-  return MOVING_LOOKS.includes(file) ? { moving: `${path}.webp`, src: `${path}-still.webp` } : undefined;
+/** the moving pictures her page opens with (animated .webp), each with its first frame for a visitor who wants no motion */
+export function movingSrcs(name: string): { moving: string; src: string }[] {
+  const hers = plain(name);
+  return MOVING_LOOKS.filter(file => file.replace(/-\d+$/, '') === hers).map(file => {
+    const path = `/club-art/six-angels/moving/${file}`;
+    return { moving: `${path}.webp`, src: `${path}-still.webp` };
+  });
 }
 
 export const lookSrc = (name: string, look: LookName) => `${LOOKS_DIR}/${name.toLowerCase()}-${look}.webp`;
