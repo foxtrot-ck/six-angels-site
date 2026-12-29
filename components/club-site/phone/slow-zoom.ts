@@ -13,7 +13,7 @@ const PATH: Record<Zoom, [string, string]> = { in: [WHOLE, CLOSE], out: [CLOSE, 
 /** the sheet's and the pager's own pace (phone.module.css) */
 const ASIDE_MS = 600;
 
-export function useSlowZoom(ref: RefObject<HTMLElement | null>, look: number, zoom: Zoom | undefined) {
+export function useSlowZoom(ref: RefObject<HTMLElement | null>, look: number, zoom: Zoom | undefined, /** the menu's switch */ on: boolean) {
   const { still, free, aside } = usePhone();
   /** the move, and over it the way to her ordinary place (id 'aside') or from there back into the move */
   const move = useRef<Animation | null>(null);
@@ -32,6 +32,11 @@ export function useSlowZoom(ref: RefObject<HTMLElement | null>, look: number, zo
       move.current = back.current = null;
     };
   }, [ref, look, zoom, still]);
+
+  // switched off, the move goes on in place: switched on again in the middle of a look, it is where the bar is
+  useEffect(() => {
+    if (zoom) (move.current?.effect as KeyframeEffect | undefined)?.setKeyframes({ transform: on ? PATH[zoom] : [WHOLE, WHOLE] });
+  }, [look, zoom, still, on]);
 
   useEffect(() => {
     const el = ref.current;

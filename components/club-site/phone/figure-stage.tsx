@@ -53,8 +53,7 @@ export function FigureStage({ looks, name, label }: { looks: StageLook[]; name: 
   const { look, still, free } = usePhone();
   const cur = looks[look];
   const camera = useRef<HTMLDivElement>(null);
-  const zoomOn = useZoomOn();
-  useSlowZoom(camera, look, zoomOn ? cur?.zoom : undefined);
+  useSlowZoom(camera, look, cur?.zoom, useZoomOn());
   const alt = label ? `${label}: ${cur?.name ?? ''}` : `${name}, ${cur?.name ?? ''}`;
   return (
     <>
