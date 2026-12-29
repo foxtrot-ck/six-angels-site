@@ -170,7 +170,7 @@
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease, opacity 160ms ease; }
-.primary { background: var(--primary, #0063e1); color: #fff; }
+.primary { background: var(--primary, #0063e1); color: var(--a-on-action, #fff); }
 .primary:hover { background: var(--a-action-hover, #2b8eff); }
 .secondary { border: 1px solid var(--a-text); color: var(--a-text); }
 .secondary:hover { background: var(--a-sunk); }

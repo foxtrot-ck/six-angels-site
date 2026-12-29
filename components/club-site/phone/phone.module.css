@@ -18,7 +18,7 @@
   --surface: var(--a-card);
   --tile: var(--a-sunk);
   --accent: var(--primary, #0063e1);
-  --on-accent: #fff;
+  --on-accent: var(--a-on-action, #fff);
   /* the accent as type on the page's own ground (the idle Write tab) */
   --accent-ink: var(--a-action-ink, #0063e1);
   --floor: rgb(255 255 255 / .8);

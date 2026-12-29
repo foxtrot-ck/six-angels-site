@@ -12,15 +12,4 @@ const interTight = localFont({
   adjustFontFallback: 'Arial',
 });
 
-// the warm skin's titles (warm.css), Source Serif 4 (variable, SIL OFL 1.1); fetched only by a page that shows it
-const sourceSerif = localFont({
-  src: '../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2',
-  variable: '--font-source-serif',
-  weight: '200 900',
-  display: 'swap',
-  preload: false,
-  fallback: ['Iowan Old Style', 'Georgia', 'serif'],
-  adjustFontFallback: 'Times New Roman',
-});
-
-export const themeFonts = { variables: `${interTight.variable} ${sourceSerif.variable}` };
+export const themeFonts = { variables: interTight.variable };
