@@ -3,7 +3,9 @@
 // public site and are not in git; the women shown are invented example profiles (the test club's placeholder plates
 // under new names), never the club's own women, whose consent we do not have.
 import { ALL_SECTIONS, type ClubSiteConfig } from '../../lib/club-site/config';
+import { DATING_FACTS } from '../../twin/dating/facts';
 import { TWIN_FACTS } from '../../twin/facts';
+import { twinFlavour } from '../../twin/flavour';
 
 const config: ClubSiteConfig = {
   id: 'six-angels',
@@ -36,4 +38,5 @@ const config: ClubSiteConfig = {
 };
 
 // SITE_TWIN: the harmless twin (twin/README.md), which is this same site with other facts, words and pictures
-export default process.env.SITE_TWIN === 'on' ? { ...config, ...TWIN_FACTS } : config;
+const twin = twinFlavour();
+export default twin ? { ...config, ...(twin === 'dating' ? DATING_FACTS : TWIN_FACTS) } : config;

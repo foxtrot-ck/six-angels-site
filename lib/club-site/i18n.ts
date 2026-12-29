@@ -481,7 +481,7 @@ const STRINGS = {
   },
 } as const;
 
-const WORDS = asWritten(STRINGS);
+const WORDS = asWritten(STRINGS, 'strings');
 export type ClubStrings = { [K in keyof (typeof STRINGS)['en']]: string };
 
 export const clubLanguage = (locale: string | undefined): ClubLanguage => {

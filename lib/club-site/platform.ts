@@ -3,8 +3,8 @@
 import { asWritten } from '@/lib/club-site/as-written';
 import { COMPANY_LOCALES, type CompanyLocale } from '@/content/company/locales';
 
-export const PLATFORM_NAME = 'f-ck.co';
-export const PLATFORM_URL = 'https://f-ck.co';
+export const PLATFORM_NAME = asWritten('f-ck.co');
+export const PLATFORM_URL = asWritten('https://f-ck.co');
 
 type Lang = 'en' | 'de' | 'fr' | 'it';
 
@@ -26,7 +26,7 @@ const WORDS: Record<Lang, PlatformWords> = asWritten({
   de: { poweredBy: 'Läuft mit', guide: 'Der f-ck.co-Guide', guideShort: 'Guide', guideByline: 'Das ist der f-ck.co-Guide zur Sexarbeit, hier gezeigt von {club}.', guideSource: 'Auf f-ck.co lesen' },
   fr: { poweredBy: 'Propulsé par', guide: 'Le guide f-ck.co', guideShort: 'Guide', guideByline: 'Ceci est le guide f-ck.co du travail du sexe, présenté ici par {club}.', guideSource: 'Le lire sur f-ck.co' },
   it: { poweredBy: 'Realizzato con', guide: 'La guida f-ck.co', guideShort: 'Guida', guideByline: 'Questa è la guida f-ck.co al lavoro sessuale, presentata qui da {club}.', guideSource: 'Leggila su f-ck.co' },
-});
+}, 'platform');
 
 export function platformWords(locale: string): PlatformWords {
   return WORDS[locale.slice(0, 2).toLowerCase() as Lang] ?? WORDS.en;

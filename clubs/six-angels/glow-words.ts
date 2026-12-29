@@ -112,5 +112,5 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
 };
 
-const SAID = asWritten(WORDS);
+const SAID = asWritten(WORDS, 'glow');
 export const glowWords = (locale: string): GlowWords => SAID[locale.slice(0, 2).toLowerCase() as keyof typeof WORDS] ?? SAID.en;

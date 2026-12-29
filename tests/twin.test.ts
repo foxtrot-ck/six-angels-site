@@ -14,6 +14,7 @@ import { GATE } from '@/components/club-site/intro/club-intro';
 import { phoneWords } from '@/components/club-site/phone/words';
 import { asWritten as unchanged } from '@/lib/club-site/as-written';
 import { clubStrings } from '@/lib/club-site/i18n';
+import { MESSAGE_WORDS } from '@/lib/club-site/message-words';
 import { platformWords } from '@/lib/club-site/platform';
 import { asWritten, NOT_NEUTRAL } from '@/twin/as-written';
 import { drawingFor } from '@/twin/draw';
@@ -35,6 +36,7 @@ const DICTIONARIES: Record<string, unknown> = {
   'components/club-site/phone/words.ts': inAll(phoneWords),
   'components/club-site/intro/club-intro.tsx': GATE,
   'lib/club-site/i18n.ts': inAll(clubStrings),
+  'lib/club-site/message-words.ts': MESSAGE_WORDS,
   'lib/club-site/platform.ts': inAll(platformWords),
 };
 

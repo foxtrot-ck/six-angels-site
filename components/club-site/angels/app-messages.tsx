@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type
 import { cn } from '@/lib/utils';
 import { ArrowUpIcon, BackIcon } from './app-icons';
 import { markMessagesSeen } from './app-shell';
-import { LogoSymbol } from './club-logo';
+import { LogoSymbol } from '@/components/club-site/angels/club-logo';
 import { AppTitle } from './app-title';
 import type { MockMessage, MockThread } from './messages-mock';
 import a from './app.module.css';

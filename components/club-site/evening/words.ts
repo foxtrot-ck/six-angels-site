@@ -151,5 +151,5 @@ const it: EveningWords = {
   stage: { nav: 'Le sue pagine', photos: 'Foto', about: 'Su di lei', visit: 'Visita', more: 'Altre donne', next: 'Avanti', backTo: name => `Torna a ${name}`, moving: 'In movimento', still: 'Fermo', today: 'Oggi anche qui' },
 };
 
-export const ALL: Record<string, EveningWords> = asWritten({ en, de, fr, it });
+export const ALL: Record<string, EveningWords> = asWritten({ en, de, fr, it }, 'evening');
 export const eveningWords = (locale: string): EveningWords => ALL[locale.slice(0, 2).toLowerCase()] ?? de;

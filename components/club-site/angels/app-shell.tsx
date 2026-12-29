@@ -10,7 +10,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
 import { BackIcon } from './app-icons';
-import { LogoSymbol } from './club-logo';
+import { LogoSymbol } from '@/components/club-site/angels/club-logo';
 import { SiteMenu, type PhoneMenu, type SiteMenuProps } from './site-menu';
 import a from './app.module.css';
 

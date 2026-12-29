@@ -136,15 +136,17 @@ async function readDatabase(clubId: string): Promise<RawContent> {
   };
 }
 
+const profileId = (raw: unknown) => String((raw as { profile_id?: unknown } | null)?.profile_id ?? '');
+const isExampleId = (raw: unknown) => /-example-\d+$/.test(profileId(raw));
+
 /**
  * An invented example profile of a pitch (config `exampleProfiles`): its id ends in "-example-N". It needs no consent, so
  * the id alone is not enough: 6 Angels' must be a number this code has an invented woman for (she takes the record's
  * place), and another club's example, shown as the record says, counts in the sandbox realm only.
  */
 export function isExampleProfile(config: ClubSiteConfig, raw: unknown, env: Record<string, string | undefined> = process.env): boolean {
-  const id = String((raw as { profile_id?: unknown } | null)?.profile_id ?? '');
-  if (!config.exampleProfiles || !/-example-\d+$/.test(id)) return false;
-  return config.id === 'six-angels' ? Boolean(exampleFor(id)) : isSandbox(env);
+  if (!config.exampleProfiles || !isExampleId(raw)) return false;
+  return config.id === 'six-angels' ? Boolean(exampleFor(profileId(raw))) : isSandbox(env);
 }
 
 function validProfiles(raw: RawContent, policy: VisibilityPolicy, config: ClubSiteConfig): { file: ProfileFile; folder: string | null; example: boolean }[] {
@@ -153,6 +155,8 @@ function validProfiles(raw: RawContent, policy: VisibilityPolicy, config: ClubSi
     // what the console and her app decided (hidden, consent, each AI picture's review): lib/club-site/admin/visibility.ts.
     // An example profile has no woman to sign: it stays shown without a consent until a real woman is shown.
     const example = isExampleProfile(config, stored);
+    // an example's record without an invented woman is nobody: it never counts as a real one
+    if (!example && config.id === 'six-angels' && isExampleId(stored)) continue;
     const json = publicRaw(stored, example ? { ...policy, unsignedVisible: true } : policy);
     if (json === null) continue;
     const parsed = ProfileFile.safeParse(json);

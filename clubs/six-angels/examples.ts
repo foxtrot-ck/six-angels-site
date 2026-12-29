@@ -52,7 +52,7 @@ export const exampleNamed = (name: string): ExampleProfile | undefined => Object
 
 /**
  * Invented days for the invented women (config `exampleRoster`): today and the week after it, whole days at the house
- * each one names. One of them has a day off in turn, so the days differ and most are always in.
+ * each one names. One of them has a day off in turn, so the days differ and most are always in; a woman alone has none.
  */
 export function exampleShifts(profileIds: readonly string[], now: Date, timeZone: string): ClubShift[] {
   const today = wallClock(now, timeZone).date;
@@ -60,7 +60,7 @@ export function exampleShifts(profileIds: readonly string[], now: Date, timeZone
     const [start, end] = localDayRange(addDays(today, day), timeZone);
     return profileIds.flatMap((profileId, i) => {
       const houseId = exampleFor(profileId)?.house;
-      return houseId && i !== day % profileIds.length ? [{ profileId, start, end, houseId }] : [];
+      return houseId && (profileIds.length === 1 || i !== day % profileIds.length) ? [{ profileId, start, end, houseId }] : [];
     });
   }).flat();
 }

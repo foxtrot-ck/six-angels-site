@@ -67,7 +67,7 @@ export const GATE: Record<ClubLanguage, { label: string; question: string; rule:
   de: { label: 'Eingang', question: 'Bist du 18 oder älter?', rule: 'Diese Website ist für Erwachsene. Eintritt nur ab 18 Jahren.', invented: 'Ich habe verstanden: Die Profile hier sind erfundene Beispiele, die Bilder sind KI-generiert.', enter: 'Eintreten', leave: 'Gehen', skip: 'Überspringen', language: 'Sprache' },
   fr: { label: 'Entrée', question: 'As-tu 18 ans ou plus ?', rule: 'Ce site est réservé aux adultes. Entre seulement si tu as 18 ans ou plus.', invented: 'J’ai compris : les profils ici sont des exemples inventés et les images sont générées par IA.', enter: 'Entrer', leave: 'Partir', skip: 'Passer', language: 'Langue' },
   it: { label: 'Ingresso', question: 'Hai 18 anni o più?', rule: 'Questo sito è per adulti. Entra solo se hai almeno 18 anni.', invented: 'Ho capito: i profili qui sono esempi inventati e le immagini sono generate con IA.', enter: 'Entra', leave: 'Esci', skip: 'Salta', language: 'Lingua' },
-});
+}, 'gate');
 const LANGUAGE_NAME: Record<ClubLanguage, string> = { en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano' };
 /** where "Leave" goes */
 const ELSEWHERE = 'https://www.google.com/';

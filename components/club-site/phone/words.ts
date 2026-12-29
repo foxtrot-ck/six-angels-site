@@ -135,5 +135,5 @@ const it: PhoneWords = {
   rosterTitle: 'Oggi qui',
 };
 
-export const ALL: Record<string, PhoneWords> = asWritten({ en, de, fr, it });
+export const ALL: Record<string, PhoneWords> = asWritten({ en, de, fr, it }, 'phone');
 export const phoneWords = (locale: string): PhoneWords => ALL[locale.slice(0, 2).toLowerCase()] ?? de;

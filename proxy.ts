@@ -52,11 +52,11 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
   const icon = route.kind === 'pass' ? clubIconFile(process.env.CLUB_SITE?.trim(), pathname) : null;
   if (icon) {
     const to = request.nextUrl.clone();
-    to.pathname = icon;
+    to.pathname = twinRoute(icon) ?? icon;
     to.search = '';
     return withClubHeaders(NextResponse.rewrite(to), false);
   }
-  // the harmless twin (twin/README.md) draws its pictures; the real site never has one here. Its try-out pages
+  // the harmless twin (twin/README.md) has pictures of its own; the real site never has one here. Its try-out pages
   // (/fly-through/<slug>) are addresses the real site does not know
   const twin = twinRoute(pathname);
   if (twin && (route.kind !== 'notFound' || twin.startsWith('/club-site/'))) {

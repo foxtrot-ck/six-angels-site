@@ -33,8 +33,9 @@ import { STAND_IN } from '@/clubs/six-angels/looks';
 import { houseById, housePhotoSrc, HOUSES } from '@/clubs/six-angels/houses';
 import { angelsWords } from '@/clubs/six-angels/words';
 import { clubOnly } from '@/lib/club-site/guard';
+import { clubStrings } from '@/lib/club-site/i18n';
 import { requireClubConfig } from '@/lib/club-site/mode';
-import { telHref, whatsappHref } from '@/lib/club-site/contact';
+import { contactMessage, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { serviceLabel } from '@/lib/club-site/profile-adapter';
 
 export const dynamic = 'force-dynamic';
@@ -45,6 +46,7 @@ const L = 'en';
 const BACKDROP: string | undefined = undefined;
 const W = eveningWords(L);
 const AI = 'AI-generated';
+const IN_TODAY = phoneWords(L).rosterTitle;
 /** the three offers she shows first (she picks them; the prototype picks from her list) */
 const PICKS = ['gfe', 'dinner_date', 'striptease', 'roleplay', 'massage_relaxing', 'kissing'];
 const LEVEL: Record<string, string> = { native: 'first language', fluent: 'fluent', conversational: 'conversational', basic: 'basic' };
@@ -76,18 +78,18 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
   const at = all.findIndex(o => o.name === ex.name);
   const others = [all.at(at - 1), all[(at + 1) % all.length]]
     .filter((o): o is (typeof all)[number] => !!o && o.name !== ex.name)
-    .map(o => ({ name: o.name, href: `/prototype?who=${slugOf(o)}`, status: 'In today', ground: o.ground, figure: exampleLooks(o.name, W, AI)?.find(l => l.id === 'dress')?.src, photo: { src: examplePhoto(o, 1, 800), alt: '', aiLabel: AI } }));
-  const rooms = [...(house ? [house] : []), ...HOUSES.filter(h => h.id !== ex.house)].slice(0, 3).map(h => ({ src: housePhotoSrc(h, 800), alt: `A room at the ${h.town} venue (example picture)` }));
-  const write = whatsappHref(whatsapp ?? undefined, `Hello, I would like to see ${ex.name}.`);
+    .map(o => ({ name: o.name, href: `/prototype?who=${slugOf(o)}`, status: IN_TODAY, ground: o.ground, figure: exampleLooks(o.name, W, AI)?.find(l => l.id === 'dress')?.src, photo: { src: examplePhoto(o, 1, 800), alt: '', aiLabel: AI } }));
+  const rooms = [...(house ? [house] : []), ...HOUSES.filter(h => h.id !== ex.house)].slice(0, 3).map(h => ({ src: housePhotoSrc(h, 800), alt: W.house(h.town) }));
+  const write = whatsappHref(whatsapp ?? undefined, contactMessage(ex.name, null, L));
   return {
     name: ex.name,
     age: ex.age,
     intro: quote ? [said.slice(0, -1).join(' ')] : [ex.bio[L]],
     lead: ex.headline[L],
     quote,
-    control: `This page is written and controlled by ${ex.name}. She sets her offers, boundaries and hours, and can pause or remove it at any time. Photos are shown only with her consent.`,
-    status: 'In today',
-    endLine: `${ex.name} is in today. Write or call to arrange a visit.`,
+    control: W.control(ex.name),
+    status: IN_TODAY,
+    endLine: W.endLine(ex.name, IN_TODAY),
     house: house ? { town: house.town, href: `/venues/${house.id}` } : undefined,
     brief: { from: country(ex.nationality), languages: ex.languages.map(l => lang(l.code)).join(' · ') },
     facts: [
@@ -107,12 +109,7 @@ function profileOf(ex: ExampleProfile, phone: string | null, whatsapp: string | 
     others,
     write,
     call: phone ? telHref(phone) : null,
-    questions: [
-      { title: 'How do I arrange a visit?', body: `Write or call the club's one number. Say that you would like to see ${ex.name}, and when. She says yes or no.` },
-      { title: 'When do I get the address?', body: 'With her confirmation. The address of the flat is nowhere online.' },
-      { title: 'What does it cost?', body: 'She sets her own prices. Time, length and price are agreed with her directly, before anything starts. Extras are agreed up front too.' },
-      { title: 'Is there something for coming back?', body: 'Every 6th visit is half the time price: five visits within twelve months, then the sixth at 50%. Extras not included, two hours at most.' },
-    ],
+    questions: W.questions.map(q => ({ title: q.title, body: q.body(ex.name) })),
     notice: `Prototype · ${ex.name} is an invented example, not a real person · the figure is a placeholder · photos are AI-generated`,
   };
 }
@@ -139,7 +136,7 @@ function Roster({ query, standin }: { query: string; standin: boolean }) {
                 <b>
                   {ex.name}, {ex.age}
                 </b>
-                <small>{[house ? W.house(house.town) : null, 'In today'].filter(Boolean).join(' · ')}</small>
+                <small>{[house ? W.house(house.town) : null, IN_TODAY].filter(Boolean).join(' · ')}</small>
               </Link>
             </li>
           );
@@ -163,12 +160,12 @@ function tryGirls(): TryGirl[] {
 function tryWords() {
   const w = angelsWords(L);
   return {
-    notice: 'Try-out · the women are invented examples, not real people · photos are AI-generated · days are made up',
-    women: 'Women',
+    notice: 'Try-out · the profiles are invented examples, not real people · photos are AI-generated · days are made up',
+    women: clubStrings(L).panelGirls,
     how: w.how.title,
-    kicker: '6 Angels',
+    kicker: requireClubConfig().name,
     lead: w.how.lead,
-    today: 'In today',
+    today: IN_TODAY,
     all: 'All',
     ai: AI,
     visit: w.how.visit,

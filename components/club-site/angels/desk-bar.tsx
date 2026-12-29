@@ -11,7 +11,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { MessageButton } from '../message-button';
-import { LogoName } from './club-logo';
+import { LogoName } from '@/components/club-site/angels/club-logo';
 import { LanguageMenu } from './language-menu';
 import { SiteMenu, type SiteMenuProps } from './site-menu';
 import d from './desk.module.css';
