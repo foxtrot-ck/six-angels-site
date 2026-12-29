@@ -2,7 +2,7 @@ import type { Said } from './said';
 
 export const fr: Said = {
   angels: {
-    nav: { tonight: 'Aujourd’hui', club: 'À propos d’Ufer', houses: 'Points de rencontre', write: 'Message', women: 'Profils' },
+    nav: { tonight: 'Aujourd’hui', club: 'À propos d’Ufer', houses: 'Points de rencontre', write: 'Écrire', women: 'Profils' },
     hero: { kicker: 'Autour du lac de Zurich', title: 'Quelqu’un pour un café', lead: 'Une petite app de rencontre autour du lac de Zurich. Un café, une promenade au bord du lac, un verre. Le reste dépend de vous deux.', cta: 'Écrire un message', club: 'Comment ça marche' },
     tonight: { title: 'Libre aujourd’hui', lead: 'Qui a du temps aujourd’hui. Chaque nom ouvre un profil.', nobody: 'Personne n’a le temps aujourd’hui. Ça arrive.', open: 'Voir le profil' },
     benefits: {

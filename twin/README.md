@@ -42,7 +42,7 @@ npm run build:dating && npm run start:dating    # as in production; the password
 ```
 
 `SITE_TWIN=dating` makes the difference (`flavour.ts`; any other value stops the build). Its files are in `dating/`; what is not
-named here it shares with "6 Shapes" (the guide, the try-outs under `/fly-through`, the drawn cloth).
+named here it shares with "6 Shapes" (the guide's address, the try-outs under `/fly-through`, the drawn cloth).
 
 | What | File in `twin/dating` |
 | --- | --- |
@@ -51,6 +51,23 @@ named here it shares with "6 Shapes" (the guide, the try-outs under `/fly-throug
 | the words | `words-de.ts`, `words-en.ts`, `words-fr.ts`, `words-it.ts`, laid over the site's dictionaries by `as-written.ts` |
 | which picture an address shows | `pictures.ts` |
 | the logo, the placeholders | `club-logo.tsx` and `mark.ts`, `silhouettes.tsx` |
+| the club's record and the one profile's | `content/` (config `contentFolder`) |
+| the words in the browser's own code | `message-words.ts`, `gate-words.ts`, `profile-labels.ts`: complete, not laid over the site's |
+| picture addresses, keys in the browser | `names.ts` |
+| parts it has no use for | `nothing.tsx`, `guest-open.ts`, `guest-bubble.ts` |
+| the blocklists | `not-tame.ts` |
+
+**Nobody to reach.** Its contact is `{ template: 'demo' }`: every "Write" and "Call" opens the notice that this is a design demo, and
+no number or outside address is in a page. A new way to call or write goes through `components/club-site/contact-link.tsx` (or
+`chat-link.tsx`, `message-button.tsx`), never a `tel:` or WhatsApp link of its own. `/guide` is not in the navigation, and
+`/prototype` is a 404 here.
+
+**What a curious colleague finds.** `npm run check:dating` builds it and reads every script and style sheet the browser gets and
+the source of every page in four languages; it fails on a word of the trade, `six-angels`, a price, a number or a WhatsApp link, and says
+where (`npm run check:dating -- --built` takes the build that is there). Run it before showing the site. A dictionary found in the
+browser's code came there by an import: import from a module without words instead (`lib/club-site/entry.ts`, `phone-number.ts`), or
+give this flavour its own in `next.config.ts`. What stays: the theme's name (`data-theme="angels"`), the address `/women`, and
+class names such as `roster`.
 
 **Pictures.** All from this repository, none generated for it. Meret is the invented, AI-generated Tilda in her two everyday outfits
 (jumper and jeans, ski jacket), with the clip of one turn in each; her three photos are those cut-outs before the site's own flower

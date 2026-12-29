@@ -3,7 +3,7 @@ import type { Said } from './said';
 
 export const de: Said = {
   angels: {
-    nav: { tonight: 'Heute', club: 'Über Ufer', houses: 'Treffpunkte', write: 'Nachricht', women: 'Leute' },
+    nav: { tonight: 'Heute', club: 'Über Ufer', houses: 'Treffpunkte', write: 'Schreiben', women: 'Leute' },
     hero: { kicker: 'Rund um den Zürichsee', title: 'Jemand für einen Kaffee', lead: 'Eine kleine Dating-App für Leute rund um den Zürichsee. Ein Kaffee, ein Spaziergang am See, ein Drink. Der Rest liegt bei euch.', cta: 'Nachricht schreiben', club: 'So funktioniert’s' },
     tonight: { title: 'Heute Zeit', lead: 'Wer heute Zeit hat. Jeder Name öffnet ein Profil.', nobody: 'Heute hat niemand Zeit. Kommt vor.', open: 'Profil ansehen' },
     benefits: {

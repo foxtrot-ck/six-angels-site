@@ -2,7 +2,7 @@ import type { Said } from './said';
 
 export const en: Said = {
   angels: {
-    nav: { tonight: 'Today', club: 'About Ufer', houses: 'Meeting spots', write: 'Message', women: 'People' },
+    nav: { tonight: 'Today', club: 'About Ufer', houses: 'Meeting spots', write: 'Write', women: 'People' },
     hero: { kicker: 'Around Lake Zurich', title: 'Someone for a coffee', lead: 'A small dating app for people around Lake Zurich. A coffee, a walk by the lake, a drink. The rest is up to you two.', cta: 'Write a message', club: 'How it works' },
     tonight: { title: 'Free today', lead: 'Who has time today. Each name opens a profile.', nobody: 'Nobody has time today. It happens.', open: 'See profile' },
     benefits: {
