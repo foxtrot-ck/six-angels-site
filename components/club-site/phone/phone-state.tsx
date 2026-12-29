@@ -74,8 +74,9 @@ export function PhoneRoot({ looks, start, switchable, className, children }: { /
     (n: number) => {
       const st = live.current;
       const to = Math.min(count - 1, Math.max(0, n));
-      window.clearTimeout(st.timer);
+      // already on its way there: leave its timer be, or the picture would never change
       if (to === st.look) return;
+      window.clearTimeout(st.timer);
       st.look = to;
       if (st.still) {
         setLook(to);
