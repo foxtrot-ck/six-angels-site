@@ -11,7 +11,7 @@ export const de: Said = {
       lead: 'Was Ufer ist.',
       items: [
         { icon: 'lock', title: 'Deine Nummer bleibt bei dir', text: 'Ihr schreibt hier, bis ihr beide Lust auf mehr Worte habt.' },
-        { icon: 'pin', title: 'In der Nähe', text: 'Alle wohnen rund um den Zürichsee oder nah genug für einen Zug.' },
+        { icon: 'pin', title: 'In der Nähe', text: 'Alle wohnen rund um den Zürichsee oder nah genug für eine Bahnfahrt.' },
         { icon: 'percent', title: 'Nach fünf Kaffees Kuchen', text: 'Niemand prüft das. Wir vertrauen dir.' },
         { icon: 'user', title: 'Ganze Sätze', text: 'Ein Profil ist ein paar ehrliche Zeilen, kein Lebenslauf.' },
       ],
@@ -127,11 +127,11 @@ export const de: Said = {
       arrivingTitle: 'Hinkommen',
       arrivingLead: 'Jeder Treffpunkt ist nur ein paar Schritte vom Bahnhof.',
       arriving: [
-        { key: 'train', title: 'Mit Zug und Bus' },
+        { key: 'train', title: 'Mit Bahn und Bus' },
         { key: 'car', title: 'Mit dem Auto' },
         { key: 'taxi', title: 'Mit dem Schiff' },
         { key: 'door', title: 'Zu Fuss' },
-        { key: 'leaving', title: 'Der letzte Zug' },
+        { key: 'leaving', title: 'Die letzte Bahn' },
       ],
       addressTitle: 'Wo genau',
       addressText: 'Das Café sucht ihr zusammen aus. Jeder Treffpunkt hat seine eigene Blume: Stell sie auf den Tisch, dann findet ihr euch.',
