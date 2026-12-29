@@ -19,7 +19,7 @@ export const EXAMPLE_LOOKS: Record<string, LookName[]> = {
 export const EXAMPLE_CLIPS: Record<string, string[]> = {};
 
 /** whose page opens with moving pictures of her, before her other looks: her name, then name-2, name-3 (scripts/moving-look.mjs) */
-export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol', 'nawal', 'ornella', 'ornella-2', 'ornella-3', 'raluca', 'helene', 'zuzana', 'tilda'];
+export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol', 'nawal', 'ornella', 'ornella-2', 'ornella-3', 'raluca', 'helene', 'zuzana', 'tilda', 'maelle', 'ilinca'];
 
 /**
  * whose slow zooms on the phone page are not the usual two (looks.ts zoomsOf): only the looks written here, by their
