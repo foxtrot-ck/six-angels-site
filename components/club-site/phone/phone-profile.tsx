@@ -10,7 +10,7 @@
 // Both are built from the same seven parts and differ only in the outer shell:
 //
 //   figure stage      figure-stage.tsx     her figure on a lit floor, a contact shadow, a faint reflection (after Volt)
-//   looks             looks.tsx            up to five looks that step like stories, a bar per look
+//   looks             looks.tsx            up to six looks that step like stories, a bar per look
 //   cover             looks.tsx            hides every look change
 //   content blocks    blocks.tsx           About, Offers, Limits, Visit, House, fed by her profile
 //   section scroll    section-scroll.tsx   her page as one scroll under a head that stays (sheet and profile screen)
@@ -43,7 +43,7 @@ import { StudioRoom } from '../studio-room';
 import c from './phone.module.css';
 
 /** she shows at most this many looks on a phone, in her own order */
-export const MAX_LOOKS = 5;
+export const MAX_LOOKS = 6;
 
 /** which of her looks each section of the sheet shows, counted from 0 */
 const SECTION_LOOK: Record<BlockId, number> = { about: 1, offers: 2, limits: 2, visit: 2, house: 3 };

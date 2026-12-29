@@ -21,8 +21,8 @@ export function PhotoSide({ photos, show, rest = false, labels }: { photos: Even
   const more = others.length - small.length;
   return (
     <div className={c.photoSide}>
-      <button type="button" className={c.print} onClick={() => setAt(show)} aria-haspopup="dialog" aria-label={`${ph.alt}: ${labels.open}`}>
-        <PhotoMedia photo={ph} full className={s.cover} />
+      <button type="button" className={c.print} data-wide={ph.wide ? '' : undefined} onClick={() => setAt(show)} aria-haspopup="dialog" aria-label={`${ph.alt}: ${labels.open}`}>
+        <PhotoMedia photo={ph} full wide className={s.cover} />
         {ph.aiLabel && <span className={s.ai}>{ph.aiLabel}</span>}
       </button>
       {rest && (

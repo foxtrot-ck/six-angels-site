@@ -14,6 +14,8 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
   cube: ['/club-art/six-angels/cube/clip-1.mp4', '/club-art/six-angels/cube/clip-2.mp4'],
 };
 
+export const MOVING_LOOKS: readonly string[] = ['cube'];
+
 export const SPINS: readonly string[] = ['cone'];
 
 export const BORROWED_PICTURES: Readonly<Record<string, string>> = {};

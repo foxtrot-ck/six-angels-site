@@ -10,7 +10,7 @@
 import { useEffect, useRef } from 'react';
 import type { EveningPhoto } from './evening-parts';
 
-export function PhotoMedia({ photo, className, full = false, lazy = false, large = false, tile = false }: {
+export function PhotoMedia({ photo, className, full = false, lazy = false, large = false, tile = false, wide = false }: {
   photo: EveningPhoto;
   className?: string;
   /** the larger copy, where there is one */
@@ -20,9 +20,18 @@ export function PhotoMedia({ photo, className, full = false, lazy = false, large
   large?: boolean;
   /** a small tile: a clip stands on its first frame */
   tile?: boolean;
+  /** where there is room for it: computers get the landscape version, when the photo has one */
+  wide?: boolean;
 }) {
   if (photo.video) return <Clip photo={photo} className={className} large={large} tile={tile} />;
-  return <img src={full ? (photo.full ?? photo.src) : photo.src} alt={large ? photo.alt : ''} loading={lazy ? 'lazy' : undefined} decoding="async" className={className} draggable={large ? false : undefined} />;
+  const img = <img src={full ? (photo.full ?? photo.src) : photo.src} alt={large ? photo.alt : ''} loading={lazy ? 'lazy' : undefined} decoding="async" className={className} draggable={large ? false : undefined} />;
+  // 900px: where her page changes from the phone's to the stage (scrub.module.css); only the one that fits is loaded
+  return wide && photo.wide ? (
+    <picture style={{ display: 'contents' }}>
+      <source media="(min-width: 900px)" srcSet={photo.wide} />
+      {img}
+    </picture>
+  ) : img;
 }
 
 function Clip({ photo, className, large, tile }: { photo: EveningPhoto; className?: string; large: boolean; tile: boolean }) {

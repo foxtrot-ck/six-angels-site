@@ -20,6 +20,9 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
   raluca: ['/club-art/six-angels/raluca/clip-1.mp4', '/club-art/six-angels/raluca/clip-2.mp4'],
 };
 
+/** whose page opens with a moving picture of her, before her other looks (scripts/moving-look.mjs) */
+export const MOVING_LOOKS: readonly string[] = ['oceane'];
+
 /** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */
 export const SPINS: readonly string[] = ['tilda'];
 
