@@ -9,8 +9,15 @@
 //             shoulders stay above the sheet (phone.module.css raises her). Each section shows one of her looks,
 //             behind the cover, once the reader has settled on it.
 //
-// Opened by her name, the grabber (a tap, or a drag up); closed by the close button, a tap on the dimmed area, a drag
-// down on the grabber, or Escape. While it is open the looks do not step on by themselves.
+// Open has two heights, each a whole view of its own rather than a crop of the other:
+//
+//   half      her name, the section names and the first look at About (where she is from, her pills, her facts),
+//             while her upper half stays in view above the sheet
+//   full      her whole page to read
+//
+// Her name opens it at half. The grabber steps it up a height per tap (full steps back to half) and follows a drag to
+// the nearest height; scrolling her page or tapping a section name at half takes it to full. Closed by the close
+// button, a tap on the dimmed area, a drag down, or Escape. While it is open the looks do not step on by themselves.
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { usePhone } from './phone-state';
 import { SectionScroll, type PhoneSection } from './section-scroll';
@@ -24,6 +31,17 @@ export interface SheetSection extends PhoneSection {
 const DRAG_PX = 30;
 /** a section scrolled past quickly doesn't change her look */
 const SETTLE_MS = 250;
+/** scrolling her page this far at half takes the sheet to full */
+const GROW_PX = 12;
+
+type Stop = 'rest' | 'half' | 'full';
+const STOPS: Stop[] = ['rest', 'half', 'full'];
+
+/** the three heights in pixels, as phone.module.css sets them (.sheet, [data-stop]) */
+function heights(el: HTMLElement): Record<Stop, number> {
+  const frame = el.parentElement?.getBoundingClientRect().height ?? window.innerHeight;
+  return { rest: 104, half: Math.round(frame * 0.56), full: frame - 132 };
+}
 
 export function SheetShell({ name, status, sections, actions, label, words }: {
   /** her name, the one thing the sheet says at rest; tapping it opens her page */
@@ -37,7 +55,8 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
   words: { close: string; grab: string; sections: string; open: string };
 }) {
   const { go, hold } = usePhone();
-  const [open, setOpenState] = useState(false);
+  const [stop, setStopState] = useState<Stop>('rest');
+  const open = stop !== 'rest';
   const sheet = useRef<HTMLElement>(null);
   const section = useRef({ at: 0, timer: 0 });
   const rowButton = useRef<HTMLButtonElement>(null);
@@ -53,16 +72,22 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
     },
     [go, sections],
   );
-  const setOpen = useCallback(
-    (v: boolean, focus = true) => {
-      setOpenState(v);
+  const setStop = useCallback(
+    (to: Stop, focus = true) => {
+      const v = to !== 'rest';
+      setStopState(prev => {
+        // focus moves only when the sheet opens or closes, not between its two open heights
+        if (focus && v !== (prev !== 'rest')) window.requestAnimationFrame(() => (v ? closeButton.current : rowButton.current)?.focus({ preventScroll: true }));
+        return to;
+      });
       hold('sheet', v);
       window.clearTimeout(section.current.timer);
       if (v) go(sections[section.current.at]?.look ?? 0);
-      if (focus) window.requestAnimationFrame(() => (v ? closeButton.current : rowButton.current)?.focus({ preventScroll: true }));
     },
     [go, hold, sections],
   );
+  const setOpen = useCallback((v: boolean, focus = true) => setStop(v ? 'half' : 'rest', focus), [setStop]);
+  const step = () => setStop(stop === 'rest' ? 'half' : stop === 'half' ? 'full' : 'half', false);
 
   // the pitch's switch can take this shell away while it is open
   useEffect(() => {
@@ -82,7 +107,7 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, setOpen]);
 
-  // the grabber: the sheet follows the finger, and lets go to open or closed
+  // the grabber: the sheet follows the finger, and lets go at the nearest height; a short flick moves one height
   const onDown = (e: PointerEvent<HTMLButtonElement>) => {
     const el = sheet.current;
     if (!el || !e.isPrimary) return;
@@ -107,18 +132,42 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
       delete el.dataset.drag;
       el.style.height = '';
     }
-    if (!d || e.type !== 'pointerup') return;
+    if (!d || !el || e.type !== 'pointerup') return;
     const dy = e.clientY - d.y;
-    // a pointer tap toggles through this handler; the keyboard's Enter and Space come through onClick
-    if (dy < -DRAG_PX) setOpen(true, false);
-    else if (dy > DRAG_PX) setOpen(false, false);
-    else if (!d.moved) setOpen(!open, false);
+    // a pointer tap steps through this handler; the keyboard's Enter and Space come through onClick
+    if (!d.moved || Math.abs(dy) < DRAG_PX) {
+      if (!d.moved) step();
+      return;
+    }
+    const h = heights(el);
+    const at = d.h - dy;
+    const nearest = STOPS.reduce((a, b) => (Math.abs(h[b] - at) < Math.abs(h[a] - at) ? b : a));
+    const from = STOPS.indexOf(stop);
+    // a flick short of the next height still reaches it
+    const to = nearest !== stop ? nearest : STOPS[Math.min(2, Math.max(0, from + (dy < 0 ? 1 : -1)))]!;
+    setStop(to, false);
   };
+  // at half, reading on means reading her whole page. Native capture listeners, because scroll does not bubble and
+  // React only sees it on the element that scrolls
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el || stop !== 'half') return;
+    const grow = (e: Event) => {
+      const t = e.target as HTMLElement;
+      if ((e.type === 'scroll' && t.scrollTop > GROW_PX) || (e.type === 'click' && t.closest?.('[data-sideways] button'))) setStop('full', false);
+    };
+    el.addEventListener('scroll', grow, true);
+    el.addEventListener('click', grow, true);
+    return () => {
+      el.removeEventListener('scroll', grow, true);
+      el.removeEventListener('click', grow, true);
+    };
+  }, [stop, setStop]);
 
   return (
     <>
       <div className={c.scrim} data-on={open ? '' : undefined} aria-hidden onClick={() => setOpen(false)} />
-      <section ref={sheet} className={c.sheet} data-open={open} aria-label={label}>
+      <section ref={sheet} className={c.sheet} data-open={open} data-stop={stop} aria-label={label}>
         <button
           type="button"
           className={c.grab}
@@ -130,7 +179,7 @@ export function SheetShell({ name, status, sections, actions, label, words }: {
           onPointerCancel={onUp}
           onClick={e => {
             // detail 0: the keyboard (a pointer tap was handled on pointerup)
-            if (e.detail === 0) setOpen(!open);
+            if (e.detail === 0) step();
           }}
         />
 
