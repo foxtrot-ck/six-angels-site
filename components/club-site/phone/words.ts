@@ -19,6 +19,8 @@ export interface PhoneWords {
   tabs: { nav: string; profile: string; write: string };
   /** the pitch's switch between the phone layouts, in the menu (layout-switch.tsx) */
   layouts: { label: string; names: Record<PhoneChoice, string> };
+  /** the slow zoom's switch, in the menu (zoom-switch.tsx) */
+  zoom: { label: string; on: string; off: string };
   see: (name: string) => string;
   cost: { title: string; sub: string; note: string };
   write: string;
@@ -45,6 +47,7 @@ const en: PhoneWords = {
   nextLook: 'Next look',
   tabs: { nav: 'Her page', profile: 'Profile', write: 'Write' },
   layouts: { label: 'Profile', names: { sheet: 'Sheet', flat: 'Flat', raised: 'Raised' } },
+  zoom: { label: 'Slow zoom', on: 'On', off: 'Off' },
   see: name => `See ${name}`,
   cost: { title: 'Her prices', sub: 'Agreed before the visit', note: 'She sets them herself. Time, length and price are agreed with her before anything starts.' },
   write: 'Write',
@@ -69,6 +72,7 @@ const de: PhoneWords = {
   nextLook: 'Nächster Look',
   tabs: { nav: 'Ihre Seite', profile: 'Profil', write: 'Schreiben' },
   layouts: { label: 'Profil', names: { sheet: 'Sheet', flat: 'Flach', raised: 'Erhöht' } },
+  zoom: { label: 'Langsamer Zoom', on: 'An', off: 'Aus' },
   see: name => `${name} treffen`,
   cost: { title: 'Ihre Preise', sub: 'Vor dem Besuch abgemacht', note: 'Sie bestimmt sie selbst. Zeit, Dauer und Preis werden mit ihr abgemacht, bevor etwas beginnt.' },
   write: 'Schreiben',
@@ -93,6 +97,7 @@ const fr: PhoneWords = {
   nextLook: 'Tenue suivante',
   tabs: { nav: 'Sa page', profile: 'Profil', write: 'Écrire' },
   layouts: { label: 'Profil', names: { sheet: 'Feuille', flat: 'À plat', raised: 'En relief' } },
+  zoom: { label: 'Zoom lent', on: 'Activé', off: 'Désactivé' },
   see: name => `Voir ${name}`,
   cost: { title: 'Ses prix', sub: 'Convenus avant la visite', note: 'Elle les fixe elle-même. L’heure, la durée et le prix sont convenus avec elle avant que quoi que ce soit ne commence.' },
   write: 'Écrire',
@@ -117,6 +122,7 @@ const it: PhoneWords = {
   nextLook: 'Look successivo',
   tabs: { nav: 'La sua pagina', profile: 'Profilo', write: 'Scrivi' },
   layouts: { label: 'Profilo', names: { sheet: 'Foglio', flat: 'Piatta', raised: 'In rilievo' } },
+  zoom: { label: 'Zoom lento', on: 'Attivo', off: 'Disattivato' },
   see: name => `Incontra ${name}`,
   cost: { title: 'I suoi prezzi', sub: 'Concordati prima della visita', note: 'Li stabilisce lei. Orario, durata e prezzo si concordano con lei prima che inizi qualsiasi cosa.' },
   write: 'Scrivi',

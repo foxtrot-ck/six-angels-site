@@ -1,5 +1,5 @@
 'use client';
-// The slow zoom and pan on one or two of her looks (ZOOMS in clubs/six-angels/look-lists.ts): the camera moves in towards
+// The slow zoom and pan on two of her looks (zoomsOf in clubs/six-angels/looks.ts; the menu can switch it off, zoom-switch.tsx): the camera moves in towards
 // her face, or starts there and widens until she stands whole. It lasts as long as the look's bar and holds when the bar
 // holds (a finger on her, her album). When the sheet or a side screen opens she goes back to her ordinary place, where
 // the layout expects her, and the move picks up again afterwards. Still: no move at all.

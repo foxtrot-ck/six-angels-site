@@ -8,6 +8,9 @@ export { BORROWED_PICTURES, EXAMPLE_CLIPS, EXAMPLE_LOOKS, STAND_IN } from '@/clu
 
 export const LOOKS_DIR = '/club-art/six-angels/looks';
 
+/** she shows at most this many looks on a phone, in her own order */
+export const MAX_LOOKS = 6;
+
 export type NumberedLook = `look-${1 | 2 | 3 | 4 | 5}`;
 export type LookName = 'coat' | 'dress' | 'robe' | 'ski' | 'everyday' | NumberedLook;
 
@@ -23,8 +26,20 @@ export type Zoom = 'in' | 'out';
 /** her name as the lists and files here write it */
 const plain = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** the slow zoom on her look number `n`, counted from 1 as the bars on her phone page do */
-export const zoomOf = (name: string, n: number): Zoom | undefined => ZOOMS[plain(name)]?.[n];
+/**
+ * The slow zooms on a woman's phone page, by the look's place in the bars there, from 1. Every woman has them: in on her
+ * second picture, out on her fourth, or on her last when she has fewer, so she ends standing whole. A moving picture has
+ * its own movement and is passed over, unless it is all she has. `name` is an invented woman's: ZOOMS may say otherwise.
+ */
+export function zoomsOf(looks: readonly { src?: string; moving?: string }[], name?: string): Readonly<Record<number, Zoom>> {
+  const own = name ? ZOOMS[plain(name)] : undefined;
+  if (own) return own;
+  const shown = looks.slice(0, MAX_LOOKS).flatMap((l, i) => (l.src ? [{ n: i + 1, moving: !!l.moving }] : []));
+  const stills = shown.filter(l => !l.moving);
+  const list = stills.length ? stills : shown;
+  const out = list[Math.min(4, list.length) - 1];
+  return { ...(list.length > 2 ? { [list[1]!.n]: 'in' as const } : {}), ...(out ? { [out.n]: 'out' as const } : {}) };
+}
 
 /** the moving picture her page opens with (an animated .webp), and its first frame for a visitor who wants no motion */
 export function movingSrc(name: string): { moving: string; src: string } | undefined {
