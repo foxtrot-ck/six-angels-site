@@ -79,11 +79,12 @@
   /* she stands 18px above the tabs, her name to the left of her feet and the album to the right */
   --fig-bottom: calc(62px + var(--tab-b));
   --fig-h: min(760px, calc(100cqh - 146px - var(--tab-b) - var(--safe-t)));
-  /* on a side screen this much of her box still stands at the edge: about a third of her */
-  --peek: calc(min(600px, 100cqh - 238px - var(--tab-b) - var(--safe-t)) * .215);
-  --gap: 12px;
+  /* on a side screen a slim strip of her stays at the edge, so her profile gets most of the width */
+  --peek: 15cqw;
+  --gap: 8px;
   --panel: calc(100cqw - var(--peek) - var(--gap));
-  --shift: calc(50cqw + var(--fig-w) / 2 - var(--peek));
+  /* her box has empty room beside her: this much of it must stay for a slice of her to show in the strip */
+  --shift: calc(50cqw + var(--fig-w) / 2 - var(--peek) - 6cqw);
 }
 
 /* ------------------------------------------------------------------ the figure stage (shared) */
@@ -280,7 +281,10 @@
   transition: height .6s var(--spring);
   overflow: hidden;
 }
-.sheet[data-open='true'] { height: calc(100cqh - 132px); }
+/* open at two heights (sheet-shell.tsx heights() reads the same numbers): half leaves her upper half in view */
+.sheet[data-stop='half'] { height: calc(100cqh * .56); }
+.sheet[data-stop='full'] { height: calc(100cqh - 132px); }
+.scrim[data-on]:has(+ .sheet[data-stop='half']) { opacity: .5; }
 .sheet[data-drag] { transition: none; }
 .grab { display: block; width: 100%; height: 44px; touch-action: none; cursor: grab; }
 .grab::before { content: ''; display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--ink3); margin: -14px auto 0; }
@@ -327,9 +331,9 @@
 .section + .section { margin-top: 12px; }
 .sheetFoot { position: absolute; left: 20px; right: 20px; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 12px 0 calc(12px + var(--safe-b)); border-top: 1px solid var(--rule); background: var(--surface); }
 
-/* her head and shoulders stay above the open sheet: she rises until her head is just under the top controls, and the
-   look bars step aside (the section's title says where you are) */
-.root[data-layout='sheet']:has(.sheet[data-open='true']) .figure { transform: translateY(calc(62px + var(--safe-t) - (100cqh - var(--fig-bottom) - var(--fig-h)))); }
+/* her head and shoulders stay above the full sheet: she rises until her head is just under the top controls; at half
+   she stays where she stands. The look bars step aside at both (the section's title says where you are) */
+.root[data-layout='sheet']:has(.sheet[data-stop='full']) .figure { transform: translateY(calc(62px + var(--safe-t) - (100cqh - var(--fig-bottom) - var(--fig-h)))); }
 .root[data-layout='sheet']:has(.sheet[data-open='true']) :is(.lookHead, .backName, .albumSlot, .made) { opacity: 0; pointer-events: none; }
 .albumSlot { transition: opacity .3s ease; }
 

@@ -48,12 +48,7 @@ export function AboutBlock({ p, pw, heading }: BlockProps) {
     <section className={c.block} data-block="about">
       <Heading on={heading}>{pw.sections.about}</Heading>
       {p.lead && <p className={c.lead}>{p.lead}</p>}
-      {p.intro.map(t => (
-        <p key={t} className={c.text}>
-          {t}
-        </p>
-      ))}
-      {p.quote && <p className={c.text}>{p.quote}</p>}
+      {/* her facts before her own words: the half-open sheet shows them without a scroll */}
       {p.facts.length > 0 && (
         <dl className={c.factGrid}>
           {p.facts.map(f => (
@@ -65,6 +60,12 @@ export function AboutBlock({ p, pw, heading }: BlockProps) {
           ))}
         </dl>
       )}
+      {p.intro.map(t => (
+        <p key={t} className={c.text}>
+          {t}
+        </p>
+      ))}
+      {p.quote && <p className={c.text}>{p.quote}</p>}
       <p className={c.note}>{p.control}</p>
     </section>
   );
