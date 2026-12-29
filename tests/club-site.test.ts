@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { centralAction, contactMessage, directionsHref, phoneText, telHref } from '@/lib/club-site/contact';
 import { ProfileFile, RosterFile } from '@/lib/club-site/content-schema';
-import { afterLogin, clubGate, type GateRequest } from '@/lib/club-site/gate';
+import { afterLogin, clubGate, siteOpen, type GateRequest } from '@/lib/club-site/gate';
 import { assignClubSlugs, copyFor, figureOf, galleryOf, refusal, slugOf, toClubProfile, turntableOf } from '@/lib/club-site/profile-adapter';
 import { CLUB_NOT_FOUND, clubRoute } from '@/lib/club-site/routes';
 import { daysText, rosterLine, rosterLineText, rosterShifts, rosterTime, type ClubShift } from '@/lib/club-site/roster';
@@ -295,9 +295,18 @@ describe('the password gate', () => {
     expect(gate({ signedIn: true, pathname: '/club-media/v/abc.jpg' })).toEqual({ kind: 'pass' });
   });
 
+  it('is open to everyone in production only when CLUB_SITE_OPEN says so and no password is set', () => {
+    expect(gate({ passwordSet: false, secretSet: false, open: true })).toEqual({ kind: 'pass' });
+    expect(gate({ open: true })).toMatchObject({ kind: 'login' });
+    expect(siteOpen({ CLUB_SITE_OPEN: 'on' })).toBe(true);
+    expect(siteOpen({ CLUB_SITE_OPEN: 'on', CLUB_SITE_PASSWORD: 'x' })).toBe(false);
+    expect(siteOpen({})).toBe(false);
+  });
+
   it('fails closed in production without a password or a secret; open outside production without a password', () => {
     expect(gate({ passwordSet: false })).toEqual({ kind: 'closed' });
     expect(gate({ secretSet: false })).toEqual({ kind: 'closed' });
+    expect(gate({ passwordSet: false, open: false })).toEqual({ kind: 'closed' });
     expect(gate({ passwordSet: false, pathname: '/_next/static/x.css' })).toEqual({ kind: 'pass' });
     expect(gate({ passwordSet: false, production: false })).toEqual({ kind: 'pass' });
     expect(gate({ secretSet: false, production: false })).toEqual({ kind: 'login', to: '/login?next=%2Fgirls' });
