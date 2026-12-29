@@ -76,6 +76,8 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         flowers={flowers}
         settings={w.footer.settings}
         zoom={phoneWords.zoom}
+        // one of the pitch's switches, offered with the layouts
+        edge={config.phoneLayoutSwitch ? phoneWords.edge : undefined}
         layout={config.phoneLayoutSwitch ? { labels: phoneWords.layouts, start: phoneChoice(phoneLayout(config.phoneProfile)) } : undefined}
       />
       {entry}
