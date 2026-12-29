@@ -1,31 +1,59 @@
 // Puts a moving picture of a woman first on her page, in place of the one she has (components/club-site/evening/from-club.ts):
-//   node scripts/moving-look.mjs <her name> <animated .webp>
+//   node scripts/moving-look.mjs <her name> <animated .webp, or a .webm or .mov video>
+// A video needs ffmpeg (brew install ffmpeg) and becomes an animated .webp without sound: iPhones do not show a
+// see-through .webm, and other phones not a see-through .mov.
 // It is cut to her outline, so that she stands as tall as in her other pictures: to what is not see-through, or, when the
 // file has a solid light background, to what is not near white (the background itself stays: this does not remove it).
 // Saved as public/club-art/six-angels/moving/<name>.webp, with <name>-still.webp for visitors who want no motion, and
 // her name is added to MOVING_LOOKS in clubs/six-angels/look-lists.ts.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import sharp from 'sharp';
 
 const LISTS = 'clubs/six-angels/look-lists.ts';
 const HOME = 'public/club-art/six-angels/moving';
 const HEIGHT = 1760; // a phone draws her about 1,650 px tall
+const FPS = 15; // of a video: every frame is a whole picture to load
 const stop = message => {
   console.error(`${message}\nNothing was changed.`);
   process.exit(1);
 };
 
 const [who, file] = process.argv.slice(2);
-if (!who || !file) stop('Use: node scripts/moving-look.mjs <her name> <animated .webp>');
+if (!who || !file) stop('Use: node scripts/moving-look.mjs <her name> <animated .webp, or a .webm or .mov video>');
 // as looks.ts movingSrc
 const name = who.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 if (!/^[a-z]+$/.test(name)) stop(`"${who}" is not a first name`);
 const lists = readFileSync(LISTS, 'utf8');
 const line = lists.match(/^export const MOVING_LOOKS: readonly string\[\] = \[(.*)\];$/m) ?? stop(`MOVING_LOOKS is not in ${LISTS}`);
 
-const { pages = 1, delay = [], loop = 0 } = await sharp(file, { limitInputPixels: false }).metadata().catch(e => stop(`${file} cannot be read: ${e.message}`));
-if (pages < 2) stop(`${file} does not move. It has to be an animated .webp`);
-const page = i => sharp(file, { page: i, pages: 1, limitInputPixels: false }).ensureAlpha();
+const tool = (command, args) => {
+  try {
+    return execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) {
+    return stop(e.code === 'ENOENT' ? `${command} is missing. Install ffmpeg first: brew install ffmpeg` : `${file} cannot be read: ${e.stderr || e.message}`);
+  }
+};
+
+/** the frames of a video as pictures in a folder of their own, which is removed at the end */
+const videoFrames = () => {
+  const codec = tool('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', file]).trim();
+  // ffmpeg's own VP8 and VP9 readers leave the transparency out
+  const reader = { vp8: ['-c:v', 'libvpx'], vp9: ['-c:v', 'libvpx-vp9'] }[codec] ?? [];
+  const folder = mkdtempSync(join(tmpdir(), 'moving-look-'));
+  process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
+  tool('ffmpeg', ['-v', 'error', ...reader, '-i', file, '-an', '-vf', `fps=${FPS}`, '-pix_fmt', 'rgba', join(folder, '%05d.png')]);
+  return readdirSync(folder).sort().map(f => join(folder, f));
+};
+
+const video = /\.(webm|mov|mp4|m4v)$/i.test(file) ? videoFrames() : null;
+const { pages = 1, delay = [], loop = 0 } = video
+  ? { pages: video.length, delay: video.map(() => Math.round(1000 / FPS)) }
+  : await sharp(file, { limitInputPixels: false }).metadata().catch(e => stop(`${file} cannot be read: ${e.message}`));
+if (pages < 2) stop(`${file} does not move. It has to be an animated .webp or a video`);
+const page = i => (video ? sharp(video[i]) : sharp(file, { page: i, pages: 1, limitInputPixels: false })).ensureAlpha();
 
 /** every frame through `job`, six at a time: each one is large */
 const each = async job => {
