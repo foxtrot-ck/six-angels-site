@@ -6,43 +6,33 @@
  *             restyle of it (2026-12-28; f-ck.co, web/src/style.css): plain white, near-black #111111, #ebebeb lines,
  *             #f4f4f6 fills, #666666 second lines, large bold sans titles, clear glass with a lit edge, soft chat bubbles
  *             and a near-black main button; colour only in small marks
- *   dark      the site's one dark, for the grey studio too (Matthew picked it over the near-black, 2026-12-24): charcoal (#262624) with a faint floor, #30302e surfaces, serif titles (Source Serif 4 stands in for
- *             Anthropic Serif) and names, clay on Write and the main button
+ *   dark      the site's one dark, for the grey studio too (Matthew picked it over the near-black, 2026-12-24): charcoal
+ *             (#262624) with a faint floor, #30302e surfaces, white's type, and a light main button with dark type. No
+ *             serif and no orange here: he turned both down (2026-12-29)
  *   both      surfaces float on a hairline and a soft shadow; the mono labels become small sans labels; no capitals
  *
- * The dark greys and accents are the ones Anthropic publishes for apps inside Claude
+ * The dark greys are the ones Anthropic publishes for apps inside Claude
  * (claude.com/docs/connectors/building/mcp-apps/design-guidelines).
  */
 :root[data-theme="angels"]:is([data-skin="warm"], [data-skin].dark) {
-  --typeface-serif: var(--font-source-serif), "Iowan Old Style", Georgia, serif;
-  --typeface-display: var(--typeface-serif);
+  --typeface-display: var(--typeface-sans);
   --typeface-mono: var(--typeface-sans);
-  --font-display-weight: 500;
+  --font-display-weight: 700;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
   --label-transform: none;
   --label-tracking: 0;
   --room-grain: 0;
-  /* the women's names, set large behind them and small under them */
-  --a-title-face: var(--typeface-serif);
-  --a-title-weight: 500;
-  --a-title-tracking: -0.018em;
-  --a-name-face: var(--typeface-serif);
-  --a-name-weight: 500;
-  --a-name-tracking: -0.03em;
-}
-
-:root[data-theme="angels"][data-skin="warm"]:not(.dark) {
-  /* the iPhone app's own titles are the sans, set bold */
+  /* titles and the women's names: the one sans, bold, in white and dark alike */
   --a-title-face: var(--typeface-sans);
   --a-title-weight: 700;
   --a-title-tracking: -0.025em;
-  --typeface-display: var(--typeface-sans);
-  --font-display-weight: 700;
   --a-name-face: var(--typeface-sans);
   --a-name-weight: 700;
   --a-name-tracking: -0.045em;
+}
 
+:root[data-theme="angels"][data-skin="warm"]:not(.dark) {
   --background: #ffffff;
   --foreground: #111111;
   --card: #ffffff;
@@ -160,32 +150,37 @@
   --card-foreground: #faf9f5;
   --popover: #30302e;
   --popover-foreground: #faf9f5;
-  --primary: #b85535;
+  --primary: #faf9f5;
+  --primary-foreground: #141413;
   --secondary: #3a3a37;
   --secondary-foreground: #faf9f5;
   --muted: #30302e;
   --muted-foreground: #b7b5a9;
-  --accent: #e08a6d;
-  --accent-soft: rgb(217 119 87 / 0.2);
+  --accent: #faf9f5;
+  --accent-foreground: #141413;
+  --accent-soft: rgb(222 220 209 / 0.16);
   --border: rgb(222 220 209 / 0.14);
   --rule: rgb(222 220 209 / 0.14);
   --input: rgb(222 220 209 / 0.24);
-  --ring: #e08a6d;
+  --ring: #faf9f5;
   --surface-inverted: #faf9f5;
   --surface-inverted-foreground: #141413;
   --subtle: #1f1e1d;
   --field: #30302e;
   --field-border: rgb(222 220 209 / 0.16);
   --pill: #3a3a37;
-  --switch-on: #b85535;
+  --switch-on: #faf9f5;
+  --switch-thumb: #141413;
   --shadow-sm: 0 0 0 1px rgb(222 220 209 / 0.14);
   --shadow-md: 0 0 0 0.5px rgb(222 220 209 / 0.16), 0 10px 30px rgb(0 0 0 / 0.28);
   --shadow-lg: 0 0 0 0.5px rgb(222 220 209 / 0.16), 0 28px 72px rgb(0 0 0 / 0.4);
   --shadow-pop: 0 0 0 0.5px rgb(222 220 209 / 0.16), 0 18px 48px -12px rgb(0 0 0 / 0.5);
 
-  --a-action: #b85535;
-  --a-action-hover: #c8623f;
-  --a-action-ink: #e08a6d;
+  /* the main button is light with dark type, as white's is dark with light type */
+  --a-action: #faf9f5;
+  --a-on-action: #141413;
+  --a-action-hover: #dedcd1;
+  --a-action-ink: #faf9f5;
   --a-rgb: 250 249 245;
   --a-ground: #262624;
   --a-ground-rgb: 38 38 36;
@@ -209,7 +204,13 @@
   --a-sheet: 48 48 46;
   /* the chosen part of a segmented control lifts off the menu, which has the cards' own colour */
   --a-seg-on: #52524d;
-  --a-blue-soft: rgb(217 119 87 / 0.2);
+  --a-blue-soft: rgb(222 220 209 / 0.16);
+
+  /* the guide's colour floods: greys, or the light button colour would fill whole sections */
+  --guide-flood: #3a3a37;
+  --guide-flood-2: #30302e;
+  --guide-on-flood: #faf9f5;
+  --guide-flood-card: #1f1e1d;
 
   --room-wall-top: #262624;
   --room-wall-mid: #262624;
@@ -230,14 +231,17 @@
   --studio-lake: #1f1e1d;
 }
 
-/* a photo with type on it stays a dark island; only its accent is the skin's */
+/* the directory's own parts keep the same title weight */
 :root[data-theme="angels"]:is([data-skin="warm"], [data-skin].dark) [data-parts="directory"] {
-  --font-display-weight: 500;
+  --font-display-weight: 700;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
 }
+:root[data-theme="angels"][data-skin].dark [data-parts="directory"] {
+  --accent-soft: rgb(222 220 209 / 0.16);
+  --switch-on: #faf9f5;
+}
 :root[data-theme="angels"][data-skin="warm"]:not(.dark) [data-parts="directory"] {
-  --font-display-weight: 700;
   --muted-foreground: #666666;
   --pill: #f4f4f6;
 }

@@ -27,7 +27,7 @@
 .hours { font-size: 15px; line-height: 1.4; color: var(--dim); }
 .hours strong, .hours span { display: block; }
 .hours strong { color: var(--a-text); font-weight: 600; }
-.write { min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--a-action, #0063e1); color: #fff !important; font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.write { min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--a-action, #0063e1); color: var(--a-on-action, #fff) !important; font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 @media (hover: hover) { .write:hover { background: var(--a-action-hover, #0057c7); } }
 
 /* small phones, and a phone while the browser's bars are out */

@@ -64,7 +64,18 @@ describe('skin', () => {
       expect(contrast(token(scheme, '--a-dim'), token(scheme, ground))).toBeGreaterThan(4.5);
     }
     expect(contrast(token(scheme, '--a-action-ink'), token(scheme, '--a-ground'))).toBeGreaterThan(4.5);
-    expect(contrast('#ffffff', token(scheme, '--a-action'))).toBeGreaterThan(4.5);
+    const onAction = scheme === 'dark' ? token(scheme, '--a-on-action') : '#ffffff';
+    for (const button of ['--a-action', '--a-action-hover', '--primary']) expect(contrast(onAction, token(scheme, button))).toBeGreaterThan(4.5);
     expect(SKIN_BARS.warm[scheme]).toBe(token(scheme, '--room-wall-top'));
+  });
+
+  // Matthew, 2026-12-29: dark had its own serif titles and an orange button; it keeps white's type and stays neutral
+  it('sets dark in the same type as white, without a colour of its own', () => {
+    expect(css).not.toMatch(/font-source-serif|typeface-serif/);
+    expect(block.dark).not.toMatch(/--(?:a-title|a-name|typeface|font)-/);
+    for (const name of ['--primary', '--accent', '--ring', '--switch-on', '--a-action', '--a-action-hover', '--a-action-ink']) {
+      const [r, g, b] = [1, 3, 5].map(i => parseInt(token('dark', name).slice(i, i + 2), 16));
+      expect(Math.max(r!, g!, b!) - Math.min(r!, g!, b!), name).toBeLessThan(20);
+    }
   });
 });
