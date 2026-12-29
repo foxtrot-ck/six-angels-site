@@ -295,12 +295,13 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
         data-still={still ? '' : undefined}
         data-backdrop={backdrop ? '' : undefined}
         data-outfits={looks.some(l => l.spin || l.outfit) ? '' : undefined}
-        style={{ ['--tail' as string]: tail } as CSSProperties}
+        // --chars sits on the stage, where --name is worked out, so a long name really does set smaller
+        style={{ ['--tail' as string]: tail, ['--chars' as string]: Math.max(4, name.length + (age ? 1.2 : 0)) } as CSSProperties}
       >
         {backdrop === true ? <StudioRoom /> : backdrop ? <Backdrop src={backdrop} className={c.backdrop} /> : null}
 
         {/* her name, behind her: the cover's picture */}
-        <div className={c.name} aria-hidden style={{ ['--chars' as string]: Math.max(4, name.length + (age ? 1.2 : 0)) } as CSSProperties}>
+        <div className={c.name} aria-hidden>
           <p>
             {name}
             {age ? <span>{age}</span> : null}

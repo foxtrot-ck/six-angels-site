@@ -121,7 +121,10 @@
 .page[data-id='her'] .side[data-side='right'] .sideIn { padding-top: 6px; }
 /* About and Visit: both columns hang from one shared line instead of each centring on its own height, so the two
    sides start level and read as a pair */
-.page[data-id='about'] .sideIn, .page[data-id='visit'] .sideIn { margin-block: clamp(16px, 5svh, 56px) auto; }
+.page[data-id='about'] .sideIn, .page[data-id='visit'] .sideIn, .page[data-id='photos'] .sideIn { margin-block: clamp(16px, 5svh, 56px) auto; }
+/* the Visit page carries its own Write / Call: the strip at the top keeps only her name and status there, so the
+   same two buttons are never on screen twice */
+.stage:has(.page[data-id='visit'][data-on]) .dock > :last-child { display: none; }
 /* her photos: two prints of one size, level with each other, with air around her */
 .page[data-id='photos'] .side { --col: clamp(360px, 30vw, 560px); }
 .page[data-id='photos'] .print { --under: 96px; }
