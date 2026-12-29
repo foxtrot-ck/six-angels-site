@@ -5,11 +5,13 @@
 //
 // Each look is a still or a clip. A clip replaces its still in the same box, so real footage changes neither the
 // stage's size, nor the cover, nor the bars. Still never mounts a <video>, so no clip is loaded.
+import { useRef } from 'react';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from '../evening/evening-stage';
 import { LookPicture } from '../evening/look-picture';
 import { Spin } from '../evening/spin';
 import { usePhone } from './phone-state';
+import { useSlowZoom } from './slow-zoom';
 import c from './phone.module.css';
 
 function Layers({ looks, look, moving, label }: { looks: StageLook[]; look: number; moving: boolean; label?: string }) {
@@ -49,16 +51,21 @@ function Snow() {
 export function FigureStage({ looks, name, label }: { looks: StageLook[]; name: string; /** what a placeholder figure stands for */ label?: string }) {
   const { look, still, free } = usePhone();
   const cur = looks[look];
+  const camera = useRef<HTMLDivElement>(null);
+  useSlowZoom(camera, look, cur?.zoom);
   const alt = label ? `${label}: ${cur?.name ?? ''}` : `${name}, ${cur?.name ?? ''}`;
   return (
     <>
       {cur?.ambient === 'snow' && !still && free && <Snow />}
-      <div className={c.floorLight} aria-hidden />
-      <div className={c.floorShadow} aria-hidden />
-      <div className={c.figure} role={cur?.src || cur?.clip ? undefined : 'img'} aria-label={cur?.src || cur?.clip ? undefined : alt}>
-        <Layers looks={looks} look={look} moving={!still} label={alt} />
-        <div className={c.reflect} aria-hidden>
-          <Layers looks={looks} look={look} moving={false} />
+      {/* her, her shadow and the light on the floor move as one; her name behind her stays, so the room has depth */}
+      <div ref={camera} className={c.camera}>
+        <div className={c.floorLight} aria-hidden />
+        <div className={c.floorShadow} aria-hidden />
+        <div className={c.figure} role={cur?.src || cur?.clip ? undefined : 'img'} aria-label={cur?.src || cur?.clip ? undefined : alt}>
+          <Layers looks={looks} look={look} moving={!still} label={alt} />
+          <div className={c.reflect} aria-hidden>
+            <Layers looks={looks} look={look} moving={false} />
+          </div>
         </div>
       </div>
     </>

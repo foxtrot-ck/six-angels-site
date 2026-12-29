@@ -12,6 +12,7 @@
 // Reduced motion: one still look (her first), no door; the closing block is plain.
 import { useEffect, useRef, useState } from 'react';
 import { Silhouette, type LookId } from '@/components/club-site/evening/silhouettes';
+import type { Zoom } from '@/clubs/six-angels/looks';
 import s from './evening.module.css';
 
 // her look crossfade on the scrolling page: 280 ms, as on the stage (the motion brief)
@@ -33,6 +34,8 @@ export interface StageLook {
   spin?: string;
   /** a whole outfit of its own, not a layer of one: the change to it is a quick one */
   outfit?: boolean;
+  /** the phone figure stage moves slowly in on her, or out from close by, while this look is on (phone/slow-zoom.ts) */
+  zoom?: Zoom;
   /** ambient motion over this look on the phone figure stage (Still stops it) */
   ambient?: 'snow';
 }
