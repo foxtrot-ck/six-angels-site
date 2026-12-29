@@ -26,7 +26,7 @@ function Layers({ looks, look, moving, label }: { looks: StageLook[]; look: numb
               <video className={c.lookMedia} src={l.clip} poster={l.src} autoPlay muted loop playsInline aria-label={label} />
             ) : l.src ? (
               <Spin src={moving ? l.spin : undefined} on={on} wait={1000}>
-                <LookPicture className={c.lookMedia} src={l.src} moving={l.moving} play={moving} alt={on && label ? label : ''} />
+                <LookPicture className={c.lookMedia} src={l.src} moving={l.moving} play={moving} near={on || i === look + 1} alt={on && label ? label : ''} />
               </Spin>
             ) : (
               <Silhouette look={l.silhouette ?? 'dress'} />

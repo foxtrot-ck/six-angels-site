@@ -9,6 +9,8 @@ export const LEFT_OUT = [
   'tests/unbranded.test.ts',
   // one woman's own pictures, and the tool that made another's clips
   'public/club-art/six-angels/raluca/',
+  'public/club-art/six-angels/moving/raluca.webp',
+  'public/club-art/six-angels/moving/raluca-still.webp',
   'scripts/animate-looks/',
   // drawn anew by make.mjs
   'public/icons/app-club-six-angels-180.png',
@@ -153,7 +155,7 @@ export const EDITS = {
   ],
   [`${CLUB}/look-lists.ts`]: [
     [/ {2}\/\/ Raluca, coming soon[\s\S]*?raluca: \[[^\]]*\],\n/, ''],
-    [/ {2}raluca: \['\/club-art[^\]]*\],\n/, ''],
+    [", 'raluca'", ''],
   ],
   // the twin travels along (twin/README.md); the patterns of the club's own facts in it have nothing left to find
   'twin/as-written.ts': [[/VUK\|6 \?angels\|76 542 87 33\|765428733/, 'six-angels'], [/ {2}\/\/ whose site it is[\s\S]*?(?= {2}\/\/ whole lines)/, "  [/6 Angels/g, '6 Shapes'],\n"], [/ {2}\/\/ who runs it\n.*\n/, '']],
@@ -192,7 +194,6 @@ export const EDITS = {
   ],
   'tests/review-fixes.test.ts': [["houseOfTown('Zürich')", "houseOfTown('Bern')"]],
   'tests/install.test.ts': [['expect(sixAngels.installPrompt).toBe(true);', 'expect(sixAngels.installPrompt).toBe(false);']],
-  'tests/club-gateway-profiles.test.ts': [[/'Raluca'/g, "'Amara'"]],
 };
 
 /** what must be nowhere in the result, in names of files and in their text */

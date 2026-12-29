@@ -14,7 +14,7 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
   cube: ['/club-art/six-angels/cube/clip-1.mp4', '/club-art/six-angels/cube/clip-2.mp4'],
 };
 
-export const MOVING_LOOKS: readonly string[] = ['cube'];
+export const MOVING_LOOKS: readonly string[] = ['cube', 'cube-2'];
 
 export const ZOOMS: Readonly<Record<string, Readonly<Record<number, Zoom>>>> = {
   cone: { 3: 'in' },

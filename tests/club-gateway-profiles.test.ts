@@ -1,7 +1,7 @@
 // A club site that shows a gateway's profiles (lib/club-site/gateway-profiles.ts): which source a deployment reads,
 // a granted profile as the club's pages want it, and the around-the-clock roster of a house that never closes.
 import { describe, expect, it } from 'vitest';
-import { BORROWED_PICTURES, EXAMPLE_CLIPS, movingSrc } from '@/clubs/six-angels/looks';
+import { BORROWED_PICTURES, EXAMPLE_CLIPS, movingSrcs } from '@/clubs/six-angels/looks';
 import { clipsOf, deskLooks, looksOf } from '@/components/club-site/evening/from-club';
 import type { ClubPageData } from '@/lib/club-site/page-data';
 import { eveningWords } from '@/components/club-site/evening/words';
@@ -56,7 +56,7 @@ describe('pictures without a background, as the gateway names them', () => {
   const media = [picture('one'), picture('photo'), picture('two', { is_cover: true })];
 
   it('are her looks, the cover first and labelled, and not her photos', () => {
-    const p = of(withMedia('a', 'Raluca', media, ['one', 'two']));
+    const p = of(withMedia('a', 'Vera', media, ['one', 'two']));
     expect(p.cutouts!.map(m => m.id)).toEqual(['two', 'one']);
     expect(p.figure).toBe(p.cutouts![0]);
     expect(p.view.media!.items.map(m => m.id)).toEqual(['photo']);
@@ -68,7 +68,7 @@ describe('pictures without a background, as the gateway names them', () => {
   });
 
   it('are a real woman’s looks too, without the label', () => {
-    expect(looksOf(of(withMedia('a', 'Raluca', media, ['one']), false), eveningWords('en'), 'AI')!.map(l => l.aiLabel)).toEqual([undefined]);
+    expect(looksOf(of(withMedia('a', 'Vera', media, ['one']), false), eveningWords('en'), 'AI')!.map(l => l.aiLabel)).toEqual([undefined]);
   });
 
   it('stay her photos when she has no others, and end the borrowing', () => {
@@ -78,10 +78,10 @@ describe('pictures without a background, as the gateway names them', () => {
 
   it('stay her photos beside a clip, which is never her cover', () => {
     const clip = picture('clip', { kind: 'video' });
-    const p = of(withMedia('a', 'Raluca', [clip, picture('one')], ['one']));
+    const p = of(withMedia('a', 'Vera', [clip, picture('one')], ['one']));
     expect(p.view.media!.items.map(m => [m.id, m.kind])).toEqual([['one', 'photo'], ['clip', 'video']]);
     expect(p.view.media!.cover!.id).toBe('one');
-    expect(of(withMedia('a', 'Raluca', [clip, ...media], ['one', 'two'])).view.media!.cover!.id).toBe('photo');
+    expect(of(withMedia('a', 'Vera', [clip, ...media], ['one', 'two'])).view.media!.cover!.id).toBe('photo');
   });
 
   it('make room for clips: her own in place of the example’s, and none for a real woman without', () => {
@@ -103,7 +103,7 @@ describe('a moving picture of an invented woman', () => {
   const data = (p: NonNullable<ReturnType<typeof clubProfileFromGateway>>) => ({ girls: [{ profile: p, line: null }], locale: 'en' }) as unknown as ClubPageData;
 
   it('comes first on her page, also when she has no other looks, and never on a real woman’s', () => {
-    const film = movingSrc('Océane')!;
+    const film = movingSrcs('Océane')[0]!;
     const invented = clubProfileFromGateway(granted('a', 'Océane'), 'en', { example: true })!;
     expect(deskLooks(data(invented), { profile: invented, line: null }, eveningWords('en'))!.map(l => l.moving)).toEqual([film.moving]);
     // the phone page takes hers from looksOf

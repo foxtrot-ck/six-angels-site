@@ -35,6 +35,16 @@ describe.skipIf(!encoders.includes('libvpx-vp9'))('a video as her moving look', 
     expect(leftovers()).toEqual([]);
   });
 
+  it('takes several, in order, and clears away the ones she had', () => {
+    const both = spawnSync(process.execPath, [resolve('scripts/moving-look.mjs'), 'Zoé', 'clip.webm', 'clip.webm'], { cwd: folder, encoding: 'utf8', env: { ...process.env, TMPDIR: folder } });
+    expect(both.stderr).toBe('');
+    expect(readdirSync(join(folder, HOME)).sort()).toEqual(['zoe-2-still.webp', 'zoe-2.webp', 'zoe-still.webp', 'zoe.webp']);
+    expect(readFileSync(join(folder, LISTS), 'utf8')).toContain("['ada', 'zoe', 'zoe-2']");
+    expect(run('clip.webm').status).toBe(0);
+    expect(readdirSync(join(folder, HOME)).sort()).toEqual(['zoe-still.webp', 'zoe.webp']);
+    expect(readFileSync(join(folder, LISTS), 'utf8')).toContain("['ada', 'zoe']");
+  });
+
   it('keeps the transparency and the speed, with the first frame as the still', async () => {
     const { status, stdout } = run('clip.webm');
     expect(stdout).toContain('see-through');
