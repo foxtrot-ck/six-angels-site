@@ -42,6 +42,14 @@
 @media (max-width: 767.98px) {
   .heroPhoto::after { background: linear-gradient(0deg, #0b0a09 env(safe-area-inset-top, 0px), rgb(11 10 9 / 0) calc(env(safe-area-inset-top, 0px) + 96px)), linear-gradient(180deg, rgb(0 0 0 / .35) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / .75) 100%); }
 }
+/* in the iPhone app the page is a frame pinned to the window (globals.css, [data-screen-frame]): the hero fills it and
+   the photo stays inside it */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (max-width: 767.98px) {
+    .hero { min-height: 100%; }
+    .heroPhoto { position: absolute; inset: 0; height: auto; min-height: 0; }
+  }
+}
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: grid; gap: 16px; }
 /* the house's name as her name stands on her page: heavy, set tight, no capitals throughout (Matthew, 2026-12-24) */
 .name { margin: 0; font-size: clamp(52px, min(16vw, 28svh), 168px); line-height: .82; padding-bottom: .14em; font-weight: 800; letter-spacing: -.055em; }

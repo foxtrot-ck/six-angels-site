@@ -22,7 +22,7 @@ export async function AngelsLanding({ data }: ClubHomeProps) {
   const contact = clubContactOf(site.config);
 
   return (
-    <main className={cn(a.app, l.landing)} data-one-screen="">
+    <main className={cn(a.app, l.landing)} data-one-screen="" data-screen-frame="">
       <div className={l.hero} data-dark="">
         <div className={l.heroPhoto} aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element -- a PLACEHOLDER interior (HERO_PHOTO; TODO(owner): real photo) */}
