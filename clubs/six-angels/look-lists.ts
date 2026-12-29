@@ -21,7 +21,7 @@ export const EXAMPLE_CLIPS: Record<string, string[]> = {
 };
 
 /** whose page opens with a moving picture of her, before her other looks (scripts/moving-look.mjs) */
-export const MOVING_LOOKS: readonly string[] = ['oceane'];
+export const MOVING_LOOKS: readonly string[] = ['oceane', 'marisol'];
 
 /** whose looks come with a clip of one full turn, the same outfit all the way round (2.5 s, starts and ends on the look's picture) */
 export const SPINS: readonly string[] = ['tilda'];
