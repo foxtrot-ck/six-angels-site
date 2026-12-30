@@ -366,11 +366,17 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   let atEnd = true;
   let size = '';
   const sizeOf = () => `${log.clientWidth}x${log.clientHeight}`;
+  let textWidth = 0;
   const stay = new ResizeObserver(() => {
     size = sizeOf();
     if (atEnd) log.scrollTop = log.scrollHeight;
+    if (text.clientWidth === textWidth) return;
+    // another width breaks the text into other lines. In the next frame: a new height in here would call this again
+    textWidth = text.clientWidth;
+    requestAnimationFrame(grow);
   });
   stay.observe(log);
+  stay.observe(text);
 
   /**
    * A phone's keyboard lies over the page and makes only the visual viewport smaller: what is fixed to the bottom, and
