@@ -79,6 +79,9 @@ club, and its first line says which. The site's own buttons open the chat with `
 `@f-ck/lubekit/guest-open`; it returns false when there is no chat to open, so the button can do what it did before.
 With `quiet: true` the corner button comes only with an unread answer, and then stays while the page is open.
 
+The German, French and Italian words say Sie, vous and Lei; `informal: true` makes them du and tu. The name over the chat
+is the club's on the gateway; a site with one club can pass its own as `club`.
+
 Colours, font and position are CSS properties on `[data-guest-chat]`, listed at the top of
 `src/guest-bubble.ts`. If the site has a bar fixed to the top, set `--guest-chat-open-z` above the bar: on a small
 phone the open chat reaches up there, and the bar would cover its close button. `--guest-chat-bottom` lifts the button

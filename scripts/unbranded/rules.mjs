@@ -113,7 +113,6 @@ const CLUB = 'clubs/six-angels';
 export const EDITS = {
   [`${CLUB}/config.ts`]: [
     // no switches and no drawer over the page: a club turns them on for itself
-    ['phoneLayoutSwitch: true', 'phoneLayoutSwitch: false'],
     ['installPrompt: true', 'installPrompt: false'],
     // the gateway fills the pitch's days; here the invented women have invented ones
     ['exampleProfiles: true,', 'exampleProfiles: true,\n  exampleRoster: true,'],
@@ -121,7 +120,6 @@ export const EDITS = {
     [/ {2}\/\/ the main number on 6angels\.ch.*\n/, ''],
     [/ {2}\/\/ the imprint on 6angels\.ch.*\n/, ''],
     [/ {2}\/\/ the first club to try it.*\n/, ''],
-    [/ {2}\/\/ for the pitch, until the club has chosen: /, '  // '],
   ],
   [`${CLUB}/words.ts`]: [
     [/The facts are from 6angels\.ch[\s\S]*?(?=\nimport )/, 'Every fact in them is\n// invented; the loyalty card\'s terms are an example. The address of a flat is never on the site: it comes with the\n// confirmation.\n'],

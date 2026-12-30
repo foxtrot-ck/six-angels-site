@@ -6,9 +6,10 @@ import type { ReactNode } from 'react';
 import { clubWords, herPhoneWords } from '@/lib/club-site/wording';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { StudioRoom } from '@/components/club-site/studio-room';
-import { phoneText, telHref } from '@/lib/club-site/contact';
+import { phoneText, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubStrings } from '@/lib/club-site/i18n';
+import { messageWords } from '@/lib/club-site/message-words';
 import { phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
 import { platformWords } from '@/lib/club-site/platform';
 import { DeskBar } from './desk-bar';
@@ -24,6 +25,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
   const platform = platformWords(locale);
   const guide = platform.guideShort;
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
+  const wa = contact ? whatsappHref(contact.whatsapp) : null;
   const glow = glowLinks();
   const languages = [...config.languages];
   const phoneWords = await herPhoneWords(locale);
@@ -71,12 +73,13 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         menu={menu}
         // the same pages, in the same order, as the bar from 768px up
         pages={pages}
+        write={wa ? { href: wa, label: messageWords(locale).club } : undefined}
         call={w.app.call}
         languages={languages}
         flowers={flowers}
         settings={w.footer.settings}
-        zoom={phoneWords.zoom}
-        // one of the pitch's switches, offered with the layouts
+        // the pitch's switches for trying out designs, offered together
+        zoom={config.phoneLayoutSwitch ? phoneWords.zoom : undefined}
         edge={config.phoneLayoutSwitch ? phoneWords.edge : undefined}
         layout={config.phoneLayoutSwitch ? { labels: phoneWords.layouts, start: phoneChoice(phoneLayout(config.phoneProfile)) } : undefined}
       />

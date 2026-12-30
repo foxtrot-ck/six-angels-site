@@ -83,7 +83,7 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
       <p className={c.backName} style={{ '--chars': Math.max(3, p.name.length) } as CSSProperties} aria-hidden>
         {p.name}
       </p>
-      <FigureStage looks={p.looks} name={p.name} label={placeholder} />
+      <FigureStage looks={p.looks} name={p.name} label={placeholder} switchable={switchable} />
     </div>
   );
   // on the right of this row stands the menu's button, which belongs to the site (angels/app-shell.tsx)
