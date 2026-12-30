@@ -28,7 +28,7 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **`proxy.ts`**: every request goes through the password gate (`lib/club-site/gate.ts`, `CLUB_SITE_PASSWORD`), then
   the club's routes (`lib/club-site/routes.ts`) rewrite into `app/club-site/**`. Everything else is 404; the old
   `/girls` addresses redirect to `/women`. Every answer is `noindex`; HTML is `private, no-store`.
-- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`: the hero alone, one screen tall; its picture is `HERO_PHOTO` in
+- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`: the hero alone, one screen tall; its pictures, wide and tall, are `HERO_PHOTO` in
   `clubs/six-angels/houses.ts`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
   `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`. `/club` redirects to `/how-it-works`.
 - **Three looks, for the pitch** (`skinSwitch` in the club's config, `lib/club-site/skin.ts`): white, after the Claude
