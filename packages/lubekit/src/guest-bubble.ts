@@ -65,7 +65,7 @@ button:disabled{cursor:default;opacity:.55}
 h2{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icon{display:grid;place-items:center;width:44px;height:44px}
 .icon svg{width:20px;height:20px}
-.log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.log{flex:1;min-height:64px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .note{color:var(--muted);font-size:13px}
 .whom{font-size:14px;font-weight:600}
 .msg{max-width:85%;align-self:flex-start;display:grid;gap:2px}
@@ -73,14 +73,15 @@ h2{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overfl
 .msg p{padding:8px 13px;border-radius:var(--radius);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.mine p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .msg small{color:var(--muted);font-size:12px;padding:0 4px}
-form{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+form{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line);min-height:0;overflow-y:auto}
 label{display:block;font-size:13px;font-weight:600}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 label+select{margin-top:6px}
 textarea,select{width:100%;padding:10px 12px;border:1px solid var(--muted);background:var(--surface);font-size:16px}
-textarea{resize:none;min-height:66px}
+textarea{display:block;flex:1;min-width:0;resize:none;height:46px;max-height:118px;line-height:24px}
+.write{display:flex;align-items:flex-end;gap:8px}
 select{min-height:44px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.row .note{flex:1;min-width:0}
 .main{min-height:44px;padding:0 18px;background:var(--accent);color:var(--on-accent);font-weight:600}
 .quiet{min-height:44px;padding:0 8px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .error{color:var(--text);font-size:13px;font-weight:600;border-left:3px solid var(--accent);padding-left:10px}
@@ -88,12 +89,20 @@ select{min-height:44px}
 .keep{padding:8px 16px 0}
 .second{width:100%;min-height:44px;padding:0 18px;border:1px solid var(--muted);font-weight:600}
 .ends{padding:12px 16px;border-top:1px solid var(--line)}
-@media (max-width:480px){.root.open{left:0;right:0;bottom:0}.panel{width:100%;height:min(620px,calc(100dvh - 24px));border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
-@media (max-height:480px){.root.open{bottom:0}.panel{height:100dvh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}.panel>*{flex-shrink:0}.log{flex:1 0 140px}.head{position:sticky;top:0;z-index:1;background:var(--surface)}}
+.more{display:none}
+.more svg{stroke-width:3.5}
+.panel:focus{outline:none}
+@media (max-width:480px){.root.open{left:0;right:0;bottom:0}.panel{width:100%;height:min(620px,calc(100dvh - 8px - env(safe-area-inset-top)));border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+@media (max-width:480px),(max-height:640px){.head{padding:4px 4px 4px 16px}.log{padding:12px 16px}form,.ends{padding:8px 12px}.more{display:grid}.panel:not(.all) :is(.foot,.keep){display:none}}
+@media (max-height:480px){.root.open{bottom:0}.panel{height:calc(100dvh - 8px);border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+.root.keys{top:var(--at);bottom:auto;height:var(--room);display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+.keys .panel{pointer-events:auto;height:min(620px,calc(var(--room) - 8px - env(safe-area-inset-top)));padding-bottom:0}
+.keys :is(.foot,.keep,.hint){display:none}
+.keys .log{min-height:0}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
 `;
 
-const ICONS = { chat: 'M4 5h16v11H9l-5 4V5z', close: 'M6 6l12 12M18 6L6 18' };
+const ICONS = { more: 'M5 12h.01M12 12h.01M19 12h.01', chat: 'M4 5h16v11H9l-5 4V5z', close: 'M6 6l12 12M18 6L6 18' };
 function icon(path: string): SVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -190,15 +199,17 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const launch = el('button', { type: 'button', className: 'launch', 'aria-haspopup': 'dialog' }, icon(ICONS.chat), el('span', {}, w.open), count);
   const title = el('h2', { id: 'title' });
   const close = el('button', { type: 'button', className: 'icon', 'aria-label': w.close }, icon(ICONS.close));
+  // on a small screen: what is under the message box otherwise (save, report, delete)
+  const more = el('button', { type: 'button', className: 'icon more', 'aria-label': w.more, 'aria-expanded': 'false' }, icon(ICONS.more));
   const whom = el('p', { className: 'whom', hidden: true });
   const intro = el('p', { className: 'note' }, w.stored);
   const log = el('div', { className: 'log', role: 'log', 'aria-label': w.log, tabIndex: 0 }, whom, intro);
   const club = el('select', { id: 'club' });
   const clubField = el('div', { hidden: true }, el('label', { htmlFor: 'club' }, w.club), club);
-  const text = el('textarea', { id: 'text', rows: 2, maxLength: MAX, placeholder: w.placeholder });
+  const text = el('textarea', { id: 'text', rows: 1, maxLength: MAX, placeholder: w.placeholder, enterKeyHint: 'send' });
   const error = el('p', { className: 'error', role: 'alert', hidden: true });
   const send = el('button', { type: 'submit', className: 'main' }, w.send);
-  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text' }, w.label), text, error, el('div', { className: 'row' }, el('span', { className: 'note' }, w.noContacts), send));
+  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text', className: 'unseen' }, w.label), error, el('div', { className: 'write' }, text, send), el('p', { className: 'note hint' }, w.noContacts));
   const ends = el('p', { className: 'ends note', role: 'status', hidden: true }, w.closed);
   const reportBtn = el('button', { type: 'button', className: 'quiet' }, w.report);
   const deleteBtn = el('button', { type: 'button', className: 'quiet' }, w.remove);
@@ -215,7 +226,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const confirm = el('button', { type: 'submit', className: 'main' });
   const cancel = el('button', { type: 'button', className: 'quiet' }, w.cancel);
   const aside = el('form', { hidden: true }, asideText, reasonField, asideError, el('div', { className: 'row' }, cancel, confirm));
-  const panel = el('div', { className: 'panel', role: 'dialog', 'aria-labelledby': 'title', hidden: true }, el('div', { className: 'head' }, title, close), log, form, ends, aside, keep, foot);
+  const panel = el('div', { className: 'panel', role: 'dialog', 'aria-labelledby': 'title', tabIndex: -1, hidden: true }, el('div', { className: 'head' }, title, more, close), log, form, ends, aside, keep, foot);
   root.append(panel, launch);
   const shadow = host.attachShadow({ mode: 'open' });
   // a constructed sheet: allowed also where the site's policy refuses inline styles
@@ -250,6 +261,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     aside.hidden = !asking;
     foot.hidden = !t || !!asking;
     keep.hidden = !t || !!asking;
+    more.hidden = foot.hidden;
     saveBtn.hidden = !!t?.saved;
     savedNote.hidden = !t?.saved;
     send.disabled = busy;
@@ -349,20 +361,65 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     }
   }
 
+  // ---- the room there is
+  /** the last message is in view: it stays there while the space for the conversation changes (keyboard, a longer text, a turned phone) */
+  let atEnd = true;
+  let size = '';
+  const sizeOf = () => `${log.clientWidth}x${log.clientHeight}`;
+  const stay = new ResizeObserver(() => {
+    size = sizeOf();
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  });
+  stay.observe(log);
+
+  /**
+   * A phone's keyboard lies over the page and makes only the visual viewport smaller: what is fixed to the bottom, and
+   * dvh, stay behind it. While it is up, the chat takes exactly what is still in view. Not while the page is zoomed in.
+   */
+  const view = window.visualViewport;
+  function fit() {
+    const keys = isOpen && !!view && view.scale < 1.05 && document.documentElement.clientHeight - view.height > 40;
+    root.classList.toggle('keys', keys);
+    if (!keys) return;
+    root.style.setProperty('--at', `${view.offsetTop}px`);
+    root.style.setProperty('--room', `${view.height}px`);
+  }
+
+  /** the message box is as high as its text, up to four lines (CSS) */
+  function grow() {
+    text.style.height = 'auto';
+    // the border is not in scrollHeight; hidden, it has no height to read
+    text.style.height = text.scrollHeight ? `${text.scrollHeight + 2}px` : '';
+  }
+
+  /** into the message box; on a touch screen only into the dialog, so the keyboard does not cover what is there to read */
+  function land() {
+    if (window.matchMedia('(pointer: coarse)').matches) panel.focus({ preventScroll: true });
+    else (form.hidden ? close : text).focus();
+  }
+
+  function showAll(on: boolean) {
+    panel.classList.toggle('all', on);
+    more.setAttribute('aria-expanded', String(on));
+  }
+
   // ---- what the visitor does
   function setOpen(next: boolean) {
     isOpen = next;
+    showAll(false);
     draw();
+    fit();
     plan();
     if (next) {
       log.scrollTop = log.scrollHeight;
-      (form.hidden ? close : text).focus();
+      land();
       if (state?.thread) void read();
     } else (from?.isConnected ? from : launch).focus();
   }
 
   function ask(what: typeof asking) {
     asking = what;
+    showAll(false);
     asideError.hidden = true;
     if (what) {
       [asideText.textContent, confirm.textContent] = ASK[what];
@@ -370,7 +427,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     }
     draw();
     if (what) (what === 'report' ? reason : what === 'save' ? confirm : cancel).focus();
-    else (form.hidden ? close : text).focus();
+    else land();
   }
 
   launch.addEventListener('click', () => {
@@ -378,6 +435,20 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     setOpen(true);
   });
   close.addEventListener('click', () => setOpen(false));
+  more.addEventListener('click', () => {
+    // the keyboard would leave no room for it
+    text.blur();
+    showAll(!panel.classList.contains('all'));
+  });
+  text.addEventListener('input', grow);
+  log.addEventListener('scroll', () => {
+    // a new size not dealt with yet: that moved it, not the visitor
+    if (size === sizeOf()) atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  });
+  // the message box keeps the focus: the keyboard stays, and nothing moves away under the finger
+  send.addEventListener('mousedown', e => e.preventDefault());
+  view?.addEventListener('resize', fit);
+  view?.addEventListener('scroll', fit);
   reportBtn.addEventListener('click', () => ask('report'));
   deleteBtn.addEventListener('click', () => ask('delete'));
   saveBtn.addEventListener('click', () => ask('save'));
@@ -408,6 +479,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       const r = await call<{ token: string | null; message: Message }>('POST', toHer ? { body, profile_id: herPage } : { body, club_id: to });
       if (r.token) visit.set({ token: r.token });
       text.value = '';
+      grow();
       const t = state?.thread && !r.token ? state.thread : { club_id: to ?? null, name: her?.name ?? clubs.find(c => c.club_id === to)?.name ?? null, writable: true, messages: [] };
       state = { ...state, clubs, thread: { ...t, messages: [...t.messages, r.message] } };
     });
@@ -465,7 +537,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     e.preventDefault();
     const at = document.activeElement;
     from = at instanceof HTMLElement && at !== document.body ? at : null;
-    if (isOpen) (form.hidden ? close : text).focus();
+    if (isOpen) land();
     else setOpen(true);
   };
   window.addEventListener(GUEST_OPEN_EVENT, asked);
@@ -475,6 +547,9 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   return () => {
     alive = false;
     window.clearTimeout(timer);
+    stay.disconnect();
+    view?.removeEventListener('resize', fit);
+    view?.removeEventListener('scroll', fit);
     document.removeEventListener('visibilitychange', back);
     window.removeEventListener('storage', elsewhere);
     window.removeEventListener(GUEST_OPEN_EVENT, asked);
