@@ -133,7 +133,7 @@ export const EDITS = {
     [/a Zurigo\b(?!-)/g, 'a Berna'],
   ],
   [`${CLUB}/houses.ts`]: [
-    [/\/\/ 6 Angels' eight houses[\s\S]*?(?=import )/, "// 6 Angels' eight houses, all invented. The page's facts per house (hours, transport, rooms) show as \"coming soon\" until\n// they are given, and are never made up on the page. The address is never on the site.\n// TODO(owner): the club's own towns, and per house: hours, transport and parking, the door in words, rooms.\n"],
+    [/\/\/ 6 Angels' houses [\s\S]*?(?=import )/, "// 6 Angels' houses, all invented. The page's facts per house (hours, transport, rooms) show as \"coming soon\" until\n// they are given, and are never made up on the page. The address is never on the site.\n// TODO(owner): the club's own towns, and per house: hours, transport and parking, the door in words, rooms.\n"],
     // the map's frame, and its drawn ground (files/public/club-art/six-angels/houses-ground.svg)
     ['west: 8.2, east: 8.98, north: 47.46, south: 47.1', 'west: 7.3, east: 8.08, north: 46.99, south: 46.63'],
     ['lon 8.20–8.98 → x 0–360, lat 47.46–47.10 → y 0–260', 'lon 7.30–8.08 → x 0–360, lat 46.99–46.63 → y 0–260'],
@@ -148,6 +148,7 @@ export const EDITS = {
     ["map: { x: 159, y: 27, label: 'right' }", "map: { x: 42, y: 36, label: 'below' }"],
     ["zurich: 'zuerich-seebach'", "bern: 'zuerich-seebach'"],
     [' (the club has one house in the city of Zürich)', ' (the club has one house in the city of Bern)'],
+    [/ Zug is left out while it is on holiday \(Matthew, 2026-12-30\)/, ''],
     [/\/\*\* the Girlshouse's own hours.*\*\//, "/** one house with hours of its own */"],
     ["{ mia: 'waedenswil', pamela: 'staefa', kassy: 'zug' }", '{}'],
   ],
@@ -182,8 +183,7 @@ export const EDITS = {
   'lib/club-site/routes.ts': [["['maxim', 'six-angels']", "['six-angels']"]],
   // the same checks on the invented towns
   'tests/club-map.test.ts': [
-    [/Zug 8\.516 E 47\.166 N, Stäfa 8\.724 E 47\.242 N, Wohlen AG 8\.279 E 47\.352 N/, 'Zug 7.863 E 46.686 N, Stäfa 7.629 E 46.759 N, Wohlen AG 7.487 E 46.931 N'],
-    ["near('zug', 8.516, 47.166)", "near('zug', 7.863, 46.686)"],
+    [/Stäfa 8\.724 E 47\.242 N, Wohlen AG 8\.279 E 47\.352 N/, 'Stäfa 7.629 E 46.759 N, Wohlen AG 7.487 E 46.931 N'],
     ["near('staefa', 8.724, 47.242)", "near('staefa', 7.629, 46.759)"],
     ["near('wohlen-ag', 8.279, 47.352)", "near('wohlen-ag', 7.487, 46.931)"],
   ],

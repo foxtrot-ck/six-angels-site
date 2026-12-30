@@ -43,6 +43,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
     labels: { menu: w.footer.more, language: w.footer.language, scheme: { label: w.footer.scheme, dark: w.footer.dark, light: w.footer.light, system: w.footer.system }, look: config.skinSwitch ? { label: w.footer.scheme, ...w.footer.look, dark: w.footer.dark } : undefined },
     links: [legal],
     phone: contact ? { href: telHref(contact.phone), text: phoneText(contact.phone) } : null,
+    report: config.operator ? { email: config.operator.email, label: t.report } : undefined,
     // the pitch disclosure always shows on a sandbox-realm deployment (lib/realm.ts); it is on the legal page too
     notes: [w.footer.adults, ...(pitchSandbox || (config.exampleProfiles && config.exampleNoticeOnce) ? [w.footer.sandbox] : []), `© ${config.name} · ${w.footer.imprint}`],
     poweredBy: platform.poweredBy,

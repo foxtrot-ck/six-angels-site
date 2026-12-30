@@ -6,10 +6,12 @@
 // (desk-bar.tsx), where the bar itself has the rest, only the look, the legal page, the number and the fine print. The
 // fine print is the adults-only line, the pitch notice, the operator and the platform ("Powered by f-ck.co"). Escape, a
 // tap outside, Back or a link closes it.
+import { Flag } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { PLATFORM_NAME, PLATFORM_URL } from '@/lib/club-site/platform';
+import { reportMail, type ReportTo } from '@/lib/club-site/report';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import { cn } from '@/lib/utils';
 import { disguiseOn } from '../disguise/disguise';
@@ -25,12 +27,16 @@ import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
 import { LookSwitch, type LookLabels } from './skin-switch';
 import a from './app.module.css';
 
+const HER_PAGE = /^\/women\/[^/]+\/?$/;
+
 export interface SiteMenuProps {
   locale: string;
   labels: { menu: string; language: string; scheme: SchemeLabels; /** where the pitch offers its looks: one choice in place of light or dark */ look?: LookLabels };
   links: { href: string; label: string }[];
   /** the club's central number, where it has one */
   phone: { href: string; text: string } | null;
+  /** "Report a profile", by mail to the club; opened on a woman's page it names that page */
+  report?: ReportTo;
   /** the fine print: adults only, the pitch notice, the operator */
   notes: string[];
   poweredBy: string;
@@ -56,7 +62,7 @@ export interface PhoneMenu {
   flowers?: string;
 }
 
-export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk, className, dark, phoneMenu }: SiteMenuProps & {
+export function SiteMenu({ locale, labels, links, phone, report, notes, poweredBy, desk, className, dark, phoneMenu }: SiteMenuProps & {
   /** in the top bar (from 768px up): the panel hangs from the button */
   desk?: boolean;
   /** the button's own look */
@@ -178,6 +184,12 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
               </Link>
             ))}
           </>
+        )}
+        {report && (
+          <a href={reportMail(report.email, report.label, { path: HER_PAGE.test(path) ? path : undefined })} rel="nofollow" className={a.moreLink} onClick={close}>
+            {report.label}
+            <Flag size={16} aria-hidden />
+          </a>
         )}
         <div className={a.menuFine}>
           {/* the club's own number: her stage hides it, as it hides the bar's call (her-stage.module.css) */}

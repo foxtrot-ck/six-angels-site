@@ -54,11 +54,13 @@ interface ClubFilterProps {
   onSelect: (id: string) => void;
   /** one button from 768px up as well, in place of the bar */
   compact?: boolean;
+  /** on a phone only the button's icon, to stand beside the page's title; what is showing then stands with the title */
+  iconOnly?: boolean;
   /** the choice that narrows nothing (everyone): chosen, the button stays quiet and the choice is not lit like a filter */
   base?: string;
 }
 
-export function ClubFilter({ labels, items, group, selected, onSelect, compact, base }: ClubFilterProps) {
+export function ClubFilter({ labels, items, group, selected, onSelect, compact, iconOnly, base }: ClubFilterProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   useBackClose(open, close);
@@ -153,12 +155,12 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact, 
   return (
     <>
       {desk}
-      <div className={f.bar}>
+      <div className={f.bar} data-icon={iconOnly ? '' : undefined}>
         {showing}
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger className={f.open} data-quiet={narrowed ? undefined : ''}>
             {sliders}
-            {labels.filter}
+            <span className={f.word}>{labels.filter}</span>
           </DialogTrigger>
           <SheetContent className={f.sheet} onDragClose={close} showClose={false} aria-describedby={undefined}>
             <header className={f.head}>

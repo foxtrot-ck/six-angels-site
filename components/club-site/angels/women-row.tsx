@@ -11,6 +11,7 @@
 //
 // With a mouse (or the keyboard) the row is only the women: her name comes up under the one in focus and a few facts beside
 // her, while the others blur and step back. A touch screen has no hover: there the main ones stand under every woman.
+// Not here, for more room (Matthew, 2026-12-30): whether she is in today, her town and her languages. They are on her page.
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useGirlFilter, type ClubListLabels } from '../club-girls-list';
@@ -119,18 +120,12 @@ function Woman({ w, i, turned, open, on, side, onEnter, onLeave, eager }: { w: R
             {w.name}
             {w.age && <small className={s.touch}>{w.age}</small>}
           </span>
-          {w.when && (
-            <span className={s.when}>
-              <i data-off={w.today ? undefined : ''} aria-hidden />
-              {w.when}
-            </span>
-          )}
-          <span className={`${s.line} ${s.touch}`}>{[w.house?.town, w.facts[0]].filter(Boolean).join(' · ')}</span>
+          {w.facts[0] && <span className={`${s.line} ${s.touch}`}>{w.facts[0]}</span>}
         </span>
         <span className={s.aside} data-side={side}>
           {w.age && <span className={s.age}>{w.age}</span>}
           {w.headline && <span className={s.said}>{w.headline}</span>}
-          {[...w.facts, w.house?.town].filter(Boolean).map(f => (
+          {w.facts.map(f => (
             <span key={f} className={s.fact}>
               {f}
             </span>
@@ -146,6 +141,8 @@ export interface WomenRowProps {
   title: string;
   kicker?: string | null;
   women: RowWoman[];
+  /** the site has said elsewhere that its example women are invented: no line about them here */
+  said?: boolean;
   labels: ClubListLabels;
   /** "See her profile" */
   open: string;
@@ -155,7 +152,7 @@ export interface WomenRowProps {
   switcher: ViewSwitchProps;
 }
 
-export function WomenRow({ title, kicker, women, labels, open, start, switcher }: WomenRowProps) {
+export function WomenRow({ title, kicker, women, said, labels, open, start, switcher }: WomenRowProps) {
   const { filter, setFilter, shown, bar } = useGirlFilter(women, labels, start);
   const [on, setOn] = useState<{ id: string; side: 'left' | 'right' } | null>(null);
   // the pictures past the first screen load once the row is touched, before they come into view
@@ -236,20 +233,24 @@ export function WomenRow({ title, kicker, women, labels, open, start, switcher }
     next.focus({ preventScroll: true });
   };
 
+  // narrowed: what is showing stands over the title, in the kicker's place
+  const chosen = filter === 'all' ? undefined : [...bar.items, ...bar.group.items].find(i => i.id === filter);
+
   // two neighbours in the same borrowed picture: the second is mirrored
   const turned = shown.reduce<boolean[]>((all, w, i) => [...all, !!w.figure?.borrowed && w.figure.src === shown[i - 1]?.figure?.src && !all[i - 1]], []);
-  const ai = shown.map(w => (w.figure ?? w.photo)?.aiLabel).find(Boolean);
-  const example = shown.some(w => w.example) ? labels.exampleProfile : undefined;
+  const noted = said ? shown.filter(w => !w.example) : shown;
+  const ai = noted.map(w => (w.figure ?? w.photo)?.aiLabel).find(Boolean);
+  const example = noted.some(w => w.example) ? labels.exampleProfile : undefined;
 
   return (
     <main ref={area} className={`${app.app} ${s.screen}`} data-screen-frame="">
       <header className={s.head}>
         <div className={s.heading}>
-          {kicker && <p className={s.kicker}>{kicker}</p>}
+          {(chosen || kicker) && <p className={s.kicker}>{chosen ? `${chosen.label} · ${chosen.count}` : kicker}</p>}
           <h1 className={app.large}>{title}</h1>
         </div>
         <ViewBar {...switcher}>
-          <ClubFilter {...bar} onSelect={select} compact base="all" />
+          <ClubFilter {...bar} onSelect={select} compact iconOnly base="all" />
         </ViewBar>
       </header>
       <div
