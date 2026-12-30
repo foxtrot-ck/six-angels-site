@@ -59,7 +59,7 @@ export function ViewBar({ views, view, labels, children }: ViewSwitchProps & { /
   }, [offered, view]);
 
   const pick = (v: WomenView) => {
-    if (v === view) return;
+    if (v === on) return;
     keep(v);
     dropView();
     start(() => {
