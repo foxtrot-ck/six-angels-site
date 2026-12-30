@@ -373,7 +373,7 @@ describe('club-mode routes', () => {
   });
 
   it('serves the club art (the campaign pictures, 6 Angels\' placeholder room photos) and nothing else from it', () => {
-    for (const p of ['/club-art/six-angels/hero-1600.webp', '/club-art/six-angels/room-a-800.webp', '/club-art/maxim/chair-800.webp', '/club-art/six-angels/examples/mila-1.webp', '/club-art/six-angels/houses-ground.svg', '/club-art/six-angels/spins/tilda-dress.av1.mp4', '/club-art/six-angels/spins/tilda-dress.mp4', '/club-art/six-angels/raluca/clip-1.mp4']) expect(clubRoute(p), p).toEqual({ kind: 'pass' });
+    for (const p of ['/club-art/six-angels/hero-stage-2576.webp', '/club-art/six-angels/room-a-800.webp', '/club-art/maxim/chair-800.webp', '/club-art/six-angels/examples/mila-1.webp', '/club-art/six-angels/houses-ground.svg', '/club-art/six-angels/spins/tilda-dress.av1.mp4', '/club-art/six-angels/spins/tilda-dress.mp4', '/club-art/six-angels/raluca/clip-1.mp4']) expect(clubRoute(p), p).toEqual({ kind: 'pass' });
     for (const p of ['/club-art/six-angels/CREDITS.md', '/club-art/six-angels/room-a.jpg', '/club-art/six-angels/other.svg', '/club-art/six-angels/examples/README.md', '/club-art/six-angels/a/b/c.webp', '/club-art/six-angels/hero.mp4', '/club-art/six-angels/raluca/look-1.png', '/club-art/six-angels/spins/a/b.mp4', '/club-art/six-angels/spins/a.webm', '/club-art/six-angels/../x.webp']) expect(clubRoute(p), p).toEqual({ kind: 'notFound', api: false });
   });
 

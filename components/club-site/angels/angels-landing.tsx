@@ -1,6 +1,6 @@
 // 6 Angels' home ("/"), on the phone and the desktop: the hero and nothing else, one screen tall, no scroll and no footer
-// (Matthew, 2026-12-24). One picture (HERO_PHOTO in clubs/six-angels/houses.ts, a PLACEHOLDER interior moving slowly),
-// the name, one line, "Wer ist heute da", which opens the women's page on those in today, "Schreiben", and Glow's
+// (Matthew, 2026-12-24). One picture (HERO_PHOTO in clubs/six-angels/houses.ts: the women on the stage, a wide one and a
+// tall one, moving slowly). The type stands over the curtain at the top, clear of them (Matthew, 2026-12-30): one line, "Wer ist heute da", which opens the women's page on those in today, "Schreiben", and Glow's
 // "Sag mir, was du suchst" where Glow can answer. The venues, how
 // a visit works and the prices have their own pages, in the bar and the menu.
 import Link from 'next/link';
@@ -25,12 +25,19 @@ export async function AngelsLanding({ data }: ClubHomeProps) {
     <main className={cn(a.app, l.landing)} data-one-screen="" data-screen-frame="">
       <div className={l.hero} data-dark="">
         <div className={l.heroPhoto} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a PLACEHOLDER interior (HERO_PHOTO; TODO(owner): real photo) */}
-          <img src={HERO_PHOTO.src} srcSet={HERO_PHOTO.srcSet} sizes="(max-width: 767.98px) 150vh, 100vw" alt="" fetchPriority="high" decoding="async" />
+          <picture>
+            {/* the same shape as in landing.module.css: an upright screen takes the tall picture */}
+            <source media="(max-aspect-ratio: 4/5)" srcSet={HERO_PHOTO.tallSrcSet} sizes="max(100vw, 57vh)" />
+            <img src={HERO_PHOTO.src} srcSet={HERO_PHOTO.srcSet} sizes="max(100vw, 143vh)" alt="" fetchPriority="high" decoding="async" />
+          </picture>
         </div>
         <div className={l.heroText}>
-          <h1 className={l.name}>{site.config.name}</h1>
-          <p className={l.line}>{L.line}</p>
+          {/* a sentence to a line; the club's name is in the bar */}
+          <h1 className={l.line}>
+            {L.line.split(/(?<=[.!?]) /).map((sentence, i) => (
+              <span key={i}>{sentence} </span>
+            ))}
+          </h1>
           <div className={l.heroCtas}>
             <Link href="/women?in=today" className={cn(l.btnWhite, a.press)}>
               {L.whoToday}

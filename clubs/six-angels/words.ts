@@ -309,7 +309,7 @@ const de: AngelsWords = {
   ],
   cta: { title: 'Schreib uns', sub: 'Eine Nummer für alle Frauen und alle Standorte.', label: 'Schreiben', call: 'Anrufen' },
   landing: {
-    line: 'Acht private Wohnungen. Eine Nummer.',
+    line: 'Der Himmel hat um Mitternacht zu. Wir nicht.',
     whoToday: 'Wer ist heute da',
     write: 'Schreiben',
     whatsapp: 'WhatsApp',
@@ -619,7 +619,7 @@ const en: AngelsWords = {
   ],
   cta: { title: 'Write to us', sub: 'One number for every woman and every location.', label: 'Write', call: 'Call' },
   landing: {
-    line: 'Eight private flats. One number.',
+    line: 'Heaven closed at midnight. We didn’t.',
     whoToday: 'Who’s in today',
     write: 'Write',
     whatsapp: 'WhatsApp',
@@ -929,7 +929,7 @@ const fr: AngelsWords = {
   ],
   cta: { title: 'Écris-nous', sub: 'Un seul numéro pour toutes les femmes et tous les lieux.', label: 'Écrire', call: 'Appeler' },
   landing: {
-    line: 'Huit appartements privés. Un seul numéro.',
+    line: 'Le paradis a fermé à minuit. Pas nous.',
     whoToday: 'Qui est là aujourd’hui',
     write: 'Écrire',
     whatsapp: 'WhatsApp',
@@ -1239,7 +1239,7 @@ const it: AngelsWords = {
   ],
   cta: { title: 'Scrivici', sub: 'Un solo numero per tutte le donne e tutti i luoghi.', label: 'Scrivi', call: 'Chiama' },
   landing: {
-    line: 'Otto appartamenti privati. Un solo numero.',
+    line: 'Il paradiso ha chiuso a mezzanotte. Noi no.',
     whoToday: 'Chi c’è oggi',
     write: 'Scrivi',
     whatsapp: 'WhatsApp',
