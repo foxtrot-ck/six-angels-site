@@ -1,6 +1,6 @@
 'use client';
 // 6 Angels' women side by side as cut-outs in the studio, one screen (Matthew, 2026-12-24). It was the women page until the
-// flight took its place on 2026-12-27 (fly-through.tsx), and stands at /women-row since.
+// flight took its place on 2026-12-27 (fly-through.tsx); since 2026-12-30 it is a view of that page again (women-page.tsx).
 // The wheel does not move the page but the row, sideways, until the last of them has passed. The row is an ordinary
 // sideways scroller, so a finger, a trackpad's sideways swipe, Tab and a screen reader need nothing of ours; only the
 // upright wheel is translated.
@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useGirlFilter, type ClubListLabels } from '../club-girls-list';
 import { ClubFilter } from '../kit/club-filter';
+import { showFilter, ViewBar, type ViewSwitchProps } from './view-switch';
 import type { RowWoman } from './women-row-data';
 import app from './app.module.css';
 import s from './women-row.module.css';
@@ -150,9 +151,11 @@ export interface WomenRowProps {
   open: string;
   /** the filter it starts on: "today", "all" or a venue's id */
   start: string;
+  /** the page's other views, if it has any */
+  switcher: ViewSwitchProps;
 }
 
-export function WomenRow({ title, kicker, women, labels, open, start }: WomenRowProps) {
+export function WomenRow({ title, kicker, women, labels, open, start, switcher }: WomenRowProps) {
   const { filter, setFilter, shown, bar } = useGirlFilter(women, labels, start);
   const [on, setOn] = useState<{ id: string; side: 'left' | 'right' } | null>(null);
   // the pictures past the first screen load once the row is touched, before they come into view
@@ -203,7 +206,7 @@ export function WomenRow({ title, kicker, women, labels, open, start }: WomenRow
   const select = (id: string) => {
     setOn(null);
     setFilter(id);
-    window.history.replaceState(null, '', window.location.pathname + (id === 'all' ? '' : id === 'today' ? '?in=today' : `?venue=${encodeURIComponent(id)}`));
+    showFilter(id === 'all' ? null : id);
   };
 
   const enter = (id: string) => (el: HTMLElement) => {
@@ -245,7 +248,9 @@ export function WomenRow({ title, kicker, women, labels, open, start }: WomenRow
           {kicker && <p className={s.kicker}>{kicker}</p>}
           <h1 className={app.large}>{title}</h1>
         </div>
-        <ClubFilter {...bar} onSelect={select} compact base="all" />
+        <ViewBar {...switcher}>
+          <ClubFilter {...bar} onSelect={select} compact base="all" />
+        </ViewBar>
       </header>
       <div
         ref={row}

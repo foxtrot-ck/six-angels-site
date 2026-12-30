@@ -26,6 +26,8 @@ const config: ClubSiteConfig = {
   gallery: 'source',
   clubPage: 'angels',
   chrome: 'angels',
+  // the women page: the flight first, the row one tap away (Matthew, 2026-12-30); 'grid' is there too
+  womenViews: ['flight', 'row'],
   // her page with no page scroll (components/club-site/evening/her-stage-page.tsx): four pages around her; 'angels' is the
   // stage layout it replaced
   profilePage: 'evening',

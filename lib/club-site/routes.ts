@@ -4,8 +4,8 @@
 // the preview …) answers 404 here, and so does a direct /club-site/… address.
 //
 //   /                 → /club-site                the club's own home (clubs/<id>/Home.tsx)
-//   /women            → /club-site/girls          who's in today, then everyone (the app folder keeps its old name; 6 Angels: a flight)
-//   /women-row        → /club-site/women-row      the women side by side, the women page before the flight (6 Angels; linked from nowhere)
+//   /women            → /club-site/girls          who's in today, then everyone (the app folder keeps its old name; 6 Angels: a flight, a row or a grid, ?view=)
+//   /women-row        → /club-site/women-row      an old address: on to /women?view=row (6 Angels)
 //   /women/<slug>     → /club-site/girls/<slug>   her page
 //   /girls, /girls/<slug>                          permanent redirect to /women… (the dignity rename, fix pack §8)
 //   /for-the-house    → /club-site/for-the-house  the owner layer of a pitch preview (pitch mode only; else 404)

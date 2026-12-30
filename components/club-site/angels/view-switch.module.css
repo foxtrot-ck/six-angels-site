@@ -1,0 +1,18 @@
+/* The filter and the switch between the views (view-switch.tsx), in one line: the switch the height of the filter's button
+   (kit/club-filter.module.css), quiet, only the view on show is lit. */
+.bar { display: flex; align-items: center; gap: 8px; }
+.bar > :not(.switch) { flex: 1; min-width: 0; }
+.switch { flex: none; display: flex; padding: 3px; border-radius: 99px; background: rgb(var(--a-rgb) / .1); box-shadow: inset 0 0 0 1px var(--a-hair); }
+.switch button { position: relative; display: grid; place-items: center; width: 42px; height: 38px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--a-dim); cursor: pointer; transition: background-color var(--duration-2) ease, color var(--duration-2) ease; -webkit-tap-highlight-color: transparent; }
+/* the whole height of the switch takes the thumb */
+.switch button::after { content: ''; position: absolute; inset: -3px 0; }
+.switch button[aria-pressed='true'] { background: rgb(var(--a-rgb) / .16); color: var(--a-text); }
+.switch button:focus-visible { outline: 2px solid var(--a-text); outline-offset: 1px; }
+@media (hover: hover) { .switch button:hover { color: var(--a-text); } }
+/* the smallest phones: what is showing keeps its word */
+@media (max-width: 359.98px) { .bar { gap: 6px; } .switch button { width: 34px; } .bar > :not(.switch) { gap: 8px; } }
+@media (min-width: 768px) {
+  .switch { background: rgb(var(--a-rgb) / .08); box-shadow: none; }
+  .switch button { width: 36px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .switch button { transition: none; } }
