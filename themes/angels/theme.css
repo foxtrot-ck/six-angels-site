@@ -127,6 +127,18 @@
   --text-micro--letter-spacing: 0.03em;
 }
 
+/* grey's main buttons are ink, one colour on every page, as white's are (warm.css; dark has its own). The blue stays in
+ * small marks and in the guide's floods */
+:root[data-theme="angels"]:not([data-skin="warm"]):not(.dark) {
+  --primary: #110f0e;
+  --a-action: #110f0e;
+  --a-on-action: #ffffff;
+  --a-action-hover: #33302e;
+  --guide-flood: #0063e1;
+  --guide-flood-2: color-mix(in srgb, #0063e1 62%, #000);
+  --guide-flood-card: color-mix(in srgb, #0063e1 24%, #000);
+}
+
 :root[data-theme="angels"].dark {
   --background: #17181a;
   --foreground: #f2f3f4;

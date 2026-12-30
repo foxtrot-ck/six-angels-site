@@ -175,3 +175,63 @@ const it: GuestWords = {
 };
 
 export const GUEST_WORDS: Record<GuestLang, GuestWords> = { en, de, fr, it };
+
+/** the same words to a visitor the site calls du or tu: only what changes */
+const INFORMAL: Partial<Record<GuestLang, Partial<Omit<GuestWords, 'errors'>> & { errors: Partial<GuestWords['errors']> }>> = {
+  de: {
+    club: 'Wem möchtest du schreiben?',
+    label: 'Deine Nachricht',
+    you: 'Du',
+    stored: 'Du brauchst kein Konto und keinen Namen. Dieser Browser behält den Chat, du kannst also zurückkommen. Um ihn auf dem Handy oder anderswo zu lesen, speicherst du ihn mit einer l-ck/key. Nachrichten werden lesbar auf dem Server von f-ck.co gespeichert und nach 30 Tagen gelöscht.',
+    removeBody: 'Das löscht das Gespräch für dich und für die andere Seite. Es lässt sich nicht rückgängig machen.',
+    saveBody: 'Eine l-ck/key ist ein kostenloses Konto auf f-ck.co: ein Benutzername, keine E-Mail-Adresse und keine Telefonnummer. Damit liest und führst du diesen Chat auf dem Handy oder jedem anderen Gerät weiter. Die andere Seite sieht deinen Benutzernamen nicht. f-ck.co öffnet sich in einem neuen Tab.',
+    saved: 'Mit einer l-ck/key gespeichert. Auf anderen Geräten findest du den Chat auf f-ck.co unter «Deine Nachrichten».',
+    forgetBody: 'Für ein Gerät, das auch andere benutzen. Der Chat wird in diesem Browser nicht mehr angezeigt, und ohne l-ck/key kannst du ihn nicht wieder öffnen. Die andere Seite behält ihn, bis er nach 30 Tagen gelöscht wird.',
+    errors: {
+      message_limit: 'Das sind zu viele Nachrichten in einer Stunde. Versuch es später wieder.',
+      not_found: 'Dieses Gespräch gibt es nicht mehr. Du kannst ein neues beginnen.',
+      unavailable: 'Das hat nicht geklappt. Versuch es noch einmal.',
+    },
+  },
+  fr: {
+    club: 'À qui veux-tu écrire ?',
+    label: 'Ton message',
+    you: 'Toi',
+    toHer: 'Ton message va directement à {name}, pas au club. La réponse s’affiche dans ce chat, sur cette page.',
+    toClub: 'Ton message va au club, pas à la personne de cette page.',
+    stored: 'Ni compte ni nom nécessaires. Ce navigateur garde le chat, tu peux donc y revenir. Pour le lire sur ton téléphone ou ailleurs, enregistre-le avec un l-ck/key. Les messages sont enregistrés lisibles sur le serveur de f-ck.co et supprimés après 30 jours.',
+    removeBody: 'La conversation est supprimée pour toi et pour l’autre personne. C’est définitif.',
+    saveBody: 'Un l-ck/key est un compte gratuit sur f-ck.co : un nom d’utilisateur, sans adresse e-mail ni numéro de téléphone. Il te permet de lire et de poursuivre ce chat sur ton téléphone ou tout autre appareil. L’autre personne ne voit pas ton nom d’utilisateur. f-ck.co s’ouvre dans un nouvel onglet.',
+    forgetBody: 'Pour un appareil que d’autres utilisent aussi. Le chat n’est plus affiché dans ce navigateur, et sans l-ck/key tu ne pourras plus l’ouvrir. L’autre personne le garde jusqu’à sa suppression après 30 jours.',
+    errors: {
+      contact_in_message: 'Sans numéro de téléphone, adresse e-mail, pseudo ni lien, s’il te plaît.',
+      message_limit: 'Trop de messages en une heure. Réessaie plus tard.',
+      not_found: 'Cette conversation n’existe plus. Tu peux en commencer une nouvelle.',
+      unavailable: 'Cela n’a pas fonctionné. Réessaie.',
+    },
+  },
+  it: {
+    club: 'A chi vuoi scrivere?',
+    label: 'Il tuo messaggio',
+    placeholder: 'Scrivi un messaggio',
+    you: 'Tu',
+    stored: 'Non servono né un account né un nome. Questo browser conserva la chat, quindi puoi tornarci. Per leggerla sul telefono o altrove, salvala con un l-ck/key. I messaggi sono salvati in forma leggibile sul server di f-ck.co e cancellati dopo 30 giorni.',
+    removeBody: 'La conversazione viene eliminata per te e per l’altra persona. Non si può annullare.',
+    saveBody: 'Un l-ck/key è un account gratuito su f-ck.co: un nome utente, senza indirizzo e-mail né numero di telefono. Ti permette di leggere e continuare questa chat sul telefono o su qualsiasi altro dispositivo. L’altra persona non vede il tuo nome utente. f-ck.co si apre in una nuova scheda.',
+    saved: 'Salvata con un l-ck/key. Su altri dispositivi la chat si trova su f-ck.co, tra i tuoi messaggi.',
+    forgetBody: 'Per un dispositivo usato anche da altri. La chat non viene più mostrata in questo browser e senza l-ck/key non potrai più aprirla. L’altra persona la conserva finché non viene cancellata dopo 30 giorni.',
+    errors: {
+      message_limit: 'Troppi messaggi in un’ora. Riprova più tardi.',
+      not_found: 'Questa conversazione non esiste più. Puoi iniziarne una nuova.',
+      unavailable: 'Non ha funzionato. Riprova.',
+    },
+  },
+};
+
+export const isGuestLang = (v: string | undefined): v is GuestLang => !!v && Object.hasOwn(GUEST_WORDS, v);
+
+export function guestWords(lang: GuestLang, informal = false): GuestWords {
+  const formal = GUEST_WORDS[lang];
+  const own = informal ? INFORMAL[lang] : undefined;
+  return own ? { ...formal, ...own, errors: { ...formal.errors, ...own.errors } } : formal;
+}

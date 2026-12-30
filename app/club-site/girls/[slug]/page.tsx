@@ -65,7 +65,7 @@ export default async function GirlPage({ params }: Props) {
           <ClubProfilePage data={data} profile={girl.profile} line={girl.line} />
         )}
       </PageTransition>
-      {guestChat() && <GuestChat locale={data.locale} profile={girl.profile.profileId} />}
+      {guestChat() && <GuestChat locale={data.locale} club={data.site.config.name} profile={girl.profile.profileId} />}
     </>
   );
 }

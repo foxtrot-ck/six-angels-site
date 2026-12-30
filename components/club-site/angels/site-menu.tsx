@@ -18,8 +18,9 @@ import { PinRow } from '../lock/pin-row';
 import { LayoutSwitch, type LayoutLabels } from '../phone/layout-switch';
 import { EdgeSwitch, type EdgeLabels } from '../phone/edge-switch';
 import { ZoomSwitch, type ZoomLabels } from '../phone/zoom-switch';
+import { ChatLink } from '../chat-link';
 import { useBackClose } from '../use-back-close';
-import { ChevronIcon, MenuIcon, PhoneIcon } from './app-icons';
+import { ChevronIcon, MenuIcon, PhoneIcon, WriteIcon } from './app-icons';
 import { SchemeSwitch, type SchemeLabels } from './scheme-switch';
 import { LookSwitch, type LookLabels } from './skin-switch';
 import a from './app.module.css';
@@ -38,6 +39,8 @@ export interface SiteMenuProps {
 /** what the menu holds on a phone only */
 export interface PhoneMenu {
   pages: { href: string; label: string }[];
+  /** the chat with the club (../guest-chat.tsx); WhatsApp while it is off */
+  write?: { href: string; label: string };
   /** "Call", before the club's number */
   call: string;
   languages: string[];
@@ -45,8 +48,8 @@ export interface PhoneMenu {
   settings: string;
   /** the pitch's switch between her page's phone layouts, and the one it opens in */
   layout?: { labels: LayoutLabels; start: PhoneChoice };
-  /** the slow zoom on the women's pages, on or off */
-  zoom: ZoomLabels;
+  /** the slow zoom on the women's pages, on or off, while the club chooses; without it the zoom is on */
+  zoom?: ZoomLabels;
   /** the shape of the sheet's top edge, while the club chooses */
   edge?: EdgeLabels;
   /** the flower shop's name, where the disguise is on */
@@ -105,6 +108,12 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
                 {phoneMenu.call} {phone.text}
               </a>
             )}
+            {phoneMenu.write && (
+              <ChatLink href={phoneMenu.write.href} rel="noopener" className={cn(a.menuCall, a.menuWrite)} data-club-contact="" onClick={close}>
+                <WriteIcon size={20} />
+                {phoneMenu.write.label}
+              </ChatLink>
+            )}
             <details className={a.menuFold}>
               <summary>
                 {phoneMenu.settings}
@@ -131,8 +140,12 @@ export function SiteMenu({ locale, labels, links, phone, notes, poweredBy, desk,
                     <EdgeSwitch labels={phoneMenu.edge} className={`${a.seg} ${a.segMany}`} activeClass={a.segOn} />
                   </>
                 )}
-                <p className={a.menuLabel}>{phoneMenu.zoom.label}</p>
-                <ZoomSwitch labels={phoneMenu.zoom} className={a.seg} activeClass={a.segOn} />
+                {phoneMenu.zoom && (
+                  <>
+                    <p className={a.menuLabel}>{phoneMenu.zoom.label}</p>
+                    <ZoomSwitch labels={phoneMenu.zoom} className={a.seg} activeClass={a.segOn} />
+                  </>
+                )}
               </div>
             </details>
             <PinRow locale={locale} className={cn(a.moreLink, a.moreButton)} onOpen={close} />

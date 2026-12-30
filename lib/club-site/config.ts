@@ -46,7 +46,8 @@ export interface ClubSiteConfig {
    * Nothing changes from 900px up. Unknown or missing: sheet, with a build warning.
    */
   phoneProfile?: PhoneLayout;
-  /** for the pitch: a switch at the top of her page on phones that shows every phone layout; `phoneProfile` comes first */
+  /** for the pitch: switches in the phone's menu for her page there: every layout (`phoneProfile` comes first), the shape
+   *  of the sheet's edge and the slow zoom */
   phoneLayoutSwitch?: boolean;
   /** for the pitch: one choice in the menu between the site's looks, white, grey and dark (lib/club-site/skin.ts) */
   skinSwitch?: boolean;

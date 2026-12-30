@@ -49,11 +49,11 @@ function Snow() {
   );
 }
 
-export function FigureStage({ looks, name, label }: { looks: StageLook[]; name: string; /** what a placeholder figure stands for */ label?: string }) {
+export function FigureStage({ looks, name, label, switchable }: { looks: StageLook[]; name: string; /** the menu offers the slow zoom's switch */ switchable: boolean; /** what a placeholder figure stands for */ label?: string }) {
   const { look, still, free } = usePhone();
   const cur = looks[look];
   const camera = useRef<HTMLDivElement>(null);
-  useSlowZoom(camera, look, cur?.zoom, useZoomOn());
+  useSlowZoom(camera, look, cur?.zoom, useZoomOn(switchable));
   const alt = label ? `${label}: ${cur?.name ?? ''}` : `${name}, ${cur?.name ?? ''}`;
   return (
     <>

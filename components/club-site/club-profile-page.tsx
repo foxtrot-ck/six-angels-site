@@ -24,6 +24,7 @@ import { monogramOf, type ClubProfile } from '@/lib/club-site/profile-adapter';
 import type { RosterLine } from '@/lib/club-site/roster';
 import { PROFILE_LABELS, type ProfileLabels } from '@/lib/directory/profile-labels';
 import { reportUrl } from '@/lib/directory/profile-view';
+import { PLATFORM_URL } from '@/lib/club-site/platform';
 import { messageWords } from '@/lib/club-site/message-words';
 import { GirlGrid } from './girl-card';
 import { GoThereBar, GoThereCard } from './go-there';
@@ -161,7 +162,7 @@ export function ClubProfilePage({
   // in a pitch preview the report is a demo modal that sends nothing, and Help goes to the production
   // Guide, never a staging directory (fix pack §6); live, the report goes to the directory as before
   const pitch = isPitchSite(site.config);
-  const helpHref = pitch ? (locale.startsWith('de') ? 'https://f-ck.co/de/straight-talk' : 'https://f-ck.co/straight-talk') : `${site.config.directoryOrigin.replace(/\/+$/, '')}/help`;
+  const helpHref = pitch ? `${PLATFORM_URL}${locale.startsWith('de') ? '/de' : ''}/straight-talk` : `${site.config.directoryOrigin.replace(/\/+$/, '')}/help`;
   const footer = pitch ? (
     <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule pt-6 text-ui text-muted-foreground" data-testid="profile-footer">
       <ReportDemoButton locale={locale} name={identity.name} className="inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors duration-1 hover:text-foreground" />

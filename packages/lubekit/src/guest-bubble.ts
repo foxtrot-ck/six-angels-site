@@ -17,13 +17,17 @@
 //   --guest-chat-line, --guest-chat-radius, --guest-chat-font, --guest-chat-bottom, --guest-chat-side, --guest-chat-z,
 //   --guest-chat-open-z (while the chat is open; over a bar fixed to the top, which would cover its close button)
 import { GUEST_OPEN_EVENT } from './guest-open.ts';
-import { GUEST_WORDS, type GuestLang, type GuestWords } from './guest-words.ts';
+import { guestWords, isGuestLang, type GuestLang, type GuestWords } from './guest-words.ts';
 
 export interface GuestBubbleOptions {
   /** the site's route (./guest-chat.ts); default /api/guest-chat */
   endpoint?: string;
   /** en, de, fr or it; anything else is English */
   lang?: string;
+  /** du, tu and tu in place of Sie, vous and Lei, for a site that speaks to its visitors that way */
+  informal?: boolean;
+  /** the club's name as the site writes it, in place of the gateway's; not where the visitor chooses between clubs */
+  club?: string;
   /** the profile_id of the woman whose own page this is */
   profile?: string;
   /**
@@ -165,14 +169,20 @@ class Refused extends Error {
   }
 }
 
-const isLang = (v: string | undefined): v is GuestLang => !!v && Object.hasOwn(GUEST_WORDS, v);
+/** the name over a conversation: hers, or the club's, which a site with one club may write its own way (`own`) */
+export function chatName(state: { clubs: Pick<Club, 'name'>[]; worker?: { name: string } | null; thread: { name: string | null } | null } | null, toHer: boolean, own?: string): string | null {
+  const clubs = state?.clubs ?? [];
+  if (toHer) return state?.thread?.name ?? state?.worker?.name ?? null;
+  if (own && clubs.length < 2) return own;
+  return state?.thread?.name ?? (clubs.length === 1 ? clubs[0]!.name : null);
+}
 
 /** puts the chat button on the page; returns what takes it off again */
 export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const endpoint = options.endpoint ?? '/api/guest-chat';
   const short = options.lang?.slice(0, 2).toLowerCase();
-  const lang: GuestLang = isLang(short) ? short : 'en';
-  const w: GuestWords = GUEST_WORDS[lang];
+  const lang: GuestLang = isGuestLang(short) ? short : 'en';
+  const w: GuestWords = guestWords(lang, options.informal);
   const time = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' });
   // her page: her own conversation, until the first answer says that a chat here goes to the club
   const herPage = options.profile?.toLowerCase();
@@ -248,10 +258,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     root.hidden = !state || (!(toHer ? her : clubs.length) && !t);
     root.classList.toggle('open', isOpen);
     panel.hidden = !isOpen;
-    title.textContent = t?.name ?? her?.name ?? (!toHer && clubs.length === 1 ? clubs[0]!.name : null) ?? w.open;
+    const named = chatName(state, toHer, options.club);
+    title.textContent = named ?? w.open;
     // on her page it must be plain who reads this
-    const name = t?.name ?? her?.name;
-    whom.textContent = toHer ? (name ? w.toHer.replace('{name}', () => name) : '') : herPage ? w.toClub : '';
+    whom.textContent = toHer ? (named ? w.toHer.replace('{name}', () => named) : '') : herPage ? w.toClub : '';
     whom.hidden = !whom.textContent;
     clubField.hidden = !!t || toHer || clubs.length < 2;
     if (!t && [...club.options].map(o => o.value).join() !== clubs.map(c => c.club_id).join()) club.replaceChildren(...clubs.map(c => el('option', { value: c.club_id }, c.name ?? '—')));
@@ -279,7 +289,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       if (shown.has(m.id)) continue;
       shown.add(m.id);
       added = true;
-      log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (t?.name ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
+      log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (named ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
     }
     if (added && isOpen) log.scrollTop = log.scrollHeight;
 
