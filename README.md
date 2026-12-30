@@ -84,5 +84,5 @@ published.
 ## Left behind on purpose
 
 The club's own console and the women's app (`CLUB_ADMIN`, `/console`, `/me`) and the consent texts stayed in the
-gateway repository: on the f-ck/id plan, accounts and consent belong to the gateway. Only the consent version in
+gateway repository: on the l-ck/key plan, accounts and consent belong to the gateway. Only the consent version in
 force is kept here (`lib/club-site/admin/consent-text.ts`). So did the other clubs and their themes.
