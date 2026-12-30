@@ -74,12 +74,12 @@ describe('6 Angels: where she is', () => {
     const girl = (id: string) => ({ profile: { profileId: id, slug: id, name: id, view: { location: { city: 'Stäfa' } } } }) as never;
     const now = new Date('2026-12-21T12:00:00Z');
     const shifts = [
-      { profileId: 'a', start: new Date('2026-12-21T00:00:00Z'), end: new Date('2026-12-22T00:00:00Z'), houseId: 'zug' },
+      { profileId: 'a', start: new Date('2026-12-21T00:00:00Z'), end: new Date('2026-12-22T00:00:00Z'), houseId: 'waedenswil' },
       { profileId: 'a', start: new Date('2026-12-22T00:00:00Z'), end: new Date('2026-12-23T00:00:00Z'), houseId: 'staefa' },
       { profileId: 'b', start: new Date('2026-12-23T00:00:00Z'), end: new Date('2026-12-24T00:00:00Z'), houseId: 'schlieren' },
     ];
     const m = houseAssignment([girl('a'), girl('b'), girl('c')], true, shifts, now);
-    expect(m.get('a')?.id).toBe('zug');
+    expect(m.get('a')?.id).toBe('waedenswil');
     expect(m.get('b')?.id).toBe('schlieren');
     // c lives in Stäfa but has no shift: not placed anywhere
     expect(m.has('c')).toBe(false);

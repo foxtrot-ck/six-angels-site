@@ -26,9 +26,13 @@ export async function WomenPage({ data, query }: { data: ClubPageData; query: Re
   if (view === 'flight') return <WomenFlight data={data} query={query} switcher={switcher} />;
 
   const { today, rest } = orderGirls(data.girls);
+  // the entry screen has said that the women are invented and their pictures generated (config exampleNoticeOnce): no
+  // line about it under them
+  const said = Boolean(site.config.exampleProfiles && site.config.exampleNoticeOnce);
   const list = {
     title: await womenTitle(locale),
     women: rowWomen(data, [...today, ...rest]),
+    said,
     labels: clubListLabels(locale, words),
     start: query.in === 'today' ? 'today' : typeof query.venue === 'string' ? query.venue : 'all',
     switcher,

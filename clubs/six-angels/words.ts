@@ -1,7 +1,7 @@
 // 6 Angels' own words for its pages (components/club-site/angels), in German (the site's language), English, French and
 // Italian (our translations, TODO(owner): have a native speaker review fr and it). Swiss conventions: CHF, 24-hour
 // times, no ß. The facts are from 6angels.ch (home, /impressum/, /ambiente/, /kontakt/, read 2026-12-02; the site was
-// not reachable from here on 2026-12-09, so nothing new was added): the eight locations, the main number, the "every
+// not reachable from here on 2026-12-09, so nothing new was added): the locations, the main number, the "every
 // 6th visit" bonus and its terms, that each woman is independent and sets her own prices, and the operator. The
 // address of a flat is never on the site: it comes with the confirmation (the club's rule). Nothing about the club's
 // women: the profiles shown are invented examples.
@@ -286,7 +286,7 @@ const de: AngelsWords = {
   hero: {
     kicker: 'Täglich in privaten Wohnungen',
     title: 'Sex & Erotik in deiner Region',
-    lead: 'Unabhängige Frauen empfangen dich diskret, in privaten Wohnungen rund um den Zürichsee, im Aargau und in Zürich. Zug ist in Vorbereitung und wird vom Club bestätigt, bevor es als Standort zählt.',
+    lead: 'Unabhängige Frauen empfangen dich diskret, in privaten Wohnungen rund um den Zürichsee, im Aargau und in Zürich.',
     cta: 'Nachricht schreiben',
     club: 'So funktioniert’s',
   },
@@ -297,13 +297,13 @@ const de: AngelsWords = {
     lead: 'Was 6 Angels ausmacht, so wie es auf der Website steht.',
     items: [
       { icon: 'lock', title: 'Private Wohnungen', text: 'Keine Bar, kein Empfang: Sie empfängt dich in einer privaten, diskreten Wohnung.' },
-      { icon: 'pin', title: 'Standorte rund um den Zürichsee', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren und Zürich-Seebach. Zug ist in Vorbereitung.' },
+      { icon: 'pin', title: 'Standorte rund um den Zürichsee', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren und Zürich-Seebach.' },
       { icon: 'percent', title: 'Jeder 6. Besuch 50 %', text: 'Für Stammgäste: der sechste Besuch innert zwölf Monaten zum halben Zeitpreis.' },
       { icon: 'user', title: 'Direkt mit ihr', text: 'Die Frauen arbeiten selbständig. Dienstleistungen und Preise vereinbarst du mit ihr.' },
     ],
   },
   numbers: [
-    { figure: '7+1', text: 'Standorte am Zürichsee, im Aargau und in Zürich — Zug in Vorbereitung' },
+    { figure: '7', text: 'Standorte am Zürichsee, im Aargau und in Zürich' },
     { figure: '50 %', text: 'auf den Zeitpreis bei jedem 6. Besuch' },
     { figure: '1', text: 'Hauptnummer für alle Frauen' },
   ],
@@ -352,7 +352,7 @@ const de: AngelsWords = {
   club: {
     kicker: '6 Angels',
     title: 'So funktioniert 6 Angels',
-    lead: 'Private, diskrete Wohnungen rund um den Zürichsee, im Aargau und in Zürich; Zug in Vorbereitung. Die Frauen arbeiten selbständig; du vereinbarst alles direkt mit ihr.',
+    lead: 'Private, diskrete Wohnungen rund um den Zürichsee, im Aargau und in Zürich. Die Frauen arbeiten selbständig; du vereinbarst alles direkt mit ihr.',
     aboutTitle: 'Der Club',
     locationsTitle: 'Die Standorte',
     bonusTitle: 'Jeder 6. Besuch 50 %',
@@ -382,7 +382,7 @@ const de: AngelsWords = {
     faqTitle: 'Häufige Fragen',
     faq: [
       { key: 'how', category: 'Ablauf', colour: 0, q: 'Wie komme ich zu einem Termin?', a: ['Schreib dem Club oder ruf an. Zeit, Dauer und Preis vereinbarst du direkt mit ihr.'] },
-      { key: 'where', category: 'Ablauf', colour: 0, q: 'Wo finde ich die Wohnungen?', a: ['In Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (Girlshouse), Schlieren und Zürich-Seebach; Zug ist in Vorbereitung und wird vom Club bestätigt. Die Adresse bekommst du mit der Bestätigung.'] },
+      { key: 'where', category: 'Ablauf', colour: 0, q: 'Wo finde ich die Wohnungen?', a: ['In Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (Girlshouse), Schlieren und Zürich-Seebach. Die Adresse bekommst du mit der Bestätigung.'] },
       { key: 'price', category: 'Preise', colour: 1, q: 'Was kostet ein Besuch?', a: ['Jede Frau bestimmt ihre Preise selbst. In diesem Pitch-Konzept werden Preis, Zeit und Extras vor dem Besuch mit ihr vereinbart; Profilpreise folgen nach ihrer Freigabe. Du bezahlst sie direkt.'] },
       { key: 'bonus', category: 'Preise', colour: 1, q: 'Wie funktioniert der 6.-Besuch-Bonus?', a: ['Melde jeden Besuch innert 24 Stunden. Nach fünf Besuchen innert zwölf Monaten kostet der sechste die Hälfte des Zeitpreises, ohne Extras und höchstens zwei Stunden. Melde dich vor dem sechsten Besuch über die Hauptnummer.'] },
       { key: 'who', category: 'Der Club', colour: 2, q: 'Wer ist mein Vertragspartner?', a: ['Immer die Frau selbst. 6 Angels vermittelt die Wohnungen; die Frauen arbeiten selbständig.'] },
@@ -428,7 +428,7 @@ const de: AngelsWords = {
     stripLead: 'Jeder Standort ist eine private Wohnung. Der Punkt zeigt, wo heute jemand da ist.',
     all: 'Alle Standorte',
     title: 'Die Standorte',
-    lead: 'Private Wohnungen rund um den Zürichsee, im Aargau und in Zürich; Zug in Vorbereitung. Du schreibst eine Nummer an; die Adresse bekommst du in der Bestätigung, nicht auf der Website.',
+    lead: 'Private Wohnungen rund um den Zürichsee, im Aargau und in Zürich. Du schreibst eine Nummer an; die Adresse bekommst du in der Bestätigung, nicht auf der Website.',
     count: n => (n === 1 ? '1 heute da' : `${n} heute da`),
     none: 'Heute niemand eingetragen',
     kicker: (i, n) => `Standort ${String(i).padStart(2, '0')} von ${String(n).padStart(2, '0')}`,
@@ -596,7 +596,7 @@ const en: AngelsWords = {
   hero: {
     kicker: 'Every day, in private flats',
     title: 'Sex & erotica near you',
-    lead: 'Independent women receive you discreetly, in private flats around Lake Zurich, in Aargau and in Zurich. Zug is in preparation and is confirmed by the club before it is counted as a venue.',
+    lead: 'Independent women receive you discreetly, in private flats around Lake Zurich, in Aargau and in Zurich.',
     cta: 'Write a message',
     club: 'How it works',
   },
@@ -607,13 +607,13 @@ const en: AngelsWords = {
     lead: 'What 6 Angels is, as its own site puts it.',
     items: [
       { icon: 'lock', title: 'Private flats', text: 'No bar, no reception: she receives you in a private, discreet flat.' },
-      { icon: 'pin', title: 'Venues around Lake Zurich', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren and Zurich-Seebach. Zug is in preparation.' },
+      { icon: 'pin', title: 'Venues around Lake Zurich', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren and Zurich-Seebach.' },
       { icon: 'percent', title: 'Every 6th visit 50% off', text: 'For regulars: the sixth visit within twelve months at half the time price.' },
       { icon: 'user', title: 'Directly with her', text: 'The women work independently. You agree services and prices with her.' },
     ],
   },
   numbers: [
-    { figure: '7+1', text: 'venues around Lake Zurich, in Aargau and in Zurich — Zug in preparation' },
+    { figure: '7', text: 'venues around Lake Zurich, in Aargau and in Zurich' },
     { figure: '50%', text: 'off the time price on every 6th visit' },
     { figure: '1', text: 'main number for every woman' },
   ],
@@ -662,7 +662,7 @@ const en: AngelsWords = {
   club: {
     kicker: '6 Angels',
     title: 'How 6 Angels works',
-    lead: 'Private, discreet flats around Lake Zurich, in Aargau and in Zurich; Zug in preparation. The women work independently; you agree everything with her directly.',
+    lead: 'Private, discreet flats around Lake Zurich, in Aargau and in Zurich. The women work independently; you agree everything with her directly.',
     aboutTitle: 'The club',
     locationsTitle: 'The venues',
     bonusTitle: 'Every 6th visit 50% off',
@@ -692,7 +692,7 @@ const en: AngelsWords = {
     faqTitle: 'Frequently asked questions',
     faq: [
       { key: 'how', category: 'How it works', colour: 0, q: 'How do I book a visit?', a: ['Message the club, or call. You agree the time, length and price with her directly.'] },
-      { key: 'where', category: 'How it works', colour: 0, q: 'Where are the flats?', a: ['In Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (the Girlshouse), Schlieren and Zurich-Seebach; Zug is in preparation and is confirmed by the club. You get the address with the confirmation.'] },
+      { key: 'where', category: 'How it works', colour: 0, q: 'Where are the flats?', a: ['In Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (the Girlshouse), Schlieren and Zurich-Seebach. You get the address with the confirmation.'] },
       { key: 'price', category: 'Prices', colour: 1, q: 'What does a visit cost?', a: ['Each woman sets her own prices. In this pitch concept, price, time and extras are agreed with her before the visit; profile prices follow after worker approval. You pay her directly.'] },
       { key: 'bonus', category: 'Prices', colour: 1, q: 'How does the 6th-visit bonus work?', a: ['Report each visit within 24 hours. After five visits within twelve months, the sixth costs half the time price, without extras and for two hours at most. Contact the main number before the sixth visit.'] },
       { key: 'who', category: 'The club', colour: 2, q: 'Who is my contracting party?', a: ['Always the woman herself. 6 Angels lists the flats; the women work independently.'] },
@@ -738,7 +738,7 @@ const en: AngelsWords = {
     stripLead: 'Each venue is a private flat. The dot shows where somebody is in today.',
     all: 'All venues',
     title: 'The venues',
-    lead: 'Private flats around Lake Zurich, in Aargau and in Zurich; Zug in preparation. You write to one number; you get the address in the confirmation, not on the website.',
+    lead: 'Private flats around Lake Zurich, in Aargau and in Zurich. You write to one number; you get the address in the confirmation, not on the website.',
     count: n => `${n} in today`,
     none: 'Nobody listed today',
     kicker: (i, n) => `Venue ${String(i).padStart(2, '0')} of ${String(n).padStart(2, '0')}`,
@@ -906,7 +906,7 @@ const fr: AngelsWords = {
   hero: {
     kicker: 'Tous les jours, dans des appartements privés',
     title: 'Sexe & érotisme près de chez toi',
-    lead: 'Des femmes indépendantes te reçoivent en toute discrétion, dans des appartements privés autour du lac de Zurich, en Argovie et à Zurich. Zoug est en préparation et sera confirmé par le club avant de compter comme lieu.',
+    lead: 'Des femmes indépendantes te reçoivent en toute discrétion, dans des appartements privés autour du lac de Zurich, en Argovie et à Zurich.',
     cta: 'Écrire un message',
     club: 'Comment ça marche',
   },
@@ -917,13 +917,13 @@ const fr: AngelsWords = {
     lead: 'Ce qui fait 6 Angels, tel que le site le dit.',
     items: [
       { icon: 'lock', title: 'Appartements privés', text: 'Pas de bar, pas d’accueil : elle te reçoit dans un appartement privé et discret.' },
-      { icon: 'pin', title: 'Lieux autour du lac de Zurich', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren et Zurich-Seebach. Zoug est en préparation.' },
+      { icon: 'pin', title: 'Lieux autour du lac de Zurich', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren et Zurich-Seebach.' },
       { icon: 'percent', title: 'Chaque 6e visite à −50 %', text: 'Pour les habitués : la sixième visite en douze mois à moitié prix sur le temps.' },
       { icon: 'user', title: 'Directement avec elle', text: 'Les femmes sont indépendantes. Prestations et prix se règlent avec elle.' },
     ],
   },
   numbers: [
-    { figure: '7+1', text: 'lieux autour du lac de Zurich, en Argovie et à Zurich — Zoug en préparation' },
+    { figure: '7', text: 'lieux autour du lac de Zurich, en Argovie et à Zurich' },
     { figure: '50 %', text: 'sur le prix du temps à chaque 6e visite' },
     { figure: '1', text: 'numéro principal pour toutes les femmes' },
   ],
@@ -972,7 +972,7 @@ const fr: AngelsWords = {
   club: {
     kicker: '6 Angels',
     title: 'Comment fonctionne 6 Angels',
-    lead: 'Des appartements privés et discrets autour du lac de Zurich, en Argovie et à Zurich ; Zoug en préparation. Les femmes sont indépendantes ; tu conviens de tout directement avec elle.',
+    lead: 'Des appartements privés et discrets autour du lac de Zurich, en Argovie et à Zurich. Les femmes sont indépendantes ; tu conviens de tout directement avec elle.',
     aboutTitle: 'Le club',
     locationsTitle: 'Les lieux',
     bonusTitle: 'Chaque 6e visite à −50 %',
@@ -1002,7 +1002,7 @@ const fr: AngelsWords = {
     faqTitle: 'Questions fréquentes',
     faq: [
       { key: 'how', category: 'Déroulement', colour: 0, q: 'Comment obtenir un rendez-vous ?', a: ['Écris au club ou appelle. L’heure, la durée et le prix se règlent directement avec elle.'] },
-      { key: 'where', category: 'Déroulement', colour: 0, q: 'Où sont les appartements ?', a: ['À Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (la Girlshouse), Schlieren et Zurich-Seebach ; Zoug est en préparation et sera confirmé par le club. Tu reçois l’adresse avec la confirmation.'] },
+      { key: 'where', category: 'Déroulement', colour: 0, q: 'Où sont les appartements ?', a: ['À Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (la Girlshouse), Schlieren et Zurich-Seebach. Tu reçois l’adresse avec la confirmation.'] },
       { key: 'price', category: 'Prix', colour: 1, q: 'Combien coûte une visite ?', a: ['Chaque femme fixe ses prix. Dans ce concept pitch, prix, durée et extras sont convenus avec elle avant la visite ; les prix de profil suivront après son approbation. Tu la paies directement.'] },
       { key: 'bonus', category: 'Prix', colour: 1, q: 'Comment marche le bonus de la 6e visite ?', a: ['Annonce chaque visite dans les 24 heures. Après cinq visites en douze mois, la sixième coûte la moitié du prix du temps, hors extras et deux heures au plus. Contacte le numéro principal avant la sixième visite.'] },
       { key: 'who', category: 'Le club', colour: 2, q: 'Avec qui est-ce que je conclus ?', a: ['Toujours avec la femme elle-même. 6 Angels met les appartements à disposition ; les femmes sont indépendantes.'] },
@@ -1048,7 +1048,7 @@ const fr: AngelsWords = {
     stripLead: 'Chaque lieu est un appartement privé. Le point montre où quelqu’un est là aujourd’hui.',
     all: 'Tous les lieux',
     title: 'Les lieux',
-    lead: 'Appartements privés autour du lac de Zurich, en Argovie et à Zurich ; Zoug en préparation. Tu écris à un seul numéro ; l’adresse arrive avec la confirmation, pas sur le site.',
+    lead: 'Appartements privés autour du lac de Zurich, en Argovie et à Zurich. Tu écris à un seul numéro ; l’adresse arrive avec la confirmation, pas sur le site.',
     count: n => (n === 1 ? '1 là aujourd’hui' : `${n} là aujourd’hui`),
     none: 'Personne d’inscrit aujourd’hui',
     kicker: (i, n) => `Lieu ${String(i).padStart(2, '0')} sur ${String(n).padStart(2, '0')}`,
@@ -1216,7 +1216,7 @@ const it: AngelsWords = {
   hero: {
     kicker: 'Ogni giorno, in appartamenti privati',
     title: 'Sesso ed erotismo vicino a te',
-    lead: 'Donne indipendenti ti ricevono con discrezione, in appartamenti privati intorno al lago di Zurigo, in Argovia e a Zurigo. Zugo è in preparazione e sarà confermato dal club prima di contare come sede.',
+    lead: 'Donne indipendenti ti ricevono con discrezione, in appartamenti privati intorno al lago di Zurigo, in Argovia e a Zurigo.',
     cta: 'Scrivi un messaggio',
     club: 'Come funziona',
   },
@@ -1227,13 +1227,13 @@ const it: AngelsWords = {
     lead: 'Cos’è 6 Angels, come lo dice il suo sito.',
     items: [
       { icon: 'lock', title: 'Appartamenti privati', text: 'Niente bar, niente reception: ti riceve in un appartamento privato e discreto.' },
-      { icon: 'pin', title: 'Sedi intorno al lago di Zurigo', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren e Zurigo-Seebach. Zugo è in preparazione.' },
+      { icon: 'pin', title: 'Sedi intorno al lago di Zurigo', text: 'Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG, Schlieren e Zurigo-Seebach.' },
       { icon: 'percent', title: 'Ogni 6ª visita −50%', text: 'Per i clienti abituali: la sesta visita in dodici mesi a metà del prezzo a tempo.' },
       { icon: 'user', title: 'Direttamente con lei', text: 'Le donne lavorano in modo indipendente. Servizi e prezzi li concordi con lei.' },
     ],
   },
   numbers: [
-    { figure: '7+1', text: 'sedi intorno al lago di Zurigo, in Argovia e a Zurigo — Zugo in preparazione' },
+    { figure: '7', text: 'sedi intorno al lago di Zurigo, in Argovia e a Zurigo' },
     { figure: '50%', text: 'sul prezzo a tempo a ogni 6ª visita' },
     { figure: '1', text: 'numero principale per tutte le donne' },
   ],
@@ -1282,7 +1282,7 @@ const it: AngelsWords = {
   club: {
     kicker: '6 Angels',
     title: 'Come funziona 6 Angels',
-    lead: 'Appartamenti privati e discreti intorno al lago di Zurigo, in Argovia e a Zurigo; Zugo in preparazione. Le donne lavorano in modo indipendente; concordi tutto direttamente con lei.',
+    lead: 'Appartamenti privati e discreti intorno al lago di Zurigo, in Argovia e a Zurigo. Le donne lavorano in modo indipendente; concordi tutto direttamente con lei.',
     aboutTitle: 'Il club',
     locationsTitle: 'Le sedi',
     bonusTitle: 'Ogni 6ª visita −50%',
@@ -1312,7 +1312,7 @@ const it: AngelsWords = {
     faqTitle: 'Domande frequenti',
     faq: [
       { key: 'how', category: 'Come funziona', colour: 0, q: 'Come prendo un appuntamento?', a: ['Scrivi al club o chiama. Ora, durata e prezzo li concordi direttamente con lei.'] },
-      { key: 'where', category: 'Come funziona', colour: 0, q: 'Dove sono gli appartamenti?', a: ['A Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (la Girlshouse), Schlieren e Zurigo-Seebach; Zugo è in preparazione e sarà confermato dal club. L’indirizzo lo ricevi con la conferma.'] },
+      { key: 'where', category: 'Come funziona', colour: 0, q: 'Dove sono gli appartamenti?', a: ['A Stäfa, Wädenswil, Wilen bei Wollerau, Schindellegi, Wohlen AG (la Girlshouse), Schlieren e Zurigo-Seebach. L’indirizzo lo ricevi con la conferma.'] },
       { key: 'price', category: 'Prezzi', colour: 1, q: 'Quanto costa una visita?', a: ['Ogni donna fissa i suoi prezzi. In questo concept pitch, prezzo, tempo ed extra sono concordati con lei prima della visita; i prezzi di profilo seguiranno dopo la sua approvazione. Paghi lei direttamente.'] },
       { key: 'bonus', category: 'Prezzi', colour: 1, q: 'Come funziona il bonus della 6ª visita?', a: ['Segnala ogni visita entro 24 ore. Dopo cinque visite in dodici mesi la sesta costa metà del prezzo a tempo, extra esclusi e al massimo due ore. Contatta il numero principale prima della sesta visita.'] },
       { key: 'who', category: 'Il club', colour: 2, q: 'Con chi faccio l’accordo?', a: ['Sempre con la donna stessa. 6 Angels mette a disposizione gli appartamenti; le donne lavorano in modo indipendente.'] },
@@ -1358,7 +1358,7 @@ const it: AngelsWords = {
     stripLead: 'Ogni sede è un appartamento privato. Il punto mostra dove oggi c’è qualcuna.',
     all: 'Tutte le sedi',
     title: 'Le sedi',
-    lead: 'Appartamenti privati intorno al lago di Zurigo, in Argovia e a Zurigo; Zugo in preparazione. Scrivi a un solo numero; l’indirizzo arriva con la conferma, non sul sito.',
+    lead: 'Appartamenti privati intorno al lago di Zurigo, in Argovia e a Zurigo. Scrivi a un solo numero; l’indirizzo arriva con la conferma, non sul sito.',
     count: n => `${n} oggi qui`,
     none: 'Oggi nessuna in calendario',
     kicker: (i, n) => `Sede ${String(i).padStart(2, '0')} di ${String(n).padStart(2, '0')}`,

@@ -2,7 +2,7 @@
 // else, how the map's own addresses become this site's, and where each house sits on the globe.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOUSES, HOUSES_BOUNDS, houseLonLat } from '@/clubs/six-angels/houses';
+import { HOUSES, HOUSES_BOUNDS, houseById, houseLonLat, houseOfTown } from '@/clubs/six-angels/houses';
 import { clubGate } from '@/lib/club-site/gate';
 import { MAP_PREFIX, MAP_STYLES, MAP_UPSTREAM, MAP_WORKER, mapCacheSeconds, mapUpstream, rewriteMapJson } from '@/lib/club-site/map-tiles';
 import { clubRoute } from '@/lib/club-site/routes';
@@ -65,14 +65,19 @@ describe('the houses on the globe', () => {
       expect(lat, h.town).toBeGreaterThan(south);
       expect(lat, h.town).toBeLessThan(north);
     }
-    // town centres, to a couple of kilometres: Zug 8.516 E 47.166 N, Stäfa 8.724 E 47.242 N, Wohlen AG 8.279 E 47.352 N
+    // town centres, to a couple of kilometres: Stäfa 8.724 E 47.242 N, Wohlen AG 8.279 E 47.352 N
     const near = (id: string, lon: number, lat: number) => {
       const [x, y] = houseLonLat(HOUSES.find(h => h.id === id)!);
       expect(Math.abs(x - lon), id).toBeLessThan(0.03);
       expect(Math.abs(y - lat), id).toBeLessThan(0.02);
     };
-    near('zug', 8.516, 47.166);
     near('staefa', 8.724, 47.242);
     near('wohlen-ag', 8.279, 47.352);
+  });
+
+  it('leaves out a house that is away', () => {
+    expect(HOUSES).toHaveLength(7);
+    expect(houseById('zug')).toBeUndefined();
+    expect(houseOfTown('Zug')).toBeUndefined();
   });
 });
