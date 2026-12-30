@@ -3,6 +3,7 @@
 const en = {
   open: 'Chat',
   close: 'Close the chat',
+  more: 'More',
   log: 'Conversation',
   unread: '{n} new',
   club: 'Who do you want to write to?',
@@ -47,6 +48,7 @@ export type GuestLang = 'en' | 'de' | 'fr' | 'it';
 const de: GuestWords = {
   open: 'Chat',
   close: 'Chat schliessen',
+  more: 'Mehr',
   log: 'Gespräch',
   unread: '{n} neu',
   club: 'Wem möchten Sie schreiben?',
@@ -89,6 +91,7 @@ const de: GuestWords = {
 const fr: GuestWords = {
   open: 'Chat',
   close: 'Fermer le chat',
+  more: 'Plus',
   log: 'Conversation',
   unread: '{n} nouveau(x)',
   club: 'À qui souhaitez-vous écrire ?',
@@ -131,6 +134,7 @@ const fr: GuestWords = {
 const it: GuestWords = {
   open: 'Chat',
   close: 'Chiudi la chat',
+  more: 'Altro',
   log: 'Conversazione',
   unread: '{n} nuovi',
   club: 'A chi vuole scrivere?',
