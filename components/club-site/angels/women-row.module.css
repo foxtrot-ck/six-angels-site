@@ -18,7 +18,7 @@
 /* without a footer under it the page ends with this screen */
 :global(html):has(.screen):not(:has(footer)) :global(#main) { padding-bottom: 0; }
 
-.head { flex: none; display: grid; gap: 14px; padding: calc(var(--bar-room) + 4px) var(--side) 0; }
+.head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: calc(var(--bar-room) + 4px) var(--side) 0; }
 
 .kicker { font-size: 13px; line-height: 18px; color: var(--a-dim); }
 

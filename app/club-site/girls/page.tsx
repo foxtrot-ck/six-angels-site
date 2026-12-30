@@ -1,9 +1,8 @@
 // /girls of a club deployment: who is in today first, then everyone else, as the club's card grid with each one's
 // roster line ("Roster for the week of …" says which week it shows); or, with config `girlsList: "directory"` (Club
 // Maxim), the directory's own list (components/club-site/club-girls-list.tsx: the filter over a grid of overlay cards,
-// two columns on phones), under the club's own title. 6 Angels (the angels chrome) shows one screen instead: the women
-// as a flight (components/club-site/angels/women-flight.tsx). There only who is in today; ?venue=<id> opens it
-// on one venue.
+// two columns on phones), under the club's own title. 6 Angels (the angels chrome) has its own page instead
+// (components/club-site/angels/women-page.tsx): the women as a flight, a row or a grid, whichever its config names.
 import { clubLocale } from '@/lib/club-site/locale';
 import type { Metadata } from 'next';
 import { GirlGrid } from '@/components/club-site/girl-card';
@@ -11,7 +10,7 @@ import { PageTransition } from '@/components/site/page-transition';
 import { clubGirls } from '@/components/club-site/club-cards';
 import { ClubGirlsList } from '@/components/club-site/club-girls-list';
 import { DirectoryParts } from '@/components/club-site/directory-parts';
-import { WomenFlight } from '@/components/club-site/angels/women-flight';
+import { WomenPage } from '@/components/club-site/angels/women-page';
 import { clubListLabels } from '@/lib/club-site/profile-labels';
 import { womenTitle } from '@/lib/club-site/wording';
 import { clubOnly } from '@/lib/club-site/guard';
@@ -34,7 +33,7 @@ export default async function GirlsPage({ searchParams }: { searchParams: Promis
   const status = site.view.hours?.status?.text;
   const week = site.roster ? fill(t.rosterWeekOf, { date: dateText(site.roster.weekOf, locale) }) : null;
   if (site.config.chrome === 'angels') {
-    return <WomenFlight data={data} query={await searchParams} />;
+    return <WomenPage data={data} query={await searchParams} />;
   }
   if (site.config.girlsList === 'directory') {
     const kicker = week ?? status;

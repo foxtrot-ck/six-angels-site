@@ -210,6 +210,8 @@ export interface AngelsWords {
     filters: string;
     filterToday: string;
     filterAll: string;
+    /** the switch between the ways to show the women (angels/view-switch.tsx) */
+    views: { label: string; flight: string; row: string; grid: string };
     nobodyHere: string;
     more: string;
     less: string;
@@ -498,6 +500,7 @@ const de: AngelsWords = {
     filters: 'Filter',
     filterToday: 'Heute da',
     filterAll: 'Alle',
+    views: { label: 'Ansicht', flight: 'Hintereinander', row: 'Nebeneinander', grid: 'Als Raster' },
     nobodyHere: 'Hier ist gerade niemand.',
     more: 'Mehr über sie',
     less: 'Weniger',
@@ -807,6 +810,7 @@ const en: AngelsWords = {
     filters: 'Filters',
     filterToday: 'In today',
     filterAll: 'All',
+    views: { label: 'View', flight: 'One behind the other', row: 'Side by side', grid: 'As a grid' },
     nobodyHere: 'Nobody here right now.',
     more: 'More about her',
     less: 'Less',
@@ -1116,6 +1120,7 @@ const fr: AngelsWords = {
     filters: 'Filtres',
     filterToday: 'Là aujourd’hui',
     filterAll: 'Toutes',
+    views: { label: 'Affichage', flight: 'L’une derrière l’autre', row: 'Côte à côte', grid: 'En grille' },
     nobodyHere: 'Personne pour l’instant.',
     more: 'En savoir plus',
     less: 'Moins',
@@ -1425,6 +1430,7 @@ const it: AngelsWords = {
     filters: 'Filtri',
     filterToday: 'Oggi qui',
     filterAll: 'Tutte',
+    views: { label: 'Vista', flight: 'Una dietro l’altra', row: 'Una accanto all’altra', grid: 'A griglia' },
     nobodyHere: 'Al momento non c’è nessuna.',
     more: 'Di più su di lei',
     less: 'Meno',
