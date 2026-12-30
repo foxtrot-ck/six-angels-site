@@ -4,6 +4,8 @@ import { asWritten } from '@/lib/club-site/as-written';
 
 export interface GlowWords {
   title: string;
+  /** the button on the home: short */
+  hi: string;
   /** one line of about 28 letters: the field is not wider on a phone */
   placeholder: string;
   send: string;
@@ -32,6 +34,7 @@ export interface GlowWords {
 const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   de: {
     title: 'Sag mir, was du suchst',
+    hi: 'Hi, ich bin Glow',
     placeholder: 'Französisch, heute da',
     send: 'Glow fragen',
     whoIsIn: 'Wer ist heute da',
@@ -52,6 +55,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
   en: {
     title: 'Tell me what you are looking for',
+    hi: 'Hi, I’m Glow',
     placeholder: 'Speaks French, in tonight',
     send: 'Ask Glow',
     whoIsIn: 'See who’s in',
@@ -72,6 +76,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
   fr: {
     title: 'Dis-moi ce que tu cherches',
+    hi: 'Salut, moi c’est Glow',
     placeholder: 'Parle français, là ce soir',
     send: 'Demander à Glow',
     whoIsIn: 'Qui est là aujourd’hui',
@@ -92,6 +97,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
   },
   it: {
     title: 'Dimmi che cosa cerchi',
+    hi: 'Ciao, sono Glow',
     placeholder: 'Parla francese, c’è stasera',
     send: 'Chiedi a Glow',
     whoIsIn: 'Chi c’è oggi',

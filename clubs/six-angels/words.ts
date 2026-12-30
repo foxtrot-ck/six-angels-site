@@ -309,8 +309,8 @@ const de: AngelsWords = {
   ],
   cta: { title: 'Schreib uns', sub: 'Eine Nummer für alle Frauen und alle Standorte.', label: 'Schreiben', call: 'Anrufen' },
   landing: {
-    line: 'Der Himmel hat um Mitternacht zu. Wir nicht.',
-    whoToday: 'Wer ist heute da',
+    line: 'Der Himmel schliesst um Mitternacht. Wir nicht.',
+    whoToday: 'Eintreten',
     write: 'Schreiben',
     whatsapp: 'WhatsApp',
     howMore: 'Preise, Bonus und Ablauf',
@@ -619,8 +619,8 @@ const en: AngelsWords = {
   ],
   cta: { title: 'Write to us', sub: 'One number for every woman and every location.', label: 'Write', call: 'Call' },
   landing: {
-    line: 'Heaven closed at midnight. We didn’t.',
-    whoToday: 'Who’s in today',
+    line: 'Heaven closes at midnight. We don’t.',
+    whoToday: 'Enter',
     write: 'Write',
     whatsapp: 'WhatsApp',
     howMore: 'Prices, bonus and how a visit works',
@@ -929,8 +929,8 @@ const fr: AngelsWords = {
   ],
   cta: { title: 'Écris-nous', sub: 'Un seul numéro pour toutes les femmes et tous les lieux.', label: 'Écrire', call: 'Appeler' },
   landing: {
-    line: 'Le paradis a fermé à minuit. Pas nous.',
-    whoToday: 'Qui est là aujourd’hui',
+    line: 'Le paradis ferme à minuit. Pas nous.',
+    whoToday: 'Entrer',
     write: 'Écrire',
     whatsapp: 'WhatsApp',
     howMore: 'Prix, bonus et déroulement',
@@ -1239,8 +1239,8 @@ const it: AngelsWords = {
   ],
   cta: { title: 'Scrivici', sub: 'Un solo numero per tutte le donne e tutti i luoghi.', label: 'Scrivi', call: 'Chiama' },
   landing: {
-    line: 'Il paradiso ha chiuso a mezzanotte. Noi no.',
-    whoToday: 'Chi c’è oggi',
+    line: 'Il paradiso chiude a mezzanotte. Noi no.',
+    whoToday: 'Entra',
     write: 'Scrivi',
     whatsapp: 'WhatsApp',
     howMore: 'Prezzi, bonus e come si svolge',
