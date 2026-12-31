@@ -1,11 +1,11 @@
 /*
- * 6 Angels' home (angels-landing.tsx): the hero alone, exactly one screen tall, so the page never scrolls: under the top
- * bar from 768px up, behind the row with the logo and the menu on a phone. The hero is dark in both schemes ([data-dark]): its type stays
+ * 6 Angels' home (angels-landing.tsx): the hero alone, exactly as large as the window, so the page never scrolls: the picture
+ * runs edge to edge and behind the bar at the top, on a computer as on a phone (Matthew, 2026-12-31). The hero is dark in both schemes ([data-dark]): its type stays
  * white over the photo, with a plain scrim. Only a window too low for its text (under about 340px) makes it taller.
  */
 
 .landing { --edge: 16px; --wide: 1200px; }
-@media (min-width: 768px) { .landing { --edge: 32px; --wide: calc(1280px + 2 * var(--edge)); } }
+@media (min-width: 768px) { .landing { --edge: 32px; --wide: 1280px; } }
 @media (min-width: 1200px) { .landing { --edge: 48px; } }
 
 .hero {
@@ -22,8 +22,12 @@
   background: #0b0a09;
   color: #fff;
 }
-/* the top bar's 64px are above it */
-@media (min-width: 768px) { .hero { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); padding: clamp(16px, 4vh, 40px) var(--edge) 24px; --scrim: linear-gradient(180deg, rgb(0 0 0 / .4) 0%, rgb(0 0 0 / 0) 40%); } }
+/* the top bar's 64px lie over the picture; the scrim is darkest there, so the bar's words stay readable */
+@media (min-width: 768px) {
+  /* twice the name: the other screens keep the content column of app.module.css, this one has no margins */
+  .landing.landing { max-width: none; margin: -64px 0 0; padding: 0; }
+  .hero { padding: calc(64px + clamp(16px, 4vh, 40px)) var(--edge) 24px; --scrim: linear-gradient(180deg, rgb(0 0 0 / .55) 0%, rgb(0 0 0 / .4) 64px, rgb(0 0 0 / 0) 44%); }
+}
 .heroPhoto { position: absolute; inset: 0; z-index: -1; }
 /* on a phone the text keeps to what shows while the browser's bars are out (svh); the photo is as tall as the screen
    gets without them (lvh), fixed, so it runs behind the browser's bar and still gives the page nothing to scroll. At least the whole window: in
