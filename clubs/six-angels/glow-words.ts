@@ -21,6 +21,8 @@ export interface GlowWords {
   lacks: string;
   nobody: string;
   nobodyToday: string;
+  /** asked to write to somebody or to book; her card comes under it when she was named */
+  write: string;
   /** Glow has no key, or does not answer */
   off: string;
   failed: string;
@@ -46,6 +48,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     lacks: 'Nicht im Profil erwähnt',
     nobody: 'Dazu steht in keinem Profil etwas. Sag es anders, oder schau, wer heute da ist.',
     nobodyToday: 'Von denen, die heute da sind, passt nach den Profilen niemand. Sag es anders, oder schau selbst.',
+    write: 'Schreiben oder buchen kann Glow nicht für dich. Das machst du selbst, auf ihrem Profil.',
     off: 'Glow ist gerade nicht da. Schau einfach, wer heute da ist.',
     failed: 'Glow antwortet gerade nicht. Versuch es gleich noch einmal, oder schau, wer heute da ist.',
     busy: 'Glow hat gerade viele Fragen. Versuch es in ein paar Minuten noch einmal.',
@@ -67,6 +70,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     lacks: 'Not mentioned in her profile',
     nobody: 'No profile says anything about that. Put it another way, or see who’s in.',
     nobodyToday: 'Going by the profiles, nobody who is in today fits. Put it another way, or have a look yourself.',
+    write: 'Glow can’t write or book for you. You do that yourself, on her profile.',
     off: 'Glow isn’t available right now. Just see who’s in.',
     failed: 'Glow isn’t answering right now. Try again in a moment, or see who’s in.',
     busy: 'Glow has a lot of questions right now. Try again in a few minutes.',
@@ -88,6 +92,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     lacks: 'Pas mentionné dans son profil',
     nobody: 'Aucun profil n’en parle. Dis-le autrement, ou regarde qui est là.',
     nobodyToday: 'D’après les profils, personne parmi celles qui sont là aujourd’hui ne correspond. Dis-le autrement, ou regarde toi-même.',
+    write: 'Glow ne peut ni écrire ni réserver à ta place. Tu le fais toi-même, sur son profil.',
     off: 'Glow n’est pas là pour le moment. Regarde simplement qui est là aujourd’hui.',
     failed: 'Glow ne répond pas pour le moment. Réessaie dans un instant, ou regarde qui est là.',
     busy: 'Glow reçoit beaucoup de questions. Réessaie dans quelques minutes.',
@@ -109,6 +114,7 @@ const WORDS: Record<'de' | 'en' | 'fr' | 'it', GlowWords> = {
     lacks: 'Non menzionato nel profilo',
     nobody: 'Nessun profilo ne parla. Dillo in un altro modo, o guarda chi c’è.',
     nobodyToday: 'Secondo i profili, nessuna di quelle che ci sono oggi corrisponde. Dillo in un altro modo, o guarda tu.',
+    write: 'Glow non può scrivere né prenotare per te. Lo fai tu, sul suo profilo.',
     off: 'Glow al momento non c’è. Guarda semplicemente chi c’è oggi.',
     failed: 'Glow al momento non risponde. Riprova tra poco, o guarda chi c’è.',
     busy: 'Glow ha molte domande in questo momento. Riprova tra qualche minuto.',

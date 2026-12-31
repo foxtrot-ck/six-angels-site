@@ -16,6 +16,7 @@
 //   - what her profile does not say of the wish is shown by the page itself, from the model's list: it forgets to say so;
 //   - the model gets the women in a new order each time, so that nobody is always named first or never;
 //   - "nobody" counts only when it says so twice, in two orders: it overlooks women who fit;
+//   - asked to write to her or to book, it says that it can't and shows her page: only the visitor writes there;
 //   - the women come back in the site's own order, not the model's: nobody is ranked;
 //   - what the visitor wrote is never logged or kept.
 import 'server-only';
@@ -38,7 +39,7 @@ type Girl = ClubPageData['girls'][number];
 
 /** `lacks`: what was asked for and her profile does not say, in the visitor's words; the page says so, not the model */
 export interface GlowPick { id: string; why: string; lacks: string[] }
-export type GlowAnswer = { kind: 'women'; today: boolean; picks: GlowPick[] } | { kind: 'nobody'; today: boolean } | { kind: 'stop' } | { kind: 'failed' };
+export type GlowAnswer = { kind: 'women'; today: boolean; picks: GlowPick[] } | { kind: 'nobody'; today: boolean } | { kind: 'write'; /** whom the visitor named, if anybody */ ids: string[] } | { kind: 'stop' } | { kind: 'failed' };
 
 export const glowKey = (env: Env = process.env): string | null => (isSandbox(env) && env.GLOW_BASE_URL?.trim() && env.GLOW_API_KEY?.trim()) || null;
 
@@ -62,6 +63,17 @@ const UNDER_AGE = new RegExp(
 export const soundsUnderAge = (question: string): boolean => UNDER_AGE.test(question);
 
 const plain = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** the visitor wants something passed on or booked. Glow does neither */
+const WRITE = /(?<!\p{L})(?:schreib\p{L}*|write|text|message|écri\p{L}*|scriv\p{L}*|tell|sag|sagst|dis|dì)(?!\p{L})/iu;
+const BOOK = /(?<!\p{L})(?:buch(?:e|en|st)|book|reserv(?:e|ier\p{L}*)|réserv\p{L}*|prenot\p{L}*|termin|appointment|rendez-vous|appuntamento)(?!\p{L})/iu;
+const FOR_ME = /(?<!\p{L})(?:for me|für mich|pour moi|à ma place|per me|al posto mio)(?!\p{L})/iu;
+/** null: an ordinary wish. Without a name only "write … for me" counts: "book somebody who speaks French" is a wish */
+export function wantsWritten(question: string, girls: readonly Girl[]): string[] | null {
+  const named = girls.filter(g => plain(g.profile.name) && ` ${plain(question)} `.includes(` ${plain(g.profile.name)} `)).map(g => g.profile.profileId);
+  if (named.length) return WRITE.test(question) || BOOK.test(question) ? named.slice(0, MOST) : null;
+  return WRITE.test(question) && FOR_ME.test(question) ? [] : null;
+}
 
 /** languages by their names in the site's languages, the longest first ("Swiss German" before "German") */
 const LANGUAGES: readonly [name: string, code: string][] = ['de', 'en', 'fr', 'it']
@@ -232,8 +244,9 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   if (!key) return { kind: 'failed' };
   if (soundsUnderAge(question)) return { kind: 'stop' };
   const today = meansToday(question);
+  const written = wantsWritten(question, glowWomen(girls, false));
   const able = glowWomen(girls, today).filter(speaksAsked(question));
-  if (!able.length) return { kind: 'nobody', today };
+  if (!able.length) return written ? { kind: 'write', ids: written } : { kind: 'nobody', today };
   const ask = async (ms: number): Promise<GlowAnswer> => {
     const signal = AbortSignal.timeout(ms);
     const women = shuffled(able);
@@ -266,6 +279,8 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   };
   try {
     let answer = await ask(FIRST_MS);
+    // the model still has its say first: it stops at force and danger
+    if (written) return answer.kind === 'stop' || answer.kind === 'failed' ? answer : { kind: 'write', ids: written };
     if (answer.kind === 'nobody') {
       // no second answer: better "try again" than a "nobody" that was never confirmed
       answer = await ask(SECOND_MS);
