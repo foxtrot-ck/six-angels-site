@@ -5,18 +5,19 @@
 // shells) read this context.
 //
 // Looks step like stories: the bar of the current look fills in LOOK_SECONDS and its end moves her to the next look;
-// she stops on her last. Anything can hold the looks (a finger on her, the open sheet, another tab). A look never
-// changes in view: the cover drops, the look swaps behind it, the cover lifts (COVER_MS, the swap at half).
+// she stops on her last. Anything can hold the looks (a finger on her, the open sheet, another tab). One look dissolves
+// into the next in CHANGE_MS (.look in phone.module.css), and a tap in the middle of it simply goes on from there.
 //
 // Still (the system's reduced-motion setting): looks do not advance by
-// themselves, the cover does not play, ambient motion stops and no clip is loaded. Every look stays reachable by tap
+// themselves, one look replaces the other at once, ambient motion stops and no clip is loaded. Every look stays reachable by tap
 // and by the arrow keys.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
 import { usePhoneChoice } from './layout-choice';
 
 export const LOOK_SECONDS = 6;
-export const COVER_MS = 600;
+/** one look dissolves into the next; phone.module.css has it as --change */
+export const CHANGE_MS = 800;
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
@@ -37,9 +38,7 @@ interface PhoneState {
   free: boolean;
   /** she stands aside: the sheet or one of the side screens is open */
   aside: boolean;
-  /** counts up each time the cover plays (its key, so the animation restarts) */
-  coverRun: number;
-  /** show look n (clamped); plays the cover unless Still */
+  /** show look n (clamped) */
   go: (n: number) => void;
   step: (by: number) => void;
   /** hold the looks for a reason, or let that reason go */
@@ -59,42 +58,24 @@ export function PhoneRoot({ looks, start, switchable, className, children }: { /
   const choice = usePhoneChoice(start, switchable);
   const still = useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
   const [look, setLook] = useState(0);
-  const [coverRun, setCoverRun] = useState(0);
   const [holds, setHolds] = useState<readonly string[]>([]);
-  const live = useRef({ look: 0, still, timer: 0 });
-  useEffect(() => {
-    live.current.still = still;
-  }, [still]);
-  useEffect(() => {
-    const st = live.current;
-    return () => window.clearTimeout(st.timer);
-  }, []);
+  const live = useRef(0);
 
   const go = useCallback(
     (n: number) => {
-      const st = live.current;
-      const to = Math.min(count - 1, Math.max(0, n));
-      // already on its way there: leave its timer be, or the picture would never change
-      if (to === st.look) return;
-      window.clearTimeout(st.timer);
-      st.look = to;
-      if (st.still) {
-        setLook(to);
-        return;
-      }
-      setCoverRun(k => k + 1);
-      st.timer = window.setTimeout(() => setLook(to), COVER_MS / 2);
+      live.current = Math.min(count - 1, Math.max(0, n));
+      setLook(live.current);
     },
     [count],
   );
-  const step = useCallback((by: number) => go(live.current.look + by), [go]);
+  const step = useCallback((by: number) => go(live.current + by), [go]);
   const hold = useCallback((reason: string, on: boolean) => {
     setHolds(prev => (on === prev.includes(reason) ? prev : on ? [...prev, reason] : prev.filter(r => r !== reason)));
   }, []);
 
   const value = useMemo<PhoneState>(
-    () => ({ look, count, still, choice, free: holds.length === 0, aside: holds.includes('sheet') || holds.includes('screen'), coverRun, go, step, hold }),
-    [look, count, still, choice, holds, coverRun, go, step, hold],
+    () => ({ look, count, still, choice, free: holds.length === 0, aside: holds.includes('sheet') || holds.includes('screen'), go, step, hold }),
+    [look, count, still, choice, holds, go, step, hold],
   );
   return (
     <Ctx.Provider value={value}>

@@ -32,7 +32,7 @@ export interface StageLook {
   moving?: string;
   /** a clip of her turning once in this look, without its ending (spin.tsx); Still never loads it */
   spin?: string;
-  /** a whole outfit of its own, not a layer of one: the change to it is a quick one */
+  /** a whole outfit of its own, not a layer of one */
   outfit?: boolean;
   /** the phone figure stage moves slowly in on her, or out from close by, while this look is on (phone/slow-zoom.ts) */
   zoom?: Zoom;

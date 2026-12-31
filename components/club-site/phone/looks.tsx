@@ -1,11 +1,9 @@
 'use client';
-// Her looks as stories, and the cover that hides every change. Shared by both phone layouts, unchanged:
+// Her looks as stories. Shared by both phone layouts, unchanged:
 //
 //   LookBars    a bar per look, 3px tall; the current one fills in six seconds and its end shows the next look. Her
 //               last look stays. With one look nothing renders.
 //   LookMade    "AI", on a look whose picture is generated
-//   LookCover   a panel drops, the look swaps behind it, the panel lifts: 600 ms, the swap at 300. Not while Still,
-//               not with one look.
 //   LookTaps    the surface over her: a tap on the right half shows the next look, on the left half the one before;
 //               a finger resting on her holds the bars; the arrow keys do the same as the taps. `swipe` lets a
 //               sideways drag change the look too (Sheet); Tabs leaves sideways to the pager.
@@ -38,12 +36,6 @@ export function LookBars({ looks }: { looks: StageLook[] }) {
 export function LookMade({ looks }: { looks: StageLook[] }) {
   const label = looks[usePhone().look]?.aiLabel;
   return label ? <small className={c.made}>{label}</small> : null;
-}
-
-export function LookCover() {
-  const { count, still, coverRun } = usePhone();
-  if (count < 2 || still || coverRun === 0) return null;
-  return <div key={coverRun} className={c.cover} aria-hidden />;
 }
 
 const SWIPE_PX = 60;

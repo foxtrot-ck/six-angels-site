@@ -4,7 +4,7 @@
 // where the floor is and how tall she stands (--fig-bottom and --fig-h in phone.module.css).
 //
 // Each look is a still or a clip. A clip replaces its still in the same box, so real footage changes neither the
-// stage's size, nor the cover, nor the bars. Still never mounts a <video>, so no clip is loaded.
+// stage's size nor the bars. Still never mounts a <video>, so no clip is loaded.
 import { useRef } from 'react';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from '../evening/evening-stage';

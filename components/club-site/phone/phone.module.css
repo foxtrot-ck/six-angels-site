@@ -25,7 +25,8 @@
   --contact: rgb(0 0 0 / .22);
   --spring: cubic-bezier(.3, 1.25, .45, 1);
   --pager: cubic-bezier(.22, .94, .26, 1);
-  --cover-ease: cubic-bezier(.65, 0, .35, 1);
+  /* one look dissolves into the next (CHANGE_MS in phone-state.tsx) */
+  --change: .8s;
   --safe-t: calc(env(safe-area-inset-top, 0px) + var(--system-fade));
   --safe-b: env(safe-area-inset-bottom, 0px);
   --mono: var(--typeface-mono);
@@ -137,9 +138,12 @@
   height: var(--fig-h);
   margin-left: calc(var(--fig-w) / -2);
   display: grid;
+  isolation: isolate;
   transition: transform .6s var(--spring);
 }
-.look { grid-area: 1 / 1; min-width: 0; min-height: 0; opacity: 0; }
+/* one look dissolves into the next: both fade on the same curve and their light adds up (plus-lighter, inside the
+   figure's own group), so where they overlap she stays solid and the room never shows through her */
+.look { grid-area: 1 / 1; min-width: 0; min-height: 0; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--change) cubic-bezier(.45, 0, .55, 1); }
 .look[data-on] { opacity: 1; }
 .look svg, .lookMedia { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .reflect {
@@ -159,12 +163,10 @@
 .snow i { position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .9; animation: fall 5s linear infinite; }
 @keyframes fall { to { transform: translateY(70cqh); opacity: 0; } }
 
-/* ------------------------------------------------------------------ looks and the cover (shared) */
+/* ------------------------------------------------------------------ looks (shared) */
 
 .taps { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; }
 .taps:focus-visible { outline-offset: -6px; }
-.cover { position: absolute; inset: 0; z-index: 2; background: var(--a-door); transform: translateY(-101%); pointer-events: none; animation: cover .6s var(--cover-ease); }
-@keyframes cover { 0% { transform: translateY(-101%); } 45%, 55% { transform: translateY(0); } 100% { transform: translateY(101%); } }
 .lookHead { position: absolute; left: 20px; right: 20px; top: calc(70px + var(--safe-t)); z-index: 3; pointer-events: none; transition: opacity .3s ease; }
 .bars { display: flex; gap: 4px; }
 .bars span { flex: 1; height: 3px; border-radius: 2px; background: rgb(var(--a-rgb) / .2); overflow: hidden; }
@@ -486,8 +488,9 @@
 
 /* ------------------------------------------------------------------ reduced motion */
 
-.root[data-still] :is(.bars i, .snow i, .cover) { animation: none !important; }
+.root[data-still] :is(.bars i, .snow i) { animation: none !important; }
+.root[data-still] .look { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .root :is(.sheet, .sheetOpen, .figure, .stage, .screen, .plate, .tabBar, .scrim, .backName, .lookHead) { transition: none !important; }
-  .root :is(.bars i, .snow i, .cover) { animation: none !important; }
+  .root :is(.sheet, .sheetOpen, .figure, .look, .stage, .screen, .plate, .tabBar, .scrim, .backName, .lookHead) { transition: none !important; }
+  .root :is(.bars i, .snow i) { animation: none !important; }
 }

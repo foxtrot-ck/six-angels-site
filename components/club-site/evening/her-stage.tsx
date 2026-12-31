@@ -271,17 +271,6 @@ export function HerStage({ pages, looks, label, top, id, actions, after, afterTa
 
   const shown = Math.min(at, pages.length - 1);
   const look = pages[shown]?.look ?? 0;
-  // Her looks are layers of one outfit, outermost first (the coat goes over the dress). So she is never see-through
-  // and nothing pops, a change always fades the OUTER of the two looks, over the inner one standing whole underneath:
-  // putting the coat on fades it in over the dress, taking it off fades it away from the dress.
-  const [worn, setWorn] = useState({ now: look, before: look });
-  if (worn.now !== look) setWorn({ now: look, before: worn.now });
-  const lookMove = (i: number) => {
-    if (worn.before === worn.now) return 'now';
-    if (i === worn.now) return worn.before > i ? 'fade' : 'now';
-    if (i === worn.before) return worn.now < i ? 'hold' : 'fade';
-    return 'now';
-  };
   const tabs = [...pages.map(x => x.tab), ...(after && afterTab ? [afterTab] : [])];
   const nextTab = at < last ? tabs[at + 1] : undefined;
 
@@ -294,14 +283,13 @@ export function HerStage({ pages, looks, label, top, id, actions, after, afterTa
         data-page={pages[shown]?.id}
         data-still={still ? '' : undefined}
         data-backdrop={backdrop ? '' : undefined}
-        data-outfits={looks.some(l => l.spin || l.outfit) ? '' : undefined}
       >
         {backdrop === true ? <StudioRoom /> : backdrop ? <Backdrop src={backdrop} className={c.backdrop} /> : null}
 
         {/* her looks, stacked, the outermost on top; she steps out while a page brings its own middle */}
         <div className={c.figure} data-away={pages[shown]?.whole && at !== end ? '' : undefined} aria-hidden>
           {looks.map((l, i) => (
-            <div key={l.id} className={c.look} data-on={i === look ? '' : undefined} data-move={lookMove(i)} style={{ zIndex: looks.length - i }}>
+            <div key={l.id} className={c.look} data-on={i === look ? '' : undefined} style={{ zIndex: looks.length - i }}>
               {l.src ? (
                 <Spin src={still ? undefined : l.spin} on={i === look} wait={1100}>
                   <LookPicture src={l.src} moving={l.moving} play={!still} near={i === look || i === look + 1} alt="" className={s.lookImg} />
