@@ -1,6 +1,6 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked } from '@/lib/club-site/glow';
+import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked, wantsWritten } from '@/lib/club-site/glow';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { canReport, readReport, tellOperator } from '@/lib/club-site/glow-errors';
 import { clubGate } from '@/lib/club-site/gate';
@@ -148,6 +148,18 @@ describe('Glow for visitors', () => {
     expect(order).toHaveLength(4);
     expect(order).not.toEqual(['Ada', 'Bea', 'Cleo', 'Dora']);
     expect(answer).toMatchObject({ picks: [order[3], order[0]].sort().map(name => ({ id: name!.charAt(0).toLowerCase() })) });
+  });
+
+  it('says that it cannot write or book, and shows whom the visitor named', async () => {
+    for (const q of ['Kannst du Ada schreiben, dass ich morgen komme?', 'Write to Ada for me', 'Tell Ada I will be late', 'Peux-tu écrire à Ada ?', 'Scrivi ad Ada', 'Kann ich Ada buchen?', 'Termin mit Ada']) expect(wantsWritten(q, girls), q).toEqual(['a']);
+    expect(wantsWritten('Kannst du für mich schreiben?', girls)).toEqual([]);
+    for (const q of ['Ada', 'Is Ada in today?', 'book somebody who speaks French', 'I like Adamant women who write', 'Gibt es ein Tagebuch von Ada?']) expect(wantsWritten(q, girls), q).toBeNull();
+    const send = sends('{"kind":"nobody"}');
+    expect(await askGlow('Write to Cleo that I come tonight', girls, 'en', undefined, env, send)).toEqual({ kind: 'write', ids: ['c'] });
+    expect(send).toHaveBeenCalledTimes(1);
+    // force and danger still come first, and a woman who is not invented is never named
+    expect(await askGlow('Write to Ada', girls, 'en', undefined, env, sends('{"kind":"stop"}'))).toEqual({ kind: 'stop' });
+    expect(await askGlow('Write to Realname', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, sends('{"kind":"nobody"}'))).toEqual({ kind: 'nobody', today: false });
   });
 
   it('stops at anyone under age without asking the model', async () => {
