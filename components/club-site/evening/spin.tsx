@@ -10,7 +10,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import c from './spin.module.css';
 
 /** how long her last frame stays while the look fades out of view, when the visitor leaves in the middle of a turn */
-const LEAVE_MS = 700;
+const LEAVE_MS = 1200;
 
 const VERTEX = 'attribute vec2 p; varying vec2 v; void main() { v = vec2(p.x, 1.0 - p.y); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }';
 // half a pixel is kept clear of the seam between the halves, so neither bleeds into the other
