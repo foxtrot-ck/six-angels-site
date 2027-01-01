@@ -321,6 +321,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       backText.textContent = heldBack.told ? `${w.held.notSent} ${w.held.told}` : w.held.notSent;
       backHelp.textContent = w.held.help;
       mistake.hidden = false;
+      mistake.disabled = false;
       back.hidden = false;
       return;
     }
@@ -480,17 +481,21 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   });
   text.addEventListener('input', grow);
   mistake.addEventListener('click', async () => {
-    if (!heldBack || mistake.disabled) return;
+    const told = heldBack;
+    if (!told || mistake.disabled) return;
     mistake.disabled = true;
+    let help = w.held.thanks, done = true;
     try {
-      await call('POST', { action: 'held', held: heldBack.held, body: heldBack.text });
-      mistake.hidden = true;
-      backHelp.textContent = w.held.thanks;
+      await call('POST', { action: 'held', held: told.held, body: told.text });
     } catch {
-      backHelp.textContent = w.errors.unavailable;
-    } finally {
-      mistake.disabled = false;
+      help = w.errors.unavailable;
+      done = false;
     }
+    // another message was held back in the meantime: the note and its button are about that one now
+    if (heldBack !== told) return;
+    mistake.hidden = done;
+    mistake.disabled = false;
+    backHelp.textContent = help;
   });
   log.addEventListener('scroll', () => {
     // a new size not dealt with yet: that moved it, not the visitor
