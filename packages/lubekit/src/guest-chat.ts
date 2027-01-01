@@ -131,8 +131,8 @@ export function createGuestChat(options: GuestChatOptions): (request: Request) =
       } catch {
         return fail(400, 'bad_json');
       }
-      const { action, body, club_id, profile_id, reason, details } = input;
-      return await pass('POST', guest, action === 'report' ? { action, reason, details } : action === 'save' ? { action } : { body, club_id, profile_id, visitor: await visitorCode(request) });
+      const { action, body, club_id, profile_id, reason, details, held } = input;
+      return await pass('POST', guest, action === 'report' ? { action, reason, details } : action === 'save' ? { action } : action === 'held' ? { action, held, body } : { body, club_id, profile_id, visitor: await visitorCode(request) });
     } catch {
       return fail(502, 'unavailable');
     }

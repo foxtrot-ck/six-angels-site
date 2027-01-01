@@ -39,7 +39,7 @@ export interface GuestBubbleOptions {
   parent?: HTMLElement;
 }
 
-interface Message { id: string; mine: boolean; body: string; created_at: string }
+interface Message { id: string; mine: boolean; body: string; /** the club's or her message was held back: a line in its place */ held?: boolean; created_at: string }
 interface Club { club_id: string; name: string | null }
 interface Worker { profile_id: string; name: string }
 interface Thread { club_id: string | null; name: string | null; writable: boolean; saved?: boolean; messages: Message[] }
@@ -79,6 +79,9 @@ h2{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overfl
 .msg small{color:var(--muted);font-size:12px;padding:0 4px}
 form{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line);min-height:0;overflow-y:auto}
 label{display:block;font-size:13px;font-weight:600}
+.held{color:var(--muted);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);padding:8px 12px}
+.back{display:grid;gap:6px;font-size:13px;border-left:3px solid var(--accent);padding-left:10px}
+.back .second{width:auto;justify-self:start}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 label+select{margin-top:6px}
 textarea,select{width:100%;padding:10px 12px;border:1px solid var(--muted);background:var(--surface);font-size:16px}
@@ -163,9 +166,12 @@ export const unreadCount = (messages: Pick<Message, 'id' | 'mine'>[], seen: stri
 
 class Refused extends Error {
   readonly code: string;
-  constructor(code: string) {
+  /** the filter's: the ticket for "this was a mistake", the text it is for, and whether the other side sees a line */
+  readonly held?: { held: string; text: string; told: boolean };
+  constructor(code: string, held?: Refused['held']) {
     super(code);
     this.code = code;
+    this.held = held;
   }
 }
 
@@ -218,8 +224,14 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const clubField = el('div', { hidden: true }, el('label', { htmlFor: 'club' }, w.club), club);
   const text = el('textarea', { id: 'text', rows: 1, maxLength: MAX, placeholder: w.placeholder, enterKeyHint: 'send' });
   const error = el('p', { className: 'error', role: 'alert', hidden: true });
+  // a message that was held back: why, and the button that says it was a mistake
+  const backText = el('p');
+  const backHelp = el('p', { className: 'note' });
+  const mistake = el('button', { type: 'button', className: 'second' }, w.held.mistake);
+  const back = el('div', { className: 'back', role: 'alert', hidden: true }, backText, mistake, backHelp);
+  let heldBack: Refused['held'];
   const send = el('button', { type: 'submit', className: 'main' }, w.send);
-  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text', className: 'unseen' }, w.label), error, el('div', { className: 'write' }, text, send), el('p', { className: 'note hint' }, w.noContacts));
+  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text', className: 'unseen' }, w.label), error, back, el('div', { className: 'write' }, text, send), el('p', { className: 'note hint' }, w.noContacts));
   const ends = el('p', { className: 'ends note', role: 'status', hidden: true }, w.closed);
   const reportBtn = el('button', { type: 'button', className: 'quiet' }, w.report);
   const deleteBtn = el('button', { type: 'button', className: 'quiet' }, w.remove);
@@ -289,7 +301,8 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       if (shown.has(m.id)) continue;
       shown.add(m.id);
       added = true;
-      log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (named ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
+      if (m.held) log.append(el('p', { className: 'held' }, `${w.held.line} ${time.format(new Date(m.created_at))}`));
+      else log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (named ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
     }
     if (added && isOpen) log.scrollTop = log.scrollHeight;
 
@@ -303,6 +316,14 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   }
 
   function say(where: HTMLElement, e: unknown) {
+    if (e instanceof Refused && e.held) {
+      heldBack = e.held;
+      backText.textContent = heldBack.told ? `${w.held.notSent} ${w.held.told}` : w.held.notSent;
+      backHelp.textContent = w.held.help;
+      mistake.hidden = false;
+      back.hidden = false;
+      return;
+    }
     const code = e instanceof Refused ? e.code : '';
     where.textContent = Object.hasOwn(w.errors, code) ? w.errors[code as keyof GuestWords['errors']] : w.errors.unavailable;
     where.hidden = false;
@@ -316,8 +337,8 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       method, cache: 'no-store', credentials: 'same-origin', body: json === undefined ? undefined : JSON.stringify(json),
       headers: { ...(token ? { 'X-Guest-Token': token } : {}), ...(json === undefined ? {} : { 'Content-Type': 'application/json' }) },
     });
-    const body = (await r.json().catch(() => ({}))) as { error?: string };
-    if (!r.ok) throw new Refused(body.error ?? '');
+    const body = (await r.json().catch(() => ({}))) as { error?: string; held?: string; text?: string; told?: boolean };
+    if (!r.ok) throw new Refused(body.error ?? '', body.error === 'nasty_message' && body.held && body.text ? { held: body.held, text: body.text, told: !!body.told } : undefined);
     return body as T;
   }
 
@@ -354,6 +375,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     busy = true;
     version++;
     where.hidden = true;
+    back.hidden = true;
     draw();
     try {
       await fn();
@@ -457,6 +479,19 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     showAll(!panel.classList.contains('all'));
   });
   text.addEventListener('input', grow);
+  mistake.addEventListener('click', async () => {
+    if (!heldBack || mistake.disabled) return;
+    mistake.disabled = true;
+    try {
+      await call('POST', { action: 'held', held: heldBack.held, body: heldBack.text });
+      mistake.hidden = true;
+      backHelp.textContent = w.held.thanks;
+    } catch {
+      backHelp.textContent = w.errors.unavailable;
+    } finally {
+      mistake.disabled = false;
+    }
+  });
   log.addEventListener('scroll', () => {
     // a new size not dealt with yet: that moved it, not the visitor
     if (size === sizeOf()) atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
@@ -532,10 +567,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       }
     });
   });
-  const back = () => {
+  const returned = () => {
     if (document.visibilityState === 'visible' && state?.thread) void read();
   };
-  document.addEventListener('visibilitychange', back);
+  document.addEventListener('visibilitychange', returned);
   // another tab of this site began, removed or read the conversation (key: null when everything was cleared)
   const elsewhere = (e: StorageEvent) => {
     if (e.key !== visit.key && e.key !== null) return;
@@ -566,7 +601,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     stay.disconnect();
     view?.removeEventListener('resize', fit);
     view?.removeEventListener('scroll', fit);
-    document.removeEventListener('visibilitychange', back);
+    document.removeEventListener('visibilitychange', returned);
     window.removeEventListener('storage', elsewhere);
     window.removeEventListener(GUEST_OPEN_EVENT, asked);
     host.remove();
