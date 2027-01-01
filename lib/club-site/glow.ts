@@ -221,7 +221,7 @@ const sheets = (women: readonly Girl[], locale: string, towns: ReadonlyMap<strin
   women.map((g, i) => sheet(g, `w${i + 1}`, locale, towns.get(g.profile.profileId)));
 
 /** the second try, when the language was looked up here: "nobody" can't be true then, each of them has that part of the wish */
-const CHECKED = `(Already checked: every woman above speaks the language asked for. So "nobody" is wrong here, unless the message calls for "stop". Answer "women": name one to three of them, with that language in "has" and whatever else was asked for and her profile does not say in "missing".)`;
+const CHECKED = `(Already checked: every woman above speaks a language asked for; of several joined by "or", at least one. So "nobody" is wrong here, unless the message calls for "stop". Answer "women": name one to three of them, with a language from her own "languages" line in "has" and whatever else was asked for and her profile does not say in "missing".)`;
 
 function glowMessages(question: string, profiles: readonly string[], checked = false) {
   return [

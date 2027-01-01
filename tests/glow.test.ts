@@ -123,7 +123,7 @@ describe('Glow for visitors', () => {
     expect(twice).toHaveBeenCalledTimes(2);
     expect(await askGlow('Japanese', girls, 'en', undefined, env, answers(no, 'sorry'))).toEqual({ kind: 'failed' });
     // the language was looked up here: the second try says so, the first one and other questions don't
-    const second = (send: ReturnType<typeof answers>) => send.mock.calls.map(c => String(c[1]!.body).includes('every woman above speaks the language asked for'));
+    const second = (send: ReturnType<typeof answers>) => send.mock.calls.map(c => String(c[1]!.body).includes('every woman above speaks a language asked for'));
     const calm = answers(no, JSON.stringify({ kind: 'women', women: [{ id: 'w1', quote: 'French', has: ['French'], missing: ['calm'], why: 'She speaks French.' }] }));
     expect(await askGlow('a calm woman who speaks French', girls, 'en', undefined, env, calm)).toMatchObject({ kind: 'women', picks: [{ id: 'a', lacks: ['calm'] }] });
     expect([second(calm), second(twice)]).toEqual([[false, true], [false, false]]);
