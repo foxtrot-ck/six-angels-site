@@ -148,6 +148,10 @@ describe('Glow for visitors', () => {
     await askGlow('brunette', all, 'en', undefined, env, send);
     expect(told(send)).toContain('Bea');
     expect(told(send)).not.toContain('Cleo');
+    // brown hair is what was asked for, whatever the model makes of the word
+    const lacks = (...missing: string[]) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote: 'brown', missing, why: 'Yes.' }] }), [all[1]!], ['looks: hair color: dark brown'], false);
+    expect(lacks('brunette')).toMatchObject({ picks: [{ lacks: [] }] });
+    expect(lacks('brunette and tall', 'blonde')).toMatchObject({ picks: [{ lacks: ['tall', 'blonde'] }] });
     const none = sends(women(['w1', 'She speaks French.']));
     await askGlow('red hair', all, 'en', undefined, env, none);
     expect(told(none)).toContain('Cleo');

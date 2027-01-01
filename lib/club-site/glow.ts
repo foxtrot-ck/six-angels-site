@@ -142,11 +142,12 @@ const HAIR: readonly [asked: RegExp, has: RegExp][] = [
   [/(?<!\p{L})(?:black[ -]hair|schwarzhaarig|schwarze[ns]? haar|cheveux noirs|capelli neri)/iu, /black|schwarz|noir|ner[io]/i],
   [/(?<!\p{L})(?:red[ -]?hair|red[ -]?head|rothaarig|rote[ns]? haar|rousse|cheveux roux|capelli rossi)/iu, /\bred\b|rot\b|roux|rossi|auburn|ramat/i],
 ];
+const hasHair = ({ profile }: Girl, asked: typeof HAIR): boolean => !!profile.view.attributes?.some(a => a.key === 'hair_color' && asked.some(([, has]) => has.test(a.text)));
 /** has she the hair colour the visitor asks for? The model takes black for brunette. Only where the wording is clear */
 export function hairAsked(question: string): (girl: Girl) => boolean {
   const asked = HAIR.filter(([wish]) => wish.test(question));
   if (!asked.length || NOT.test(question) || (asked.length === 1 && EITHER.test(question))) return () => true;
-  return ({ profile }) => !!profile.view.attributes?.some(a => a.key === 'hair_color' && asked.some(([, has]) => has.test(a.text)));
+  return girl => hasHair(girl, asked);
 }
 
 /** words that tell the site's languages apart, as plain() writes them */
@@ -243,15 +244,16 @@ const isQuoted = (quote: unknown, profile: string): boolean => {
   return passages.length > 0 && passages.every(p => within(profile, p) || listed(p));
 };
 
-/** the missing wishes, without those she does have: a language in her profile, or what the reason itself says of her */
+/** the missing wishes, without those she does have: a language or a hair colour in her profile, or what the reason itself says of her */
 const wishes = (missing: readonly unknown[], girl: Girl, reason: string): string[] =>
   missing.flatMap(m => {
     const whole = typeof m === 'string' ? m.trim() : '';
     // "French and calm" are two wishes: she may have one of them
-    const parts = languagesIn(whole).length ? whole.split(/\s*[,/&+]\s*|\s+(?:and|und|et|e)\s+/i) : [whole];
+    const parts = languagesIn(whole).length || HAIR.some(([asked]) => asked.test(whole)) ? whole.split(/\s*[,/&+]\s*|\s+(?:and|und|et|e)\s+/i) : [whole];
     return parts.filter(wish => {
       const codes = languagesIn(wish);
-      const has = (codes.length && codes.every(c => speaks(girl, c))) || (!NOT.test(reason) && ` ${plain(reason)} `.includes(` ${plain(wish)} `));
+      const hair = HAIR.filter(([asked]) => asked.test(wish));
+      const has = (hair.length && hasHair(girl, hair)) || (codes.length && codes.every(c => speaks(girl, c))) || (!NOT.test(reason) && ` ${plain(reason)} `.includes(` ${plain(wish)} `));
       return !!wish && !has;
     });
   });
