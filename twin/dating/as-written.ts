@@ -11,7 +11,7 @@ import { it } from './words-it';
 
 const RULES: readonly (readonly [RegExp, string])[] = [
   [/6 Angels/g, 'Ufer'],
-  [/6angels\.ch|f-ck\.co/g, 'example.com'],
+  [/6angels\.ch|f-ck\.(?:co|app)/g, 'example.com'],
   [/VUK Solutions GmbH, Seestrasse 179, 8712 Stäfa/g, 'Example Operator GmbH, Musterstrasse 1, 3600 Thun'],
 ];
 

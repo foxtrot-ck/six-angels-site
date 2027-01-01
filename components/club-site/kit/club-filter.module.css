@@ -37,6 +37,9 @@
 
 @media (max-width: 767.98px) {
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  /* beside a title: the icon alone, the words for a screen reader */
+  .bar[data-icon] :is(.now, .word) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bar[data-icon] .open { width: 44px; padding: 0; justify-content: center; }
 }
 .now { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
 .nowLabel { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -60,12 +63,15 @@
 /* on a wide screen quiet, the size of the tabs in the bar above: only the page's one main button is solid */
 .compact .open { height: 36px; padding: 0 14px 0 11px; background: rgb(var(--a-rgb) / .08); color: inherit; font-size: 14px; transition: background-color var(--duration-2) ease, transform var(--duration-2) var(--ease-out); }
 .compact .open:is(:hover, [data-state='open']) { background: rgb(var(--a-rgb) / .15); }
+/* nothing narrowed (everyone showing): the button does not look switched on; once a venue is chosen it does */
+.open[data-quiet] { background: rgb(var(--a-rgb) / .1); color: inherit; box-shadow: inset 0 0 0 1px var(--a-hair); }
+.compact .open[data-active] { background: var(--a-inv); color: var(--a-inv-fg); }
 
 .sheet { background: rgb(var(--a-sheet)); color: var(--a-text); font-family: var(--typeface-sans); }
 .head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 12px 8px 24px; }
 .title { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 750; letter-spacing: -.045em; }
 .close { width: 44px; height: 44px; }
-.lists { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px; }
+.lists { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 20px; }
 .list + .list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--a-hair); }
 .list button {
   display: flex;
@@ -84,6 +90,8 @@
 .list .count { font-size: 15px; }
 .list button:active { background: rgb(var(--a-rgb) / .08); }
 .list button[aria-pressed='true'] { background: var(--a-inv); color: var(--a-inv-fg); font-weight: 600; }
+.list button[data-base][aria-pressed='true'] { background: rgb(var(--a-rgb) / .08); color: inherit; }
+.list button[data-base][aria-pressed='true']:focus-visible { outline-color: var(--a-text); }
 :is([aria-pressed='true'], [data-chosen], [data-state='checked']) .count { color: inherit; opacity: .7; }
 :is(.entry, .open, .list button):focus-visible { outline: 2px solid var(--a-text); outline-offset: 2px; }
 .list button:focus-visible { outline-offset: -3px; }

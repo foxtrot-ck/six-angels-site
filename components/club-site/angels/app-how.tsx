@@ -30,7 +30,7 @@ export async function AppHow({ data }: { data: ClubPageData }) {
   const changedToday = !!change && change.date <= todayIso;
 
   return (
-    <div className={cn(a.app, h.how)} data-one-screen="">
+    <div className={cn(a.app, h.how)} data-one-screen="" data-screen-frame="">
       <h1 className={h.title}>{w.how.title}</h1>
 
       <ol className={h.steps}>

@@ -3,11 +3,12 @@
 // Never indexed: every answer carries X-Robots-Tag noindex, and HTML is private, no-store.
 import { NextResponse, type NextRequest } from 'next/server';
 import { APP_HEADER } from '@/lib/club-site/admin/flag';
-import { clubGate } from '@/lib/club-site/gate';
+import { clubGate, LOGIN_PATH, siteOpen } from '@/lib/club-site/gate';
 import { LOOK_COOKIE, LOOK_HEADER, LOOK_MAX_AGE, LOOK_PARAM, readLook } from '@/lib/club-site/looks';
 import { CLUB_NOT_FOUND, CLUB_CLIP, clubIconFile, clubRoute } from '@/lib/club-site/routes';
 import { isSkin, SKIN_COOKIE, SKIN_HEADER, SKIN_MAX_AGE, SKIN_PARAM } from '@/lib/club-site/skin';
-import { CLUB_SESSION_COOKIE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
+import { FROM_PITCH, sessionForTicket } from '@/lib/club-site/pitch-ticket';
+import { CLUB_SESSION_COOKIE, CLUB_SESSION_MAX_AGE, sessionKeys, verifySessionCookie } from '@/lib/club-site/session';
 import { realmRefusal } from '@/lib/realm';
 import { twinRoute } from '@/twin/route';
 
@@ -22,6 +23,16 @@ function withClubHeaders(response: NextResponse, cache = true): NextResponse {
 async function clubSite(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
   const keys = sessionKeys();
+  // from the club's pitch, already past its password there (lib/club-site/pitch-ticket.ts)
+  if (pathname === FROM_PITCH) {
+    const session = await sessionForTicket(request.nextUrl.searchParams.get('ticket'), keys);
+    if (session) {
+      const home = withClubHeaders(NextResponse.redirect(new URL('/', request.url)));
+      home.cookies.set(CLUB_SESSION_COOKIE, session, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: CLUB_SESSION_MAX_AGE });
+      return home;
+    }
+    return withClubHeaders(NextResponse.redirect(new URL(LOGIN_PATH, request.url)));
+  }
   const gate = clubGate({
     pathname,
     search,
@@ -29,6 +40,7 @@ async function clubSite(request: NextRequest): Promise<NextResponse> {
     signedIn: await verifySessionCookie(request.cookies.get(CLUB_SESSION_COOKIE)?.value, keys),
     passwordSet: !!keys.password,
     secretSet: !!keys.secret,
+    open: siteOpen(),
     production: process.env.NODE_ENV === 'production',
     adminOn: false,
   });

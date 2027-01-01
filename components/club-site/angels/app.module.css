@@ -265,6 +265,9 @@
   cursor: pointer;
   transition: background-color 200ms ease, color 200ms ease;
 }
+/* more choices than fit in one row: three to a row */
+.segMany { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segMany button { font-size: 13px; }
 .seg button[lang] { font-family: var(--typeface-mono); font-size: 12.5px; letter-spacing: .5px; }
 .segOn { background: var(--a-seg-on, var(--a-card)) !important; color: var(--a-text) !important; box-shadow: var(--a-seg-lift, 0 1px 3px rgb(0 0 0 / .18), inset 0 0 0 1px var(--a-hair)); }
 .moreLink { min-height: 48px; margin-top: 2px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 550; color: var(--a-text); box-shadow: inset 0 1px 0 var(--a-hair); text-decoration: none; }
@@ -277,6 +280,8 @@
 .menuPages a[aria-current='page']::after { content: ''; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; }
 .menuCall { min-height: 52px; margin: 4px 0 6px; padding: 0 18px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--a-inv); color: var(--a-inv-fg); font-size: 16px; font-weight: 600; letter-spacing: -.2px; text-decoration: none; font-variant-numeric: tabular-nums; }
 .menuSet { display: grid; grid-template-columns: minmax(76px, auto) minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 2px 0 8px 4px; }
+/* under the call, quieter */
+.menuCall.menuWrite { margin-top: 0; background: none; color: inherit; box-shadow: inset 0 0 0 1px rgb(var(--a-rgb) / .22); }
 /* the settings, folded away until asked for */
 .menuFold { box-shadow: inset 0 1px 0 var(--a-hair); }
 .menuFold summary { min-height: 48px; padding: 0 0 0 4px; display: flex; align-items: center; justify-content: space-between; list-style: none; font-size: 15px; font-weight: 550; cursor: pointer; -webkit-tap-highlight-color: transparent; }

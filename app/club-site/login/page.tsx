@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ClubLoginForm } from '@/components/club-site/login-form';
-import { afterLogin } from '@/lib/club-site/gate';
+import { afterLogin, siteOpen } from '@/lib/club-site/gate';
 import { clubOnly } from '@/lib/club-site/guard';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
@@ -21,6 +21,7 @@ export default async function ClubLogin({ searchParams }: { searchParams: Promis
   const t = clubStrings(await clubLocale());
   const next = afterLogin((await searchParams).next);
   const keys = sessionKeys();
+  if (siteOpen()) redirect(next);
   if (await verifySessionCookie((await cookies()).get(CLUB_SESSION_COOKIE)?.value, keys)) redirect(next);
   return (
     <main className="page-width grid min-h-[60dvh] place-items-center py-16">

@@ -35,6 +35,8 @@ const isOn = (href: string, path: string) => path === href || path.startsWith(`$
 
 export function DeskBar({ name, locale, languages, links, phone, call, menu, labels }: DeskBarProps) {
   const path = usePathname() ?? '/';
+  // the home is one picture as large as the window, dark in both schemes, and runs behind the bar (angels-landing.tsx)
+  const home = path === '/';
   const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
@@ -48,7 +50,7 @@ export function DeskBar({ name, locale, languages, links, phone, call, menu, lab
   // the button names what a press gives: "Appearance: Light" while the page is dark
   const switchTo = `${labels.scheme}: ${dark ? labels.light : labels.dark}`;
   return (
-    <header className={d.bar} data-scrolled={scrolled || undefined}>
+    <header className={d.bar} data-dark={home ? '' : undefined} data-scrolled={scrolled || undefined}>
       <div className={d.barIn}>
         <Link href="/" className={d.mark} aria-label={name}>
           <LogoName />

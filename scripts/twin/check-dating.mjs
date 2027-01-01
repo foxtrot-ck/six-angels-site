@@ -13,7 +13,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const STATIC = path.join(ROOT, '.next/static');
 const PORT = 3117;
 const LANGUAGES = ['de', 'en', 'fr', 'it'];
-const SPOTS = ['staefa', 'waedenswil', 'zug', 'wilen', 'schindellegi', 'wohlen-ag', 'schlieren', 'zuerich-seebach'];
+const SPOTS = ['staefa', 'waedenswil', 'wilen', 'schindellegi', 'wohlen-ag', 'schlieren', 'zuerich-seebach'];
 const PAGES = ['/', '/women', '/women/meret', '/women-row', '/venues', ...SPOTS.map(s => `/venues/${s}`), '/how-it-works', '/prices', '/guide', '/straight-talk', '/for-the-house', '/glow', '/messages', '/messages/meret', '/messages/club', '/legal', '/login', '/fly-through', '/fly-through/meret', '/manifest.webmanifest'];
 const NOWHERE = ['/prototype', '/prototype?v=kit', '/no-such-page'];
 

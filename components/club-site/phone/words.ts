@@ -4,6 +4,7 @@
 
 import { asWritten } from '@/lib/club-site/as-written';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
+import type { EdgeLabels } from './edge-switch';
 
 export interface PhoneWords {
   /** the five content blocks, in order */
@@ -21,6 +22,8 @@ export interface PhoneWords {
   layouts: { label: string; names: Record<PhoneChoice, string> };
   /** the slow zoom's switch, in the menu (zoom-switch.tsx) */
   zoom: { label: string; on: string; off: string };
+  /** the six shapes of the sheet's top edge, in the menu (edge-switch.tsx) */
+  edge: EdgeLabels;
   see: (name: string) => string;
   cost: { title: string; sub: string; note: string };
   write: string;
@@ -48,6 +51,7 @@ const en: PhoneWords = {
   tabs: { nav: 'Her page', profile: 'Profile', write: 'Write' },
   layouts: { label: 'Profile', names: { sheet: 'Sheet', flat: 'Flat', raised: 'Raised' } },
   zoom: { label: 'Slow zoom', on: 'On', off: 'Off' },
+  edge: { label: 'Sheet top', names: { round: 'Round', arch: 'Arch', tab: 'Tab', curtain: 'Curtain', square: 'Square', morph: 'Morph' } },
   see: name => `See ${name}`,
   cost: { title: 'Her prices', sub: 'Agreed before the visit', note: 'She sets them herself. Time, length and price are agreed with her before anything starts.' },
   write: 'Write',
@@ -73,6 +77,7 @@ const de: PhoneWords = {
   tabs: { nav: 'Ihre Seite', profile: 'Profil', write: 'Schreiben' },
   layouts: { label: 'Profil', names: { sheet: 'Sheet', flat: 'Flach', raised: 'Erhöht' } },
   zoom: { label: 'Langsamer Zoom', on: 'An', off: 'Aus' },
+  edge: { label: 'Blattkante', names: { round: 'Rund', arch: 'Bogen', tab: 'Reiter', curtain: 'Vorhang', square: 'Eckig', morph: 'Wandel' } },
   see: name => `${name} treffen`,
   cost: { title: 'Ihre Preise', sub: 'Vor dem Besuch abgemacht', note: 'Sie bestimmt sie selbst. Zeit, Dauer und Preis werden mit ihr abgemacht, bevor etwas beginnt.' },
   write: 'Schreiben',
@@ -98,6 +103,7 @@ const fr: PhoneWords = {
   tabs: { nav: 'Sa page', profile: 'Profil', write: 'Écrire' },
   layouts: { label: 'Profil', names: { sheet: 'Feuille', flat: 'À plat', raised: 'En relief' } },
   zoom: { label: 'Zoom lent', on: 'Activé', off: 'Désactivé' },
+  edge: { label: 'Bord du volet', names: { round: 'Rond', arch: 'Arc', tab: 'Onglet', curtain: 'Rideau', square: 'Droit', morph: 'Mobile' } },
   see: name => `Voir ${name}`,
   cost: { title: 'Ses prix', sub: 'Convenus avant la visite', note: 'Elle les fixe elle-même. L’heure, la durée et le prix sont convenus avec elle avant que quoi que ce soit ne commence.' },
   write: 'Écrire',
@@ -123,6 +129,7 @@ const it: PhoneWords = {
   tabs: { nav: 'La sua pagina', profile: 'Profilo', write: 'Scrivi' },
   layouts: { label: 'Profilo', names: { sheet: 'Foglio', flat: 'Piatta', raised: 'In rilievo' } },
   zoom: { label: 'Zoom lento', on: 'Attivo', off: 'Disattivato' },
+  edge: { label: 'Bordo', names: { round: 'Tondo', arch: 'Arco', tab: 'Scheda', curtain: 'Tenda', square: 'Dritto', morph: 'Mobile' } },
   see: name => `Incontra ${name}`,
   cost: { title: 'I suoi prezzi', sub: 'Concordati prima della visita', note: 'Li stabilisce lei. Orario, durata e prezzo si concordano con lei prima che inizi qualsiasi cosa.' },
   write: 'Scrivi',

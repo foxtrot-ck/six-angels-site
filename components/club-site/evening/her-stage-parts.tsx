@@ -46,6 +46,68 @@ export function PhotoSide({ photos, show, rest = false, labels }: { photos: Even
   );
 }
 
+/** Her photo page as one piece: the chosen photo stands in her place in the middle, the strip of every photo is on the
+ *  left (her side), and stepping and the whole gallery are on the right. One `at` drives all three. */
+export function PhotoPage({ photos, labels, note }: { photos: EveningPhoto[]; labels: GalleryLabels; note?: string }) {
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const ph = photos[at];
+  if (!ph) return null;
+  const step = (d: number) => setAt(i => (i + d + photos.length) % photos.length);
+  return (
+    <>
+      <div className={c.side} data-side="left" data-scroll="">
+        <div className={c.sideIn}>
+          <p className={c.kicker}>
+            {at + 1} / {photos.length}
+          </p>
+          <ul className={c.strip} aria-label={labels.gallery}>
+            {photos.map((p, i) => (
+              <li key={p.src}>
+                <button type="button" className={c.smallPrint} aria-pressed={i === at} aria-label={p.alt} onClick={() => setAt(i)}>
+                  <PhotoMedia photo={p} lazy tile className={s.cover} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className={c.center}>
+        <button type="button" className={c.print} onClick={() => setOpen(at)} aria-haspopup="dialog" aria-label={`${ph.alt}: ${labels.open}`}>
+          <PhotoMedia key={ph.src} photo={ph} full className={s.cover} />
+          {ph.aiLabel && <span className={s.ai}>{ph.aiLabel}</span>}
+        </button>
+      </div>
+
+      <div className={c.side} data-side="right" data-scroll="">
+        <div className={c.sideIn}>
+          {photos.length > 1 && (
+            <div className={c.stepper}>
+              <button type="button" onClick={() => step(-1)} aria-label={labels.prev}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                  <path d="M14 8H3M7.5 3.5 3 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label={labels.next}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                  <path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <button type="button" className={c.allPhotos} onClick={() => setOpen(at)} aria-haspopup="dialog">
+            <span>{labels.all.replace('{n}', String(photos.length))}</span>
+          </button>
+          {note && <p className={c.note}>{note}</p>}
+        </div>
+      </div>
+
+      <Gallery photos={photos} at={open} onClose={() => setOpen(null)} onMove={setOpen} labels={labels} />
+    </>
+  );
+}
+
 /** The practical questions: the first answer open, and opening another closes it. */
 export function Answers({ items }: { items: { title: string; body: ReactNode }[] }) {
   const base = useId();

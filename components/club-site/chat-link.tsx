@@ -10,6 +10,8 @@ export function ChatLink(props: ComponentProps<typeof ContactLink>) {
     <ContactLink
       {...props}
       onClick={e => {
+        props.onClick?.(e);
+        if (e.defaultPrevented) return;
         // a new tab or window was asked for: that is the link's
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         if (openGuestChat()) e.preventDefault();

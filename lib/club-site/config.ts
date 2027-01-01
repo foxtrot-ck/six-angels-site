@@ -2,6 +2,7 @@
 // APIs: next.config.ts (through themes/index.ts), proxy.ts and the tests all import it.
 
 import type { PhoneLayout } from './phone-layout';
+import type { WomenView } from './women-view';
 
 /** a page language the club site's own strings exist in (lib/club-site/i18n.ts) */
 export type ClubLanguage = 'en' | 'de' | 'fr' | 'it';
@@ -47,7 +48,8 @@ export interface ClubSiteConfig {
    * Nothing changes from 900px up. Unknown or missing: sheet, with a build warning.
    */
   phoneProfile?: PhoneLayout;
-  /** for the pitch: a switch at the top of her page on phones that shows every phone layout; `phoneProfile` comes first */
+  /** for the pitch: switches in the phone's menu for her page there: every layout (`phoneProfile` comes first), the shape
+   *  of the sheet's edge and the slow zoom */
   phoneLayoutSwitch?: boolean;
   /** for the pitch: one choice in the menu between the site's looks, white, grey and dark (lib/club-site/skin.ts) */
   skinSwitch?: boolean;
@@ -73,6 +75,12 @@ export interface ClubSiteConfig {
    * as "directory" (lib/club-site/settings-schema.ts).
    */
   girlsList?: 'cards' | 'directory';
+  /**
+   * the angels chrome's women page (lib/club-site/women-view.ts): the ways it shows the women, one behind the other
+   * ("flight", the default), side by side ("row") or as photo cards ("grid"). The first is what a visitor gets; with more
+   * than one, a small switch beside the filter changes between them
+   */
+  womenViews?: readonly [WomenView, ...WomenView[]];
   /**
    * how the club page opens: straight into its sections ("sections", the default), or as a story after
    * becaneparis.com ("story", components/club-site/club-story.tsx): a night at the club in chapters, told through the

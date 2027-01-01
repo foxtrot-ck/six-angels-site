@@ -23,6 +23,7 @@ npm run lint && npm run typecheck && npm test && CLUB_SITE=six-angels npm run bu
 5. **Pictures**: `public/club-art/six-angels` holds placeholder rooms (Unsplash, `CREDITS.md`) and AI-generated example
    women. Replace the rooms; the examples leave by themselves once a real woman is shown.
 6. **Going live**: set `FCKCO_REALM`, `CLUB_SITE_PASSWORD` and `CLUB_SITE_SECRET`, and connect the gateway (`.env.example`).
+   A demo open to everyone takes `CLUB_SITE_OPEN=on` in place of the password.
    `skinSwitch`, `phoneLayoutSwitch` and `installPrompt` in the config are off or on per club.
 
 Real women never appear without their consent, and real club content is never committed.

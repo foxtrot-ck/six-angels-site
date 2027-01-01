@@ -19,7 +19,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Actions, EveningPage, type EveningProfile } from './evening-page';
 import { HerStage, type StagePage } from './her-stage';
-import { Answers, OfferList, PhotoSide } from './her-stage-parts';
+import { Answers, OfferList, PhotoPage } from './her-stage-parts';
 import type { EveningWords } from './words';
 import s from './evening.module.css';
 import sc from './scrub.module.css';
@@ -61,16 +61,30 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
           </div>
         </>
       ),
+      // the decision side: where, who, and when, as short rows; Write / Call are in the rail above
       right: (
         <>
-          {status}
-          <Actions p={p} w={w} large />
-          {(bits.length > 0 || p.house) && (
-            <p className={c.bits}>
-              {p.house && <Link href={p.house.href}>{w.house(p.house.town)}</Link>}
-              {p.house && bits.length > 0 ? '  ·  ' : ''}
-              {bits.join('  ·  ')}
+          {p.house && (
+            <p className={c.kicker}>
+              <Link href={p.house.href} className={c.inlineLink}>
+                {w.house(p.house.town)}
+              </Link>
             </p>
+          )}
+          {bits.length > 0 && <p className={c.statement}>{bits.join('  ·  ')}</p>}
+          {p.week.length > 0 && (
+            <dl className={c.facts}>
+              <div>
+                <dt>{w.week}</dt>
+                <dd>
+                  <ul className={c.days}>
+                    {p.week.slice(0, 3).map(d => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            </dl>
           )}
         </>
       ),
@@ -81,8 +95,7 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
             id: 'photos',
             tab: w.stage.photos,
             look: dress,
-            left: <PhotoSide photos={photos} show={0} labels={gallery} />,
-            right: photos.length > 1 ? <PhotoSide photos={photos} show={1} rest labels={gallery} /> : undefined,
+            whole: <PhotoPage photos={photos} labels={gallery} note={p.control} />,
           } satisfies StagePage,
         ]
       : []),
@@ -167,7 +180,6 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
       right: (
         <>
           <p className={c.statement}>{p.endLine}</p>
-          <Actions p={p} w={w} large />
           <Answers items={p.questions.map(q => ({ title: q.title, body: <p>{q.body}</p> }))} />
         </>
       ),
@@ -188,8 +200,6 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
           pages={pages}
           looks={p.looks}
           label={label}
-          name={p.name}
-          age={p.age}
           backdrop={p.backdrop}
           mark={p.others.map(o => o.name).join('  ·  ')}
           afterTab={w.stage.more}
@@ -200,16 +210,16 @@ export function HerStagePage({ p, w, back = '/women', phone }: { p: EveningProfi
               {w.back}
             </Link>
           }
-          dock={
+          id={
             <>
-              <p className={c.dockName}>
+              <p className={c.dockName} title={p.name}>
                 {p.name}
-                {p.age ? <span>{p.age}</span> : null}
               </p>
+              {p.age ? <span className={c.dockAge}>{p.age}</span> : null}
               {status}
-              <Actions p={p} w={w} />
             </>
           }
+          actions={<Actions p={p} w={w} />}
           after={
             p.others.length > 0 ? (
               <section className={c.others} aria-label={w.others}>

@@ -1,0 +1,7 @@
+/* The women as photo cards (women-grid.tsx): an ordinary page that scrolls, in the measures of the row and the flight. */
+.page { max-width: none; margin: 0; padding: calc(var(--bar-room) + 4px) 16px calc(var(--foot-room) + 16px); }
+.title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.filter { margin-bottom: 14px; }
+.nobody { padding: 40px 0; color: var(--a-dim); font-size: 16px; }
+@media (min-width: 768px) { .page { padding: 8px max(32px, calc((100vw - 1280px) / 2)) 48px; } }
+.note { padding-top: 14px; text-align: right; font-size: 11.5px; line-height: 1.4; color: var(--a-dim); }

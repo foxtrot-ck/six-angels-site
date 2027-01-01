@@ -12,17 +12,17 @@ const data = (shifts: ReturnType<typeof shift>[], unreadHouses?: string[]) =>
 
 describe('the venues on the page', () => {
   it('are those with someone in on that day, and one comes back on the day someone is', () => {
-    const [today, friday, saturday] = studioDays(data([shift('a', 24, 'zug'), shift('a', 25, 'schlieren'), shift('b', 25, 'schlieren')]));
-    expect(today!.shown).toEqual(['zug']);
-    expect(today!.at).toEqual({ a: 'zug' });
+    const [today, friday, saturday] = studioDays(data([shift('a', 24, 'waedenswil'), shift('a', 25, 'schlieren'), shift('b', 25, 'schlieren')]));
+    expect(today!.shown).toEqual(['waedenswil']);
+    expect(today!.at).toEqual({ a: 'waedenswil' });
     expect(friday!.shown).toEqual(['schlieren']);
     expect(saturday!.shown).toEqual([]);
     expect(saturday!.sum).toBe('Nobody listed on Saturday');
   });
 
   it('keep one whose roster could not be read, which is not an empty one', () => {
-    const [today] = studioDays(data([shift('a', 24, 'zug')], ['staefa']));
-    expect(today!.shown).toEqual(['staefa', 'zug']);
+    const [today] = studioDays(data([shift('a', 24, 'waedenswil')], ['staefa']));
+    expect(today!.shown).toEqual(['staefa', 'waedenswil']);
     expect(today!.counts.staefa).toBeUndefined();
     // nothing read at all: never "nobody"
     expect(studioDays(data([], ['staefa']))[0]!.sum).toBe('Not known right now');

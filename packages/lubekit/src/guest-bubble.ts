@@ -10,20 +10,24 @@
 // buttons open the chat with openGuestChat() (./guest-open.ts).
 //
 // The visitor's token lives in localStorage: the conversation is there again when they come back in the same browser,
-// until it is deleted (30 days) or they remove it. Saved with an f-ck/id, it opens on f-ck.co on any device.
+// until it is deleted (30 days) or they remove it. Saved with a l-ck/key, it opens on f-ck.co on any device.
 //
 // Looks: set these CSS properties on `[data-guest-chat]` (all optional):
 //   --guest-chat-accent, --guest-chat-on-accent, --guest-chat-surface, --guest-chat-text, --guest-chat-muted,
 //   --guest-chat-line, --guest-chat-radius, --guest-chat-font, --guest-chat-bottom, --guest-chat-side, --guest-chat-z,
 //   --guest-chat-open-z (while the chat is open; over a bar fixed to the top, which would cover its close button)
 import { GUEST_OPEN_EVENT } from './guest-open.ts';
-import { GUEST_WORDS, type GuestLang, type GuestWords } from './guest-words.ts';
+import { guestWords, isGuestLang, type GuestLang, type GuestWords } from './guest-words.ts';
 
 export interface GuestBubbleOptions {
   /** the site's route (./guest-chat.ts); default /api/guest-chat */
   endpoint?: string;
   /** en, de, fr or it; anything else is English */
   lang?: string;
+  /** du, tu and tu in place of Sie, vous and Lei, for a site that speaks to its visitors that way */
+  informal?: boolean;
+  /** the club's name as the site writes it, in place of the gateway's; not where the visitor chooses between clubs */
+  club?: string;
   /** the profile_id of the woman whose own page this is */
   profile?: string;
   /**
@@ -35,7 +39,7 @@ export interface GuestBubbleOptions {
   parent?: HTMLElement;
 }
 
-interface Message { id: string; mine: boolean; body: string; created_at: string }
+interface Message { id: string; mine: boolean; body: string; /** the club's or her message was held back: a line in its place */ held?: boolean; created_at: string }
 interface Club { club_id: string; name: string | null }
 interface Worker { profile_id: string; name: string }
 interface Thread { club_id: string | null; name: string | null; writable: boolean; saved?: boolean; messages: Message[] }
@@ -65,7 +69,7 @@ button:disabled{cursor:default;opacity:.55}
 h2{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icon{display:grid;place-items:center;width:44px;height:44px}
 .icon svg{width:20px;height:20px}
-.log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.log{flex:1;min-height:64px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .note{color:var(--muted);font-size:13px}
 .whom{font-size:14px;font-weight:600}
 .msg{max-width:85%;align-self:flex-start;display:grid;gap:2px}
@@ -73,14 +77,18 @@ h2{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overfl
 .msg p{padding:8px 13px;border-radius:var(--radius);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.mine p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .msg small{color:var(--muted);font-size:12px;padding:0 4px}
-form{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+form{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line);min-height:0;overflow-y:auto}
 label{display:block;font-size:13px;font-weight:600}
+.held{color:var(--muted);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);padding:8px 12px}
+.back{display:grid;gap:6px;font-size:13px;border-left:3px solid var(--accent);padding-left:10px}
+.back .second{width:auto;justify-self:start}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 label+select{margin-top:6px}
 textarea,select{width:100%;padding:10px 12px;border:1px solid var(--muted);background:var(--surface);font-size:16px}
-textarea{resize:none;min-height:66px}
+textarea{display:block;flex:1;min-width:0;resize:none;height:46px;max-height:118px;line-height:24px}
+.write{display:flex;align-items:flex-end;gap:8px}
 select{min-height:44px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.row .note{flex:1;min-width:0}
 .main{min-height:44px;padding:0 18px;background:var(--accent);color:var(--on-accent);font-weight:600}
 .quiet{min-height:44px;padding:0 8px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .error{color:var(--text);font-size:13px;font-weight:600;border-left:3px solid var(--accent);padding-left:10px}
@@ -88,12 +96,20 @@ select{min-height:44px}
 .keep{padding:8px 16px 0}
 .second{width:100%;min-height:44px;padding:0 18px;border:1px solid var(--muted);font-weight:600}
 .ends{padding:12px 16px;border-top:1px solid var(--line)}
-@media (max-width:480px){.root.open{left:0;right:0;bottom:0}.panel{width:100%;height:min(620px,calc(100dvh - 24px));border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
-@media (max-height:480px){.root.open{bottom:0}.panel{height:100dvh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}.panel>*{flex-shrink:0}.log{flex:1 0 140px}.head{position:sticky;top:0;z-index:1;background:var(--surface)}}
+.more{display:none}
+.more svg{stroke-width:3.5}
+.panel:focus{outline:none}
+@media (max-width:480px){.root.open{left:0;right:0;bottom:0}.panel{width:100%;height:min(620px,calc(100dvh - 8px - env(safe-area-inset-top)));border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+@media (max-width:480px),(max-height:640px){.head{padding:4px 4px 4px 16px}.log{padding:12px 16px}form,.ends{padding:8px 12px}.more{display:grid}.panel:not(.all) :is(.foot,.keep){display:none}}
+@media (max-height:480px){.root.open{bottom:0}.panel{height:calc(100dvh - 8px);border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+.root.keys{top:var(--at);bottom:auto;height:var(--room);display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+.keys .panel{pointer-events:auto;height:min(620px,calc(var(--room) - 8px - env(safe-area-inset-top)));padding-bottom:0}
+.keys :is(.foot,.keep,.hint){display:none}
+.keys .log{min-height:0}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
 `;
 
-const ICONS = { chat: 'M4 5h16v11H9l-5 4V5z', close: 'M6 6l12 12M18 6L6 18' };
+const ICONS = { more: 'M5 12h.01M12 12h.01M19 12h.01', chat: 'M4 5h16v11H9l-5 4V5z', close: 'M6 6l12 12M18 6L6 18' };
 function icon(path: string): SVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -150,20 +166,29 @@ export const unreadCount = (messages: Pick<Message, 'id' | 'mine'>[], seen: stri
 
 class Refused extends Error {
   readonly code: string;
-  constructor(code: string) {
+  /** the filter's: the ticket for "this was a mistake", the text it is for, and whether the other side sees a line */
+  readonly held?: { held: string; text: string; told: boolean };
+  constructor(code: string, held?: Refused['held']) {
     super(code);
     this.code = code;
+    this.held = held;
   }
 }
 
-const isLang = (v: string | undefined): v is GuestLang => !!v && Object.hasOwn(GUEST_WORDS, v);
+/** the name over a conversation: hers, or the club's, which a site with one club may write its own way (`own`) */
+export function chatName(state: { clubs: Pick<Club, 'name'>[]; worker?: { name: string } | null; thread: { name: string | null } | null } | null, toHer: boolean, own?: string): string | null {
+  const clubs = state?.clubs ?? [];
+  if (toHer) return state?.thread?.name ?? state?.worker?.name ?? null;
+  if (own && clubs.length < 2) return own;
+  return state?.thread?.name ?? (clubs.length === 1 ? clubs[0]!.name : null);
+}
 
 /** puts the chat button on the page; returns what takes it off again */
 export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const endpoint = options.endpoint ?? '/api/guest-chat';
   const short = options.lang?.slice(0, 2).toLowerCase();
-  const lang: GuestLang = isLang(short) ? short : 'en';
-  const w: GuestWords = GUEST_WORDS[lang];
+  const lang: GuestLang = isGuestLang(short) ? short : 'en';
+  const w: GuestWords = guestWords(lang, options.informal);
   const time = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' });
   // her page: her own conversation, until the first answer says that a chat here goes to the club
   const herPage = options.profile?.toLowerCase();
@@ -190,15 +215,23 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const launch = el('button', { type: 'button', className: 'launch', 'aria-haspopup': 'dialog' }, icon(ICONS.chat), el('span', {}, w.open), count);
   const title = el('h2', { id: 'title' });
   const close = el('button', { type: 'button', className: 'icon', 'aria-label': w.close }, icon(ICONS.close));
+  // on a small screen: what is under the message box otherwise (save, report, delete)
+  const more = el('button', { type: 'button', className: 'icon more', 'aria-label': w.more, 'aria-expanded': 'false' }, icon(ICONS.more));
   const whom = el('p', { className: 'whom', hidden: true });
   const intro = el('p', { className: 'note' }, w.stored);
   const log = el('div', { className: 'log', role: 'log', 'aria-label': w.log, tabIndex: 0 }, whom, intro);
   const club = el('select', { id: 'club' });
   const clubField = el('div', { hidden: true }, el('label', { htmlFor: 'club' }, w.club), club);
-  const text = el('textarea', { id: 'text', rows: 2, maxLength: MAX, placeholder: w.placeholder });
+  const text = el('textarea', { id: 'text', rows: 1, maxLength: MAX, placeholder: w.placeholder, enterKeyHint: 'send' });
   const error = el('p', { className: 'error', role: 'alert', hidden: true });
+  // a message that was held back: why, and the button that says it was a mistake
+  const backText = el('p');
+  const backHelp = el('p', { className: 'note' });
+  const mistake = el('button', { type: 'button', className: 'second' }, w.held.mistake);
+  const back = el('div', { className: 'back', role: 'alert', hidden: true }, backText, mistake, backHelp);
+  let heldBack: Refused['held'];
   const send = el('button', { type: 'submit', className: 'main' }, w.send);
-  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text' }, w.label), text, error, el('div', { className: 'row' }, el('span', { className: 'note' }, w.noContacts), send));
+  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text', className: 'unseen' }, w.label), error, back, el('div', { className: 'write' }, text, send), el('p', { className: 'note hint' }, w.noContacts));
   const ends = el('p', { className: 'ends note', role: 'status', hidden: true }, w.closed);
   const reportBtn = el('button', { type: 'button', className: 'quiet' }, w.report);
   const deleteBtn = el('button', { type: 'button', className: 'quiet' }, w.remove);
@@ -215,7 +248,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const confirm = el('button', { type: 'submit', className: 'main' });
   const cancel = el('button', { type: 'button', className: 'quiet' }, w.cancel);
   const aside = el('form', { hidden: true }, asideText, reasonField, asideError, el('div', { className: 'row' }, cancel, confirm));
-  const panel = el('div', { className: 'panel', role: 'dialog', 'aria-labelledby': 'title', hidden: true }, el('div', { className: 'head' }, title, close), log, form, ends, aside, keep, foot);
+  const panel = el('div', { className: 'panel', role: 'dialog', 'aria-labelledby': 'title', tabIndex: -1, hidden: true }, el('div', { className: 'head' }, title, more, close), log, form, ends, aside, keep, foot);
   root.append(panel, launch);
   const shadow = host.attachShadow({ mode: 'open' });
   // a constructed sheet: allowed also where the site's policy refuses inline styles
@@ -237,10 +270,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     root.hidden = !state || (!(toHer ? her : clubs.length) && !t);
     root.classList.toggle('open', isOpen);
     panel.hidden = !isOpen;
-    title.textContent = t?.name ?? her?.name ?? (!toHer && clubs.length === 1 ? clubs[0]!.name : null) ?? w.open;
+    const named = chatName(state, toHer, options.club);
+    title.textContent = named ?? w.open;
     // on her page it must be plain who reads this
-    const name = t?.name ?? her?.name;
-    whom.textContent = toHer ? (name ? w.toHer.replace('{name}', () => name) : '') : herPage ? w.toClub : '';
+    whom.textContent = toHer ? (named ? w.toHer.replace('{name}', () => named) : '') : herPage ? w.toClub : '';
     whom.hidden = !whom.textContent;
     clubField.hidden = !!t || toHer || clubs.length < 2;
     if (!t && [...club.options].map(o => o.value).join() !== clubs.map(c => c.club_id).join()) club.replaceChildren(...clubs.map(c => el('option', { value: c.club_id }, c.name ?? '—')));
@@ -250,6 +283,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     aside.hidden = !asking;
     foot.hidden = !t || !!asking;
     keep.hidden = !t || !!asking;
+    more.hidden = foot.hidden;
     saveBtn.hidden = !!t?.saved;
     savedNote.hidden = !t?.saved;
     send.disabled = busy;
@@ -267,7 +301,8 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       if (shown.has(m.id)) continue;
       shown.add(m.id);
       added = true;
-      log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (t?.name ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
+      if (m.held) log.append(el('p', { className: 'held' }, `${w.held.line} ${time.format(new Date(m.created_at))}`));
+      else log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (named ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
     }
     if (added && isOpen) log.scrollTop = log.scrollHeight;
 
@@ -281,6 +316,15 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   }
 
   function say(where: HTMLElement, e: unknown) {
+    if (e instanceof Refused && e.held) {
+      heldBack = e.held;
+      backText.textContent = heldBack.told ? `${w.held.notSent} ${w.held.told}` : w.held.notSent;
+      backHelp.textContent = w.held.help;
+      mistake.hidden = false;
+      mistake.disabled = false;
+      back.hidden = false;
+      return;
+    }
     const code = e instanceof Refused ? e.code : '';
     where.textContent = Object.hasOwn(w.errors, code) ? w.errors[code as keyof GuestWords['errors']] : w.errors.unavailable;
     where.hidden = false;
@@ -294,8 +338,8 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       method, cache: 'no-store', credentials: 'same-origin', body: json === undefined ? undefined : JSON.stringify(json),
       headers: { ...(token ? { 'X-Guest-Token': token } : {}), ...(json === undefined ? {} : { 'Content-Type': 'application/json' }) },
     });
-    const body = (await r.json().catch(() => ({}))) as { error?: string };
-    if (!r.ok) throw new Refused(body.error ?? '');
+    const body = (await r.json().catch(() => ({}))) as { error?: string; held?: string; text?: string; told?: boolean };
+    if (!r.ok) throw new Refused(body.error ?? '', body.error === 'nasty_message' && body.held && body.text ? { held: body.held, text: body.text, told: !!body.told } : undefined);
     return body as T;
   }
 
@@ -332,6 +376,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     busy = true;
     version++;
     where.hidden = true;
+    back.hidden = true;
     draw();
     try {
       await fn();
@@ -349,20 +394,71 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     }
   }
 
+  // ---- the room there is
+  /** the last message is in view: it stays there while the space for the conversation changes (keyboard, a longer text, a turned phone) */
+  let atEnd = true;
+  let size = '';
+  const sizeOf = () => `${log.clientWidth}x${log.clientHeight}`;
+  let textWidth = 0;
+  const stay = new ResizeObserver(() => {
+    size = sizeOf();
+    if (atEnd) log.scrollTop = log.scrollHeight;
+    if (text.clientWidth === textWidth) return;
+    // another width breaks the text into other lines. In the next frame: a new height in here would call this again
+    textWidth = text.clientWidth;
+    requestAnimationFrame(grow);
+  });
+  stay.observe(log);
+  stay.observe(text);
+
+  /**
+   * A phone's keyboard lies over the page and makes only the visual viewport smaller: what is fixed to the bottom, and
+   * dvh, stay behind it. While it is up, the chat takes exactly what is still in view. Not while the page is zoomed in.
+   */
+  const view = window.visualViewport;
+  function fit() {
+    const keys = isOpen && !!view && view.scale < 1.05 && document.documentElement.clientHeight - view.height > 40;
+    root.classList.toggle('keys', keys);
+    if (!keys) return;
+    root.style.setProperty('--at', `${view.offsetTop}px`);
+    root.style.setProperty('--room', `${view.height}px`);
+  }
+
+  /** the message box is as high as its text, up to four lines (CSS) */
+  function grow() {
+    text.style.height = 'auto';
+    // the border is not in scrollHeight; hidden, it has no height to read
+    text.style.height = text.scrollHeight ? `${text.scrollHeight + 2}px` : '';
+  }
+
+  /** into the message box; on a touch screen only into the dialog, so the keyboard does not cover what is there to read */
+  function land() {
+    if (window.matchMedia('(pointer: coarse)').matches) panel.focus({ preventScroll: true });
+    else (form.hidden ? close : text).focus();
+  }
+
+  function showAll(on: boolean) {
+    panel.classList.toggle('all', on);
+    more.setAttribute('aria-expanded', String(on));
+  }
+
   // ---- what the visitor does
   function setOpen(next: boolean) {
     isOpen = next;
+    showAll(false);
     draw();
+    fit();
     plan();
     if (next) {
       log.scrollTop = log.scrollHeight;
-      (form.hidden ? close : text).focus();
+      land();
       if (state?.thread) void read();
     } else (from?.isConnected ? from : launch).focus();
   }
 
   function ask(what: typeof asking) {
     asking = what;
+    showAll(false);
     asideError.hidden = true;
     if (what) {
       [asideText.textContent, confirm.textContent] = ASK[what];
@@ -370,7 +466,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     }
     draw();
     if (what) (what === 'report' ? reason : what === 'save' ? confirm : cancel).focus();
-    else (form.hidden ? close : text).focus();
+    else land();
   }
 
   launch.addEventListener('click', () => {
@@ -378,6 +474,37 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     setOpen(true);
   });
   close.addEventListener('click', () => setOpen(false));
+  more.addEventListener('click', () => {
+    // the keyboard would leave no room for it
+    text.blur();
+    showAll(!panel.classList.contains('all'));
+  });
+  text.addEventListener('input', grow);
+  mistake.addEventListener('click', async () => {
+    const told = heldBack;
+    if (!told || mistake.disabled) return;
+    mistake.disabled = true;
+    let help = w.held.thanks, done = true;
+    try {
+      await call('POST', { action: 'held', held: told.held, body: told.text });
+    } catch {
+      help = w.errors.unavailable;
+      done = false;
+    }
+    // another message was held back in the meantime: the note and its button are about that one now
+    if (heldBack !== told) return;
+    mistake.hidden = done;
+    mistake.disabled = false;
+    backHelp.textContent = help;
+  });
+  log.addEventListener('scroll', () => {
+    // a new size not dealt with yet: that moved it, not the visitor
+    if (size === sizeOf()) atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  });
+  // the message box keeps the focus: the keyboard stays, and nothing moves away under the finger
+  send.addEventListener('mousedown', e => e.preventDefault());
+  view?.addEventListener('resize', fit);
+  view?.addEventListener('scroll', fit);
   reportBtn.addEventListener('click', () => ask('report'));
   deleteBtn.addEventListener('click', () => ask('delete'));
   saveBtn.addEventListener('click', () => ask('save'));
@@ -408,6 +535,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       const r = await call<{ token: string | null; message: Message }>('POST', toHer ? { body, profile_id: herPage } : { body, club_id: to });
       if (r.token) visit.set({ token: r.token });
       text.value = '';
+      grow();
       const t = state?.thread && !r.token ? state.thread : { club_id: to ?? null, name: her?.name ?? clubs.find(c => c.club_id === to)?.name ?? null, writable: true, messages: [] };
       state = { ...state, clubs, thread: { ...t, messages: [...t.messages, r.message] } };
     });
@@ -444,10 +572,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       }
     });
   });
-  const back = () => {
+  const returned = () => {
     if (document.visibilityState === 'visible' && state?.thread) void read();
   };
-  document.addEventListener('visibilitychange', back);
+  document.addEventListener('visibilitychange', returned);
   // another tab of this site began, removed or read the conversation (key: null when everything was cleared)
   const elsewhere = (e: StorageEvent) => {
     if (e.key !== visit.key && e.key !== null) return;
@@ -465,7 +593,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     e.preventDefault();
     const at = document.activeElement;
     from = at instanceof HTMLElement && at !== document.body ? at : null;
-    if (isOpen) (form.hidden ? close : text).focus();
+    if (isOpen) land();
     else setOpen(true);
   };
   window.addEventListener(GUEST_OPEN_EVENT, asked);
@@ -475,7 +603,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   return () => {
     alive = false;
     window.clearTimeout(timer);
-    document.removeEventListener('visibilitychange', back);
+    stay.disconnect();
+    view?.removeEventListener('resize', fit);
+    view?.removeEventListener('scroll', fit);
+    document.removeEventListener('visibilitychange', returned);
     window.removeEventListener('storage', elsewhere);
     window.removeEventListener(GUEST_OPEN_EVENT, asked);
     host.remove();

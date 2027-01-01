@@ -33,7 +33,7 @@
   --t-out: 600ms;
   --t-wait: 480ms;
   --t-in: 1150ms;
-  --t-look: 1350ms;
+  --t-look: 1000ms;
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --pad: clamp(28px, 3.4vw, 56px);
   /* the strip along the top, and the row of tabs she stands on */
@@ -47,8 +47,9 @@
   /* her figure is three times as tall as wide: half her width, and the air kept free beside her */
   --fig-h: calc(var(--stage-h) - var(--bar) - 18px);
   --half: calc(var(--fig-h) * .163 + clamp(18px, 2.4vw, 40px));
-  /* her name on the cover: as wide as the stage allows, never taller than a third of it */
-  --name: min(clamp(56px, 21vw, 360px), calc(150vw / var(--chars, 6)), 36svh);
+  /* her name on the cover: a title, not a wall. Short names cap at ~12vw / a fifth of the stage; long names shrink by
+     their length so they always fit across about two thirds of the window */
+  --name: max(44px, min(12vw, 210px, calc(105vw / var(--chars, 6)), 21svh));
   position: relative;
   height: calc(var(--stage-h) + var(--lift));
   min-height: calc(540px + var(--lift));
@@ -56,8 +57,6 @@
   color: var(--a-text);
 }
 :global(html.dark) .stage { --glass: rgb(255 255 255 / .08); }
-/* different outfits, not layers of one: a short change, so two outfits are not seen through each other for long */
-.stage[data-outfits] { --t-look: 400ms; }
 .backdrop { position: absolute; inset: 0; z-index: 0; }
 /* the room itself is studio-room.tsx, the one behind every page; .backdrop is only for a photographed studio */
 /* her shadow on the floor: close and dark under her feet, wide and soft around them */
@@ -66,19 +65,14 @@
 
 /* ------------------------------------------------------------------ her, in the middle */
 
-.name { position: absolute; inset: calc(var(--lift) + var(--stage-h) * .055) 0 auto; z-index: 0; text-align: center; pointer-events: none; opacity: 0; transform: scale(.975); transition: opacity var(--t-out) ease, transform var(--t-in) var(--ease-in-out); }
-.stage[data-first] .name { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
-.name p { margin: 0; white-space: nowrap; font-size: var(--name); font-family: var(--a-name-face, inherit); font-weight: var(--a-name-weight, 800); line-height: .8; letter-spacing: var(--a-name-tracking, -.055em); }
-.name span { margin-left: .06em; font-size: .26em; font-weight: 600; letter-spacing: -.02em; vertical-align: top; }
-
-.figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; }
+.figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; isolation: isolate; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait); }
+/* a page with its own middle (her photos): she steps out of the column it stands in */
+.figure[data-away] { opacity: 0; transition: opacity var(--t-out) var(--ease-in-out); }
 .figure::before { content: ''; position: absolute; left: -8%; right: -8%; bottom: -10px; height: 26px; background: radial-gradient(closest-side, rgb(0 0 0 / .3), rgb(0 0 0 / .1) 60%, transparent); }
-/* her looks: the outer of two looks fades (in or away) over the inner one, which stands whole underneath until the
-   fade is done (her-stage.tsx lookMove), so she is never see-through */
-.look { position: absolute; inset: 0; opacity: 0; }
+/* one look dissolves into the next: both fade on the same curve and their light adds up (plus-lighter, inside the
+   figure's own group), so where they overlap she stays solid and the room never shows through her */
+.look { position: absolute; inset: 0; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--t-look) cubic-bezier(.45, 0, .55, 1) 160ms; }
 .look[data-on] { opacity: 1; }
-.look[data-move='fade'] { transition: opacity var(--t-look) var(--ease-in-out) 220ms; }
-.look[data-move='hold'] { transition: opacity 0s linear calc(var(--t-look) + 220ms); }
 .look svg { display: block; width: 100%; height: 100%; }
 
 /* ------------------------------------------------------------------ her pages: the two sides of her */
@@ -105,15 +99,23 @@
 .side[data-side='right'] { left: calc(50% + var(--half)); transform: translateX(26px); }
 .page[data-on] .side { opacity: 1; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
 .page[data-on] .side[data-side='right'] { transition-delay: calc(var(--t-wait) + 200ms); }
-/* centred beside her; a column longer than the screen starts at its top and scrolls */
-.sideIn { margin-block: auto; padding-block: 8px; }
+/* One fixed frame on every page: the same column width each side of her, and both columns hang from one shared line, so
+   only what is in them changes. Left is always her (her words, her character), right is what the visitor acts on. A
+   column that is ever longer than the screen still scrolls inside itself. */
+.side { --col: clamp(300px, 25vw, 440px); }
+.sideIn { margin-block: clamp(20px, 9svh, 96px) auto; padding-block: 8px; }
 .sideIn > :last-child { margin-bottom: 0; }
-
-/* the cover: both sides start on one line under her name */
-.page[data-id='her'] .side { top: calc(var(--lift) + var(--stage-h) * .055 + var(--name) * (.8 + var(--tail, 0)) + clamp(20px, 4svh, 44px)); }
-.page[data-id='her'] .sideIn { margin-block: 0 auto; }
-/* her photos get the room */
-.page[data-id='photos'] .side { --col: clamp(480px, 38vw, 760px); }
+/* the left column leans on her: set flush to her side */
+.side[data-side='left'] .sideIn { text-align: right; }
+.side[data-side='left'] .text, .side[data-side='left'] .facts { margin-left: auto; }
+.side[data-side='left'] .facts > div { text-align: left; }
+/* her photos: the chosen photo stands where she stands, so the columns step out to make room for it */
+/* on a tall, narrow window the photo gives way, so that each column keeps 150px for the small prints and the arrows */
+.page[data-id='photos'] {
+  --gap: clamp(18px, 2.4vw, 40px);
+  --photo-w: min(var(--fig-h) * .688, 100vw - 2 * (var(--pad) + var(--gap) + 150px));
+  --half: calc(var(--photo-w) / 2 + var(--gap));
+}
 
 /* ------------------------------------------------------------------ the type */
 
@@ -202,22 +204,43 @@
 
 /* ------------------------------------------------------------------ the strip along the top */
 
-.top { position: absolute; z-index: 4; left: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; }
-.dock { position: absolute; z-index: 4; right: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; gap: 18px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity var(--t-out) ease, transform var(--t-out) ease, visibility 0s linear var(--t-out); }
-.dock[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
-.dock .status { margin: 0; font-weight: 500; white-space: nowrap; }
-.dock :global(*) { flex-wrap: nowrap; }
-.dockName { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
-.dockName span { margin-left: 6px; font-size: 14px; font-weight: 600; color: var(--a-dim); vertical-align: top; }
+/* the identity rail: never moves, never changes between pages. A four-letter name and a twenty-letter one sit the same
+   way: the name only ever gets cut short with an ellipsis, it never resizes the layout */
+.rail { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: var(--lift); height: var(--head); display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--a-hair); }
+.railId { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.railRule { align-self: center; flex: none; width: 1px; height: 22px; background: var(--a-hair); }
+.railActions { flex: none; display: flex; align-items: center; }
+.railActions :global(*) { flex-wrap: nowrap; }
+.rail .status { margin: 0; font-size: 14px; font-weight: 500; white-space: nowrap; align-self: center; }
+.dockName { margin: 0; min-width: 0; max-width: 28vw; overflow: hidden; text-overflow: ellipsis; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.025em; white-space: nowrap; }
+.dockAge { flex: none; font-size: 15px; font-weight: 600; color: var(--a-dim); }
+.inlineLink { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ------------------------------------------------------------------ her photos: the chosen one in her place */
+
+.center { position: absolute; left: 50%; bottom: calc(var(--bar) + 4px); transform: translate(-50%, 12px); opacity: 0; transition: opacity var(--t-out) var(--ease-in-out), transform var(--t-out) var(--ease-in-out); pointer-events: auto; }
+.page[data-on] .center { opacity: 1; transform: translateX(-50%); transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait), transform var(--t-in) var(--ease-in-out) var(--t-wait); }
+.center .print { width: var(--photo-w); }
+.center .print img { animation: photoIn var(--duration-4, 400ms) var(--ease-out, ease-out); }
+@keyframes photoIn { from { opacity: 0; } }
+.strip { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.strip .smallPrint { display: block; width: 64px; opacity: .55; transition: opacity var(--duration-2) ease, border-color var(--duration-2) ease; }
+.strip .smallPrint:hover { opacity: .85; }
+.strip .smallPrint[aria-pressed='true'] { opacity: 1; border-color: var(--a-text); }
+.stepper { display: flex; gap: 8px; margin-bottom: 16px; }
+.stepper button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: var(--a-text); cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
+.stepper button:hover { background: var(--a-text); color: var(--a-ground); }
+.side .allPhotos { margin-left: 0; }
+
+/* where the visitor is, quietly, at the bottom right */
+.count { position: absolute; z-index: 5; right: var(--pad); bottom: 18px; height: 48px; display: flex; align-items: center; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--a-dim); }
 
 /* ------------------------------------------------------------------ the tabs she stands on */
 
+/* the tabs and the step onward sit together, centred under her: one place to look for where to go */
+.bottom { position: absolute; z-index: 5; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; }
 .tabs {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
+  position: relative;
   width: max-content;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
@@ -233,20 +256,17 @@
 .tabs button[aria-current] { color: var(--a-ground); }
 .tabPill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: var(--a-text); transform: translateX(calc(var(--i) * 100%)); transition: transform 800ms var(--ease-in-out); }
 
-.next { position: absolute; z-index: 5; right: var(--pad); bottom: 19px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid var(--a-text); border-radius: 999px; background: none; color: var(--a-text); font: inherit; font-size: 14px; cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
-.next span { color: var(--a-dim); transition: color var(--duration-2) ease; }
-.next strong { font-weight: 600; }
+.next { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--a-hair); border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px); color: var(--a-text); cursor: pointer; transition: background var(--duration-2) ease, color var(--duration-2) ease, border-color var(--duration-2) ease; }
 .next svg { transition: transform var(--duration-3) var(--ease-out); }
-.next:hover { background: var(--a-text); color: var(--a-ground); }
-.next:hover span { color: inherit; opacity: .7; }
+.next:hover { background: var(--a-text); border-color: var(--a-text); color: var(--a-ground); }
 .next:hover svg { transform: translateY(2px); }
 
-.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 24px; display: flex; align-items: center; gap: 14px; font-size: 12px; line-height: 1.2; color: var(--a-dim); }
+.corner { position: absolute; z-index: 5; left: var(--pad); bottom: 18px; height: 48px; display: flex; align-items: center; gap: 14px; font-size: 12px; line-height: 1.2; color: var(--a-dim); }
 .motion { display: inline-flex; padding: 3px; border: 1px solid var(--a-hair); border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .motion span { padding: 5px 9px; border-radius: 999px; transition: background var(--duration-2) ease, color var(--duration-2) ease; }
 .motion span[data-on] { background: var(--a-text); color: var(--a-ground); }
 
-.tabs button:focus-visible, .next:focus-visible, .motion:focus-visible, .print:focus-visible, .smallPrint:focus-visible, .allPhotos:focus-visible, .answer button:focus-visible, .backUp:focus-visible { outline: 2px solid var(--a-text); outline-offset: 3px; }
+.tabs button:focus-visible, .next:focus-visible, .motion:focus-visible, .print:focus-visible, .smallPrint:focus-visible, .allPhotos:focus-visible, .answer button:focus-visible, .backUp:focus-visible, .stepper button:focus-visible { outline: 2px solid var(--a-text); outline-offset: 3px; }
 
 /* ------------------------------------------------------------------ after her: the women before and after her */
 
@@ -285,13 +305,14 @@
 @media (max-width: 1239px) {
   .stage { --bar: 74px; }
   .tabs button { min-width: 0; padding: 0 14px; }
-  /* her name in the strip would run into her hair: the tab under her already says whose page this is */
-  .dockName { display: none; }
+  /* her name stays, this rail is where the page says it; a long one is cut short before it reaches her hair */
+  .dockName { max-width: 16vw; font-size: 22px; }
   .corner { flex-direction: column-reverse; align-items: flex-start; gap: 6px; bottom: 14px; }
   .next span { display: none; }
 }
 /* the tabs need the width: "Next" is its arrow, the tab it goes to stays its name for a screen reader */
 @media (max-width: 1099px) {
+  .dockName { max-width: 11vw; }
   .tabs button { padding: 0 8px; font-size: 13px; }
   .next { padding: 0 14px; }
   .next strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

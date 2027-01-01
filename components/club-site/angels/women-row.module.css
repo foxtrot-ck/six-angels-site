@@ -5,22 +5,30 @@
 .screen {
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --side: 16px;
-  /* the name, her roster line and, on a touch screen, one line about her */
-  --cap: 58px;
+  /* the name and, on a touch screen, where she is from */
+  --cap: 38px;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 500px;
+  height: 100dvh;
+  /* up and down is the script's (women-row.tsx), sideways the row's own */
+  touch-action: pan-x pinch-zoom;
   max-width: none;
   margin: 0;
   padding: 0 0 var(--foot-room);
 }
+/* fixed to the window: nothing to scroll and no rubber band, in a window of any height (the women shrink with it) */
+:global(html):has(.screen), :global(html):has(.screen) :global(body) { overflow: hidden; overscroll-behavior: none; }
 /* without a footer under it the page ends with this screen */
 :global(html):has(.screen):not(:has(footer)) :global(#main) { padding-bottom: 0; }
 
-.head { flex: none; display: grid; gap: 14px; padding: calc(var(--bar-room) + 4px) var(--side) 0; }
+/* on a phone the title, the filter and the views stand on one line (Matthew, 2026-12-30) */
+.head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: calc(var(--bar-room) + 4px) var(--side) 0; }
 
-.kicker { font-size: 13px; line-height: 18px; color: var(--a-dim); }
+.kicker { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 18px; color: var(--a-dim); }
+.head h1 { font-size: min(40px, 9.6vw); line-height: 44px; margin-top: 0; white-space: nowrap; }
+
+/* the chat's button, there while an answer waits, stands level with the line under the women */
+:global(html):has(.screen) :global([data-guest-chat]) { --guest-chat-bottom: max(6px, calc(var(--foot-room) - 10px)); }
 
 .row {
   flex: 1;
@@ -52,9 +60,7 @@
 .caption { flex: none; display: grid; align-content: start; justify-items: center; gap: 3px; height: var(--cap); padding: 10px 6px 0; text-align: center; transition: opacity var(--duration-4) var(--ease-out); }
 .name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; line-height: 24px; font-family: var(--a-name-face, inherit); font-weight: var(--a-name-weight, 750); letter-spacing: var(--a-name-tracking, -.04em); }
 .name small { margin-left: 5px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--a-dim); }
-.when, .line { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; line-height: 16px; font-weight: 500; letter-spacing: -.005em; color: var(--a-dim); }
-.when i { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--positive); vertical-align: 1px; }
-.when i[data-off] { background: rgb(var(--a-rgb) / .3); }
+.line { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; line-height: 16px; font-weight: 500; letter-spacing: -.005em; color: var(--a-dim); }
 .nobody { padding: 40px var(--side); color: var(--a-dim); font-size: 16px; }
 
 .aside { display: none; }
@@ -64,8 +70,9 @@
 .progress span { position: absolute; inset: 0 auto 0 calc(var(--at, 0) * (1 - var(--part, 1)) * 100%); width: calc(var(--part, 1) * 100%); background: var(--a-text); }
 .note { flex: none; font-size: 11.5px; line-height: 1.4; color: var(--a-dim); }
 
+@media (max-width: 767.98px) { .heading { display: contents; } .kicker { grid-column: 1 / -1; } }
 @media (min-width: 768px) {
-  .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100svh - 64px); padding-bottom: 10px; }
+  .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100dvh - 64px); padding-bottom: 10px; }
   .head { display: block; padding-top: 8px; padding-bottom: 8px; }
   /* the tab in the bar above says where this is; the heading stays for a screen reader */
   .heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -75,8 +82,8 @@
 
 /* a finger: her age and one line stand under her name, and the row comes to rest with a woman in the middle */
 @media not all and (hover: hover) {
-  .screen { --cap: 78px; }
-  .row { scroll-snap-type: x proximity; }
+  .screen { --cap: 57px; }
+  .row:not([data-moving]) { scroll-snap-type: x proximity; }
   .woman { scroll-snap-align: center; }
 }
 

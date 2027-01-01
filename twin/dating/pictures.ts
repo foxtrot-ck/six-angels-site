@@ -6,7 +6,8 @@ const FLOWERS = '/disguise/flowers';
 
 /** one flower for each meeting spot, by the name its photo has on the site (clubs/six-angels/houses.ts), and the home page */
 const SCENERY: Readonly<Record<string, string>> = {
-  hero: 'heliconia',
+  'hero-stage': 'heliconia',
+  'hero-stage-tall': 'heliconia',
   'room-a': 'strelitzia',
   'room-b': 'king-protea',
   'room-c': 'anthurium',
@@ -24,7 +25,7 @@ export const datingGround = (pathname: string): string | undefined => (/^\/club-
 /** `art`: the address under /club-art/<club>/ without its ending. Undefined: the drawing "6 Shapes" shows (cloth) */
 export function datingPicture(art: string): string | undefined {
   if (art.startsWith('curtain/')) return undefined;
-  const name = art.replace(/-(?:800|1600)$/, '');
+  const name = art.replace(/-(?:720|800|1080|1288|1600|2576)$/, '');
   const photo = /^examples\/[a-z0-9-]+-([123])$/.exec(name);
   if (photo) return `${DATING_DIR}/photo-${photo[1]}${art.endsWith('-800') ? '-800' : ''}.webp`;
   if (/^(?:looks|moving)\//.test(name)) return `${DATING_DIR}/look-${LOOKS.find(l => name.endsWith(`-${l}`)) ?? 'everyday'}.webp`;

@@ -28,7 +28,8 @@ function pick(on: boolean) {
   listeners.forEach(l => l());
 }
 
-export const useZoomOn = () => useSyncExternalStore(subscribe, current, () => true);
+/** on, unless it was switched off while the menu offers the choice: nobody is left with one they can't change */
+export const useZoomOn = (switchable: boolean) => useSyncExternalStore(subscribe, () => !switchable || current(), () => true);
 
 export interface ZoomLabels {
   label: string;

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PITCH_ORIGIN } from './lib/club-site/pitch-ticket';
 import { clubPhoneProfile, themeName } from './themes';
 import { twinFlavour, type TwinFlavour } from './twin/flavour';
 
@@ -60,6 +61,9 @@ const nextConfig: NextConfig = {
           // the origin only, also between our own pages: Vercel's counter reads where a visit came from (lib/club-site/visits.ts)
           { key: 'Referrer-Policy', value: 'strict-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
+          // only the club's pitch may show it in a frame (lib/club-site/pitch-ticket.ts); where a browser knows this it
+          // counts instead of the line above
+          { key: 'Content-Security-Policy', value: `frame-ancestors 'self' ${PITCH_ORIGIN}` },
         ],
       },
     ];

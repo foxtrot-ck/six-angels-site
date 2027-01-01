@@ -25,7 +25,8 @@
   --contact: rgb(0 0 0 / .22);
   --spring: cubic-bezier(.3, 1.25, .45, 1);
   --pager: cubic-bezier(.22, .94, .26, 1);
-  --cover-ease: cubic-bezier(.65, 0, .35, 1);
+  /* one look dissolves into the next (CHANGE_MS in phone-state.tsx) */
+  --change: .8s;
   --safe-t: calc(env(safe-area-inset-top, 0px) + var(--system-fade));
   --safe-b: env(safe-area-inset-bottom, 0px);
   --mono: var(--typeface-mono);
@@ -137,9 +138,12 @@
   height: var(--fig-h);
   margin-left: calc(var(--fig-w) / -2);
   display: grid;
+  isolation: isolate;
   transition: transform .6s var(--spring);
 }
-.look { grid-area: 1 / 1; min-width: 0; min-height: 0; opacity: 0; }
+/* one look dissolves into the next: both fade on the same curve and their light adds up (plus-lighter, inside the
+   figure's own group), so where they overlap she stays solid and the room never shows through her */
+.look { grid-area: 1 / 1; min-width: 0; min-height: 0; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--change) cubic-bezier(.45, 0, .55, 1); }
 .look[data-on] { opacity: 1; }
 .look svg, .lookMedia { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .reflect {
@@ -159,12 +163,10 @@
 .snow i { position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .9; animation: fall 5s linear infinite; }
 @keyframes fall { to { transform: translateY(70cqh); opacity: 0; } }
 
-/* ------------------------------------------------------------------ looks and the cover (shared) */
+/* ------------------------------------------------------------------ looks (shared) */
 
 .taps { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; }
 .taps:focus-visible { outline-offset: -6px; }
-.cover { position: absolute; inset: 0; z-index: 2; background: var(--a-door); transform: translateY(-101%); pointer-events: none; animation: cover .6s var(--cover-ease); }
-@keyframes cover { 0% { transform: translateY(-101%); } 45%, 55% { transform: translateY(0); } 100% { transform: translateY(101%); } }
 .lookHead { position: absolute; left: 20px; right: 20px; top: calc(70px + var(--safe-t)); z-index: 3; pointer-events: none; transition: opacity .3s ease; }
 .bars { display: flex; gap: 4px; }
 .bars span { flex: 1; height: 3px; border-radius: 2px; background: rgb(var(--a-rgb) / .2); overflow: hidden; }
@@ -286,6 +288,44 @@
 .sheet[data-stop='full'] { height: calc(100cqh - 132px); }
 .scrim[data-on]:has(+ .sheet[data-stop='half']) { opacity: .5; }
 .sheet[data-drag] { transition: none; }
+
+/* the shape of its top edge, picked in the menu (edge-switch.tsx); round is the sheet as it stands above */
+.sheet[data-edge='square'] { border-radius: 0; }
+/* one shallow curve from side to side */
+.sheet[data-edge='arch'] { border-radius: 50% 50% 0 0 / 34px 34px 0 0; }
+/* the hem of a curtain, she shows between the scallops. Only the ground is cut, so that the shadow follows the scallops:
+   without it they cannot be seen on a white page */
+.sheet[data-edge='curtain'] { border-radius: 0; background: none; box-shadow: none; isolation: isolate; filter: drop-shadow(0 -1px 4px rgb(0 0 0 / .2)); }
+.sheet[data-edge='curtain']::before {
+  --hem: 14px;
+  --cut: radial-gradient(50% 100% at 50% 100%, #000 98%, transparent) 0 0 / 30px var(--hem) round no-repeat, linear-gradient(#000 0 0) 0 calc(var(--hem) - .5px) / 100% 100% no-repeat;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--surface);
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+/* the grabber hangs below the hem */
+.sheet[data-edge='curtain'] .grab::before { translate: 0 10px; }
+/* at rest a card that floats clear of the edges; opened, it grows into the sheet */
+.sheet[data-edge='morph'] { transition: height .6s var(--spring), left .6s var(--spring), right .6s var(--spring), bottom .6s var(--spring), border-radius .6s var(--spring); }
+.sheet[data-edge='morph'][data-open='false'] { left: 10px; right: 10px; bottom: calc(10px + var(--safe-b)); height: var(--rest); border-radius: 36px; }
+.sheet[data-edge='morph'][data-open='false'] .sheetFoot { padding-bottom: 12px; }
+.sheet[data-edge='morph'][data-drag] { transition: none; }
+/* her name on a tab that stands on the edge; opened, the tab is gone and her name is in the sheet's head */
+.sheet[data-edge='tab'] { --tab-h: 44px; border-radius: 0; }
+.sheet[data-edge='tab'][data-open='true'] { border-radius: 24px 24px 0 0; }
+.sheet[data-edge='tab'][data-open='false'] { overflow: visible; }
+.sheet[data-edge='tab'][data-open='false'] .restName { position: absolute; left: 0; bottom: calc(var(--rest-h) - 1px); max-width: calc(100% - 72px); height: var(--tab-h); padding: 0 18px; border-radius: 18px 18px 0 0; background: var(--surface); }
+/* the tab runs into the edge in two small curves */
+.sheet[data-edge='tab'][data-open='false'] .restName::before, .sheet[data-edge='tab'][data-open='false'] .restName::after { content: ''; position: absolute; bottom: 0; width: 16px; height: 16px; }
+.sheet[data-edge='tab'][data-open='false'] .restName::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--surface) 16px); }
+.sheet[data-edge='tab'][data-open='false'] .restName::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--surface) 16px); }
+.sheet[data-edge='tab'][data-open='false'] .sheetFoot :is(.contact, .acts, .write) { flex: 1; }
+.root[data-layout='sheet']:has(.sheet[data-edge='tab']) .made { bottom: calc(var(--rest-h) + 56px); }
+.root[data-layout='sheet']:has(.sheet[data-edge='morph']) :is(.made, .albumSlot) { bottom: calc(var(--rest-h) + 24px); }
 .grab { display: block; width: 100%; height: 44px; touch-action: none; cursor: grab; }
 .grab::before { content: ''; display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--ink3); margin: -14px auto 0; }
 .sheetOpen { position: absolute; left: 20px; right: 20px; top: 40px; bottom: calc(73px + var(--safe-b)); display: flex; flex-direction: column; opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .3s ease, transform .5s var(--spring); }
@@ -448,8 +488,9 @@
 
 /* ------------------------------------------------------------------ reduced motion */
 
-.root[data-still] :is(.bars i, .snow i, .cover) { animation: none !important; }
+.root[data-still] :is(.bars i, .snow i) { animation: none !important; }
+.root[data-still] .look { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .root :is(.sheet, .sheetOpen, .figure, .stage, .screen, .plate, .tabBar, .scrim, .backName, .lookHead) { transition: none !important; }
-  .root :is(.bars i, .snow i, .cover) { animation: none !important; }
+  .root :is(.sheet, .sheetOpen, .figure, .look, .stage, .screen, .plate, .tabBar, .scrim, .backName, .lookHead) { transition: none !important; }
+  .root :is(.bars i, .snow i) { animation: none !important; }
 }

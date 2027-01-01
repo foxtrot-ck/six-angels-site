@@ -109,7 +109,7 @@ describe('the modules the twin puts in the site’s place', () => {
 describe('the twin’s pictures', () => {
   it('are drawn, whatever the address, and a clip is one of its own', () => {
     vi.stubEnv('SITE_TWIN', 'on');
-    for (const art of ['looks/cone-dress.webp', 'hero-800.webp', 'curtain/white.webp', 'anything/new-one.webp']) expect(twinRoute(`/club-art/six-angels/${art}`)).toBe(`/twin-art/${art}`);
+    for (const art of ['looks/cone-dress.webp', 'hero-stage-1288.webp', 'curtain/white.webp', 'anything/new-one.webp']) expect(twinRoute(`/club-art/six-angels/${art}`)).toBe(`/twin-art/${art}`);
     for (const clip of ['spins/cone-dress.mp4', 'spins/cone-ski.av1.mp4', 'spins/other-dress.mp4', 'somebody/clip-1.mp4']) {
       const to = twinRoute(`/club-art/six-angels/${clip}`)!;
       expect(to).toMatch(/^\/twin\//);
@@ -131,6 +131,6 @@ describe('the twin’s pictures', () => {
     expect(clubRoute('/fly-through')).toEqual({ kind: 'redirect', to: '/women' });
     expect(clubRoute('/women-row')).toEqual({ kind: 'rewrite', to: '/club-site/women-row' });
     expect(clubRoute('/fly-through/cone')).toEqual({ kind: 'notFound', api: false });
-    for (const p of ['/fly-through', '/fly-through/cone', '/club-art/six-angels/hero-800.webp', '/guide', '/club-art/six-angels/somebody/clip-1.mp4']) expect(twinRoute(p)).toBeUndefined();
+    for (const p of ['/fly-through', '/fly-through/cone', '/club-art/six-angels/hero-stage-1288.webp', '/guide', '/club-art/six-angels/somebody/clip-1.mp4']) expect(twinRoute(p)).toBeUndefined();
   });
 });

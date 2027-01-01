@@ -4,7 +4,7 @@
 // where the floor is and how tall she stands (--fig-bottom and --fig-h in phone.module.css).
 //
 // Each look is a still or a clip. A clip replaces its still in the same box, so real footage changes neither the
-// stage's size, nor the cover, nor the bars. Still never mounts a <video>, so no clip is loaded.
+// stage's size nor the bars. Still never mounts a <video>, so no clip is loaded.
 import { useRef } from 'react';
 import { Silhouette } from '@/components/club-site/evening/silhouettes';
 import type { StageLook } from '../evening/evening-stage';
@@ -49,11 +49,11 @@ function Snow() {
   );
 }
 
-export function FigureStage({ looks, name, label }: { looks: StageLook[]; name: string; /** what a placeholder figure stands for */ label?: string }) {
+export function FigureStage({ looks, name, label, switchable }: { looks: StageLook[]; name: string; /** the menu offers the slow zoom's switch */ switchable: boolean; /** what a placeholder figure stands for */ label?: string }) {
   const { look, still, free } = usePhone();
   const cur = looks[look];
   const camera = useRef<HTMLDivElement>(null);
-  useSlowZoom(camera, look, cur?.zoom, useZoomOn());
+  useSlowZoom(camera, look, cur?.zoom, useZoomOn(switchable));
   const alt = label ? `${label}: ${cur?.name ?? ''}` : `${name}, ${cur?.name ?? ''}`;
   return (
     <>

@@ -400,12 +400,13 @@ html.app-locked body > :not([data-app-lock]) {
   --guest-chat-z: 45;
   /* open, it goes over the top bar: on a small phone it reaches that far up, and its close button is there */
   --guest-chat-open-z: 62;
+  /* its button comes only with an unread answer, over the buttons the pages have at the bottom of the screen */
+  --guest-chat-bottom: 124px;
 }
 
-/* on phones it keeps clear of the home bar */
 @media (max-width: 767.98px) {
   [data-guest-chat] {
-    --guest-chat-bottom: max(16px, env(safe-area-inset-bottom));
+    --guest-chat-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 }
 
@@ -438,6 +439,29 @@ html.app-locked body > :not([data-app-lock]) {
   @media (display-mode: standalone) {
     :root {
       --system-fade: 20px;
+    }
+  }
+}
+
+/* the one-screen pages (home, women, how it works) in the app opened from the home screen on an iPhone: a frame pinned
+   to the window's four edges instead of a page measured in svh. The page itself cannot scroll or rubber-band, so a pull
+   no longer drags the whole app and shows the ground behind it; a window too low for the text scrolls inside the frame.
+   The one-pixel move in whole-screen.ts stays: the frame follows the same window, so it cannot fill WebKit bug 313800's
+   strip by itself */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (max-width: 767.98px) {
+    html:has([data-screen-frame]),
+    html:has([data-screen-frame]) body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    html [data-screen-frame][data-screen-frame] {
+      position: fixed;
+      inset: 0;
+      height: auto;
+      min-height: 0;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
     }
   }
 }

@@ -1,5 +1,5 @@
 // /legal of a club deployment: the imprint from the club's record, what the site stores (privacy), and the report
-// link to the directory (every profile has its own too).
+// link: to the club's own address where its config names one, else to the directory (every profile has its own too).
 import { clubLocale } from '@/lib/club-site/locale';
 import { Flag } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -10,6 +10,7 @@ import { ReportDemoButton } from '@/components/club-site/report-demo';
 import { clubStrings } from '@/lib/club-site/i18n';
 import { isClubMode } from '@/lib/club-site/mode';
 import { clubPageData } from '@/lib/club-site/page-data';
+import { reportMail } from '@/lib/club-site/report';
 import { clubVisitsOn } from '@/lib/club-site/visits';
 import { VisitsSwitch } from '@/components/club-site/visits';
 import { isSandbox } from '@/lib/realm';
@@ -30,6 +31,7 @@ export default async function LegalPage() {
   const imprint: NonNullable<typeof site.view.legal>['imprint'] = site.view.legal?.imprint ?? site.config.operator;
   const report = new URL('/report', site.config.directoryOrigin);
   report.searchParams.set('site', site.config.id);
+  const own = site.config.operator?.email;
   return (
     <PageTransition>
       <main className="page-width max-w-[calc(48rem+2*var(--gutter))] pt-10 md:pt-16">
@@ -63,11 +65,11 @@ export default async function LegalPage() {
             {clubVisitsOn() && <VisitsSwitch off={t.visitsOff} on={t.visitsOn} isOff={t.visitsAreOff} />}
           </Part>
           <Part id="report" title={t.report}>
-            <p className="max-w-prose text-body text-foreground/85">{t.reportLead}</p>
+            <p className="max-w-prose text-body text-foreground/85">{own ? t.reportLeadClub : t.reportLead}</p>
             {site.config.contact.template === 'demo' ? (
               <ReportDemoButton words={{ report: t.report, reportDemoTitle: t.reportDemoTitle, reportDemoText: t.reportDemoText, closeDemo: t.closeDemo }} className={REPORT} />
             ) : (
-              <a href={report.toString()} rel="nofollow" className={REPORT}>
+              <a href={own ? reportMail(own, t.report) : report.toString()} rel="nofollow" className={REPORT}>
                 <Flag aria-hidden className="size-4" />
                 {t.report}
               </a>

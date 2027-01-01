@@ -54,12 +54,17 @@ interface ClubFilterProps {
   onSelect: (id: string) => void;
   /** one button from 768px up as well, in place of the bar */
   compact?: boolean;
+  /** on a phone only the button's icon, to stand beside the page's title; what is showing then stands with the title */
+  iconOnly?: boolean;
+  /** the choice that narrows nothing (everyone): chosen, the button stays quiet and the choice is not lit like a filter */
+  base?: string;
 }
 
-export function ClubFilter({ labels, items, group, selected, onSelect, compact }: ClubFilterProps) {
+export function ClubFilter({ labels, items, group, selected, onSelect, compact, iconOnly, base }: ClubFilterProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   useBackClose(open, close);
+  const narrowed = base === undefined || selected !== base;
   const inGroup = group.items.find(i => i.id === selected);
   const now = inGroup ?? items.find(i => i.id === selected);
   const sheetList = (choices: ClubFilterItem[]) =>
@@ -70,6 +75,7 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact }
             <button
               type="button"
               aria-pressed={i.id === selected}
+              data-base={i.id === base ? '' : undefined}
               onClick={() => {
                 onSelect(i.id);
                 close();
@@ -105,7 +111,7 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact }
     <div className={f.compact}>
       {showing}
       <DropdownMenu.Root modal={false}>
-        <DropdownMenu.Trigger className={f.open}>
+        <DropdownMenu.Trigger className={f.open} data-active={base !== undefined && narrowed ? '' : undefined}>
           {sliders}
           {labels.filter}
         </DropdownMenu.Trigger>
@@ -149,12 +155,12 @@ export function ClubFilter({ labels, items, group, selected, onSelect, compact }
   return (
     <>
       {desk}
-      <div className={f.bar}>
+      <div className={f.bar} data-icon={iconOnly ? '' : undefined}>
         {showing}
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger className={f.open}>
+          <DialogTrigger className={f.open} data-quiet={narrowed ? undefined : ''}>
             {sliders}
-            {labels.filter}
+            <span className={f.word}>{labels.filter}</span>
           </DialogTrigger>
           <SheetContent className={f.sheet} onDragClose={close} showClose={false} aria-describedby={undefined}>
             <header className={f.head}>

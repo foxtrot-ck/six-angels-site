@@ -12,7 +12,7 @@ export interface RowWoman {
   name: string;
   age?: string;
   headline?: string;
-  /** where from, the languages, her height: one short line each */
+  /** where from, her height: one short line each */
   facts: string[];
   /** her roster line, short ("In today") */
   when: string | null;
@@ -36,7 +36,7 @@ export function rowWomen(data: ClubPageData, girls: ClubPageData['girls']): RowW
       name: profile.name,
       age: view.identity.age ?? undefined,
       headline: view.identity.headline ?? undefined,
-      facts: [view.identity.nationality?.name, view.languages?.map(l => l.name).join(', '), view.attributes?.find(x => x.key === 'height')?.text].filter((x): x is string => !!x),
+      facts: [view.identity.nationality?.name, view.attributes?.find(x => x.key === 'height')?.text].filter((x): x is string => !!x),
       when: a?.when ?? null,
       today: !!a?.today,
       house: a?.house,

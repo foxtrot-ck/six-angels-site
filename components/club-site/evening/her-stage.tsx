@@ -35,6 +35,9 @@ export interface StagePage {
   look: number;
   left?: ReactNode;
   right?: ReactNode;
+  /** a page that brings its own middle (her photos): it stands where she stands, and she steps out while it shows. It
+   *  lays out its own two sides with the stage's side classes, so one piece of state drives all three. */
+  whole?: ReactNode;
 }
 
 /** where the visitor's Still / Moving choice is kept (the same key as the scrubbed version) */
@@ -53,17 +56,17 @@ const PART_MS = 1300;
 /** a swipe on a touch screen wide enough for the stage (a tablet on its side) */
 const SWIPE_MIN = 56;
 
-export function HerStage({ pages, looks, label, name, age, top, dock, after, afterTab, backTo, mark, backdrop, words }: {
+export function HerStage({ pages, looks, label, top, id, actions, after, afterTab, backTo, mark, backdrop, words }: {
   pages: StagePage[];
   looks: StageLook[];
   /** the small label in the corner (what a placeholder figure stands for, or the AI label of her pictures) */
   label?: string;
-  name: string;
-  age?: number;
   /** top left on every page (the way back to all the women) */
   top?: ReactNode;
-  /** her strip along the top from the second page on: her name small, and Write / Call */
-  dock: ReactNode;
+  /** the rail along the top, the same on every page: who she is (name, age, in today) on the left … */
+  id: ReactNode;
+  /** … and Write / Call on the right, so the main action never moves */
+  actions: ReactNode;
   /** below the stage, behind the curtain: the women before and after her */
   after?: ReactNode;
   /** that last stop's name on the tabs */
@@ -269,19 +272,6 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
 
   const shown = Math.min(at, pages.length - 1);
   const look = pages[shown]?.look ?? 0;
-  // Her looks are layers of one outfit, outermost first (the coat goes over the dress). So she is never see-through
-  // and nothing pops, a change always fades the OUTER of the two looks, over the inner one standing whole underneath:
-  // putting the coat on fades it in over the dress, taking it off fades it away from the dress.
-  const [worn, setWorn] = useState({ now: look, before: look });
-  if (worn.now !== look) setWorn({ now: look, before: worn.now });
-  const lookMove = (i: number) => {
-    if (worn.before === worn.now) return 'now';
-    if (i === worn.now) return worn.before > i ? 'fade' : 'now';
-    if (i === worn.before) return worn.now < i ? 'hold' : 'fade';
-    return 'now';
-  };
-  // a name with a letter that hangs below the line (Maya, Peggy) needs that much more room under it
-  const tail = /[gjpqyç]/.test(name) ? 0.2 : 0;
   const tabs = [...pages.map(x => x.tab), ...(after && afterTab ? [afterTab] : [])];
   const nextTab = at < last ? tabs[at + 1] : undefined;
 
@@ -292,26 +282,15 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
         className={c.stage}
         data-stage=""
         data-page={pages[shown]?.id}
-        data-first={at === 0 ? '' : undefined}
         data-still={still ? '' : undefined}
         data-backdrop={backdrop ? '' : undefined}
-        data-outfits={looks.some(l => l.spin || l.outfit) ? '' : undefined}
-        style={{ ['--tail' as string]: tail } as CSSProperties}
       >
         {backdrop === true ? <StudioRoom /> : backdrop ? <Backdrop src={backdrop} className={c.backdrop} /> : null}
 
-        {/* her name, behind her: the cover's picture */}
-        <div className={c.name} aria-hidden style={{ ['--chars' as string]: Math.max(4, name.length + (age ? 1.2 : 0)) } as CSSProperties}>
-          <p>
-            {name}
-            {age ? <span>{age}</span> : null}
-          </p>
-        </div>
-
-        {/* her looks, stacked, the outermost on top */}
-        <div className={c.figure} aria-hidden>
+        {/* her looks, stacked, the outermost on top; she steps out while a page brings its own middle */}
+        <div className={c.figure} data-away={pages[shown]?.whole && at !== end ? '' : undefined} aria-hidden>
           {looks.map((l, i) => (
-            <div key={l.id} className={c.look} data-on={i === look ? '' : undefined} data-move={lookMove(i)} style={{ zIndex: looks.length - i }}>
+            <div key={l.id} className={c.look} data-on={i === look ? '' : undefined} style={{ zIndex: looks.length - i }}>
               {l.src ? (
                 <Spin src={still ? undefined : l.spin} on={i === look} wait={1100}>
                   <LookPicture src={l.src} moving={l.moving} play={!still} near={i === look || i === look + 1} alt="" className={s.lookImg} />
@@ -336,33 +315,42 @@ export function HerStage({ pages, looks, label, name, age, top, dock, after, aft
                 <div className={c.sideIn}>{x.right}</div>
               </div>
             )}
+            {x.whole}
           </section>
         ))}
 
-        {top && <div className={c.top}>{top}</div>}
-        <div className={c.dock} data-on={at >= 1 && at !== end ? '' : undefined} inert={at < 1}>
-          {dock}
+        {/* the rail: the same on every page, so who she is and how to reach her never move */}
+        <header className={c.rail}>
+          <div className={c.railId}>
+            {top}
+            {top && <span className={c.railRule} aria-hidden />}
+            {id}
+          </div>
+          <div className={c.railActions}>{actions}</div>
+        </header>
+
+        {/* the tabs she stands on, and the step onward beside them */}
+        <div className={c.bottom}>
+          <nav className={c.tabs} aria-label={words.tabs} style={{ ['--i' as string]: Math.min(at, tabs.length - 1), ['--n' as string]: tabs.length } as CSSProperties}>
+            <i className={c.tabPill} aria-hidden />
+            {tabs.map((t, i) => (
+              <button key={t} type="button" aria-current={i === at ? 'page' : undefined} onClick={() => go(i)}>
+                {t}
+              </button>
+            ))}
+          </nav>
+          {nextTab && (
+            <button type="button" className={c.next} onClick={() => go(live.current.at + 1)} aria-label={`${words.next}: ${nextTab}`} title={`${words.next}: ${nextTab}`}>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+          )}
         </div>
 
-        {/* the tabs she stands on */}
-        <nav className={c.tabs} aria-label={words.tabs} style={{ ['--i' as string]: Math.min(at, tabs.length - 1), ['--n' as string]: tabs.length } as CSSProperties}>
-          <i className={c.tabPill} aria-hidden />
-          {tabs.map((t, i) => (
-            <button key={t} type="button" aria-current={i === at ? 'page' : undefined} onClick={() => go(i)}>
-              {t}
-            </button>
-          ))}
-        </nav>
-
-        {nextTab && (
-          <button type="button" className={c.next} onClick={() => go(live.current.at + 1)}>
-            <span>{words.next}</span>
-            <strong key={nextTab}>{nextTab}</strong>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-              <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          </button>
-        )}
+        <p className={c.count} aria-hidden>
+          {Math.min(at, pages.length - 1) + 1} / {pages.length}
+        </p>
 
         <div className={c.corner}>
           {(label || looks[0]?.aiLabel) && <span>{label || looks[0]?.aiLabel}</span>}

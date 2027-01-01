@@ -182,7 +182,7 @@ describe('Ufer’s pictures', () => {
 
   it('are the few mild ones it has copies of, flowers and cloth, and never the site’s own address', () => {
     vi.stubEnv('SITE_TWIN', 'dating');
-    const art = ['hero-800', 'hero-1600', ...HOUSES.flatMap(h => [`${h.photo.name}-800`, `${h.photo.name}-1600`]), ...[1, 2, 3].flatMap(n => [`examples/meret-${n}`, `examples/meret-${n}-800`]), 'looks/meret-everyday', 'looks/meret-ski', 'moving/anybody', 'looks/anybody-dress', 'anything/new-one'];
+    const art = ['hero-stage-1288', 'hero-stage-2576', 'hero-stage-tall-720', 'hero-stage-tall-1080', ...HOUSES.flatMap(h => [`${h.photo.name}-800`, `${h.photo.name}-1600`]), ...[1, 2, 3].flatMap(n => [`examples/meret-${n}`, `examples/meret-${n}-800`]), 'looks/meret-everyday', 'looks/meret-ski', 'moving/anybody', 'looks/anybody-dress', 'anything/new-one'];
     for (const a of art) {
       const to = twinRoute(`${ownNames.ART_DIR}/${a}.webp`);
       expect(to, a).toMatch(/^\/(?:twin\/dating|disguise\/flowers)\//);
