@@ -9,12 +9,15 @@
   --cap: 38px;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 500px;
+  height: 100dvh;
+  /* up and down is the script's (women-row.tsx), sideways the row's own */
+  touch-action: pan-x pinch-zoom;
   max-width: none;
   margin: 0;
   padding: 0 0 var(--foot-room);
 }
+/* fixed to the window: nothing to scroll and no rubber band, in a window of any height (the women shrink with it) */
+:global(html):has(.screen), :global(html):has(.screen) :global(body) { overflow: hidden; overscroll-behavior: none; }
 /* without a footer under it the page ends with this screen */
 :global(html):has(.screen):not(:has(footer)) :global(#main) { padding-bottom: 0; }
 
@@ -69,7 +72,7 @@
 
 @media (max-width: 767.98px) { .heading { display: contents; } .kicker { grid-column: 1 / -1; } }
 @media (min-width: 768px) {
-  .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100svh - 64px); padding-bottom: 10px; }
+  .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100dvh - 64px); padding-bottom: 10px; }
   .head { display: block; padding-top: 8px; padding-bottom: 8px; }
   /* the tab in the bar above says where this is; the heading stays for a screen reader */
   .heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -80,7 +83,7 @@
 /* a finger: her age and one line stand under her name, and the row comes to rest with a woman in the middle */
 @media not all and (hover: hover) {
   .screen { --cap: 57px; }
-  .row { scroll-snap-type: x proximity; }
+  .row:not([data-moving]) { scroll-snap-type: x proximity; }
   .woman { scroll-snap-align: center; }
 }
 
