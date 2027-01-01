@@ -19,7 +19,8 @@
 //   - what her profile does not say of the wish is shown by the page itself, from the model's list: it forgets to say so;
 //   - the model gets the women in a new order each time, so that nobody is always named first or never;
 //   - "nobody" counts only when it says so twice, in two orders: it overlooks women who fit. A woman it lists all the same
-//     is shown if she has a part of the wish;
+//     is shown if she has a part of the wish. If the language was looked up here, the second try says so: each of them has
+//     that part;
 //   - an answer in another language than the question: it is asked once more;
 //   - asked to write to her or to book, it says that it can't and shows her page: only the visitor writes there;
 //   - the women come back in the site's own order, not the model's: nobody is ranked;
@@ -129,8 +130,9 @@ const speaks = ({ profile }: Girl, code: string): boolean => !!profile.view.lang
 const SPEAK = /speak|spoke|sprech|sprich|sprach|\bparl(?:e|a|o|i|er|are|ant)\b/i;
 const NOT = /\b(?:not|no|kein\w*|nicht|pas|non|without|ohne|sans|senza)\b|n['’]t\b/i;
 const EITHER = /\b(?:or|oder|ou|o)\b/i;
+const languagesAsked = (question: string): string[] => (SPEAK.test(question) && !NOT.test(question) ? languagesIn(question) : []);
 export function speaksAsked(question: string): (girl: Girl) => boolean {
-  const asked = SPEAK.test(question) && !NOT.test(question) ? languagesIn(question) : [];
+  const asked = languagesAsked(question);
   if (!asked.length) return () => true;
   return girl => (EITHER.test(question) ? asked.some(c => speaks(girl, c)) : asked.every(c => speaks(girl, c)));
 }
@@ -218,10 +220,13 @@ Answer with JSON only:
 const sheets = (women: readonly Girl[], locale: string, towns: ReadonlyMap<string, string> = new Map()): string[] =>
   women.map((g, i) => sheet(g, `w${i + 1}`, locale, towns.get(g.profile.profileId)));
 
-function glowMessages(question: string, profiles: readonly string[]) {
+/** the second try, when the language was looked up here: "nobody" can't be true then, each of them has that part of the wish */
+const CHECKED = `(Already checked: every woman above speaks the language asked for. So "nobody" is wrong here, unless the message calls for "stop". Answer "women": name one to three of them, with that language in "has" and whatever else was asked for and her profile does not say in "missing".)`;
+
+function glowMessages(question: string, profiles: readonly string[], checked = false) {
   return [
     { role: 'system', content: `${RULES}\n\nThe profiles:\n\n${profiles.join('\n\n')}` },
-    { role: 'user', content: `${question}\n\n(Name the language of the message above first, and write every "why" in it.)` },
+    { role: 'user', content: `${question}\n\n(Name the language of the message above first, and write every "why" in it.)${checked ? `\n\n${CHECKED}` : ''}` },
   ];
 }
 
@@ -324,7 +329,7 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   // the model reads a request to write or a question about prices even when nobody fits: it stops at force and danger
   const able = fitting.length || !(written || prices) ? fitting : glowWomen(girls, false);
   if (!able.length) return prices ? { kind: 'prices' } : { kind: 'nobody', today };
-  const ask = async (ms: number): Promise<GlowAnswer> => {
+  const ask = async (ms: number, checked = false): Promise<GlowAnswer> => {
     const signal = AbortSignal.timeout(ms);
     const women = shuffled(able);
     const profiles = sheets(women, locale, towns);
@@ -333,7 +338,7 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
       cache: 'no-store',
       signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 800, response_format: { type: 'json_object' }, chat_template_kwargs: { enable_thinking: false }, messages: glowMessages(question, profiles) }),
+      body: JSON.stringify({ model: env.GLOW_MODEL?.trim() || MODEL, stream: false, temperature: 0.2, max_tokens: 800, response_format: { type: 'json_object' }, chat_template_kwargs: { enable_thinking: false }, messages: glowMessages(question, profiles, checked) }),
     });
     let response = await call();
     // Modal turns down questions that come close together: once more, a little later. It says 429 as well when the
@@ -367,7 +372,7 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
       if (again.kind === 'women' || again.kind === 'stop') answer = again;
     } else if (answer.kind === 'nobody') {
       // no second answer: better "try again" than a "nobody" that was never confirmed
-      answer = await ask(SECOND_MS);
+      answer = await ask(SECOND_MS, languagesAsked(question).length > 0);
     }
     if (answer.kind !== 'women') return answer;
     const place = new Map(girls.map((g, i) => [g.profile.profileId, i]));
