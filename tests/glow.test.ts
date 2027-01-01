@@ -1,6 +1,6 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askGlow, glowKey, meansToday, readGlow, soundsUnderAge, speaksAsked, wantsWritten } from '@/lib/club-site/glow';
+import { askGlow, asksPrices, dayAsked, glowKey, hairAsked, languageOf, meansToday, readGlow, soundsUnderAge, speaksAsked, wantsWritten } from '@/lib/club-site/glow';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { canReport, readReport, tellOperator } from '@/lib/club-site/glow-errors';
 import { clubGate } from '@/lib/club-site/gate';
@@ -123,6 +123,52 @@ describe('Glow for visitors', () => {
     expect(await askGlow('Japanese', girls, 'en', undefined, env, answers(no, 'sorry'))).toEqual({ kind: 'failed' });
     const said = (missing?: string[]) => readGlow(JSON.stringify({ kind: 'nobody', women: [{ id: 'w1', quote: 'French', missing, why: 'Yes.' }] }), girls, sheets, false).kind;
     expect([said([]), said(['calm']), said()]).toEqual(['women', 'nobody', 'nobody']);
+    // a part of the wish is better than nobody
+    const part = JSON.stringify({ kind: 'nobody', women: [{ id: 'w1', quote: 'French', has: ['tall'], missing: ['sporty'], why: 'She is tall.' }, { id: 'w2', quote: 'French', has: [], missing: ['tall', 'sporty'], why: 'Yes.' }] });
+    expect(readGlow(part, girls, sheets, false)).toEqual({ kind: 'women', today: false, picks: [{ id: 'a', why: 'She is tall.', lacks: ['sporty'] }] });
+  });
+
+  it('takes facts of a list without their names for a quote, but only from one list', () => {
+    const profiles = girls.map(() => 'name: Ada\nlanguages: German, French\nlooks: hair color: Blond, hair length: Lang, eye color: Grau\nabout: I like opera, tea and quiet.');
+    const said = (quote: string) => readGlow(JSON.stringify({ kind: 'women', today: false, women: [{ id: 'w1', quote, why: 'One.' }] }), girls, profiles, false).kind;
+    expect(['blond, Lang | I like opera', 'Blond, Lang, eye color: Grau', 'French, German'].map(said)).toEqual(['women', 'women', 'women']);
+    expect(['Blond, Kurz', 'Blond, French', 'opera, quiet', 'Blond, Lang | Italian', ','].map(said)).toEqual(['nobody', 'nobody', 'nobody', 'nobody', 'nobody']);
+  });
+
+  it('looks up a hair colour itself, and leaves it to the model when nobody has it', async () => {
+    const hair = (g: Girl, text: string) => ({ ...g, profile: { ...g.profile, view: { ...g.profile.view, attributes: [{ key: 'hair_color', text }] } } }) as unknown as Girl;
+    const all = [hair(girls[0]!, 'Blond'), hair(girls[1]!, 'Dunkelbraun'), hair(girls[2]!, 'Schwarz'), girls[3]!];
+    const names = (q: string) => all.filter(hairAsked(q)).map(g => g.profile.name);
+    for (const q of ['blonde, speaks French', 'eine Blondine', 'une blonde', 'una bionda']) expect(names(q), q).toEqual(['Ada']);
+    for (const q of ['brunette who speaks French', 'brünett', 'une brune', 'una bruna', 'brown hair']) expect(names(q), q).toEqual(['Bea']);
+    expect(names('black hair')).toEqual(['Cleo']);
+    expect(names('blonde or brunette')).toEqual(['Ada', 'Bea']);
+    for (const q of ['not blonde', 'blonde or tall', 'someone nice']) expect(names(q), q).toHaveLength(4);
+    const send = sends(women(['w1', 'She speaks French.']));
+    await askGlow('brunette', all, 'en', undefined, env, send);
+    expect(told(send)).toContain('Bea');
+    expect(told(send)).not.toContain('Cleo');
+    const none = sends(women(['w1', 'She speaks French.']));
+    await askGlow('red hair', all, 'en', undefined, env, none);
+    expect(told(none)).toContain('Cleo');
+  });
+
+  it('shows the way to the prices, unless the model stops', async () => {
+    for (const q of ['what does it cost?', 'How much is it?', 'How much for an hour?', 'what are your rates', 'prices', 'Was kostet das?', 'Wie viel kostet eine Stunde?', 'Preise?', 'Combien ça coûte ?', 'quels sont les prix ?', 'Quanto costa?', 'prezzi']) expect(asksPrices(q), q).toBe(true);
+    for (const q of ['under 200 francs', 'someone who is worth it', 'how much experience has she', 'eine Kostprobe', 'blonde']) expect(asksPrices(q), q).toBe(false);
+    expect(await askGlow('what does it cost?', girls, 'en', undefined, env, sends('{"kind":"nobody"}'))).toEqual({ kind: 'prices' });
+    expect(await askGlow('what does it cost?', girls, 'en', undefined, env, sends('{"kind":"stop"}'))).toEqual({ kind: 'stop' });
+  });
+
+  it('asks once more when the answer is in another language than the question', async () => {
+    expect(['someone who likes art', 'jemand Nettes für heute', 'quelqu’un de gentil', 'una persona gentile', 'Zuzana'].map(languageOf)).toEqual(['en', 'de', 'fr', 'it', null]);
+    const answers = (...contents: string[]) => vi.fn<typeof fetch>(async () => Response.json({ choices: [{ message: { content: contents.shift()! } }] }));
+    const german = women(['w1', 'Sie hat Kunst studiert und spricht für sich.']), english = women(['w1', 'She studied the history of art.']);
+    const twice = answers(german, english);
+    expect(await askGlow('someone who likes art', girls, 'de', undefined, env, twice)).toMatchObject({ picks: [{ why: 'She studied the history of art.' }] });
+    expect(twice).toHaveBeenCalledTimes(2);
+    // nothing better came: the first answer is still true
+    expect(await askGlow('someone who likes art', girls, 'de', undefined, env, answers(german, 'sorry'))).toMatchObject({ picks: [{ id: 'a' }] });
   });
 
   it('lets chance decide who stays when the model names more than three', () => {
@@ -201,6 +247,14 @@ describe('Glow for visitors', () => {
   it('hears today in the four languages', () => {
     for (const q of ['heute Abend', 'in tonight', 'ce soir', 'aujourd’hui', 'stasera']) expect(meansToday(q), q).toBe(true);
     expect(meansToday('on Friday')).toBe(false);
+  });
+
+  it('hears that it is not for today', async () => {
+    for (const q of ['not today, just looking around', 'nicht heute', 'heute nicht, nur schauen', 'pas ce soir', 'pas aujourd’hui', 'non oggi', 'stasera no', 'who is not in today']) expect(dayAsked(q), q).toBeNull();
+    for (const q of ['heute nicht zu spät', 'why not today?', 'not now but tonight', 'who is in today?']) expect(dayAsked(q), q).toBe(true);
+    expect(dayAsked('someone nice')).toBe(false);
+    const send = sends(JSON.stringify({ kind: 'women', today: true, women: [{ id: 'w4', quote: 'French', why: 'Four.' }] }));
+    expect(await askGlow('not today, just looking around', girls, 'en', undefined, env, send)).toMatchObject({ kind: 'women', today: false, picks: [{ id: 'd' }] });
   });
 
   it('stands behind the password', () => {

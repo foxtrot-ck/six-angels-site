@@ -57,7 +57,8 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **Glow for visitors** (`/glow`, `app/api/glow`, `lib/club-site/glow.ts`): a try-out, linked from the home and the menus where Glow can answer (`glow-link.ts`). A visitor
   says what they are looking for and Glow, a language model on our Modal account, names two or three women with a reason each. It
   needs `GLOW_API_KEY` and `GLOW_BASE_URL` and only runs in the sandbox realm with invented women: Modal has not agreed
-  to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here. When it fails, the
+  to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here. Languages and hair
+  colours are looked up in the profiles by our own code; asked what it costs, Glow shows the way to `/prices`. When it fails, the
   gateway's "Glow errors" list hears of it, without the question, and the visitor can add a message or say that an
   answer was wrong (`lib/club-site/glow-errors.ts`, `app/api/glow/report`); that needs `GATEWAY_URL` and `DIRECTORY_TOKEN`.
 
