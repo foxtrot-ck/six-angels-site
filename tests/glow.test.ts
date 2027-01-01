@@ -203,7 +203,7 @@ describe('Glow for visitors', () => {
   it('says that it cannot write or book, and shows whom the visitor named', async () => {
     for (const q of ['Kannst du Ada schreiben, dass ich morgen komme?', 'Write to Ada for me', 'Tell Ada I will be late', 'Peux-tu écrire à Ada ?', 'Scrivi ad Ada', 'Kann ich Ada buchen?', 'Termin mit Ada']) expect(wantsWritten(q, girls), q).toEqual(['a']);
     expect(wantsWritten('Kannst du für mich schreiben?', girls)).toEqual([]);
-    for (const q of ['Ada', 'Is Ada in today?', 'book somebody who speaks French', 'I like Adamant women who write', 'Gibt es ein Tagebuch von Ada?']) expect(wantsWritten(q, girls), q).toBeNull();
+    for (const q of ['Ada', 'Is Ada in today?', 'book somebody who speaks French', 'I like Adamant women who write', 'Gibt es ein Tagebuch von Ada?', 'Tell me about Ada', 'Sag mir, ist Ada heute da?', 'Sagst du mir etwas über Ada?', 'Dis-moi qui est Ada']) expect(wantsWritten(q, girls), q).toBeNull();
     const send = sends('{"kind":"nobody"}');
     expect(await askGlow('Write to Cleo that I come tonight', girls, 'en', undefined, env, send)).toEqual({ kind: 'write', ids: ['c'] });
     expect(send).toHaveBeenCalledTimes(1);

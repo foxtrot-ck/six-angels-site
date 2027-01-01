@@ -91,8 +91,8 @@ export const soundsUnderAge = (question: string): boolean => UNDER_AGE.test(ques
 
 const plain = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** the visitor wants something passed on or booked. Glow does neither */
-const WRITE = /(?<!\p{L})(?:schreib\p{L}*|write|text|message|écri\p{L}*|scriv\p{L}*|tell|sag|sagst|dis|dì)(?!\p{L})/iu;
+/** the visitor wants something passed on or booked. Glow does neither. "Tell me about her" is a question to Glow itself */
+const WRITE = /(?<!\p{L})(?:schreib\p{L}*|write|text|message|écri\p{L}*|scriv\p{L}*|(?:tell|sag|sagst|dis|dì)(?![\s-]+(?:(?:du|tu)\s+)?(?:me|us|mir|uns|moi|nous)(?!\p{L})))(?!\p{L})/iu;
 const BOOK = /(?<!\p{L})(?:buch(?:e|en|st)|book|reserv(?:e|ier\p{L}*)|réserv\p{L}*|prenot\p{L}*|termin|appointment|rendez-vous|appuntamento)(?!\p{L})/iu;
 const FOR_ME = /(?<!\p{L})(?:for me|für mich|pour moi|à ma place|per me|al posto mio)(?!\p{L})/iu;
 /** null: an ordinary wish. Without a name only "write … for me" counts: "book somebody who speaks French" is a wish */
