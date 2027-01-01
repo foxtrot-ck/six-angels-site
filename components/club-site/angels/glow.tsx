@@ -24,6 +24,8 @@ function line(reply: Exclude<GlowReply, { kind: 'women' | 'write' }>, w: GlowWor
   switch (reply.kind) {
     case 'nobody':
       return reply.today ? w.nobodyToday : w.nobody;
+    case 'prices':
+      return w.prices;
     case 'stop':
       return w.stop;
     case 'busy':
@@ -192,7 +194,18 @@ export function AskGlow({ words: w, report, on, maxLength }: { words: GlowWords;
             )}
           </>
         ) : (
-          reply && <p className={s.said}>{line(reply, w)}</p>
+          reply && (
+            <>
+              <p className={s.said}>{line(reply, w)}</p>
+              {reply.kind === 'prices' && (
+                <p className="text-center">
+                  <Link href="/prices" className={cn(s.who, a.press)}>
+                    {w.toPrices}
+                  </Link>
+                </p>
+              )}
+            </>
+          )
         )}
         {!thinking && failure && report && <GlowReport key={failure.key} failure={failure} words={report} />}
       </div>
