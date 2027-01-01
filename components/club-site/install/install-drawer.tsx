@@ -78,7 +78,7 @@ export function InstallDrawer({ name, icon, locale, look }: { name: string; icon
 
   useEffect(() => {
     if (!allowed) return;
-    const is = installPhone(navigator.userAgent);
+    const is = installPhone(navigator.userAgent, window.self !== window.top);
     const asked = new URLSearchParams(window.location.search).get('install') === '1';
     const chosen = takeStep();
     if (!is || isInstalledApp() || !(asked || chosen || installDue(read(), Date.now()))) return;
