@@ -320,8 +320,10 @@ export async function askGlow(question: string, girls: readonly Girl[], locale: 
   const speaking = glowWomen(girls, today).filter(speaksAsked(question));
   // nobody with that hair: the model names who has the rest, and what is missing
   const haired = speaking.filter(hairAsked(question));
-  const able = haired.length ? haired : speaking;
-  if (!able.length) return prices ? { kind: 'prices' } : written ? { kind: 'write', ids: written } : { kind: 'nobody', today };
+  const fitting = haired.length ? haired : speaking;
+  // the model reads a request to write or a question about prices even when nobody fits: it stops at force and danger
+  const able = fitting.length || !(written || prices) ? fitting : glowWomen(girls, false);
+  if (!able.length) return prices ? { kind: 'prices' } : { kind: 'nobody', today };
   const ask = async (ms: number): Promise<GlowAnswer> => {
     const signal = AbortSignal.timeout(ms);
     const women = shuffled(able);

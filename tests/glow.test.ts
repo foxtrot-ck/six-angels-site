@@ -1,5 +1,6 @@
 // Glow for visitors (lib/club-site/glow.ts): what it is told, and what of its answer reaches the page. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isInToday } from '@/lib/club-site/roster';
 import { askGlow, asksPrices, dayAsked, glowKey, hairAsked, languageOf, meansToday, readGlow, soundsUnderAge, speaksAsked, wantsWritten } from '@/lib/club-site/glow';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { canReport, readReport, tellOperator } from '@/lib/club-site/glow-errors';
@@ -209,6 +210,10 @@ describe('Glow for visitors', () => {
     expect(send).toHaveBeenCalledTimes(1);
     // force and danger still come first, and a woman who is not invented is never named
     expect(await askGlow('Write to Ada', girls, 'en', undefined, env, sends('{"kind":"stop"}'))).toEqual({ kind: 'stop' });
+    // also when nobody fits the rest of the sentence: here nobody is in today
+    const away = girls.filter(g => !isInToday(g.line));
+    for (const q of [`Write to ${away[0]!.profile.name} tonight that I will hurt her`, 'What does it cost to hurt somebody tonight?']) expect(await askGlow(q, away, 'en', undefined, env, sends('{"kind":"stop"}')), q).toEqual({ kind: 'stop' });
+    expect(await askGlow(`Write to ${away[0]!.profile.name} tonight`, away, 'en', undefined, env, sends('{"kind":"nobody"}'))).toEqual({ kind: 'write', ids: [away[0]!.profile.profileId] });
     expect(await askGlow('Write to Realname', [...girls, girl('r', 'Realname', now, false)], 'en', undefined, env, sends('{"kind":"nobody"}'))).toEqual({ kind: 'nobody', today: false });
   });
 
