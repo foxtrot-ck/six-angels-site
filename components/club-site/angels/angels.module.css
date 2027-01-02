@@ -545,9 +545,9 @@
    the very top of the window: the top bar is clear over it (desk.module.css) and the phone's status bar takes its top
    colour (SchemeColor). The flat --a-ground stays underneath for a browser that overscrolls. */
 .page { isolation: isolate; }
-/* the height of the bar a page scrolls under (app.module.css .top on a phone, desk.module.css .bar from 768px):
+/* the height of the bar a page scrolls under (app.module.css .barGlass on a phone, desk.module.css .bar from 768px):
    f-ck.co's guide (/guide) keeps its sticky parts clear of it */
-.page { --club-bar-h: calc(env(safe-area-inset-top, 0px) + 44px); }
+.page { --club-bar-h: var(--bar-room); }
 @media (min-width: 768px) {
   .page { --club-bar-h: 64px; }
 }
