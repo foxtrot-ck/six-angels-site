@@ -22,3 +22,5 @@ page, which names the photographer, is `https://unsplash.com/photos/<id>` for th
 ## The home page's stage pictures
 
 `hero-stage-{1288,2576}.webp` (wide) and `hero-stage-tall-{720,1080}.webp` (upright screens): sent by Matthew, 2026-12-30.
+`hero-{curtain,floor,women}-*.webp` are the same two pictures in layers, made by `scripts/stage-layers.py` (women found with
+BiRefNet, MIT). The page shows the layers; the whole pictures stay as their source.

@@ -83,6 +83,30 @@ function drawCloth(): string {
   return svg(1024, 1536, `<defs><linearGradient id="fold"><stop offset="0" stop-color="#cfd0d3"/><stop offset=".45" stop-color="#fdfdfd"/><stop offset="1" stop-color="#cfd0d3"/></linearGradient></defs>${folds}`);
 }
 
+/** the home's stage in its three layers (clubs/six-angels/houses.ts, HERO_LAYERS): cloth, floor with the seats, figures.
+ *  The figures stand about where the women do, so type and buttons can be placed here */
+function drawStage(layer: string, tall: boolean): string {
+  const [w, h] = tall ? [720, 1280] : [1288, 904];
+  const floor = Math.round(h * 0.67);
+  if (layer === 'curtain') {
+    const folds = Array.from({ length: Math.ceil(w / 46) }, (_, i) => `<rect x="${i * 46}" width="46" height="${h}" fill="url(#fold)"/>`).join('');
+    return svg(w, h, `<defs><linearGradient id="fold"><stop offset="0" stop-color="#4a0d16"/><stop offset=".5" stop-color="#a11f2e"/><stop offset="1" stop-color="#4a0d16"/></linearGradient><linearGradient id="dim" x2="0" y2="1"><stop offset="0" stop-color="#07060c" stop-opacity=".9"/><stop offset=".5" stop-color="#07060c" stop-opacity="0"/></linearGradient></defs>${folds}<rect width="${w}" height="${h}" fill="url(#dim)"/>`);
+  }
+  // where each stands: the middle, the top and the foot, as shares of the picture
+  const places = tall
+    ? [[0.5, 0.315, 0.66], [0.24, 0.41, 0.7], [0.6, 0.42, 0.68], [0.12, 0.52, 0.75], [0.35, 0.59, 0.82], [0.58, 0.58, 0.77], [0.88, 0.57, 0.87]]
+    : [[0.48, 0.345, 0.68], [0.26, 0.42, 0.72], [0.6, 0.38, 0.72], [0.09, 0.5, 0.85], [0.38, 0.55, 0.93], [0.58, 0.6, 0.9], [0.88, 0.46, 0.83]];
+  if (layer === 'floor') {
+    const seats = places.slice(0, 3).map(([x, , foot]) => `<rect x="${x! * w - 60}" y="${foot! * h - 190}" width="120" height="190" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".5"/>`).join('');
+    return svg(w, h, `<rect y="${floor}" width="${w}" height="${h - floor}" fill="#8f4650"/><path d="${Array.from({ length: 16 }, (_, i) => `M${(i / 15) * w} ${floor}L${((i / 15) * 2 - 0.5) * w} ${h}`).join('')}" stroke="#5d2a33" stroke-width="2"/>${seats}`);
+  }
+  // stacks are far slimmer than people: made wider, to cover as much
+  return svg(w, h, places.map(([x, top, foot], i) => {
+    const k = ((foot! - top!) * h) / (FIGURE.height - 170);
+    return `<g transform="translate(${x! * w - 405 * k * 2} ${foot! * h - FIGURE.height * k}) scale(${k * 2} ${k})">${blocks(SHAPES[i % SHAPES.length]!, `stage-${i}`)}</g>`;
+  }).join(''));
+}
+
 /** the drawing for a picture's place under /club-art/<club>/, without its ending; whatever the name, there is one */
 export function drawingFor(path: string): string {
   const small = path.endsWith('-800');
@@ -93,6 +117,8 @@ export function drawingFor(path: string): string {
   if (film) return drawFigure(film[1]!, film[2] ? 'still' : 'moving');
   const photo = /^examples\/([a-z0-9-]+?)-(\d+)$/.exec(name);
   if (photo) return drawPhoto(photo[1]!, Number(photo[2]), ...(small ? ([800, 1000] as const) : []));
+  const stage = /^hero-(curtain|floor|women)(-tall)?-\d+$/.exec(name);
+  if (stage) return drawStage(stage[1]!, !!stage[2]);
   if (name.startsWith('curtain/')) return drawCloth();
   return drawRoom(name, small ? 800 : 1600);
 }

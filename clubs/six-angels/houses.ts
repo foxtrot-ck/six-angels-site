@@ -79,13 +79,14 @@ export const HOUSES: House[] = ALL_HOUSES.filter(h => !h.away);
 /** the room photo at a width (800 or 1600 px) */
 export const housePhotoSrc = (h: House, w: 800 | 1600 = 1600) => `/club-art/six-angels/${h.photo.name}-${w}.webp`;
 export const housePhotoSrcSet = (h: House) => `${housePhotoSrc(h, 800)} 800w, ${housePhotoSrc(h, 1600)} 1600w`;
-/** the home page's one picture, the women on the stage (from Matthew, 2026-12-30): wide, and a tall one for upright screens.
- *  To swap one, put the new file beside it in two widths, under a new name, and name them here */
-export const HERO_PHOTO = {
-  src: '/club-art/six-angels/hero-stage-2576.webp',
-  srcSet: '/club-art/six-angels/hero-stage-1288.webp 1288w, /club-art/six-angels/hero-stage-2576.webp 2576w',
-  tallSrcSet: '/club-art/six-angels/hero-stage-tall-720.webp 720w, /club-art/six-angels/hero-stage-tall-1080.webp 1080w',
+/** the home page's picture, the women on the stage (from Matthew, 2026-12-30): wide, and a tall one for upright screens. It is
+ *  cut into three layers that lie on each other exactly, from the back to the front, so the headline can stand between them
+ *  (Matthew, 2027-01-02). Made from hero-stage-*.webp by scripts/stage-layers.py */
+const heroLayer = (name: 'curtain' | 'floor' | 'women') => {
+  const at = `/club-art/six-angels/hero-${name}`;
+  return { src: `${at}-2576.webp`, srcSet: `${at}-1288.webp 1288w, ${at}-2576.webp 2576w`, tallSrcSet: `${at}-tall-720.webp 720w, ${at}-tall-1080.webp 1080w` };
 };
+export const HERO_LAYERS = { curtain: heroLayer('curtain'), floor: heroLayer('floor'), women: heroLayer('women') };
 
 /** a house fact in the page language (German, then English, as written) */
 export const houseText = (t: HouseText | undefined, locale: string) => (t ? (t[locale.slice(0, 2) as keyof HouseText] ?? t.de ?? t.en) : undefined);
