@@ -58,6 +58,7 @@ export function SchemeColor() {
     const paint = () => {
       const now = colour();
       for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) if (m.content !== now) m.content = now;
+      document.documentElement.style.setProperty('--phone-bars', now); // the band at the page's top edge (globals.css)
     };
     paint();
     // the next page brings the layout's own colours again

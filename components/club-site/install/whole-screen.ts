@@ -3,8 +3,9 @@
 // keeps the whole screen (seen on Matthew's iPhone, 2026-12-28). So this moves the page by one pixel and back by itself.
 // The site's one-screen pages have nothing to scroll, where scrollTo alone does nothing: for that moment the page is made
 // two pixels taller than the window.
-// Those pages are also pinned (globals.css, [data-screen-frame]), so a finger cannot move them either. While the page is
-// short they are let go (<html data-page-short>), as they were when this was seen to work, and pinned once it is whole.
+// Those pages are also pinned (globals.css, [data-screen-frame]), so a finger cannot move them either.
+// Only an icon from before 2027-01-02 still has this: app/layout.tsx no longer asks for a page below the clock.
+// While the page is short they are let go (<html data-page-short>), as they were when this was seen to work, and pinned once it is whole.
 
 /** when to try after the app has opened or come back; it stops as soon as the strip is gone */
 const TRIES_MS = [50, 350, 1000, 2500];
@@ -12,11 +13,14 @@ const HOLD_MS = 50;
 
 const isIphoneApp = () => (navigator as { standalone?: boolean }).standalone === true;
 
+/** the page reaches below the clock. Elsewhere it begins under it, and is rightly shorter than the screen */
+const isBelowClock = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) > 0;
+
 /** the page is short by about a status bar, with the phone upright; more than that is something else */
 export function isShort(): boolean {
   // the window can already be whole while the page in it, and what is pinned to its edges, is still short
   const missing = window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight);
-  return isIphoneApp() && Math.abs(window.screen.width - window.innerWidth) < 2 && missing >= 20 && missing <= 130;
+  return isIphoneApp() && isBelowClock() && Math.abs(window.screen.width - window.innerWidth) < 2 && missing >= 20 && missing <= 130;
 }
 
 let nudging = false;

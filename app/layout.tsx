@@ -48,9 +48,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title: look ? { default: look.name, template: look.name } : { default: club.name, template: `%s · ${club.name}` },
     robots: { index: false, follow: false, nocache: true },
     other: { rating: 'adult' },
-    // the phone layout is an app shell: added to the home screen it runs full screen under a dark status bar. The
-    // name, icon and manifest are what the phone puts there (lib/club-site/looks.ts)
-    appleWebApp: { capable: true, startupImage: LAUNCH_PICTURES, title: look?.name ?? club.name, statusBarStyle: 'black-translucent' },
+    // the phone layout is an app shell: added to the home screen it runs full screen. No statusBarStyle on
+    // purpose: with black-translucent iOS lays the page out short by the status bar's height (WebKit bug 313800: an empty
+    // strip at the bottom) and blurs its top edge. An icon keeps what it was added with, so an older one has to be
+    // deleted and added again. The name, icon and manifest are what the phone puts there (lib/club-site/looks.ts)
+    appleWebApp: { capable: true, startupImage: LAUNCH_PICTURES, title: look?.name ?? club.name },
     manifest: look ? `/manifest.webmanifest?${LOOK_PARAM}=${look.token}` : '/manifest.webmanifest',
     icons: look
       ? { icon: { url: lookIcon(look.id, 192), type: 'image/png', sizes: '192x192' }, apple: { url: lookIcon(look.id, 180), sizes: '180x180' } }
