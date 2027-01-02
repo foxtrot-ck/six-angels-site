@@ -235,6 +235,15 @@
 .menuLabel { font-size: 13px; line-height: 18px; color: var(--dim); }
 @keyframes morePop { from { opacity: 0; transform: scale(.94) translateY(-6px); } }
 @media (max-width: 767.98px) { .moreKey { display: grid; } }
+/* opened from an iPhone's home screen the system blurs the page that high up (globals.css, --system-fade): the ring and its
+   glass would look rubbed out, so the three lines stand alone, as the arrow and the logo do. Not over her page, where the
+   button stands lower */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (max-width: 767.98px) {
+    :global(html):not(:has([data-phone-profile])) .moreKey.moreKey { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .barMark svg { height: 28px; }
+  }
+}
 @media (min-width: 768px) { .morePanel:not([data-desk]) { display: none !important; } }
 @media (max-width: 767.98px) { .morePanel[data-desk] { display: none; } }
 /* her page on a phone lies over the site (phone.module.css: z-index 60, below 900px, a column of at most 520px), and the

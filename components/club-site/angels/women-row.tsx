@@ -344,7 +344,7 @@ export function WomenRow({ title, kicker, women, said, labels, open, start, swit
       <header className={s.head}>
         <div className={s.heading}>
           {(chosen || kicker) && <p className={s.kicker}>{chosen ? `${chosen.label} · ${chosen.count}` : kicker}</p>}
-          <h1 className={app.large}>{title}</h1>
+          <h1 className={app.large} style={{ '--letters': title.length } as CSSProperties}>{title}</h1>
         </div>
         <ViewBar {...switcher}>
           <ClubFilter {...bar} onSelect={select} compact iconOnly base="all" />

@@ -282,7 +282,7 @@ const TOWNS = HOUSES.map(h => h.town);
 const IMPRINT = `${config.operator!.name}, ${config.operator!.address}`;
 
 const de: AngelsWords = {
-  nav: { tonight: 'Heute', club: 'Der Club', houses: 'Standorte', write: 'Nachricht', how: 'So läuft’s', women: 'Frauen', menu: 'Menü', close: 'Schliessen' },
+  nav: { tonight: 'Heute', club: 'Der Club', houses: 'Standorte', write: 'Nachricht', how: 'So läuft’s', women: 'Dates', menu: 'Menü', close: 'Schliessen' },
   hero: {
     kicker: 'Täglich in privaten Wohnungen',
     title: 'Sex & Erotik in deiner Region',
@@ -486,7 +486,7 @@ const de: AngelsWords = {
     },
   },
   app: {
-    tabs: { home: 'Start', girls: 'Frauen', houses: 'Standorte', messages: 'Nachrichten' },
+    tabs: { home: 'Start', girls: 'Dates', houses: 'Standorte', messages: 'Nachrichten' },
     sections: 'Bereiche',
     call: 'Anrufen',
     back: 'Zurück',
@@ -494,7 +494,7 @@ const de: AngelsWords = {
     tomorrow: 'Morgen',
     inTonight: 'Heute da',
     nobodyToday: 'Für heute ist noch niemand eingetragen.',
-    seeAll: 'Alle Frauen',
+    seeAll: 'Alle Dates',
     open: 'Profil ansehen',
     filter: 'Filter',
     filters: 'Filter',
@@ -592,7 +592,7 @@ const de: AngelsWords = {
 };
 
 const en: AngelsWords = {
-  nav: { tonight: 'Today', club: 'The club', houses: 'Venues', write: 'Message', how: 'How it works', women: 'Women', menu: 'Menu', close: 'Close' },
+  nav: { tonight: 'Today', club: 'The club', houses: 'Venues', write: 'Message', how: 'How it works', women: 'Dates', menu: 'Menu', close: 'Close' },
   hero: {
     kicker: 'Every day, in private flats',
     title: 'Sex & erotica near you',
@@ -796,7 +796,7 @@ const en: AngelsWords = {
     },
   },
   app: {
-    tabs: { home: 'Home', girls: 'Women', houses: 'Venues', messages: 'Messages' },
+    tabs: { home: 'Home', girls: 'Dates', houses: 'Venues', messages: 'Messages' },
     sections: 'Sections',
     call: 'Call',
     back: 'Back',
@@ -804,7 +804,7 @@ const en: AngelsWords = {
     tomorrow: 'Tomorrow',
     inTonight: 'In today',
     nobodyToday: 'Nobody is on the roster for today yet.',
-    seeAll: 'All women',
+    seeAll: 'All dates',
     open: 'See her profile',
     filter: 'Filter',
     filters: 'Filters',
@@ -902,7 +902,7 @@ const en: AngelsWords = {
 };
 
 const fr: AngelsWords = {
-  nav: { tonight: 'Aujourd’hui', club: 'Le club', houses: 'Lieux', write: 'Message', how: 'Comment ça marche', women: 'Femmes', menu: 'Menu', close: 'Fermer' },
+  nav: { tonight: 'Aujourd’hui', club: 'Le club', houses: 'Lieux', write: 'Message', how: 'Comment ça marche', women: 'Rencontres', menu: 'Menu', close: 'Fermer' },
   hero: {
     kicker: 'Tous les jours, dans des appartements privés',
     title: 'Sexe & érotisme près de chez toi',
@@ -1106,7 +1106,7 @@ const fr: AngelsWords = {
     },
   },
   app: {
-    tabs: { home: 'Accueil', girls: 'Femmes', houses: 'Lieux', messages: 'Messages' },
+    tabs: { home: 'Accueil', girls: 'Rencontres', houses: 'Lieux', messages: 'Messages' },
     sections: 'Rubriques',
     call: 'Appeler',
     back: 'Retour',
@@ -1114,7 +1114,7 @@ const fr: AngelsWords = {
     tomorrow: 'Demain',
     inTonight: 'Là aujourd’hui',
     nobodyToday: 'Personne n’est encore inscrite pour aujourd’hui.',
-    seeAll: 'Toutes les femmes',
+    seeAll: 'Toutes les rencontres',
     open: 'Voir son profil',
     filter: 'Filtrer',
     filters: 'Filtres',
@@ -1212,7 +1212,7 @@ const fr: AngelsWords = {
 };
 
 const it: AngelsWords = {
-  nav: { tonight: 'Oggi', club: 'Il club', houses: 'Sedi', write: 'Messaggio', how: 'Come funziona', women: 'Donne', menu: 'Menu', close: 'Chiudi' },
+  nav: { tonight: 'Oggi', club: 'Il club', houses: 'Sedi', write: 'Messaggio', how: 'Come funziona', women: 'Incontri', menu: 'Menu', close: 'Chiudi' },
   hero: {
     kicker: 'Ogni giorno, in appartamenti privati',
     title: 'Sesso ed erotismo vicino a te',
@@ -1416,7 +1416,7 @@ const it: AngelsWords = {
     },
   },
   app: {
-    tabs: { home: 'Home', girls: 'Donne', houses: 'Sedi', messages: 'Messaggi' },
+    tabs: { home: 'Home', girls: 'Incontri', houses: 'Sedi', messages: 'Messaggi' },
     sections: 'Sezioni',
     call: 'Chiama',
     back: 'Indietro',
@@ -1424,7 +1424,7 @@ const it: AngelsWords = {
     tomorrow: 'Domani',
     inTonight: 'Oggi qui',
     nobodyToday: 'Per oggi non c’è ancora nessuna in calendario.',
-    seeAll: 'Tutte le donne',
+    seeAll: 'Tutti gli incontri',
     open: 'Vedi il profilo',
     filter: 'Filtra',
     filters: 'Filtri',
