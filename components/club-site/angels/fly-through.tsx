@@ -145,7 +145,15 @@ function Flight({ title, women, open, prev, next, start, remember }: FlightProps
       </section>
       <footer className={s.foot}>
         <div className={s.about} aria-live="polite">
-          <p className={s.name}>{her.name}</p>
+          <p className={s.name}>
+            {her.name}
+            {/* how many there are, and that there is a next one; a screen reader has the links themselves */}
+            {women.length > 1 && (
+              <span className={s.count} aria-hidden>
+                {front + 1} / {women.length}
+              </span>
+            )}
+          </p>
           <p className={s.line}>{[her.age, her.house?.town].filter(Boolean).join(' · ')}</p>
         </div>
         <Link href={her.href} className={s.open} onClickCapture={() => remember(her.id)}>
