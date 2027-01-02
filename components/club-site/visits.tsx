@@ -4,25 +4,13 @@
 import { createVisits, onVisitsOff, setVisitsOff, visitsOff } from '@f-ck/lubekit/visits';
 import { usePathname } from 'next/navigation';
 import { useEffect, useSyncExternalStore } from 'react';
-import { PITCH_ORIGINS } from '@/lib/club-site/pitch-ticket';
 import { countedPage } from '@/lib/club-site/visits';
 
 const visits = createVisits(countedPage);
 
-/** inside the club's pitch, tells it which page is on, by its counted name: a profile, never whose. The frame is on the domain
- *  of the page around it (directory, components/company/pitch/frame-address.ts), and only that one hears it */
-function tellPitch(path: string): void {
-  const page = countedPage(path);
-  const pitch = PITCH_ORIGINS.find(origin => location.hostname.endsWith(`.${new URL(origin).hostname}`));
-  if (page && pitch && parent !== window && !visitsOff()) parent.postMessage({ pitchPage: page }, pitch);
-}
-
 export function Visits() {
   const path = usePathname();
-  useEffect(() => {
-    visits.count(path);
-    tellPitch(path);
-  }, [path]);
+  useEffect(() => visits.count(path), [path]);
   return null;
 }
 
