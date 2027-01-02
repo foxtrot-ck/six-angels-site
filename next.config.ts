@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { PITCH_ORIGIN } from './lib/club-site/pitch-ticket';
+import { PITCH_ORIGINS } from './lib/club-site/pitch-ticket';
 import { clubPhoneProfile, themeName } from './themes';
 
 // the club's theme (its config, or DIRECTORY_THEME): only its fonts are bundled and preloaded
@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
           // only the club's pitch may show it in a frame (lib/club-site/pitch-ticket.ts); where a browser knows this it
           // counts instead of the line above
-          { key: 'Content-Security-Policy', value: `frame-ancestors 'self' ${PITCH_ORIGIN}` },
+          { key: 'Content-Security-Policy', value: `frame-ancestors 'self' ${PITCH_ORIGINS.join(' ')}` },
         ],
       },
     ];
