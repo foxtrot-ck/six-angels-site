@@ -21,10 +21,10 @@ describe('the launch pictures', () => {
 
 describe('a WhatsApp link in the app', () => {
   it('goes to WhatsApp itself, with the message', () => {
-    expect(whatsappAppHref(whatsappHref('+41 76 542 87 33', 'Hi & hello, Zoë?')!)).toBe('whatsapp://send?phone=41765428733&text=Hi%20%26%20hello%2C%20Zo%C3%AB%3F');
-    expect(whatsappAppHref('https://wa.me/41765428733')).toBe('whatsapp://send?phone=41765428733');
+    expect(whatsappAppHref(whatsappHref('+41 79 000 00 00', 'Hi & hello, Zoë?')!)).toBe('whatsapp://send?phone=41790000000&text=Hi%20%26%20hello%2C%20Zo%C3%AB%3F');
+    expect(whatsappAppHref('https://wa.me/41790000000')).toBe('whatsapp://send?phone=41790000000');
   });
   it('leaves every other link alone', () => {
-    for (const href of ['', 'tel:+41765428733', 'https://example.ch/wa.me/41', 'https://wa.me/message/ABC', 'http://wa.me/41765428733']) expect(whatsappAppHref(href)).toBeNull();
+    for (const href of ['', 'tel:+41790000000', 'https://example.ch/wa.me/41', 'https://wa.me/message/ABC', 'http://wa.me/41790000000']) expect(whatsappAppHref(href)).toBeNull();
   });
 });
