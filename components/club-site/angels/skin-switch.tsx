@@ -1,10 +1,10 @@
 'use client';
-// For the pitch: the site in white, grey or dark, at one tap in the menu (lib/club-site/skin.ts). Light or dark is
+// For the pitch: the site in white, grey, dark or black, at one tap in the menu (lib/club-site/skin.ts). Light or dark is
 // next-themes' (as in scheme-switch.tsx); which light one sits on <html data-skin>, which the server sets from the cookie,
 // so a page is never drawn in the other look first.
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
-import { DEFAULT_SKIN, isSkin, LOOK_SKIN, lookOf, LOOKS, SKIN_COOKIE, SKIN_MAX_AGE, SKIN_PARAM, type Look, type Skin } from '@/lib/club-site/skin';
+import { DEFAULT_SKIN, isDarkLook, isSkin, LOOK_SKIN, lookOf, LOOKS, SKIN_COOKIE, SKIN_MAX_AGE, SKIN_PARAM, type Look, type Skin } from '@/lib/club-site/skin';
 import { cn } from '@/lib/utils';
 
 const listeners = new Set<() => void>();
@@ -39,9 +39,10 @@ export function LookSwitch({ labels, className, activeClass }: { labels: LookLab
   const { resolvedTheme, setTheme } = useTheme();
   const on = skin && resolvedTheme ? lookOf(skin, resolvedTheme === 'dark') : null;
   const choose = (look: Look) => {
-    const light = LOOK_SKIN[look];
-    if (light) pick(light);
-    setTheme(light ? 'light' : 'dark');
+    const own = LOOK_SKIN[look];
+    if (own) pick(own);
+    else if (skin === 'black') pick(DEFAULT_SKIN);
+    setTheme(isDarkLook(look) ? 'dark' : 'light');
   };
   return (
     <div role="radiogroup" aria-label={labels.label} className={className}>

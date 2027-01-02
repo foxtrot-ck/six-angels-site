@@ -35,10 +35,14 @@
    an app opened from the home screen iOS can count lvh too short (WebKit bug 316008) */
 @media (max-width: 767.98px) { .heroPhoto { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; min-height: 100%; } }
 /* opened from the home screen, iOS can lay the page out short by the height of the status bar and leave a strip at the
-   bottom of the screen where it paints nothing but the ground of <html> (WebKit bug 313800). So on a phone the ground is
-   the hero's own black, and the photo ends in it (below): the strip reads as the end of the hero. Not while something
-   else covers the home: the entry screen, the PIN and the disguise have the theme's own ground */
-@media (max-width: 767.98px) { :global(html:not(.club-intro-wait, .app-locked, .disguised):not(:has([data-club-intro]))):has(.landing) { background-color: #0b0a09; } }
+   bottom of the screen where it paints nothing but the page's ground (WebKit bug 313800): that of <body>, which lies over
+   <html>'s. So on a phone both are the hero's own black in every look, and the photo ends in it (below): the strip reads
+   as the end of the hero. Not while something else covers the home: the entry screen, the PIN and the disguise have the
+   theme's own ground */
+@media (max-width: 767.98px) {
+  :global(html:not(.club-intro-wait, .app-locked, .disguised):not(:has([data-club-intro]))):has(.landing),
+  :global(html:not(.club-intro-wait, .app-locked, .disguised):not(:has([data-club-intro]))):has(.landing) :global(body) { background-color: #0b0a09; }
+}
 /* The layers, from the back to the front: the cloth, the headline, the floor and the women, the buttons, the opening curtain.
    Each shifts a little with the pointer (--px and --py, -1 to 1, from stage.tsx), the near ones more: --near, in the
    window's widths. All stand at 1.02 or more, which hides the floor's edges when it shifts. The floor and the women stay
@@ -118,8 +122,8 @@
    the photo stays inside it */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) and (max-width: 767.98px) {
-    .hero { min-height: 100%; }
-    .heroPhoto { position: absolute; inset: 0; height: auto; min-height: 0; }
+    :global(html:not([data-page-short])) .hero { min-height: 100%; }
+    :global(html:not([data-page-short])) .heroPhoto { position: absolute; inset: 0; height: auto; min-height: 0; }
   }
 }
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }

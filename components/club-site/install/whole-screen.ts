@@ -3,6 +3,8 @@
 // keeps the whole screen (seen on Matthew's iPhone, 2026-12-28). So this moves the page by one pixel and back by itself.
 // The site's one-screen pages have nothing to scroll, where scrollTo alone does nothing: for that moment the page is made
 // two pixels taller than the window.
+// Those pages are also pinned (globals.css, [data-screen-frame]), so a finger cannot move them either. While the page is
+// short they are let go (<html data-page-short>), as they were when this was seen to work, and pinned once it is whole.
 
 /** when to try after the app has opened or come back; it stops as soon as the strip is gone */
 const TRIES_MS = [50, 350, 1000, 2500];
@@ -12,11 +14,28 @@ const isIphoneApp = () => (navigator as { standalone?: boolean }).standalone ===
 
 /** the page is short by about a status bar, with the phone upright; more than that is something else */
 export function isShort(): boolean {
-  const missing = window.screen.height - window.innerHeight;
+  // the window can already be whole while the page in it, and what is pinned to its edges, is still short
+  const missing = window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight);
   return isIphoneApp() && Math.abs(window.screen.width - window.innerWidth) < 2 && missing >= 20 && missing <= 130;
 }
 
 let nudging = false;
+/** pinned again, the page went short at once: then it stays free until the app is opened anew, rather than going back and forth */
+let stayFree = false;
+let pinnedAt = -Infinity;
+const RELAPSE_MS = 3000;
+
+/** marks the page while it is short; says whether it is */
+function look(): boolean {
+  const root = document.documentElement;
+  const was = root.hasAttribute('data-page-short');
+  if (nudging) return was;
+  const short = isShort();
+  if (short && !was && performance.now() - pinnedAt < RELAPSE_MS) stayFree = true;
+  if (!short && was && !stayFree) pinnedAt = performance.now();
+  root.toggleAttribute('data-page-short', short || stayFree);
+  return short;
+}
 
 function nudge() {
   const at = document.activeElement;
@@ -44,6 +63,7 @@ function nudge() {
     room.remove();
     undo.forEach(back => back());
     nudging = false;
+    look();
   }, HOLD_MS);
 }
 
@@ -51,20 +71,39 @@ function nudge() {
 export function keepWholeScreen(): () => void {
   if (!isIphoneApp()) return () => {};
   let tries: ReturnType<typeof setTimeout>[] = [];
+  let afterTouch: ReturnType<typeof setTimeout> | undefined;
+  const attempt = () => void (document.visibilityState === 'visible' && look() && nudge());
   const start = () => {
+    look();
     tries.forEach(clearTimeout);
-    tries = TRIES_MS.map(ms => setTimeout(() => void (document.visibilityState === 'visible' && isShort() && nudge()), ms));
+    tries = TRIES_MS.map(ms => setTimeout(attempt, ms));
   };
+  // it can turn short later on too; only on the turn, or its own resizing would keep it going
+  let wasShort = isShort();
+  const onResize = () => {
+    const before = wasShort;
+    wasShort = look();
+    if (wasShort && !before && !nudging) start();
+  };
+  // once the tries are used up, each touch gives one more
+  const onTouchEnd = () => {
+    if (!isShort()) return;
+    clearTimeout(afterTouch);
+    afterTouch = setTimeout(attempt, 400);
+  };
+  const events: [EventTarget, string, () => void][] = [
+    [window, 'pageshow', start],
+    [window, 'orientationchange', start],
+    [window, 'resize', onResize],
+    [document, 'visibilitychange', start],
+    [document, 'focusout', start], // it waits while a field is in use
+    [document, 'touchend', onTouchEnd],
+  ];
   start();
-  window.addEventListener('pageshow', start);
-  window.addEventListener('orientationchange', start);
-  document.addEventListener('visibilitychange', start);
-  document.addEventListener('focusout', start); // it waits while a field is in use
+  events.forEach(([on, name, what]) => on.addEventListener(name, what, { passive: true }));
   return () => {
     tries.forEach(clearTimeout);
-    window.removeEventListener('pageshow', start);
-    window.removeEventListener('orientationchange', start);
-    document.removeEventListener('visibilitychange', start);
-    document.removeEventListener('focusout', start);
+    clearTimeout(afterTouch);
+    events.forEach(([on, name, what]) => on.removeEventListener(name, what));
   };
 }

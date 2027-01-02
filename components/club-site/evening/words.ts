@@ -32,7 +32,7 @@ export interface EveningWords {
 }
 
 const en: EveningWords = {
-  back: '← All the women',
+  back: '← All dates',
   house: town => `${town} venue`,
   write: name => `Write to ${name}`,
   call: 'Call',
@@ -58,11 +58,11 @@ const en: EveningWords = {
   numberedLook: n => `Look ${n}`,
   clip: 'clip',
   factLooks: 'Looks',
-  stage: { nav: 'Her pages', photos: 'Photos', about: 'About', visit: 'Visit', more: 'More women', next: 'Next', backTo: name => `Back to ${name}`, moving: 'Moving', still: 'Still', today: 'Also in today' },
+  stage: { nav: 'Her pages', photos: 'Photos', about: 'About', visit: 'Visit', more: 'More dates', next: 'Next', backTo: name => `Back to ${name}`, moving: 'Moving', still: 'Still', today: 'Also in today' },
 };
 
 const de: EveningWords = {
-  back: '← Alle Frauen',
+  back: '← Alle Dates',
   house: town => `Standort ${town}`,
   write: name => `${name} schreiben`,
   call: 'Anrufen',
@@ -88,11 +88,11 @@ const de: EveningWords = {
   numberedLook: n => `Look ${n}`,
   clip: 'Clip',
   factLooks: 'Aussehen',
-  stage: { nav: 'Ihre Seiten', photos: 'Fotos', about: 'Über sie', visit: 'Besuch', more: 'Weitere Frauen', next: 'Weiter', backTo: name => `Zurück zu ${name}`, moving: 'Bewegt', still: 'Ruhig', today: 'Heute auch da' },
+  stage: { nav: 'Ihre Seiten', photos: 'Fotos', about: 'Über sie', visit: 'Besuch', more: 'Weitere Dates', next: 'Weiter', backTo: name => `Zurück zu ${name}`, moving: 'Bewegt', still: 'Ruhig', today: 'Heute auch da' },
 };
 
 const fr: EveningWords = {
-  back: '← Toutes les femmes',
+  back: '← Toutes les rencontres',
   house: town => `Lieu : ${town}`,
   write: name => `Écrire à ${name}`,
   call: 'Appeler',
@@ -118,11 +118,11 @@ const fr: EveningWords = {
   numberedLook: n => `Tenue ${n}`,
   clip: 'clip',
   factLooks: 'Apparence',
-  stage: { nav: 'Ses pages', photos: 'Photos', about: 'À propos', visit: 'Visite', more: 'Autres femmes', next: 'Suite', backTo: name => `Retour à ${name}`, moving: 'Animé', still: 'Fixe', today: 'Aussi là aujourd’hui' },
+  stage: { nav: 'Ses pages', photos: 'Photos', about: 'À propos', visit: 'Visite', more: 'Autres rencontres', next: 'Suite', backTo: name => `Retour à ${name}`, moving: 'Animé', still: 'Fixe', today: 'Aussi là aujourd’hui' },
 };
 
 const it: EveningWords = {
-  back: '← Tutte le donne',
+  back: '← Tutti gli incontri',
   house: town => `Sede di ${town}`,
   write: name => `Scrivi a ${name}`,
   call: 'Chiama',
@@ -148,7 +148,7 @@ const it: EveningWords = {
   numberedLook: n => `Look ${n}`,
   clip: 'clip',
   factLooks: 'Aspetto',
-  stage: { nav: 'Le sue pagine', photos: 'Foto', about: 'Su di lei', visit: 'Visita', more: 'Altre donne', next: 'Avanti', backTo: name => `Torna a ${name}`, moving: 'In movimento', still: 'Fermo', today: 'Oggi anche qui' },
+  stage: { nav: 'Le sue pagine', photos: 'Foto', about: 'Su di lei', visit: 'Visita', more: 'Altri incontri', next: 'Avanti', backTo: name => `Torna a ${name}`, moving: 'In movimento', still: 'Fermo', today: 'Oggi anche qui' },
 };
 
 export const ALL: Record<string, EveningWords> = asWritten({ en, de, fr, it });
