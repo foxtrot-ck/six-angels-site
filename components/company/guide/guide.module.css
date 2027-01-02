@@ -36,6 +36,7 @@
   --c-card-fg: var(--g-fg);
   --c-pop: var(--hot);
   --c-pop-fg: var(--black);
+  --c-card-alt: var(--g-fg);
 }
 .tInk {
   --c-bg: var(--g-fg);
@@ -47,6 +48,7 @@
   --c-card-fg: var(--g-fg);
   --c-pop: var(--acid);
   --c-pop-fg: var(--black);
+  --c-card-alt: color-mix(in srgb, var(--g-fg) 84%, var(--g-bg));
 }
 .tHot,
 .tAcid {
@@ -58,6 +60,7 @@
   --c-card-fg: var(--black);
   --c-pop: var(--black);
   --c-pop-fg: var(--white);
+  --c-card-alt: var(--black);
 }
 .tHot {
   --c-bg: var(--hot);
@@ -1214,57 +1217,192 @@
 }
 .qList {
   display: grid;
-  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 1200px) {
-  .qList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
+/* the cards of /why-us (../why-us/why-us.module.css, .pile) in the guide's own colours */
 .qCard {
+  --card-h: 500px;
   --q-bg: var(--c-card);
   --q-fg: var(--c-card-fg);
+  position: relative;
   display: grid;
-  gap: 18px;
-  padding: 22px;
-  border: 2px solid var(--q-fg);
-  border-radius: 24px;
+  grid-template-rows: 1fr;
+  grid-auto-rows: auto;
+  align-content: end;
+  gap: 14px;
+  width: min(400px, 100%);
+  min-height: var(--card-h);
+  margin-inline: auto;
+  padding: 24px;
+  border-radius: 14px;
   background: var(--q-bg);
   color: var(--q-fg);
-  box-shadow: 6px 6px 0 var(--c-fg);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--q-fg) 16%, transparent),
+    0 24px 48px -24px #00000066;
+  rotate: -2deg;
   transition:
     background-color 250ms,
     color 250ms;
 }
-.qRight {
+.qCard:nth-child(3n + 2) {
+  --q-bg: var(--c-card-alt);
+  --q-fg: var(--c-card);
+  rotate: 2.5deg;
+}
+.qCard:nth-child(3n) {
+  --q-bg: color-mix(in srgb, var(--c-card-fg) 10%, var(--c-card));
+  rotate: -1deg;
+}
+.qCard:nth-child(4n) {
+  rotate: 1.5deg;
+}
+.qCard.qRight {
   --q-bg: var(--acid);
   --q-fg: var(--black);
 }
-.qWrong {
+.qCard.qWrong {
   --q-bg: var(--hot);
   --q-fg: var(--black);
 }
+/* an answer's colour on a flood of the same colour: the other way round */
+.tAcid .qCard.qRight {
+  --q-bg: var(--black);
+  --q-fg: var(--acid);
+}
+.tHot .qCard.qWrong {
+  --q-bg: var(--black);
+  --q-fg: var(--hot);
+}
+/* dealt one onto the other while the page is scrolled; on a low screen a card stops early enough to show its foot */
+.qPile {
+  gap: 16svh;
+}
+.qPile > .qCard {
+  position: sticky;
+  top: min(calc(var(--nav-h) + var(--deal-top, 84px)), calc(100svh - var(--card-h) - 12px));
+}
+/* dealt by hand: all in one place, the next one comes in from the right */
+.qDeck > .qCard {
+  grid-area: 1 / 1;
+  transition:
+    background-color 250ms,
+    color 250ms,
+    translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    rotate 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms,
+    visibility 420ms;
+}
+.qDeck > .qCard.qWaiting {
+  visibility: hidden;
+  opacity: 0;
+  translate: 90% 0;
+  rotate: 14deg;
+}
+.qTurn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.qArrow {
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--c-fg);
+  border-radius: 999px;
+  background: var(--c-card);
+  color: var(--c-card-fg);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.qArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.qAt {
+  min-width: 5ch;
+  font: 700 16px/1 var(--mono);
+  text-align: center;
+  color: var(--c-fg);
+}
+@media (min-width: 1000px) {
+  /* the title waits beside the pile, the score under it */
+  .quiz {
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .quizHead {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--deal-top, 84px));
+    align-self: start;
+  }
+  .qList {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .qTurn {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .qScore {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quizHead,
+  .qPile > .qCard {
+    position: relative;
+    top: auto;
+  }
+  .qPile {
+    gap: 16px;
+  }
+  .qPile > .qCard {
+    min-height: 0;
+  }
+  .qList > .qCard {
+    rotate: none;
+  }
+}
 .qMeta {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: 12px;
   margin: 0;
   font-family: var(--mono);
   font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.75;
+}
+.qNum {
+  font-family: var(--ds-font-sans, inherit);
+  font-size: 88px;
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+.qRight .qMeta > span:last-child,
+.qWrong .qMeta > span:last-child {
+  visibility: hidden;
+}
+/* the tick or the cross takes the place of the flag's dot */
+.qOption:has(.qMark:not(:empty))::before {
+  display: none;
 }
 .qPrompt {
   margin: 0;
-  font-size: clamp(21px, 1rem + 0.9vw, 28px);
+  font-size: 24px;
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.15;
   letter-spacing: -0.03em;
   text-wrap: pretty;
 }
@@ -1277,9 +1415,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 8px 14px;
+  gap: 6px;
+  min-height: 52px;
+  padding: 8px 6px;
   border: 2px solid var(--q-fg);
   border-radius: 999px;
   background: transparent;
@@ -1327,9 +1465,8 @@
 }
 .qOptionCorrect[aria-disabled='true'] {
   opacity: 1;
-  background: var(--black);
-  border-color: var(--black);
-  color: var(--white);
+  background: var(--q-fg);
+  color: var(--q-bg);
 }
 .qOptionMine[aria-disabled='true']:not(.qOptionCorrect) {
   opacity: 1;
@@ -1342,9 +1479,8 @@
 .qFeedback {
   display: grid;
   justify-items: start;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 2px solid var(--q-fg);
+  gap: 8px;
+  padding-top: 4px;
   --c-soft: #262626;
 }
 .stamp {
@@ -1360,13 +1496,22 @@
   text-transform: uppercase;
   rotate: -4deg;
 }
+/* in the corner where the kind of question stood */
+.qFeedback .stamp {
+  position: absolute;
+  top: 24px;
+  right: 20px;
+}
 .stampWrong {
   background: var(--black);
   color: var(--hot);
 }
+.tHot .stampWrong {
+  border-color: currentColor;
+}
 .qVerdict {
   margin: 0;
-  font-size: clamp(34px, 1rem + 3vw, 54px);
+  font-size: 32px;
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.055em;
@@ -1374,8 +1519,8 @@
 }
 .qWhy {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.45;
 }
 .qFeedback .sourceLink {
   font-family: var(--mono);
@@ -1688,6 +1833,17 @@
 .club .boardBig,
 .club .ruleNum {
   letter-spacing: var(--guide-display-tracking, -0.035em);
+}
+/* the source stands on the card itself here: room for its line */
+.club .qCard {
+  --card-h: 536px;
+}
+/* and the quiz cards speak in the club's case too */
+.club .quizTitle,
+.club .qMeta,
+.club .qVerdict,
+.club .stamp {
+  text-transform: var(--guide-display-case, none);
 }
 /* lower case has descenders: the sentence under the giant words keeps clear of them */
 .club .heroTitle {

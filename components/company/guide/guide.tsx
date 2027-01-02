@@ -224,7 +224,7 @@ function Body({ c, g }: { c: CGChapter; g: CompanyGuide }) {
 export function CompanyGuidePage({ guide: g, skin, top = 'company-main', byline }: { guide: CompanyGuide; skin?: 'club'; top?: string; byline?: ReactNode }) {
   const { copy } = g;
   const w = copy.words;
-  const quizWords: QuizWords = { question: w.question, right: w.right, wrong: w.wrong, answerWas: w.answerWas, score: w.score, left: w.left, retry: w.retry, source: w.source, scores: w.scores };
+  const quizWords: QuizWords = { question: w.question, right: w.right, wrong: w.wrong, answerWas: w.answerWas, score: w.score, left: w.left, retry: w.retry, source: w.source, next: w.nextQuestion, previous: w.previousQuestion, scores: w.scores };
   const index: IndexChapter[] = g.chapters.map(c => ({ id: c.id, num: c.num, label: c.label, questions: (c.quiz?.questions ?? []).map(q => ({ id: q.id, options: q.options })) }));
   const firstQuiz = g.chapters.find(c => c.quiz);
   const countries = COUNTRIES.map(id => ({ id, name: w.countries[id] }));
