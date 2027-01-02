@@ -1,0 +1,54 @@
+/* The neon sign of the home's hero (neon-sign.tsx). Sizes are in em, so it follows the headline's. */
+.sign {
+  --tube: #fff3f7;
+  --gas: #ff3d7f;
+  position: relative;
+  display: inline-block;
+}
+/* its light on the curtain: wider than the words, behind the whole headline (.line in landing.module.css is its stacking
+   context), and never in the way of a finger */
+.sign::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -.7em -.9em;
+  background: radial-gradient(closest-side, rgb(255 45 115 / .42), rgb(255 45 115 / .14) 55%, transparent);
+  pointer-events: none;
+  animation: light 1.5s linear both;
+}
+.word {
+  display: inline-block;
+  /* a tube is thin: lighter than the line above it, in the same typeface */
+  font-weight: 420;
+  letter-spacing: -.02em;
+  color: var(--tube);
+  text-shadow:
+    0 0 .02em #fff,
+    0 0 .06em var(--gas),
+    0 0 .14em var(--gas),
+    0 0 .34em rgb(255 45 115 / .9),
+    0 0 .8em rgb(255 45 115 / .65);
+  animation: strike 1.3s linear calc(.25s + var(--nth) * .28s) both;
+}
+
+/* the gas catches at the second try. Two dips in over a second: well under the three flashes a second that can harm */
+@keyframes strike {
+  0%, 8% { opacity: .28; }
+  12%, 22% { opacity: .9; }
+  27%, 52% { opacity: .34; }
+  58%, 100% { opacity: 1; }
+}
+@keyframes light {
+  0%, 50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* not behind the entry screen, the PIN or the disguise: it strikes when they are gone */
+:global(html:is(.club-intro-wait, .app-locked, .disguised)) .word,
+:global(html:is(.club-intro-wait, .app-locked, .disguised)) .sign::before,
+:global(html:has([data-club-intro])) .word,
+:global(html:has([data-club-intro])) .sign::before { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .word, .sign::before { animation: none; }
+}

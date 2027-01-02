@@ -1,7 +1,7 @@
 // 6 Angels' home ("/"), on the phone and the desktop: the hero and nothing else, one screen tall, no scroll and no footer
 // (Matthew, 2026-12-24). One picture (HERO_PHOTO in clubs/six-angels/houses.ts: the women on the stage, a wide one and a
-// tall one, moving slowly). The type stands over the curtain at the top, clear of them (Matthew, 2026-12-30): one line, one
-// word that opens the women's page on those in today, and Glow's short "Hi, ich bin Glow" where Glow can answer. Nothing
+// tall one, moving slowly). The type stands over the curtain at the top, clear of them (Matthew, 2026-12-30): one line, whose
+// last sentence is a neon sign (neon-sign.tsx), one word that opens the women's page on those in today, and Glow's short "Hi, ich bin Glow" where Glow can answer. Nothing
 // here writes to the club: nobody does that first (Matthew, 2026-12-30). The venues, how a visit works and the prices have
 // their own pages, in the bar and the menu.
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import { clubWords } from '@/lib/club-site/wording';
 import type { ClubHomeProps } from '@/components/club-site/placeholder-home';
 import { cn } from '@/lib/utils';
 import { GlowOrb } from './glow-orb';
+import { NeonSign } from './neon-sign';
 import a from './app.module.css';
 import l from './landing.module.css';
 
@@ -21,6 +22,7 @@ const HERO_GROUND = '#0b0a09';
 export async function AngelsLanding({ data }: ClubHomeProps) {
   const { locale } = data;
   const L = (await clubWords(locale)).landing;
+  const sentences = L.line.split(/(?<=[.!?]) /);
 
   return (
     <main className={cn(a.app, l.landing)} data-one-screen="" data-screen-frame="" data-phone-bars={HERO_GROUND}>
@@ -33,10 +35,10 @@ export async function AngelsLanding({ data }: ClubHomeProps) {
           </picture>
         </div>
         <div className={l.heroText}>
-          {/* a sentence to a line; the club's name is in the bar */}
+          {/* a sentence to a line, the last of several in neon; the club's name is in the bar */}
           <h1 className={l.line}>
-            {L.line.split(/(?<=[.!?]) /).map((sentence, i) => (
-              <span key={i}>{sentence} </span>
+            {sentences.map((sentence, i) => (
+              <span key={i}>{i && i === sentences.length - 1 ? <NeonSign text={sentence} /> : sentence} </span>
             ))}
           </h1>
           <div className={l.heroCtas}>

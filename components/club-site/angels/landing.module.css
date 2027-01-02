@@ -65,9 +65,9 @@
 }
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 /* heavy, set tight, no capitals throughout (Matthew, 2026-12-24). Sized by the window's height too: it ends above their heads */
-.line { margin: 0; font-size: clamp(32px, min(9.6vw, 5.2svh), 44px); line-height: 1; font-weight: 800; letter-spacing: -.045em; text-wrap: balance; }
+.line { isolation: isolate; margin: 0; font-size: clamp(32px, min(9.6vw, 5.2svh), 44px); line-height: 1; font-weight: 800; letter-spacing: -.045em; text-wrap: balance; }
 .line > span { display: block; }
-.heroCtas { display: flex; flex-wrap: wrap; gap: 8px; }
+.heroCtas { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 767.98px) { .heroCtas { width: 100%; margin-top: auto; } }
 @media (min-width: 768px) { .line { font-size: clamp(40px, min(6vw, 7.6svh), 88px); } }
 /* a low, wide window: one line */
