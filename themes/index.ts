@@ -26,7 +26,9 @@ export const THEMES = {
     label: 'Angels: after rekki.com, black ground, white type, white cards, REKKI blue pills, mono labels (dark by default, a light grey studio scheme)',
     // the top of the studio's wall in each scheme (theme.css --room-wall-top): the ground runs up into the browser's bars
     themeColor: { light: '#b9bbbf', dark: '#262624' },
-    manifest: { background: '#0d0e0f', theme: '#0d0e0f' },
+    // the black under the home's picture (landing.module.css), the page the app opens on: nothing changes colour on the way in.
+    // The iPhone's launch pictures have it too (lib/club-site/launch.ts)
+    manifest: { background: '#0b0a09', theme: '#0b0a09' },
   },
 } as const satisfies Record<string, ThemeMeta>;
 

@@ -5,6 +5,7 @@ import { ClubChrome } from '@/components/club-site/club-chrome';
 import { Visits } from '@/components/club-site/visits';
 import { GuestChat } from '@/components/club-site/guest-chat';
 import { FreshApp } from '@/components/club-site/install/fresh-app';
+import { AppLinks } from '@/components/club-site/install/app-links';
 import { WholeScreen } from '@/components/club-site/install/whole-screen-app';
 import { AppLock, AppLockBoot } from '@/components/club-site/lock/app-lock';
 import { InstallBoot, InstallDrawer } from '@/components/club-site/install/install-drawer';
@@ -16,6 +17,7 @@ import { appLocale } from '@/lib/club-site/admin/app-locale';
 import { guestChat } from '@/lib/club-site/gateway';
 import { clubLocale } from '@/lib/club-site/locale';
 import { LOOK_HEADER, LOOK_PARAM, lookIcon, readLook } from '@/lib/club-site/looks';
+import { LAUNCH_PICTURES } from '@/lib/club-site/launch';
 import { requireClubConfig } from '@/lib/club-site/mode';
 import { siteVersion } from '@/lib/club-site/version';
 import { countsVisit } from '@/lib/club-site/visits';
@@ -48,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
     other: { rating: 'adult' },
     // the phone layout is an app shell: added to the home screen it runs full screen under a dark status bar. The
     // name, icon and manifest are what the phone puts there (lib/club-site/looks.ts)
-    appleWebApp: { capable: true, title: look?.name ?? club.name, statusBarStyle: 'black-translucent' },
+    appleWebApp: { capable: true, startupImage: LAUNCH_PICTURES, title: look?.name ?? club.name, statusBarStyle: 'black-translucent' },
     manifest: look ? `/manifest.webmanifest?${LOOK_PARAM}=${look.token}` : '/manifest.webmanifest',
     icons: look
       ? { icon: { url: lookIcon(look.id, 192), type: 'image/png', sizes: '192x192' }, apple: { url: lookIcon(look.id, 180), sizes: '180x180' } }
@@ -108,6 +110,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {applied.installPrompt && <AppLock icon={look ? lookIcon(look.id, 192) : `/icons/app-club-${applied.id}-192.png`} name={look?.name ?? applied.name} locale={locale} />}
         <FreshApp version={siteVersion()} />
         <WholeScreen />
+        <AppLinks />
         {countsVisit(await headers()) && <Visits />}
       </body>
     </html>

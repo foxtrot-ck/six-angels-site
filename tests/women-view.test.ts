@@ -21,7 +21,7 @@ describe('the view of the women page', () => {
     expect(womenView(['flight', 'row'], 'grid', 'row')).toBe('grid');
   });
 
-  it('6 Angels: the flight first, then the row', () => {
-    expect(sixAngels.womenViews).toEqual(['flight', 'row']);
+  it('6 Angels: the flight first, then the row and the grid', () => {
+    expect(sixAngels.womenViews).toEqual(['flight', 'row', 'grid']);
   });
 });

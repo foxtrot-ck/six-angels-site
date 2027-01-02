@@ -346,7 +346,7 @@ const de: AngelsWords = {
       { title: 'Sie sagt zu.', text: 'Zeit, Dauer und Preis vereinbarst du mit ihr. Dann bekommst du die Adresse.' },
       { title: 'Du kommst vorbei.', text: 'Eine private Wohnung: keine Bar, kein Empfang. Du bezahlst sie direkt.' },
     ],
-    hours: { flats: 'Rund um die Uhr offen', girlshouse: 'Girlshouse Wohlen: 11 bis ca. 01 Uhr' },
+    hours: { flats: 'Unsere Wohnungen: rund um die Uhr offen', girlshouse: 'Girlshouse Wohlen: 11 bis ca. 01 Uhr' },
     practicalTitle: 'Das Praktische',
   },
   club: {
@@ -656,7 +656,7 @@ const en: AngelsWords = {
       { title: 'She says yes.', text: 'You agree time, length and price with her. Then you get the address.' },
       { title: 'You come by.', text: 'A private flat: no bar, no reception. You pay her directly.' },
     ],
-    hours: { flats: 'Open 24/7', girlshouse: 'Girlshouse Wohlen: 11:00 to about 01:00' },
+    hours: { flats: 'Our flats: open 24/7', girlshouse: 'Girlshouse Wohlen: 11:00 to about 01:00' },
     practicalTitle: 'The practical part',
   },
   club: {
@@ -966,7 +966,7 @@ const fr: AngelsWords = {
       { title: 'Elle dit oui.', text: 'L’heure, la durée et le prix se règlent avec elle. Ensuite, tu reçois l’adresse.' },
       { title: 'Tu passes.', text: 'Un appartement privé : pas de bar, pas d’accueil. Tu la paies directement.' },
     ],
-    hours: { flats: 'Ouvert jour et nuit', girlshouse: 'Girlshouse Wohlen : 11 h à 1 h environ' },
+    hours: { flats: 'Nos appartements : ouverts jour et nuit', girlshouse: 'Girlshouse Wohlen : 11 h à 1 h environ' },
     practicalTitle: 'Le côté pratique',
   },
   club: {
@@ -1276,7 +1276,7 @@ const it: AngelsWords = {
       { title: 'Lei dice sì.', text: 'Ora, durata e prezzo li concordi con lei. Poi ricevi l’indirizzo.' },
       { title: 'Tu passi.', text: 'Un appartamento privato: niente bar, niente reception. Paghi lei direttamente.' },
     ],
-    hours: { flats: 'Aperto 24 ore su 24', girlshouse: 'Girlshouse Wohlen: dalle 11 all’1 circa' },
+    hours: { flats: 'I nostri appartamenti: aperti 24 ore su 24', girlshouse: 'Girlshouse Wohlen: dalle 11 all’1 circa' },
     practicalTitle: 'La parte pratica',
   },
   club: {

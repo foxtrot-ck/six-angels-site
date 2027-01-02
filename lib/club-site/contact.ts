@@ -85,3 +85,12 @@ export function whatsappHref(number: string | undefined, text?: string): string 
   if (!number || isPlaceholderPhone(number)) return null;
   return `https://wa.me/${phoneDigits(number)}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
+
+/** the same chat as an address of the WhatsApp app itself (install/app-links.tsx); null for any other link */
+export function whatsappAppHref(href: string): string | null {
+  const url = URL.canParse(href) ? new URL(href) : null;
+  if (url?.protocol !== 'https:' || url.hostname !== 'wa.me') return null;
+  const phone = url.pathname.slice(1);
+  const text = url.searchParams.get('text');
+  return /^\d+$/.test(phone) ? `whatsapp://send?phone=${phone}${text ? `&text=${encodeURIComponent(text)}` : ''}` : null;
+}

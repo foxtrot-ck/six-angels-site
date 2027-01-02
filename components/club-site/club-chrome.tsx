@@ -52,7 +52,7 @@ export function ClubChrome({ config, children, schemeLocked = false, disguise = 
   }
   return (
     <>
-      <a href="#main" className="sr-only rounded-full bg-primary px-5 py-3 text-ui font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70]">
+      <a href="#main" className="sr-only rounded-full bg-primary px-5 py-3 text-ui font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:px-5">
         {t.skip}
       </a>
       <HeaderFrame>

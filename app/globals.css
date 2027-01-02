@@ -443,6 +443,21 @@ html.app-locked body > :not([data-app-lock]) {
   }
 }
 
+/* a one-screen page has nothing to scroll, so a pull must not stretch it either and show the ground behind it */
+@media (max-width: 767.98px) {
+  html:has([data-one-screen]),
+  html:has([data-one-screen]) body {
+    overscroll-behavior: none;
+  }
+}
+
+/* a phone saving power refuses to start a clip and lays a play button over its still: the clips that play by themselves
+   have no controls, so the still stands alone */
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 /* the one-screen pages (home, women, how it works) in the app opened from the home screen on an iPhone: a frame pinned
    to the window's four edges instead of a page measured in svh. The page itself cannot scroll or rubber-band, so a pull
    no longer drags the whole app and shows the ground behind it; a window too low for the text scrolls inside the frame.

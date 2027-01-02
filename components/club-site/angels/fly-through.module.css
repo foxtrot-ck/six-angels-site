@@ -40,6 +40,7 @@
 .foot > a, .foot > button { pointer-events: auto; }
 .about { flex: 1; min-width: 0; }
 .name { font-family: var(--a-name-face, inherit); font-size: 30px; line-height: 1; font-weight: var(--a-name-weight, 700); letter-spacing: var(--a-name-tracking, -.04em); }
+.count { margin-left: 10px; font-family: var(--typeface-sans); font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--a-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .line { margin-top: 6px !important; font-size: 14px; line-height: 1.35; color: var(--a-dim); }
 .note { margin-top: 2px !important; font-size: 11.5px; line-height: 1.4; color: var(--a-dim); }
 .open, .arrow { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 99px; font-size: 15px; font-weight: 600; white-space: nowrap; }

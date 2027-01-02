@@ -9,8 +9,9 @@
 .switch button[aria-pressed='true'] { background: rgb(var(--a-rgb) / .16); color: var(--a-text); }
 .switch button:focus-visible { outline: 2px solid var(--a-text); outline-offset: 1px; }
 @media (hover: hover) { .switch button:hover { color: var(--a-text); } }
-/* the smallest phones: what is showing keeps its word */
-@media (max-width: 359.98px) { .bar { gap: 6px; } .switch button { width: 34px; } .bar > :not(.switch) { gap: 8px; } }
+/* phones: with three views the title or what is showing keeps its word; the smallest give up the filter's word for it */
+@media (max-width: 429.98px) { .bar { gap: 6px; } .switch button { width: 34px; } .bar > :not(.switch) { gap: 8px; } }
+@media (max-width: 359.98px) { .switch button { width: 32px; } }
 @media (min-width: 768px) {
   .switch { background: rgb(var(--a-rgb) / .08); box-shadow: none; }
   .switch button { width: 36px; height: 30px; }
