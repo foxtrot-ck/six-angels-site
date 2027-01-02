@@ -7,7 +7,7 @@
 //             the contact actions
 //   open      her name and status, the section names, and her whole page as one scroll (section-scroll.tsx); her head and
 //             shoulders stay above the sheet (phone.module.css raises her). Each section shows one of her looks,
-//             behind the cover, once the reader has settled on it.
+//             once the reader has settled on it.
 //
 // Open has two heights, each a whole view of its own rather than a crop of the other:
 //

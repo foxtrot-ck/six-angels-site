@@ -33,7 +33,7 @@
   --t-out: 600ms;
   --t-wait: 480ms;
   --t-in: 1150ms;
-  --t-look: 1350ms;
+  --t-look: 1000ms;
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --pad: clamp(28px, 3.4vw, 56px);
   /* the strip along the top, and the row of tabs she stands on */
@@ -57,8 +57,6 @@
   color: var(--a-text);
 }
 :global(html.dark) .stage { --glass: rgb(255 255 255 / .08); }
-/* different outfits, not layers of one: a short change, so two outfits are not seen through each other for long */
-.stage[data-outfits] { --t-look: 400ms; }
 .backdrop { position: absolute; inset: 0; z-index: 0; }
 /* the room itself is studio-room.tsx, the one behind every page; .backdrop is only for a photographed studio */
 /* her shadow on the floor: close and dark under her feet, wide and soft around them */
@@ -67,16 +65,14 @@
 
 /* ------------------------------------------------------------------ her, in the middle */
 
-.figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait); }
+.figure { position: absolute; z-index: 1; left: 50%; bottom: var(--bar); height: var(--fig-h); aspect-ratio: 810 / 2490; transform: translateX(-50%); pointer-events: none; isolation: isolate; transition: opacity var(--t-in) var(--ease-in-out) var(--t-wait); }
 /* a page with its own middle (her photos): she steps out of the column it stands in */
 .figure[data-away] { opacity: 0; transition: opacity var(--t-out) var(--ease-in-out); }
 .figure::before { content: ''; position: absolute; left: -8%; right: -8%; bottom: -10px; height: 26px; background: radial-gradient(closest-side, rgb(0 0 0 / .3), rgb(0 0 0 / .1) 60%, transparent); }
-/* her looks: the outer of two looks fades (in or away) over the inner one, which stands whole underneath until the
-   fade is done (her-stage.tsx lookMove), so she is never see-through */
-.look { position: absolute; inset: 0; opacity: 0; }
+/* one look dissolves into the next: both fade on the same curve and their light adds up (plus-lighter, inside the
+   figure's own group), so where they overlap she stays solid and the room never shows through her */
+.look { position: absolute; inset: 0; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--t-look) cubic-bezier(.45, 0, .55, 1) 160ms; }
 .look[data-on] { opacity: 1; }
-.look[data-move='fade'] { transition: opacity var(--t-look) var(--ease-in-out) 220ms; }
-.look[data-move='hold'] { transition: opacity 0s linear calc(var(--t-look) + 220ms); }
 .look svg { display: block; width: 100%; height: 100%; }
 
 /* ------------------------------------------------------------------ her pages: the two sides of her */

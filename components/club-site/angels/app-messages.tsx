@@ -133,7 +133,7 @@ export function AppThread({ thread, labels, timeZone, locale }: { thread: MockTh
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: log.length > thread.messages.length ? 'smooth' : 'auto' });
   }, [log.length, typing, thread.messages.length]);
 
-  const clock = () => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date());
+  const clock = () => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(new Date());
 
   const send = (body: string) => {
     const words = body.trim();

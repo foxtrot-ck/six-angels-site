@@ -10,20 +10,28 @@
 // buttons open the chat with openGuestChat() (./guest-open.ts).
 //
 // The visitor's token lives in localStorage: the conversation is there again when they come back in the same browser,
-// until it is deleted (30 days) or they remove it. Saved with an f-ck/id, it opens on f-ck.co on any device.
+// until it is deleted (30 days) or they remove it. Saved with a l-ck/key, it opens on f-ck.co on any device.
+//
+// Where the gateway translates, the answers are shown in the visitor's language: the one they chose, else the one they
+// write in, else their device's. The original is one press away.
 //
 // Looks: set these CSS properties on `[data-guest-chat]` (all optional):
 //   --guest-chat-accent, --guest-chat-on-accent, --guest-chat-surface, --guest-chat-text, --guest-chat-muted,
 //   --guest-chat-line, --guest-chat-radius, --guest-chat-font, --guest-chat-bottom, --guest-chat-side, --guest-chat-z,
 //   --guest-chat-open-z (while the chat is open; over a bar fixed to the top, which would cover its close button)
 import { GUEST_OPEN_EVENT } from './guest-open.ts';
-import { GUEST_WORDS, type GuestLang, type GuestWords } from './guest-words.ts';
+import { LANGUAGES, languageName, languageOf, type Language } from './languages.ts';
+import { guestWords, isGuestLang, type GuestLang, type GuestWords } from './guest-words.ts';
 
 export interface GuestBubbleOptions {
   /** the site's route (./guest-chat.ts); default /api/guest-chat */
   endpoint?: string;
   /** en, de, fr or it; anything else is English */
   lang?: string;
+  /** du, tu and tu in place of Sie, vous and Lei, for a site that speaks to its visitors that way */
+  informal?: boolean;
+  /** the club's name as the site writes it, in place of the gateway's; not where the visitor chooses between clubs */
+  club?: string;
   /** the profile_id of the woman whose own page this is */
   profile?: string;
   /**
@@ -35,13 +43,25 @@ export interface GuestBubbleOptions {
   parent?: HTMLElement;
 }
 
-interface Message { id: string; mine: boolean; body: string; created_at: string }
+interface Message { id: string; mine: boolean; body: string; /** the club's or her message was held back: a line in its place */ held?: boolean; created_at: string }
 interface Club { club_id: string; name: string | null }
 interface Worker { profile_id: string; name: string }
 interface Thread { club_id: string | null; name: string | null; writable: boolean; saved?: boolean; messages: Message[] }
-interface State { clubs: Club[]; worker?: Worker | null; thread: Thread | null }
+interface State {
+  clubs: Club[]; worker?: Worker | null; thread: Thread | null;
+  /** null or missing: nothing is translated here. `wrote`: the language of the visitor's own messages, once one of them was translated */
+  translate?: { service: string; wrote?: string | null } | null;
+}
+interface Translated { text: string; from: string; /** a number is missing in it */ check?: boolean }
+interface Shown { m: Message; p: HTMLElement; check: HTMLElement; line: HTMLElement; from: HTMLElement; turn: HTMLElement; original: boolean }
 
 const KEY = 'f-ck.guest-chat';
+/** the language the visitor chose for the answers, or "off" */
+const LANGUAGE_KEY = 'f-ck.guest-chat.language';
+/** in one request (gateway/server/translate.ts AT_ONCE) */
+const AT_ONCE = 20;
+/** before messages that could not be translated are tried again */
+const AGAIN_MS = 30_000;
 const OPEN_MS = 8_000;
 const CLOSED_MS = 30_000;
 const MAX = 1000;
@@ -73,8 +93,15 @@ h2{flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overfl
 .msg p{padding:8px 13px;border-radius:var(--radius);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.mine p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .msg small{color:var(--muted);font-size:12px;padding:0 4px}
+.turn{padding:4px;margin:-4px 0;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.tongue{display:flex;align-items:center;gap:8px;padding:6px 16px;border-top:1px solid var(--line)}
+.tongue label{font-weight:400;color:var(--muted);flex:none}
+.tongue select{margin:0;flex:1;min-width:0;border-color:var(--line);padding:6px 10px}
 form{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line);min-height:0;overflow-y:auto}
 label{display:block;font-size:13px;font-weight:600}
+.held{color:var(--muted);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);padding:8px 12px}
+.back{display:grid;gap:6px;font-size:13px;border-left:3px solid var(--accent);padding-left:10px}
+.back .second{width:auto;justify-self:start}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 label+select{margin-top:6px}
 textarea,select{width:100%;padding:10px 12px;border:1px solid var(--muted);background:var(--surface);font-size:16px}
@@ -93,11 +120,11 @@ select{min-height:44px}
 .more svg{stroke-width:3.5}
 .panel:focus{outline:none}
 @media (max-width:480px){.root.open{left:0;right:0;bottom:0}.panel{width:100%;height:min(620px,calc(100dvh - 8px - env(safe-area-inset-top)));border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
-@media (max-width:480px),(max-height:640px){.head{padding:4px 4px 4px 16px}.log{padding:12px 16px}form,.ends{padding:8px 12px}.more{display:grid}.panel:not(.all) :is(.foot,.keep){display:none}}
+@media (max-width:480px),(max-height:640px){.head{padding:4px 4px 4px 16px}.log{padding:12px 16px}form,.ends{padding:8px 12px}.more{display:grid}.panel:not(.all) :is(.foot,.keep,.idle){display:none}}
 @media (max-height:480px){.root.open{bottom:0}.panel{height:calc(100dvh - 8px);border-radius:var(--radius) var(--radius) 0 0;padding-bottom:env(safe-area-inset-bottom)}}
 .root.keys{top:var(--at);bottom:auto;height:var(--room);display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
 .keys .panel{pointer-events:auto;height:min(620px,calc(var(--room) - 8px - env(safe-area-inset-top)));padding-bottom:0}
-.keys :is(.foot,.keep,.hint){display:none}
+.keys :is(.foot,.keep,.hint,.tongue){display:none}
 .keys .log{min-height:0}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
 `;
@@ -159,20 +186,41 @@ export const unreadCount = (messages: Pick<Message, 'id' | 'mine'>[], seen: stri
 
 class Refused extends Error {
   readonly code: string;
-  constructor(code: string) {
+  /** the filter's: the ticket for "this was a mistake", the text it is for, and whether the other side sees a line */
+  readonly held?: { held: string; text: string; told: boolean };
+  constructor(code: string, held?: Refused['held']) {
     super(code);
     this.code = code;
+    this.held = held;
   }
 }
 
-const isLang = (v: string | undefined): v is GuestLang => !!v && Object.hasOwn(GUEST_WORDS, v);
+/** which of the answers still to translate (oldest first) to ask for now: the latest, and what failed before only once the others are done and its wait is over (`retry`) */
+export const nextToTranslate = (left: string[], failedBefore: (id: string) => boolean, retry: boolean): string[] =>
+  [...(retry ? left.filter(failedBefore) : []), ...left.filter(id => !failedBefore(id))].slice(-AT_ONCE);
+
+/** the language the answers are shown in */
+export function answersIn(picked: Language | 'off' | null, wrote: unknown, device: readonly (Language | null)[], site: Language): Language | null {
+  return picked === 'off' ? null : picked ?? languageOf(wrote) ?? device[0] ?? site;
+}
+/** nobody asked for it, and the visitor reads that language too: their device says so, and they don't write in another one */
+export const readsToo = (from: string, picked: Language | 'off' | null, wrote: unknown, device: readonly (Language | null)[]) =>
+  !picked && device.includes(languageOf(from)) && (!languageOf(wrote) || device.includes(languageOf(wrote)));
+
+/** the name over a conversation: hers, or the club's, which a site with one club may write its own way (`own`) */
+export function chatName(state: { clubs: Pick<Club, 'name'>[]; worker?: { name: string } | null; thread: { name: string | null } | null } | null, toHer: boolean, own?: string): string | null {
+  const clubs = state?.clubs ?? [];
+  if (toHer) return state?.thread?.name ?? state?.worker?.name ?? null;
+  if (own && clubs.length < 2) return own;
+  return state?.thread?.name ?? (clubs.length === 1 ? clubs[0]!.name : null);
+}
 
 /** puts the chat button on the page; returns what takes it off again */
 export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const endpoint = options.endpoint ?? '/api/guest-chat';
   const short = options.lang?.slice(0, 2).toLowerCase();
-  const lang: GuestLang = isLang(short) ? short : 'en';
-  const w: GuestWords = GUEST_WORDS[lang];
+  const lang: GuestLang = isGuestLang(short) ? short : 'en';
+  const w: GuestWords = guestWords(lang, options.informal);
   const time = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' });
   // her page: her own conversation, until the first answer says that a chat here goes to the club
   const herPage = options.profile?.toLowerCase();
@@ -190,7 +238,22 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   let timer = 0;
   /** counts every change made here: an answer to a read that began before the last one is out of date and dropped */
   let version = 0;
-  const shown = new Set<string>();
+  const shown = new Map<string, Shown | null>();
+  const device = (navigator.languages?.length ? navigator.languages : [navigator.language]).map(languageOf).filter(l => l !== null);
+  let picked: Language | 'off' | null = null;
+  try {
+    const kept = localStorage.getItem(LANGUAGE_KEY);
+    picked = kept === 'off' ? kept : languageOf(kept);
+  } catch { /* no storage: the device's language */ }
+  /** by language and message; null: it is in that language already */
+  const translations = new Map<string, Translated | null>();
+  /** by language and message: what could not be translated so far */
+  const failed = new Set<string>();
+  let translating = false;
+  /** nothing is asked for before this: a request failed as a whole */
+  let again = 0;
+  /** what failed by itself isn't asked for before this; new answers are */
+  let failedAgain = 0;
 
   // ---- the elements
   const host = el('div', { 'data-guest-chat': '', lang, ...(herPage ? { 'data-her-page': '' } : {}) });
@@ -203,13 +266,22 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const more = el('button', { type: 'button', className: 'icon more', 'aria-label': w.more, 'aria-expanded': 'false' }, icon(ICONS.more));
   const whom = el('p', { className: 'whom', hidden: true });
   const intro = el('p', { className: 'note' }, w.stored);
-  const log = el('div', { className: 'log', role: 'log', 'aria-label': w.log, tabIndex: 0 }, whom, intro);
+  const whose = el('p', { className: 'note', hidden: true });
+  const log = el('div', { className: 'log', role: 'log', 'aria-label': w.log, tabIndex: 0 }, whom, intro, whose);
+  const into = el('select', { id: 'into' });
+  const tongue = el('div', { className: 'tongue', hidden: true }, el('label', { htmlFor: 'into' }, w.translate.into), into);
   const club = el('select', { id: 'club' });
   const clubField = el('div', { hidden: true }, el('label', { htmlFor: 'club' }, w.club), club);
   const text = el('textarea', { id: 'text', rows: 1, maxLength: MAX, placeholder: w.placeholder, enterKeyHint: 'send' });
   const error = el('p', { className: 'error', role: 'alert', hidden: true });
+  // a message that was held back: why, and the button that says it was a mistake
+  const backText = el('p');
+  const backHelp = el('p', { className: 'note' });
+  const mistake = el('button', { type: 'button', className: 'second' }, w.held.mistake);
+  const back = el('div', { className: 'back', role: 'alert', hidden: true }, backText, mistake, backHelp);
+  let heldBack: Refused['held'];
   const send = el('button', { type: 'submit', className: 'main' }, w.send);
-  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text', className: 'unseen' }, w.label), error, el('div', { className: 'write' }, text, send), el('p', { className: 'note hint' }, w.noContacts));
+  const form = el('form', { noValidate: true }, clubField, el('label', { htmlFor: 'text', className: 'unseen' }, w.label), error, back, el('div', { className: 'write' }, text, send), el('p', { className: 'note hint' }, w.noContacts));
   const ends = el('p', { className: 'ends note', role: 'status', hidden: true }, w.closed);
   const reportBtn = el('button', { type: 'button', className: 'quiet' }, w.report);
   const deleteBtn = el('button', { type: 'button', className: 'quiet' }, w.remove);
@@ -226,7 +298,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   const confirm = el('button', { type: 'submit', className: 'main' });
   const cancel = el('button', { type: 'button', className: 'quiet' }, w.cancel);
   const aside = el('form', { hidden: true }, asideText, reasonField, asideError, el('div', { className: 'row' }, cancel, confirm));
-  const panel = el('div', { className: 'panel', role: 'dialog', 'aria-labelledby': 'title', tabIndex: -1, hidden: true }, el('div', { className: 'head' }, title, more, close), log, form, ends, aside, keep, foot);
+  const panel = el('div', { className: 'panel', role: 'dialog', 'aria-labelledby': 'title', tabIndex: -1, hidden: true }, el('div', { className: 'head' }, title, more, close), log, tongue, form, ends, aside, keep, foot);
   root.append(panel, launch);
   const shadow = host.attachShadow({ mode: 'open' });
   // a constructed sheet: allowed also where the site's policy refuses inline styles
@@ -248,10 +320,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     root.hidden = !state || (!(toHer ? her : clubs.length) && !t);
     root.classList.toggle('open', isOpen);
     panel.hidden = !isOpen;
-    title.textContent = t?.name ?? her?.name ?? (!toHer && clubs.length === 1 ? clubs[0]!.name : null) ?? w.open;
+    const named = chatName(state, toHer, options.club);
+    title.textContent = named ?? w.open;
     // on her page it must be plain who reads this
-    const name = t?.name ?? her?.name;
-    whom.textContent = toHer ? (name ? w.toHer.replace('{name}', () => name) : '') : herPage ? w.toClub : '';
+    whom.textContent = toHer ? (named ? w.toHer.replace('{name}', () => named) : '') : herPage ? w.toClub : '';
     whom.hidden = !whom.textContent;
     clubField.hidden = !!t || toHer || clubs.length < 2;
     if (!t && [...club.options].map(o => o.value).join() !== clubs.map(c => c.club_id).join()) club.replaceChildren(...clubs.map(c => el('option', { value: c.club_id }, c.name ?? '—')));
@@ -264,23 +336,37 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     more.hidden = foot.hidden;
     saveBtn.hidden = !!t?.saved;
     savedNote.hidden = !t?.saved;
+    whose.hidden = !state?.translate;
+    if (state?.translate) whose.textContent = w.translate.help.replace('{service}', () => state!.translate!.service);
     send.disabled = busy;
     confirm.disabled = busy;
 
     // only new messages are added, so a screen reader reads out those and nothing twice
     const list = messages();
     const ids = new Set(list.map(m => m.id));
-    if ([...shown].some(id => !ids.has(id))) {
+    if ([...shown.keys()].some(id => !ids.has(id))) {
       shown.clear();
-      log.replaceChildren(whom, intro);
+      log.replaceChildren(whom, intro, whose);
     }
     let added = false;
     for (const m of list) {
       if (shown.has(m.id)) continue;
-      shown.add(m.id);
       added = true;
-      log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, el('p', {}, m.body), el('small', {}, `${m.mine ? w.you : (t?.name ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`)));
+      if (m.held) {
+        shown.set(m.id, null);
+        log.append(el('p', { className: 'held' }, `${w.held.line} ${time.format(new Date(m.created_at))}`));
+        continue;
+      }
+      const s: Shown = { m, p: el('p', {}, m.body), check: el('small', { hidden: true }), line: el('small', { hidden: true }), from: el('span'), turn: el('button', { type: 'button', className: 'turn' }), original: false };
+      s.line.append(s.from, ' · ', s.turn);
+      s.turn.addEventListener('click', () => {
+        s.original = !s.original;
+        paint(s);
+      });
+      shown.set(m.id, s);
+      log.append(el('div', { className: m.mine ? 'msg mine' : 'msg' }, s.p, s.check, el('small', {}, `${m.mine ? w.you : (named ?? (toHer ? w.her : w.them))} · ${time.format(new Date(m.created_at))}`), ...(m.mine ? [] : [s.line])));
     }
+    drawTranslations();
     if (added && isOpen) log.scrollTop = log.scrollHeight;
 
     if (isOpen && list.length) visit.set({ seen: list.map(m => m.id) });
@@ -292,7 +378,82 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     launch.setAttribute('aria-label', unread ? `${w.open}, ${w.unread.replace('{n}', String(unread))}` : w.open);
   }
 
+  // ---- the answers in the visitor's language
+  const answersTo = () => (state?.translate ? answersIn(picked, state.translate.wrote, device, lang) : null);
+  function translationOf(m: Message): Translated | null {
+    const to = answersTo();
+    const t = (to && !m.mine && translations.get(`${to}:${m.id}`)) || null;
+    return t && !readsToo(t.from, picked, state?.translate?.wrote, device) ? t : null;
+  }
+
+  /** changed only where it differs: a screen reader reads out what changes */
+  function paint(s: Shown) {
+    const t = translationOf(s.m), to = answersTo();
+    const text = t && !s.original ? t.text : s.m.body;
+    if (s.p.textContent !== text) s.p.textContent = text;
+    if (t) s.p.lang = s.original ? t.from : to!;
+    else s.p.removeAttribute('lang');
+    s.check.hidden = !t?.check || s.original;
+    s.check.textContent = s.check.hidden ? '' : `${w.translate.check} ${s.m.body}`;
+    s.line.hidden = !t;
+    if (!t) return;
+    s.from.textContent = w.translate.from.replace('{language}', () => languageName(t.from, lang));
+    s.turn.textContent = s.original ? w.translate.translation : w.translate.original;
+  }
+
+  function drawTranslations() {
+    for (const s of shown.values()) if (s && !s.m.mine) paint(s);
+    const answers = messages().filter(m => !m.mine && !m.held);
+    tongue.hidden = !state?.translate || !answers.length || !!asking;
+    // on a small screen it is under "more" until something was translated or chosen
+    tongue.classList.toggle('idle', !picked && !answers.some(translationOf));
+    if (tongue.hidden) return;
+    if (!into.length) {
+      const own = (l: Language) => {
+        const n = languageName(l, l);
+        return n.charAt(0).toLocaleUpperCase(l) + n.slice(1);
+      };
+      const first = new Set<Language>([...device, lang]);
+      into.append(el('option', { value: 'off' }, w.translate.off), ...[...first, ...LANGUAGES.filter(l => !first.has(l)).sort((a, b) => own(a).localeCompare(own(b)))].map(l => el('option', { value: l }, own(l))));
+    }
+    into.value = answersTo() ?? 'off';
+  }
+
+  /** the latest first; what fails stays as it was written and is tried again later, after the others */
+  async function translate(): Promise<void> {
+    const to = answersTo();
+    if (!alive || !isOpen || translating || !to || Date.now() < again) return;
+    const left = messages().filter(m => !m.mine && !m.held && !translations.has(`${to}:${m.id}`)).map(m => m.id);
+    const ids = nextToTranslate(left, id => failed.has(`${to}:${id}`), Date.now() >= failedAgain);
+    if (!ids.length) return;
+    translating = true;
+    try {
+      const r = await call<{ translations: Record<string, Translated | null>; failed: string[] }>('POST', { action: 'translate', messages: ids, to, chosen: !!picked });
+      for (const id of ids) {
+        if (r.failed.includes(id)) failed.add(`${to}:${id}`);
+        else translations.set(`${to}:${id}`, r.translations[id] ?? null);
+      }
+      if (r.failed.length) failedAgain = Date.now() + AGAIN_MS;
+    } catch {
+      again = Date.now() + AGAIN_MS;
+    }
+    translating = false;
+    if (!alive) return;
+    drawTranslations();
+    if (atEnd) log.scrollTop = log.scrollHeight;
+    void translate();
+  }
+
   function say(where: HTMLElement, e: unknown) {
+    if (e instanceof Refused && e.held) {
+      heldBack = e.held;
+      backText.textContent = heldBack.told ? `${w.held.notSent} ${w.held.told}` : w.held.notSent;
+      backHelp.textContent = w.held.help;
+      mistake.hidden = false;
+      mistake.disabled = false;
+      back.hidden = false;
+      return;
+    }
     const code = e instanceof Refused ? e.code : '';
     where.textContent = Object.hasOwn(w.errors, code) ? w.errors[code as keyof GuestWords['errors']] : w.errors.unavailable;
     where.hidden = false;
@@ -306,8 +467,8 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       method, cache: 'no-store', credentials: 'same-origin', body: json === undefined ? undefined : JSON.stringify(json),
       headers: { ...(token ? { 'X-Guest-Token': token } : {}), ...(json === undefined ? {} : { 'Content-Type': 'application/json' }) },
     });
-    const body = (await r.json().catch(() => ({}))) as { error?: string };
-    if (!r.ok) throw new Refused(body.error ?? '');
+    const body = (await r.json().catch(() => ({}))) as { error?: string; held?: string; text?: string; told?: boolean };
+    if (!r.ok) throw new Refused(body.error ?? '', body.error === 'nasty_message' && body.held && body.text ? { held: body.held, text: body.text, told: !!body.told } : undefined);
     return body as T;
   }
 
@@ -323,6 +484,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
         if (visit.get().token) return await read();
       }
       state = next;
+      void translate();
       // deleted, or past the retention period
       if (!next.thread && visit.get().token) visit.clear();
       draw();
@@ -344,6 +506,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     busy = true;
     version++;
     where.hidden = true;
+    back.hidden = true;
     draw();
     try {
       await fn();
@@ -419,6 +582,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     if (next) {
       log.scrollTop = log.scrollHeight;
       land();
+      void translate();
       if (state?.thread) void read();
     } else (from?.isConnected ? from : launch).focus();
   }
@@ -447,6 +611,34 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     showAll(!panel.classList.contains('all'));
   });
   text.addEventListener('input', grow);
+  into.addEventListener('change', () => {
+    picked = into.value === 'off' ? 'off' : languageOf(into.value);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, picked ?? '');
+    } catch { /* this page only */ }
+    again = failedAgain = 0;
+    // also what was not translated unasked
+    for (const [key, t] of translations) if (!t) translations.delete(key);
+    drawTranslations();
+    void translate();
+  });
+  mistake.addEventListener('click', async () => {
+    const told = heldBack;
+    if (!told || mistake.disabled) return;
+    mistake.disabled = true;
+    let help = w.held.thanks, done = true;
+    try {
+      await call('POST', { action: 'held', held: told.held, body: told.text });
+    } catch {
+      help = w.errors.unavailable;
+      done = false;
+    }
+    // another message was held back in the meantime: the note and its button are about that one now
+    if (heldBack !== told) return;
+    mistake.hidden = done;
+    mistake.disabled = false;
+    backHelp.textContent = help;
+  });
   log.addEventListener('scroll', () => {
     // a new size not dealt with yet: that moved it, not the visitor
     if (size === sizeOf()) atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
@@ -522,10 +714,10 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
       }
     });
   });
-  const back = () => {
+  const returned = () => {
     if (document.visibilityState === 'visible' && state?.thread) void read();
   };
-  document.addEventListener('visibilitychange', back);
+  document.addEventListener('visibilitychange', returned);
   // another tab of this site began, removed or read the conversation (key: null when everything was cleared)
   const elsewhere = (e: StorageEvent) => {
     if (e.key !== visit.key && e.key !== null) return;
@@ -556,7 +748,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     stay.disconnect();
     view?.removeEventListener('resize', fit);
     view?.removeEventListener('scroll', fit);
-    document.removeEventListener('visibilitychange', back);
+    document.removeEventListener('visibilitychange', returned);
     window.removeEventListener('storage', elsewhere);
     window.removeEventListener(GUEST_OPEN_EVENT, asked);
     host.remove();

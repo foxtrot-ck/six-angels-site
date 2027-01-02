@@ -4,6 +4,8 @@
 import { guestChat } from '@/lib/club-site/gateway';
 
 export const dynamic = 'force-dynamic';
+/** translating an answer can take a while (the kit waits 45 seconds) */
+export const maxDuration = 60;
 
 const handler = (request: Request): Response | Promise<Response> => guestChat()?.(request) ?? Response.json({ error: 'not_found' }, { status: 404 });
 

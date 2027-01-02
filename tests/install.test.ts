@@ -23,6 +23,13 @@ describe('which phone is offered it', () => {
   });
 });
 
+describe('inside another page', () => {
+  it('nobody is offered it: there is nothing to add from there', () => {
+    expect(installPhone(`${IPHONE} Version/26.0 Mobile/15E148 Safari/604.1`, true)).toBeNull();
+    expect(installPhone(`${ANDROID} Mobile Safari/537.36`, true)).toBeNull();
+  });
+});
+
 describe('when it comes back', () => {
   it('on a first visit, 30 days after it was put away, never once installed', () => {
     const now = 1_800_000_000_000;

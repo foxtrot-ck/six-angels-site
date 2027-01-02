@@ -1,4 +1,4 @@
-// 6 Angels' eight houses (docs/six-angels-houses-concept.md). The towns are the club's `locations` (clubs/six-angels/
+// 6 Angels' houses (docs/six-angels-houses-concept.md). The towns are the club's `locations` (clubs/six-angels/
 // content/club.json); the page's facts per house (hours, transport, rooms) are not given yet, so the pages leave
 // them out and never invent them. The address is never on the site (the concept's rule).
 // TODO(owner): per house: hours, transport and parking, the door in words, rooms; Zug is not on 6angels.ch yet.
@@ -15,6 +15,8 @@ export interface House {
   girlshouse?: boolean;
   /** not on 6angels.ch: the owner has still to confirm Zug */
   toConfirm?: boolean;
+  /** closed for a while: nowhere on the site until this is taken out again (words.ts names the towns in its texts too) */
+  away?: true;
   /** where the town's dot sits on the houses map (components/club-site/angels/houses-studio.tsx: x 0–360, y 0–260).
    *  Approximate, the town's centre; never the flat itself. `label`: which side its name stands on; `raised`: higher
    *  beside the women, where a neighbour stands close below */
@@ -61,23 +63,29 @@ export const HOUSES_BOUNDS: [[number, number], [number, number]] = [
 ];
 /** the Girlshouse's own hours, as 6angels.ch gave them (read 2026-12-22) */
 const GIRLSHOUSE_HOURS: HouseText = { de: 'Täglich von 11 bis ca. 01 Uhr', en: 'Daily from 11:00 to about 01:00', fr: 'Tous les jours de 11 h à 1 h environ', it: 'Ogni giorno dalle 11 all’1 circa' };
-export const HOUSES: House[] = [
+const ALL_HOUSES: House[] = [
   { id: 'staefa', town: 'Stäfa', map: { x: 247, y: 150, label: 'right', raised: true }, photo: ph('room-a') },
   { id: 'waedenswil', town: 'Wädenswil', map: { x: 212, y: 170, label: 'left' }, photo: ph('room-b') },
-  { id: 'zug', town: 'Zug', toConfirm: true, map: { x: 146, y: 212, label: 'left' }, photo: ph('room-c') },
+  { id: 'zug', town: 'Zug', toConfirm: true, away: true, map: { x: 146, y: 212, label: 'left' }, photo: ph('room-c') },
   { id: 'wilen', town: 'Wilen bei Wollerau', map: { x: 252, y: 190, label: 'right' }, photo: ph('room-d') },
   { id: 'schindellegi', town: 'Schindellegi', map: { x: 236, y: 212, label: 'below' }, photo: ph('room-e') },
   { id: 'wohlen-ag', town: 'Wohlen AG', girlshouse: true, map: { x: 40, y: 79, label: 'below' }, photo: ph('room-f'), facts: { hours: GIRLSHOUSE_HOURS } },
   { id: 'schlieren', town: 'Schlieren', map: { x: 114, y: 46, label: 'left', raised: true }, photo: ph('room-g') },
   { id: 'zuerich-seebach', town: 'Zürich-Seebach', map: { x: 159, y: 27, label: 'right' }, photo: ph('room-h') },
 ];
+/** the houses the site shows. Zug is left out while it is on holiday (Matthew, 2026-12-30) */
+export const HOUSES: House[] = ALL_HOUSES.filter(h => !h.away);
 
 /** the room photo at a width (800 or 1600 px) */
 export const housePhotoSrc = (h: House, w: 800 | 1600 = 1600) => `/club-art/six-angels/${h.photo.name}-${w}.webp`;
 export const housePhotoSrcSet = (h: House) => `${housePhotoSrc(h, 800)} 800w, ${housePhotoSrc(h, 1600)} 1600w`;
-/** the home page's one picture: a PLACEHOLDER interior (CREDITS.md). To swap it, put the new file beside it in two widths and
- *  name them here. TODO(owner): real photo */
-export const HERO_PHOTO = { src: '/club-art/six-angels/hero-1600.webp', srcSet: '/club-art/six-angels/hero-800.webp 800w, /club-art/six-angels/hero-1600.webp 1600w', placeholder: true as const };
+/** the home page's one picture, the women on the stage (from Matthew, 2026-12-30): wide, and a tall one for upright screens.
+ *  To swap one, put the new file beside it in two widths, under a new name, and name them here */
+export const HERO_PHOTO = {
+  src: '/club-art/six-angels/hero-stage-2576.webp',
+  srcSet: '/club-art/six-angels/hero-stage-1288.webp 1288w, /club-art/six-angels/hero-stage-2576.webp 2576w',
+  tallSrcSet: '/club-art/six-angels/hero-stage-tall-720.webp 720w, /club-art/six-angels/hero-stage-tall-1080.webp 1080w',
+};
 
 /** a house fact in the page language (German, then English, as written) */
 export const houseText = (t: HouseText | undefined, locale: string) => (t ? (t[locale.slice(0, 2) as keyof HouseText] ?? t.de ?? t.en) : undefined);

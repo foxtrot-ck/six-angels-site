@@ -29,7 +29,7 @@ export interface GuestChatOptions {
   visitorIp?: (request: Request) => string | null;
   /** default: the global fetch, looked up at call time */
   fetch?: typeof fetch;
-  /** default 8000 */
+  /** default 8000; a translation gets 45 seconds */
   timeoutMs?: number;
 }
 
@@ -38,6 +38,8 @@ export const GUEST_TOKEN_HEADER = 'X-Guest-Token';
 /** what a visitor without a conversation reads is the same for everyone, and is kept this long */
 const OPEN_FOR_MS = 30_000;
 const MAX_BODY = 20_000;
+/** up to 20 messages by a model */
+const TRANSLATE_MS = 45_000;
 /** answers kept at once: the site's own, and one for each woman's page read lately */
 const MAX_KEPT = 200;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -83,12 +85,12 @@ export function createGuestChat(options: GuestChatOptions): (request: Request) =
   /** by profile id; '' is everywhere but on her page */
   const open = new Map<string, { body: unknown; until: number }>();
 
-  const pass = async (method: string, guest: string | null, json?: unknown, query = ''): Promise<Response> => {
+  const pass = async (method: string, guest: string | null, json?: unknown, query = '', timeoutMs = options.timeoutMs ?? 8000): Promise<Response> => {
     const headers: Record<string, string> = { Authorization: `Bearer ${options.token}` };
     if (guest) headers[GUEST_TOKEN_HEADER] = guest;
     if (json !== undefined) headers['Content-Type'] = 'application/json';
     const r = await (options.fetch ?? globalThis.fetch)(url + query, {
-      method, headers, cache: 'no-store', body: json === undefined ? undefined : JSON.stringify(json), signal: AbortSignal.timeout(options.timeoutMs ?? 8000),
+      method, headers, cache: 'no-store', body: json === undefined ? undefined : JSON.stringify(json), signal: AbortSignal.timeout(timeoutMs),
     });
     if (realmOf(r.headers) !== realm) throw new Error(`${REALM_HEADER} is not ${realm}`);
     const body: unknown = await r.json();
@@ -131,8 +133,9 @@ export function createGuestChat(options: GuestChatOptions): (request: Request) =
       } catch {
         return fail(400, 'bad_json');
       }
-      const { action, body, club_id, profile_id, reason, details } = input;
-      return await pass('POST', guest, action === 'report' ? { action, reason, details } : action === 'save' ? { action } : { body, club_id, profile_id, visitor: await visitorCode(request) });
+      const { action, body, club_id, profile_id, reason, details, held, messages, to, chosen } = input;
+      if (action === 'translate') return await pass('POST', guest, { action, messages, to, chosen }, '', TRANSLATE_MS);
+      return await pass('POST', guest, action === 'report' ? { action, reason, details } : action === 'save' ? { action } : action === 'held' ? { action, held, body } : { body, club_id, profile_id, visitor: await visitorCode(request) });
     } catch {
       return fail(502, 'unavailable');
     }

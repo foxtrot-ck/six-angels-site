@@ -28,7 +28,7 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **`proxy.ts`**: every request goes through the password gate (`lib/club-site/gate.ts`, `CLUB_SITE_PASSWORD`), then
   the club's routes (`lib/club-site/routes.ts`) rewrite into `app/club-site/**`. Everything else is 404; the old
   `/girls` addresses redirect to `/women`. Every answer is `noindex`; HTML is `private, no-store`.
-- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`: the hero alone, one screen tall; its picture is `HERO_PHOTO` in
+- **Pages**: `/` (home, `clubs/six-angels/Home.tsx`: the hero alone, one screen tall; its pictures, wide and tall, are `HERO_PHOTO` in
   `clubs/six-angels/houses.ts`), `/women`, `/women/<slug>`, `/venues`, `/venues/<town>`,
   `/how-it-works`, `/prices`, `/messages`, `/for-the-house`, `/legal`, `/login`. `/club` redirects to `/how-it-works`.
 - **Three looks, for the pitch** (`skinSwitch` in the club's config, `lib/club-site/skin.ts`): white, after the Claude
@@ -57,7 +57,8 @@ removed on 20 Dec 2026: real women never appear on a pitch without their consent
 - **Glow for visitors** (`/glow`, `app/api/glow`, `lib/club-site/glow.ts`): a try-out, linked from the home and the menus where Glow can answer (`glow-link.ts`). A visitor
   says what they are looking for and Glow, a language model on our Modal account, names two or three women with a reason each. It
   needs `GLOW_API_KEY` and `GLOW_BASE_URL` and only runs in the sandbox realm with invented women: Modal has not agreed
-  to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here. When it fails, the
+  to this use with real people's data. Without both the page says that Glow isn't available. Questions are neither kept nor logged here. Languages and hair
+  colours are looked up in the profiles by our own code; asked what it costs, Glow shows the way to `/prices`. When it fails, the
   gateway's "Glow errors" list hears of it, without the question, and the visitor can add a message or say that an
   answer was wrong (`lib/club-site/glow-errors.ts`, `app/api/glow/report`); that needs `GATEWAY_URL` and `DIRECTORY_TOKEN`.
 
@@ -84,5 +85,5 @@ published.
 ## Left behind on purpose
 
 The club's own console and the women's app (`CLUB_ADMIN`, `/console`, `/me`) and the consent texts stayed in the
-gateway repository: on the f-ck/id plan, accounts and consent belong to the gateway. Only the consent version in
+gateway repository: on the l-ck/key plan, accounts and consent belong to the gateway. Only the consent version in
 force is kept here (`lib/club-site/admin/consent-text.ts`). So did the other clubs and their themes.

@@ -10,7 +10,6 @@ page, which names the photographer, is `https://unsplash.com/photos/<id>` for th
 
 | File | Unsplash photo id | Image URL | Used for |
 |---|---|---|---|
-| hero-{800,1600}.webp | 1611892440504-42a792e24d32 | https://images.unsplash.com/photo-1611892440504-42a792e24d32 | the landing hero |
 | room-a-{800,1600}.webp | 1566665797739-1674de7a421a | https://images.unsplash.com/photo-1566665797739-1674de7a421a | Stäfa |
 | room-b-{800,1600}.webp | 1590490360182-c33d57733427 | https://images.unsplash.com/photo-1590490360182-c33d57733427 | Wädenswil |
 | room-c-{800,1600}.webp | 1616594039964-ae9021a400a0 | https://images.unsplash.com/photo-1616594039964-ae9021a400a0 | Zug |
@@ -19,3 +18,7 @@ page, which names the photographer, is `https://unsplash.com/photos/<id>` for th
 | room-f-{800,1600}.webp | 1582719478250-c89cae4dc85b | https://images.unsplash.com/photo-1582719478250-c89cae4dc85b | Wohlen AG |
 | room-g-{800,1600}.webp | 1631049307264-da0ec9d70304 | https://images.unsplash.com/photo-1631049307264-da0ec9d70304 | Schlieren |
 | room-h-{800,1600}.webp | 1505693416388-ac5ce068fe85 | https://images.unsplash.com/photo-1505693416388-ac5ce068fe85 | Zürich-Seebach |
+
+## The home page's stage pictures
+
+`hero-stage-{1288,2576}.webp` (wide) and `hero-stage-tall-{720,1080}.webp` (upright screens): sent by Matthew, 2026-12-30.

@@ -1,8 +1,9 @@
 // 6 Angels' home ("/"), on the phone and the desktop: the hero and nothing else, one screen tall, no scroll and no footer
-// (Matthew, 2026-12-24). One picture (HERO_PHOTO in clubs/six-angels/houses.ts, a PLACEHOLDER interior moving slowly),
-// the name, one line, "Wer ist heute da", which opens the women's page on those in today, "Schreiben", and Glow's
-// "Sag mir, was du suchst" where Glow can answer. The venues, how
-// a visit works and the prices have their own pages, in the bar and the menu.
+// (Matthew, 2026-12-24). One picture (HERO_PHOTO in clubs/six-angels/houses.ts: the women on the stage, a wide one and a
+// tall one, moving slowly). The type stands over the curtain at the top, clear of them (Matthew, 2026-12-30): one line, whose
+// last sentence is a neon sign (neon-sign.tsx), one word that opens the women's page on those in today, and Glow's short "Hi, ich bin Glow" where Glow can answer. Nothing
+// here writes to the club: nobody does that first (Matthew, 2026-12-30). The venues, how a visit works and the prices have
+// their own pages, in the bar and the menu.
 import Link from 'next/link';
 import { HERO_PHOTO } from '@/clubs/six-angels/houses';
 import { glowWords } from '@/clubs/six-angels/glow-words';
@@ -10,41 +11,44 @@ import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubWords } from '@/lib/club-site/wording';
 import type { ClubHomeProps } from '@/components/club-site/placeholder-home';
 import { cn } from '@/lib/utils';
-import { MessageButton } from '../message-button';
-import { clubContactOf } from './app-data';
 import { GlowOrb } from './glow-orb';
+import { NeonSign } from './neon-sign';
 import a from './app.module.css';
 import l from './landing.module.css';
 
+/** the black under the picture (landing.module.css): on a phone the browser's bars take it in both schemes */
+const HERO_GROUND = '#0b0a09';
+
 export async function AngelsLanding({ data }: ClubHomeProps) {
-  const { site, locale } = data;
+  const { locale } = data;
   const L = (await clubWords(locale)).landing;
-  const contact = clubContactOf(site.config);
+  const sentences = L.line.split(/(?<=[.!?]) /);
 
   return (
-    <main className={cn(a.app, l.landing)} data-one-screen="" data-screen-frame="">
+    <main className={cn(a.app, l.landing)} data-one-screen="" data-screen-frame="" data-phone-bars={HERO_GROUND}>
       <div className={l.hero} data-dark="">
         <div className={l.heroPhoto} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a PLACEHOLDER interior (HERO_PHOTO; TODO(owner): real photo) */}
-          <img src={HERO_PHOTO.src} srcSet={HERO_PHOTO.srcSet} sizes="(max-width: 767.98px) 150vh, 100vw" alt="" fetchPriority="high" decoding="async" />
+          <picture>
+            {/* the same shape as in landing.module.css: an upright screen takes the tall picture */}
+            <source media="(max-aspect-ratio: 4/5)" srcSet={HERO_PHOTO.tallSrcSet} sizes="max(100vw, 57vh)" />
+            <img src={HERO_PHOTO.src} srcSet={HERO_PHOTO.srcSet} sizes="max(100vw, 143vh)" alt="" fetchPriority="high" decoding="async" />
+          </picture>
         </div>
         <div className={l.heroText}>
-          <h1 className={l.name}>{site.config.name}</h1>
-          <p className={l.line}>{L.line}</p>
+          {/* a sentence to a line, the last of several in neon; the club's name is in the bar */}
+          <h1 className={l.line}>
+            {sentences.map((sentence, i) => (
+              <span key={i}>{i && i === sentences.length - 1 ? <NeonSign text={sentence} /> : sentence} </span>
+            ))}
+          </h1>
           <div className={l.heroCtas}>
             <Link href="/women?in=today" className={cn(l.btnWhite, a.press)}>
               {L.whoToday}
             </Link>
-            {contact && (
-              // TODO(chat): the club's private chat opens here (MessageButton's sheet until then)
-              <MessageButton locale={locale} to="club" phone={contact.phone} className={cn(l.btnGlass, a.press)}>
-                {L.write}
-              </MessageButton>
-            )}
             {glowLinks().map(({ href }) => (
               <Link key={href} href={href} className={cn(l.btnGlass, l.btnGlow, a.press)}>
                 <GlowOrb thinking={false} className={l.orb} />
-                {glowWords(locale).title}
+                {glowWords(locale).hi}
               </Link>
             ))}
           </div>

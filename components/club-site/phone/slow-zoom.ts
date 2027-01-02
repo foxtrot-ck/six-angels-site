@@ -2,10 +2,11 @@
 // The slow zoom and pan on two of her looks (zoomsOf in clubs/six-angels/looks.ts; the menu can switch it off, zoom-switch.tsx): the camera moves in towards
 // her face, or starts there and widens until she stands whole. It lasts as long as the look's bar and holds when the bar
 // holds (a finger on her, her album). When the sheet or a side screen opens she goes back to her ordinary place, where
-// the layout expects her, and the move picks up again afterwards. Still: no move at all.
+// the layout expects her, and the move picks up again afterwards. When the look changes, the camera glides from where it
+// was to where the next look wants it while one dissolves into the other. Still: no move at all.
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Zoom } from '@/clubs/six-angels/looks';
-import { COVER_MS, LOOK_SECONDS, usePhone } from './phone-state';
+import { CHANGE_MS, LOOK_SECONDS, usePhone } from './phone-state';
 
 const CLOSE = 'translateY(calc(var(--fig-h) * .06)) scale(1.32)';
 const WHOLE = 'translateY(0) scale(1)';
@@ -18,16 +19,21 @@ export function useSlowZoom(ref: RefObject<HTMLElement | null>, look: number, zo
   /** the move, and over it the way to her ordinary place (id 'aside') or from there back into the move */
   const move = useRef<Animation | null>(null);
   const back = useRef<Animation | null>(null);
+  /** where the camera stood when the last look went */
+  const left = useRef<string | null>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !zoom || still) return;
-    // on until the cover has closed over her, so she never stops in view
-    const run = el.animate({ transform: PATH[zoom] }, { duration: LOOK_SECONDS * 1000 + COVER_MS / 2, easing: 'cubic-bezier(.37, 0, .63, 1)', fill: 'both' });
-    run.pause();
+    if (!el || still) return;
+    const run = zoom ? el.animate({ transform: PATH[zoom] }, { duration: LOOK_SECONDS * 1000, easing: 'cubic-bezier(.37, 0, .63, 1)', fill: 'both' }) : null;
+    run?.pause();
     move.current = run;
+    // over the move, and without an end of its own: it ends wherever the move has got to by then
+    const glide = left.current ? el.animate([{ transform: left.current, offset: 0 }], { duration: CHANGE_MS, easing: 'cubic-bezier(.45, 0, .55, 1)' }) : null;
     return () => {
-      run.cancel();
+      left.current = getComputedStyle(el).transform;
+      glide?.cancel();
+      run?.cancel();
       back.current?.cancel();
       move.current = back.current = null;
     };

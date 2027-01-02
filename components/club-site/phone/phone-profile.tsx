@@ -7,11 +7,10 @@
 //           swipe to the other, and on those she has slid only partway (bar and slide after Beamline); `raised` makes her
 //           screen a sheet lying over the other two
 //
-// Both are built from the same seven parts and differ only in the outer shell:
+// Both are built from the same six parts and differ only in the outer shell:
 //
 //   figure stage      figure-stage.tsx     her figure on a lit floor, a contact shadow, a faint reflection (after Volt)
-//   looks             looks.tsx            up to six looks that step like stories, a bar per look
-//   cover             looks.tsx            hides every look change
+//   looks             looks.tsx            up to six looks that step like stories, a bar per look, one dissolving into the next
 //   content blocks    blocks.tsx           About, Offers, Limits, Visit, House, fed by her profile
 //   section scroll    section-scroll.tsx   her page as one scroll under a head that stays (sheet and profile screen)
 //   contact actions   contact-actions.tsx  Write and Call, and one line on cost
@@ -21,7 +20,7 @@
 // exists in one layout only does not ship. Her photo album (controls.tsx) is placed in both.
 //
 // Who chooses what: the club chooses the layout and nothing else here. Her looks, their order and her last look are
-// `p.looks`, from her profile; with one look there are no bars and no cover. A server component; the
+// `p.looks`, from her profile; with one look there are no bars. A server component; the
 // moving parts are small client islands.
 import type { CSSProperties, ReactNode } from 'react';
 import type { PhoneChoice } from '@/lib/club-site/phone-layout';
@@ -32,7 +31,7 @@ import { AboutBlock, FactPills, HouseBlock, LimitsBlock, OffersBlock, VisitBlock
 import { ContactActions } from './contact-actions';
 import { AlbumButton } from './controls';
 import { FigureStage } from './figure-stage';
-import { LookBars, LookCover, LookMade, LookTaps } from './looks';
+import { LookBars, LookMade, LookTaps } from './looks';
 import { Arrived, RosterBack } from './open-from-roster';
 import { LayoutShell, PhoneRoot } from './phone-state';
 import { SectionScroll } from './section-scroll';
@@ -83,7 +82,7 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
       <p className={c.backName} style={{ '--chars': Math.max(3, p.name.length) } as CSSProperties} aria-hidden>
         {p.name}
       </p>
-      <FigureStage looks={p.looks} name={p.name} label={placeholder} />
+      <FigureStage looks={p.looks} name={p.name} label={placeholder} switchable={switchable} />
     </div>
   );
   // on the right of this row stands the menu's button, which belongs to the site (angels/app-shell.tsx)
@@ -147,7 +146,6 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
               her={
                 <>
                   <LookTaps label={pw.looks} />
-                  <LookCover />
                   <LookBars looks={p.looks} />
                   <div className={c.nameplate}>
                     <h1>{name}</h1>
@@ -193,7 +191,6 @@ export function PhoneProfile({ p: given, w, pw, start, switchable = false, back 
           sheet={
             <>
               <LookTaps label={pw.looks} swipe />
-              <LookCover />
               <LookBars looks={p.looks} />
               <LookMade looks={p.looks} />
               {album}

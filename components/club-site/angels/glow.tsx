@@ -16,13 +16,16 @@ import s from './glow.module.css';
 /** the running light in parts of the outline's length (100): strokes with one head, each shorter than the last, add up to a tail that fades */
 const TAILS = Array.from({ length: 12 }, (_, i) => 36 - i * 3);
 
-type Women = Extract<GlowReply, { kind: 'women' }>['women'];
+/** `why` and `lacks` only where Glow suggests her itself */
+type Shown = Extract<GlowReply, { kind: 'write' }>['women'][number] & { why?: string; lacks?: string[] };
 
 /** what Glow says when it names nobody */
-function line(reply: Exclude<GlowReply, { kind: 'women' }>, w: GlowWords): string {
+function line(reply: Exclude<GlowReply, { kind: 'women' | 'write' }>, w: GlowWords): string {
   switch (reply.kind) {
     case 'nobody':
       return reply.today ? w.nobodyToday : w.nobody;
+    case 'prices':
+      return w.prices;
     case 'stop':
       return w.stop;
     case 'busy':
@@ -32,7 +35,7 @@ function line(reply: Exclude<GlowReply, { kind: 'women' }>, w: GlowWords): strin
   }
 }
 
-function Suggestion({ w, words }: { w: Women[number]; words: GlowWords }) {
+function Suggestion({ w, words }: { w: Shown; words: GlowWords }) {
   const src = w.photo?.url ?? w.figure?.src;
   const aiLabel = w.photo ? w.photo.aiLabel : w.figure?.aiLabel;
   return (
@@ -49,8 +52,8 @@ function Suggestion({ w, words }: { w: Women[number]; words: GlowWords }) {
             {w.age && <small>{w.age}</small>}
           </span>
           <span className={s.when}>{[w.when, w.house?.town].filter(Boolean).join(', ')}</span>
-          <span className={s.why}>{w.why}</span>
-          {w.lacks.length > 0 && <span className={s.lacks}>{`${words.lacks}: ${w.lacks.join(', ')}`}</span>}
+          {w.why && <span className={s.why}>{w.why}</span>}
+          {!!w.lacks?.length && <span className={s.lacks}>{`${words.lacks}: ${w.lacks.join(', ')}`}</span>}
           <span className={s.open}>{words.open}</span>
         </span>
       </Link>
@@ -179,8 +182,30 @@ export function AskGlow({ words: w, report, on, maxLength }: { words: GlowWords;
             </ul>
             <p className={s.terms}>{w.terms}</p>
           </>
+        ) : reply?.kind === 'write' ? (
+          <>
+            <p className={s.said}>{w.write}</p>
+            {reply.women.length > 0 && (
+              <ul className={s.cards}>
+                {reply.women.map(x => (
+                  <Suggestion key={x.id} w={x} words={w} />
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
-          reply && <p className={s.said}>{line(reply, w)}</p>
+          reply && (
+            <>
+              <p className={s.said}>{line(reply, w)}</p>
+              {reply.kind === 'prices' && (
+                <p className="text-center">
+                  <Link href="/prices" className={cn(s.who, a.press)}>
+                    {w.toPrices}
+                  </Link>
+                </p>
+              )}
+            </>
+          )
         )}
         {!thinking && failure && report && <GlowReport key={failure.key} failure={failure} words={report} />}
       </div>

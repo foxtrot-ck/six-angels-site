@@ -10,6 +10,7 @@ import { useGirlFilter, type ClubListLabels } from '../club-girls-list';
 import { ClubFilter } from '../kit/club-filter';
 import { flyPlaces } from './fly-through-data';
 import { useFlight } from './use-flight';
+import { showFilter, ViewBar, type ViewSwitchProps } from './view-switch';
 import type { RowWoman } from './women-row-data';
 import { isShort } from '../install/whole-screen';
 import app from './app.module.css';
@@ -50,9 +51,13 @@ export interface FlyThroughProps {
   labels: ClubListLabels;
   /** the filter it starts on: "today" (everyone here) or a venue's id */
   start: string;
+  /** the page's other views, if it has any */
+  switcher?: ViewSwitchProps;
 }
 
-export function FlyThrough({ title, women, open, prev, next, labels, start }: FlyThroughProps) {
+const NO_SWITCH: ViewSwitchProps = { views: [], view: 'flight', labels: { label: '', flight: '', row: '', grid: '' } };
+
+export function FlyThrough({ title, women, open, prev, next, labels, start, switcher = NO_SWITCH }: FlyThroughProps) {
   const { filter, setFilter, shown, bar } = useGirlFilter(women, labels, women.some(w => w.house?.id === start) ? start : 'today');
   // where she was left; undefined until it is asked for, null once another filter is chosen
   const back = useRef<Place | null | undefined>(undefined);
@@ -60,7 +65,7 @@ export function FlyThrough({ title, women, open, prev, next, labels, start }: Fl
 
   const show = (id: string) => {
     setFilter(id);
-    window.history.replaceState(null, '', window.location.pathname + (id === 'today' ? '' : `?venue=${encodeURIComponent(id)}`));
+    showFilter(id === 'today' ? null : id);
   };
 
   // back from her page, whose way back is the bare address: the same filter, unless nobody is left in it (once, on arrival)
@@ -86,17 +91,19 @@ export function FlyThrough({ title, women, open, prev, next, labels, start }: Fl
     <main ref={screen} className={`${app.app} ${s.screen}`} data-one-screen data-screen-frame="">
       <h1 className={s.title}>{title}</h1>
       <div className={s.filter}>
-        <ClubFilter
-          {...bar}
-          items={bar.items.filter(i => i.id === 'today')}
-          selected={filter === 'all' ? 'today' : filter}
-          base="today"
-          onSelect={id => {
-            back.current = null;
-            show(id);
-          }}
-          compact
-        />
+        <ViewBar {...switcher}>
+          <ClubFilter
+            {...bar}
+            items={bar.items.filter(i => i.id === 'today')}
+            selected={filter === 'all' ? 'today' : filter}
+            base="today"
+            onSelect={id => {
+              back.current = null;
+              show(id);
+            }}
+            compact
+          />
+        </ViewBar>
       </div>
       {shown.length ? (
         // another filter is another flight, from its first woman

@@ -6,9 +6,10 @@ import type { ReactNode } from 'react';
 import { clubWords, herPhoneWords } from '@/lib/club-site/wording';
 import type { ClubSiteConfig } from '@/lib/club-site/config';
 import { StudioRoom } from '@/components/club-site/studio-room';
-import { phoneText, telHref } from '@/lib/club-site/contact';
+import { phoneText, telHref, whatsappHref } from '@/lib/club-site/contact';
 import { glowLinks } from '@/lib/club-site/glow-link';
 import { clubStrings } from '@/lib/club-site/i18n';
+import { messageWords } from '@/lib/club-site/message-words';
 import { phoneChoice, phoneLayout } from '@/lib/club-site/phone-layout';
 import { platformWords } from '@/lib/club-site/platform';
 import { DeskBar } from './desk-bar';
@@ -24,6 +25,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
   const platform = platformWords(locale);
   const guide = platform.guideShort;
   const contact = config.contact.template === 'central' || config.contact.template === 'mixed' ? config.contact : null;
+  const wa = contact ? whatsappHref(contact.whatsapp) : null;
   const glow = glowLinks();
   const languages = [...config.languages];
   const phoneWords = await herPhoneWords(locale);
@@ -41,6 +43,7 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
     labels: { menu: w.footer.more, language: w.footer.language, scheme: { label: w.footer.scheme, dark: w.footer.dark, light: w.footer.light, system: w.footer.system }, look: config.skinSwitch ? { label: w.footer.scheme, ...w.footer.look, dark: w.footer.dark } : undefined },
     links: [legal],
     phone: contact ? { href: telHref(contact.phone), text: phoneText(contact.phone) } : null,
+    report: config.operator ? { email: config.operator.email, label: t.report } : undefined,
     // the pitch disclosure always shows on a sandbox-realm deployment (lib/realm.ts); it is on the legal page too
     notes: [w.footer.adults, ...(pitchSandbox || (config.exampleProfiles && config.exampleNoticeOnce) ? [w.footer.sandbox] : []), `© ${config.name} · ${w.footer.imprint}`],
     poweredBy: platform.poweredBy,
@@ -71,12 +74,13 @@ export async function AngelsChrome({ config, locale, children, entry, layer, pit
         menu={menu}
         // the same pages, in the same order, as the bar from 768px up
         pages={pages}
+        write={wa ? { href: wa, label: messageWords(locale).club } : undefined}
         call={w.app.call}
         languages={languages}
         flowers={flowers}
         settings={w.footer.settings}
-        zoom={phoneWords.zoom}
-        // one of the pitch's switches, offered with the layouts
+        // the pitch's switches for trying out designs, offered together
+        zoom={config.phoneLayoutSwitch ? phoneWords.zoom : undefined}
         edge={config.phoneLayoutSwitch ? phoneWords.edge : undefined}
         layout={config.phoneLayoutSwitch ? { labels: phoneWords.layouts, start: phoneChoice(phoneLayout(config.phoneProfile)) } : undefined}
       />

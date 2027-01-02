@@ -34,7 +34,7 @@ export const CLUB_THREAD = 'club';
 /** the preview's conversations: the first three women (in today first) and the club */
 export function mockThreads(data: ClubPageData): MockThread[] {
   const w = angelsWords(data.locale).app.messages;
-  const clock = (minutesAgo: number) => new Intl.DateTimeFormat(data.locale, { hour: '2-digit', minute: '2-digit', timeZone: data.site.timezone }).format(new Date(data.now.getTime() - minutesAgo * 60_000));
+  const clock = (minutesAgo: number) => new Intl.DateTimeFormat(data.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: data.site.timezone }).format(new Date(data.now.getTime() - minutesAgo * 60_000));
   const { today, rest } = orderGirls(data.girls);
   const order = [...today, ...rest].slice(0, 3);
   const girls = appGirls(data, order);

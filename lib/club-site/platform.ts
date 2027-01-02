@@ -4,7 +4,8 @@ import { asWritten } from '@/lib/club-site/as-written';
 import { COMPANY_LOCALES, type CompanyLocale } from '@/content/company/locales';
 
 export const PLATFORM_NAME = 'f-ck.co';
-export const PLATFORM_URL = 'https://f-ck.co';
+/** where the platform's site is reachable: f-ck.app while f-ck.co is switched off (Matthew, 2026-12-24) */
+export const PLATFORM_URL = 'https://f-ck.app';
 
 type Lang = 'en' | 'de' | 'fr' | 'it';
 
@@ -39,8 +40,8 @@ export function platformLocale(locale: string): CompanyLocale {
 }
 
 /**
- * A link of f-ck.co's own pages as an address on f-ck.co: its pages live under /company in this codebase and at the
- * root on f-ck.co ("/company/de/why" → "https://f-ck.co/de/why"). Anything else is returned as it is.
+ * A link of f-ck.co's own pages as an address on its site: its pages live under /company in this codebase and at the
+ * root there ("/company/de/why" → "https://f-ck.app/de/why"). Anything else is returned as it is.
  */
 export function platformHref(href: string): string {
   if (href === '/company') return PLATFORM_URL;

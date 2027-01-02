@@ -11,8 +11,9 @@ const config: ClubSiteConfig = {
   theme: 'angels',
   // her page on phones: 'sheet' (one sheet grows over her) or 'tabs' (her profile and Write a swipe to each side)
   phoneProfile: 'sheet',
-  // for the pitch, until the club has chosen: a switch in the menu between her page's phone layouts
-  phoneLayoutSwitch: true,
+  // no switches for trying out designs in the menu (her page's layouts, the sheet's edge, the slow zoom): the club sees
+  // the finished site; `true` brings them back
+  phoneLayoutSwitch: false,
   // and one in the menu between the grey studio and the warm look (Matthew, 2026-12-24)
   skinSwitch: true,
   defaultScheme: 'dark',
@@ -26,6 +27,8 @@ const config: ClubSiteConfig = {
   gallery: 'source',
   clubPage: 'angels',
   chrome: 'angels',
+  // the women page: the flight first, the row one tap away (Matthew, 2026-12-30); 'grid' is there too
+  womenViews: ['flight', 'row'],
   // her page with no page scroll (components/club-site/evening/her-stage-page.tsx): four pages around her; 'angels' is the
   // stage layout it replaced
   profilePage: 'evening',
