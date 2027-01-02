@@ -221,7 +221,7 @@ const it: GuestWords = {
   forgetBody: 'Per un dispositivo usato anche da altri. La chat non viene più mostrata in questo browser e senza l-ck/key non potrà più aprirla. L’altra persona la conserva finché non viene cancellata dopo 30 giorni.',
   cancel: 'Annulla',
   translate: {
-    into: 'Traduci le risposte in',
+    into: 'Tradurre le risposte in',
     off: 'Non tradurre',
     from: 'Tradotto ({language})',
     original: 'Mostra l’originale',

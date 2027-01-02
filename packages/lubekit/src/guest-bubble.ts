@@ -195,6 +195,10 @@ class Refused extends Error {
   }
 }
 
+/** which of the answers still to translate (oldest first) to ask for now: the latest, and what failed before only once the others are done and its wait is over (`retry`) */
+export const nextToTranslate = (left: string[], failedBefore: (id: string) => boolean, retry: boolean): string[] =>
+  [...(retry ? left.filter(failedBefore) : []), ...left.filter(id => !failedBefore(id))].slice(-AT_ONCE);
+
 /** the language the answers are shown in */
 export function answersIn(picked: Language | 'off' | null, wrote: unknown, device: readonly (Language | null)[], site: Language): Language | null {
   return picked === 'off' ? null : picked ?? languageOf(wrote) ?? device[0] ?? site;
@@ -243,8 +247,13 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
   } catch { /* no storage: the device's language */ }
   /** by language and message; null: it is in that language already */
   const translations = new Map<string, Translated | null>();
+  /** by language and message: what could not be translated so far */
+  const failed = new Set<string>();
   let translating = false;
+  /** nothing is asked for before this: a request failed as a whole */
   let again = 0;
+  /** what failed by itself isn't asked for before this; new answers are */
+  let failedAgain = 0;
 
   // ---- the elements
   const host = el('div', { 'data-guest-chat': '', lang, ...(herPage ? { 'data-her-page': '' } : {}) });
@@ -410,17 +419,21 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     into.value = answersTo() ?? 'off';
   }
 
-  /** the latest first; what fails stays as it was written and is tried again later */
+  /** the latest first; what fails stays as it was written and is tried again later, after the others */
   async function translate(): Promise<void> {
     const to = answersTo();
     if (!alive || !isOpen || translating || !to || Date.now() < again) return;
-    const ids = messages().filter(m => !m.mine && !m.held && !translations.has(`${to}:${m.id}`)).map(m => m.id).slice(-AT_ONCE);
+    const left = messages().filter(m => !m.mine && !m.held && !translations.has(`${to}:${m.id}`)).map(m => m.id);
+    const ids = nextToTranslate(left, id => failed.has(`${to}:${id}`), Date.now() >= failedAgain);
     if (!ids.length) return;
     translating = true;
     try {
       const r = await call<{ translations: Record<string, Translated | null>; failed: string[] }>('POST', { action: 'translate', messages: ids, to, chosen: !!picked });
-      for (const id of ids) if (!r.failed.includes(id)) translations.set(`${to}:${id}`, r.translations[id] ?? null);
-      if (r.failed.length) again = Date.now() + AGAIN_MS;
+      for (const id of ids) {
+        if (r.failed.includes(id)) failed.add(`${to}:${id}`);
+        else translations.set(`${to}:${id}`, r.translations[id] ?? null);
+      }
+      if (r.failed.length) failedAgain = Date.now() + AGAIN_MS;
     } catch {
       again = Date.now() + AGAIN_MS;
     }
@@ -603,7 +616,7 @@ export function mountGuestChat(options: GuestBubbleOptions = {}): () => void {
     try {
       localStorage.setItem(LANGUAGE_KEY, picked ?? '');
     } catch { /* this page only */ }
-    again = 0;
+    again = failedAgain = 0;
     // also what was not translated unasked
     for (const [key, t] of translations) if (!t) translations.delete(key);
     drawTranslations();
