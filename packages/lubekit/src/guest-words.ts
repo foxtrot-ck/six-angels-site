@@ -32,6 +32,15 @@ const en = {
   forget: 'Remove from browser',
   forgetBody: 'For a device others use too. The chat is no longer shown in this browser, and without a l-ck/key you cannot open it again. The other side keeps it until it is deleted after 30 days.',
   cancel: 'Cancel',
+  translate: {
+    into: 'Translate answers into',
+    off: 'Don’t translate',
+    from: 'Translated from {language}',
+    original: 'Show original',
+    translation: 'Show translation',
+    check: 'A number doesn’t match. The original says:',
+    help: 'Messages are translated automatically where needed. {service} gets the text for that, not who wrote it. A translation can be wrong.',
+  },
   held: {
     notSent: 'Not sent. To us this reads like a threat, an insult or pressure. That may be a mistake: we err on the side of caution. Please say it another way.',
     told: 'The other side sees that a message was blocked, but not what it said.',
@@ -87,6 +96,15 @@ const de: GuestWords = {
   forget: 'Aus Browser entfernen',
   forgetBody: 'Für ein Gerät, das auch andere benutzen. Der Chat wird in diesem Browser nicht mehr angezeigt, und ohne l-ck/key können Sie ihn nicht wieder öffnen. Die andere Seite behält ihn, bis er nach 30 Tagen gelöscht wird.',
   cancel: 'Abbrechen',
+  translate: {
+    into: 'Antworten übersetzen in',
+    off: 'Nicht übersetzen',
+    from: 'Übersetzt aus: {language}',
+    original: 'Original zeigen',
+    translation: 'Übersetzung zeigen',
+    check: 'Eine Zahl stimmt nicht überein. Im Original steht:',
+    help: 'Nachrichten werden bei Bedarf automatisch übersetzt. Dafür geht der Text an {service}, aber nicht, von wem er ist. Übersetzungen können Fehler enthalten.',
+  },
   held: {
     notSent: 'Nicht gesendet. Für uns klingt das nach einer Drohung, einer Beleidigung oder nach Druck. Das kann ein Irrtum sein: Wir sind lieber zu vorsichtig. Bitte sagen Sie es anders.',
     told: 'Die andere Seite sieht, dass eine Nachricht blockiert wurde, aber nicht, was darin stand.',
@@ -140,6 +158,15 @@ const fr: GuestWords = {
   forget: 'Retirer du navigateur',
   forgetBody: 'Pour un appareil que d’autres utilisent aussi. Le chat n’est plus affiché dans ce navigateur, et sans l-ck/key vous ne pourrez plus l’ouvrir. L’autre personne le garde jusqu’à sa suppression après 30 jours.',
   cancel: 'Annuler',
+  translate: {
+    into: 'Traduire les réponses en',
+    off: 'Ne pas traduire',
+    from: 'Traduit ({language})',
+    original: 'Voir l’original',
+    translation: 'Voir la traduction',
+    check: 'Un chiffre ne correspond pas. Texte original :',
+    help: 'Les messages sont traduits automatiquement si nécessaire. {service} reçoit pour cela le texte, mais pas le nom de la personne. Une traduction peut contenir des erreurs.',
+  },
   held: {
     notSent: 'Pas envoyé. Pour nous, cela ressemble à une menace, une insulte ou une pression. C’est peut-être une erreur : nous préférons être trop prudents. Dites-le autrement, s’il vous plaît.',
     told: 'L’autre personne voit qu’un message a été bloqué, mais pas ce qu’il disait.',
@@ -193,6 +220,15 @@ const it: GuestWords = {
   forget: 'Rimuovi dal browser',
   forgetBody: 'Per un dispositivo usato anche da altri. La chat non viene più mostrata in questo browser e senza l-ck/key non potrà più aprirla. L’altra persona la conserva finché non viene cancellata dopo 30 giorni.',
   cancel: 'Annulla',
+  translate: {
+    into: 'Tradurre le risposte in',
+    off: 'Non tradurre',
+    from: 'Tradotto ({language})',
+    original: 'Mostra l’originale',
+    translation: 'Mostra la traduzione',
+    check: 'Un numero è diverso. L’originale:',
+    help: 'I messaggi vengono tradotti automaticamente quando serve. {service} riceve per questo il testo, non chi l’ha scritto. Le traduzioni possono contenere errori.',
+  },
   held: {
     notSent: 'Non inviato. A noi sembra una minaccia, un’offesa o una pressione. Forse è un errore: preferiamo essere troppo prudenti. Lo dica in un altro modo, per favore.',
     told: 'L’altra persona vede che un messaggio è stato bloccato, ma non che cosa diceva.',
