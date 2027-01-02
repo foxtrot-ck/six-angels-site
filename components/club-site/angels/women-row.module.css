@@ -16,8 +16,9 @@
   margin: 0;
   padding: 0 0 var(--foot-room);
 }
-/* fixed to the window: nothing to scroll and no rubber band, in a window of any height (the women shrink with it) */
-:global(html):has(.screen), :global(html):has(.screen) :global(body) { overflow: hidden; overscroll-behavior: none; }
+/* fixed to the window: nothing to scroll and no rubber band, in a window of any height (the women shrink with it). Not
+   while iOS has laid the app out short: a pull puts that right (install/whole-screen.ts) */
+:global(html:not([data-page-short])):has(.screen), :global(html:not([data-page-short])):has(.screen) :global(body) { overflow: hidden; overscroll-behavior: none; }
 /* without a footer under it the page ends with this screen */
 :global(html):has(.screen):not(:has(footer)) :global(#main) { padding-bottom: 0; }
 
@@ -25,7 +26,10 @@
 .head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: calc(var(--bar-room) + 4px) var(--side) 0; }
 
 .kicker { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 18px; color: var(--a-dim); }
-.head h1 { font-size: min(40px, 9.6vw); line-height: 44px; margin-top: 0; white-space: nowrap; }
+/* as large as the word allows beside the filter and the views, in every language: --beside is their width with the margins
+   and the gap, .6em a wide letter (--letters comes from women-row.tsx) */
+.head { --beside: 236px; }
+.head h1 { font-size: min(40px, 9.6vw, calc((100vw - var(--beside)) / (var(--letters, 9) * .6))); line-height: 44px; margin-top: 0; white-space: nowrap; }
 
 /* the chat's button, there while an answer waits, stands level with the line under the women */
 :global(html):has(.screen) :global([data-guest-chat]) { --guest-chat-bottom: max(6px, calc(var(--foot-room) - 10px)); }
@@ -71,8 +75,9 @@
 .note { flex: none; font-size: 11.5px; line-height: 1.4; color: var(--a-dim); }
 
 @media (max-width: 767.98px) { .heading { display: contents; } .kicker { grid-column: 1 / -1; } }
-/* beside the filter and three views */
-@media (max-width: 359.98px) { .head h1 { font-size: 24px; } }
+/* the views' buttons are narrower there (view-switch.module.css) */
+@media (max-width: 429.98px) { .head { --beside: 206px; } }
+@media (max-width: 359.98px) { .head { --beside: 200px; } }
 @media (min-width: 768px) {
   .screen { --side: max(32px, calc((100vw - 1280px) / 2)); height: calc(100dvh - 64px); padding-bottom: 10px; }
   .head { display: block; padding-top: 8px; padding-bottom: 8px; }

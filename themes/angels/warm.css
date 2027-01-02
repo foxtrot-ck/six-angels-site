@@ -9,6 +9,7 @@
  *   dark      the site's one dark, for the grey studio too (Matthew picked it over the near-black, 2026-12-24): charcoal
  *             (#262624) with a faint floor, #30302e surfaces, white's type, and a light main button with dark type. No
  *             serif and no orange here: he turned both down (2026-12-29)
+ *   black     dark's rules on #000, neutral greys (Matthew, 2027-01-02, to try)
  *   both      surfaces float on a hairline and a soft shadow; the mono labels become small sans labels; no capitals
  *
  * The dark greys are the ones Anthropic publishes for apps inside Claude
@@ -229,6 +230,89 @@
   --studio-dim: #b7b5a9;
   --studio-hair: rgb(222 220 209 / 0.15);
   --studio-lake: #1f1e1d;
+}
+
+/* real black, a look of its own beside the dark above: its tokens, with the ground #000 and the surfaces a step off it */
+:root[data-theme="angels"][data-skin="black"].dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #141414;
+  --card-foreground: #ffffff;
+  --popover: #1a1a1a;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #222222;
+  --secondary-foreground: #ffffff;
+  --muted: #141414;
+  --muted-foreground: #a6a6a6;
+  --accent: #ffffff;
+  --accent-foreground: #000000;
+  --accent-soft: rgb(255 255 255 / 0.16);
+  --border: rgb(255 255 255 / 0.15);
+  --rule: rgb(255 255 255 / 0.15);
+  --input: rgb(255 255 255 / 0.26);
+  --ring: #ffffff;
+  --surface-inverted: #ffffff;
+  --surface-inverted-foreground: #000000;
+  --subtle: #0c0c0c;
+  --field: #141414;
+  --field-border: rgb(255 255 255 / 0.18);
+  --pill: #222222;
+  --switch-on: #ffffff;
+  --switch-thumb: #000000;
+  --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.15);
+  --shadow-md: 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 10px 30px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 28px 72px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 18px 48px -12px rgb(0 0 0 / 0.7);
+
+  --a-action: #ffffff;
+  --a-on-action: #000000;
+  --a-action-hover: #d9d9d9;
+  --a-action-ink: #ffffff;
+  --a-rgb: 255 255 255;
+  --a-ground: #000000;
+  --a-ground-rgb: 0 0 0;
+  --a-band: #0c0c0c;
+  --a-text: #ffffff;
+  --a-card: #141414;
+  --a-card-2: #222222;
+  --a-sunk: #0c0c0c;
+  --a-hair: rgb(255 255 255 / 0.16);
+  --a-dim: #a6a6a6;
+  --a-faint: rgb(255 255 255 / 0.38);
+  --a-inv: #ffffff;
+  --a-inv-fg: #000000;
+  --a-glass: rgb(28 28 28 / 0.9);
+  --a-glass-ring: rgb(255 255 255 / 0.16);
+  --a-shadow: rgb(0 0 0 / 0.7);
+  --a-bar: rgb(0 0 0 / 0.86);
+  --a-floor: rgb(0 0 0 / 0.88);
+  --a-door: #141414;
+  --a-sheet: 26 26 26;
+  --a-seg-on: #444444;
+  --a-blue-soft: rgb(255 255 255 / 0.16);
+
+  --guide-flood: #222222;
+  --guide-flood-2: #141414;
+  --guide-on-flood: #ffffff;
+  --guide-flood-card: #0c0c0c;
+
+  --room-wall-top: #000000;
+  --room-wall-mid: #000000;
+  --room-wall-low: #000000;
+  --room-cove: #000000;
+  --room-floor-far: #000000;
+  --room-floor-mid: #000000;
+  --room-floor-near: #000000;
+  --room-pool: transparent;
+
+  --studio-ground: #000000;
+  --studio-sunk: #0c0c0c;
+  --studio-text: #ffffff;
+  --studio-dim: #a6a6a6;
+  --studio-hair: rgb(255 255 255 / 0.16);
+  --studio-lake: #0c0c0c;
 }
 
 /* the directory's own parts keep the same title weight */

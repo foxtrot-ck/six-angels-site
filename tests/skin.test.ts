@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isSkin, LOOK_SKIN, lookOf, LOOKS, SKIN_BARS, SKIN_COOKIE, SKIN_HEADER } from '../lib/club-site/skin';
+import { isDarkLook, isSkin, LOOK_SKIN, lookOf, LOOKS, SKIN_BARS, SKIN_COOKIE, SKIN_HEADER } from '../lib/club-site/skin';
 import { proxy } from '../proxy';
 
 const passed = (r: Response) => r.headers.get(`x-middleware-request-${SKIN_HEADER}`);
@@ -18,16 +18,18 @@ describe('skin', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('knows its two names', () => {
+  it('knows its names', () => {
     expect(isSkin('warm')).toBe(true);
     expect(isSkin('studio')).toBe(true);
+    expect(isSkin('black')).toBe(true);
     expect(isSkin('constructor')).toBe(false);
     expect(isSkin(null)).toBe(false);
   });
 
-  it('offers three looks, with one dark for both skins', () => {
-    for (const look of LOOKS) expect(lookOf(LOOK_SKIN[look] ?? 'studio', look === 'dark')).toBe(look);
+  it('offers four looks, with one dark for both light skins and black beside it', () => {
+    for (const look of LOOKS) expect(lookOf(LOOK_SKIN[look] ?? 'studio', isDarkLook(look))).toBe(look);
     expect(lookOf('warm', true)).toBe('dark');
+    expect(lookOf('black', false)).toBe('grey');
     expect(SKIN_BARS.studio.dark).toBe(SKIN_BARS.warm.dark);
   });
 
@@ -47,8 +49,8 @@ describe('skin', () => {
   });
 
   const css = readFileSync('themes/angels/warm.css', 'utf8');
-  const block = { light: css.split(':not(.dark) {')[1]!.split('\n}')[0]!, dark: css.split('[data-skin].dark {')[1]!.split('\n}')[0]! };
-  const token = (s: 'light' | 'dark', name: string) => block[s].match(new RegExp(`${name}: (#[0-9a-f]{6});`))![1]!;
+  const block = { light: css.split(':not(.dark) {')[1]!.split('\n}')[0]!, dark: css.split('[data-skin].dark {')[1]!.split('\n}')[0]!, black: css.split('[data-skin="black"].dark {')[1]!.split('\n}')[0]! };
+  const token = (s: keyof typeof block, name: string) => block[s].match(new RegExp(`${name}: (#[0-9a-f]{6});`))![1]!;
   const lum = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
@@ -58,15 +60,15 @@ describe('skin', () => {
     return (hi! + 0.05) / (lo! + 0.05);
   };
 
-  it.each(['light', 'dark'] as const)('is readable in %s, and colours the browser bars as the page', scheme => {
+  it.each(['light', 'dark', 'black'] as const)('is readable in %s, and colours the browser bars as the page', scheme => {
     for (const ground of ['--a-ground', '--a-card', '--a-sunk']) {
       expect(contrast(token(scheme, '--a-text'), token(scheme, ground))).toBeGreaterThan(7);
       expect(contrast(token(scheme, '--a-dim'), token(scheme, ground))).toBeGreaterThan(4.5);
     }
     expect(contrast(token(scheme, '--a-action-ink'), token(scheme, '--a-ground'))).toBeGreaterThan(4.5);
-    const onAction = scheme === 'dark' ? token(scheme, '--a-on-action') : '#ffffff';
+    const onAction = scheme !== 'light' ? token(scheme, '--a-on-action') : '#ffffff';
     for (const button of ['--a-action', '--a-action-hover', '--primary']) expect(contrast(onAction, token(scheme, button))).toBeGreaterThan(4.5);
-    expect(SKIN_BARS.warm[scheme]).toBe(token(scheme, '--room-wall-top'));
+    expect(scheme === 'black' ? SKIN_BARS.black.dark : SKIN_BARS.warm[scheme]).toBe(token(scheme, '--room-wall-top'));
   });
 
   // Matthew, 2026-12-29: dark had its own serif titles and an orange button; it keeps white's type and stays neutral

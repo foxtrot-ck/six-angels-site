@@ -11,10 +11,10 @@ const config: ClubSiteConfig = {
   theme: 'angels',
   // her page on phones: 'sheet' (one sheet grows over her) or 'tabs' (her profile and Write a swipe to each side)
   phoneProfile: 'sheet',
-  // no switches for trying out designs in the menu (her page's layouts, the sheet's edge, the slow zoom): the club sees
-  // the finished site; `true` brings them back
-  phoneLayoutSwitch: false,
-  // and one in the menu between the grey studio and the warm look (Matthew, 2026-12-24)
+  // the switches for trying out designs in the phone's menu (her page's layouts with the tabs, the sheet's edge, the slow
+  // zoom). Out on 2026-12-30 for the pitch, back on 2027-01-02: Matthew missed them. Ask him before taking them out
+  phoneLayoutSwitch: true,
+  // and one in the menu between white, grey, dark and black (Matthew, 2026-12-24 and 2027-01-02)
   skinSwitch: true,
   defaultScheme: 'dark',
   languages: ['de', 'en', 'fr', 'it'],

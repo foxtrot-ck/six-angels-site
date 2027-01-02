@@ -413,7 +413,9 @@ html.app-locked body > :not([data-app-lock]) {
 /* 6 Angels on a phone: what the row at the top (components/club-site/angels/app-shell.tsx) and the phone's home bar take.
    Registered, so a script can read them in px (houses-studio.tsx).
    --system-fade: opened from the home screen, iOS 26 and later blur the page for a few px below the status bar (WebKit
-   bug 301994) and nothing on the page can switch that off, so whatever has to be sharp starts under it. */
+   bug 301994) and nothing on the page can switch that off, so the signs in that row start about where
+   it ends (28px below the status bar in Matthew's screenshots, 2027-01-02, when he asked for the row to go higher). The
+   row's box reaches into it, so the menu button has no ring there (app.module.css). */
 @property --bar-top {
   syntax: '<length>';
   inherits: true;
@@ -438,15 +440,16 @@ html.app-locked body > :not([data-app-lock]) {
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
     :root {
-      --system-fade: 20px;
+      --system-fade: 10px;
     }
   }
 }
 
-/* a one-screen page has nothing to scroll, so a pull must not stretch it either and show the ground behind it */
+/* a one-screen page has nothing to scroll, so a pull must not stretch it either and show the ground behind it.
+   Not while iOS has laid it out short: then a pull is what puts it right (whole-screen.ts) */
 @media (max-width: 767.98px) {
-  html:has([data-one-screen]),
-  html:has([data-one-screen]) body {
+  html:not([data-page-short]):has([data-one-screen]),
+  html:not([data-page-short]):has([data-one-screen]) body {
     overscroll-behavior: none;
   }
 }
@@ -462,15 +465,16 @@ video:not([controls])::-webkit-media-controls-start-playback-button {
    to the window's four edges instead of a page measured in svh. The page itself cannot scroll or rubber-band, so a pull
    no longer drags the whole app and shows the ground behind it; a window too low for the text scrolls inside the frame.
    The one-pixel move in whole-screen.ts stays: the frame follows the same window, so it cannot fill WebKit bug 313800's
-   strip by itself */
+   strip by itself. While the strip is there ([data-page-short]) the page is not pinned, so that the move, or a finger,
+   can put it right */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) and (max-width: 767.98px) {
-    html:has([data-screen-frame]),
-    html:has([data-screen-frame]) body {
+    html:not([data-page-short]):has([data-screen-frame]),
+    html:not([data-page-short]):has([data-screen-frame]) body {
       overflow: hidden;
       overscroll-behavior: none;
     }
-    html [data-screen-frame][data-screen-frame] {
+    html:not([data-page-short]) [data-screen-frame][data-screen-frame] {
       position: fixed;
       inset: 0;
       height: auto;
