@@ -42,6 +42,6 @@ describe('the way in from the pitch', () => {
 
   it('lets nobody but the pitch show the site in a frame', async () => {
     const all = (await nextConfig.headers!())[0]!.headers;
-    expect(all.find(h => h.key === 'Content-Security-Policy')?.value).toBe("frame-ancestors 'self' https://f-ck.app");
+    expect(all.find(h => h.key === 'Content-Security-Policy')?.value).toBe("frame-ancestors 'self' https://f-ck.app https://f-ck.co");
   });
 });
