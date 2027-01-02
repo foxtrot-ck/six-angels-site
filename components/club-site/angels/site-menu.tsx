@@ -133,7 +133,7 @@ export function SiteMenu({ locale, labels, links, phone, report, notes, poweredB
                   </>
                 )}
                 <p className={a.menuLabel}>{(labels.look ?? labels.scheme).label}</p>
-                {labels.look ? <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} /> : <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />}
+                {labels.look ? <LookSwitch labels={labels.look} className={`${a.seg} ${a.segFour}`} activeClass={a.segOn} /> : <SchemeSwitch labels={labels.scheme} className={a.seg} activeClass={a.segOn} />}
                 {phoneMenu.layout && (
                   <>
                     <p className={a.menuLabel}>{phoneMenu.layout.labels.label}</p>
@@ -174,7 +174,7 @@ export function SiteMenu({ locale, labels, links, phone, report, notes, poweredB
             {labels.look && (
               <>
                 <p className={a.menuLabel}>{labels.look.label}</p>
-                <LookSwitch labels={labels.look} className={a.seg} activeClass={a.segOn} />
+                <LookSwitch labels={labels.look} className={`${a.seg} ${a.segFour}`} activeClass={a.segOn} />
               </>
             )}
             {links.map(l => (

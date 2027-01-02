@@ -185,8 +185,8 @@ export interface AngelsWords {
     dark: string;
     light: string;
     system: string;
-    /** the pitch's light looks, offered beside `dark` (lib/club-site/skin.ts) */
-    look: { white: string; grey: string };
+    /** the pitch's other looks, offered beside `dark` (lib/club-site/skin.ts) */
+    look: { white: string; grey: string; black: string };
     /** the menu's fold with language, look and layout, on a phone */
     settings: string;
     /** the menu button (three lines), for screen readers */
@@ -585,7 +585,7 @@ const de: AngelsWords = {
     dark: 'Dunkel',
     light: 'Hell',
     system: 'System',
-    look: { white: 'Weiss', grey: 'Grau' },
+    look: { white: 'Weiss', grey: 'Grau', black: 'Schwarz' },
     settings: 'Einstellungen',
     more: 'Menü',
   },
@@ -895,7 +895,7 @@ const en: AngelsWords = {
     dark: 'Dark',
     light: 'Light',
     system: 'System',
-    look: { white: 'White', grey: 'Grey' },
+    look: { white: 'White', grey: 'Grey', black: 'Black' },
     settings: 'Settings',
     more: 'Menu',
   },
@@ -1205,7 +1205,7 @@ const fr: AngelsWords = {
     dark: 'Sombre',
     light: 'Clair',
     system: 'Système',
-    look: { white: 'Blanc', grey: 'Gris' },
+    look: { white: 'Blanc', grey: 'Gris', black: 'Noir' },
     settings: 'Réglages',
     more: 'Menu',
   },
@@ -1515,7 +1515,7 @@ const it: AngelsWords = {
     dark: 'Scuro',
     light: 'Chiaro',
     system: 'Sistema',
-    look: { white: 'Bianco', grey: 'Grigio' },
+    look: { white: 'Bianco', grey: 'Grigio', black: 'Nero' },
     settings: 'Impostazioni',
     more: 'Menu',
   },

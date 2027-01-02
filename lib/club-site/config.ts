@@ -49,7 +49,7 @@ export interface ClubSiteConfig {
   /** for the pitch: switches in the phone's menu for her page there: every layout (`phoneProfile` comes first), the shape
    *  of the sheet's edge and the slow zoom */
   phoneLayoutSwitch?: boolean;
-  /** for the pitch: one choice in the menu between the site's looks, white, grey and dark (lib/club-site/skin.ts) */
+  /** for the pitch: one choice in the menu between the site's looks, white, grey, dark and black (lib/club-site/skin.ts) */
   skinSwitch?: boolean;
   /** the colour scheme a first visit gets (the visitor's switch wins afterwards) */
   defaultScheme: 'light' | 'dark' | 'system';
