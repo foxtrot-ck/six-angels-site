@@ -100,6 +100,8 @@ export interface CompanyGuideCopy {
     /** "{done}/{total}" in the index */
     progress: string;
     retry: string;
+    previousQuestion: string;
+    nextQuestion: string;
     reset: string;
     yourScore: string;
     scoreIntro: string;
@@ -274,6 +276,8 @@ export const COMPANY_GUIDE_EN: CompanyGuideCopy = {
     left: '{n} to go',
     progress: '{done}/{total}',
     retry: 'Try this chapter again',
+    previousQuestion: 'Previous question',
+    nextQuestion: 'Next question',
     reset: 'Start the quizzes over',
     yourScore: 'Your score',
     scoreIntro: 'Chapter by chapter. Kept in this browser only, never sent anywhere.',

@@ -163,6 +163,8 @@ export const GUIDE: CompanyGuideCopy = {
     left: 'encore {n}',
     progress: '{done}/{total}',
     retry: 'Refaire ce chapitre',
+    previousQuestion: 'Question précédente',
+    nextQuestion: 'Question suivante',
     reset: 'Recommencer tous les quiz',
     yourScore: 'Ton score',
     scoreIntro: 'Chapitre par chapitre. Gardé dans ce navigateur seulement, jamais envoyé nulle part.',

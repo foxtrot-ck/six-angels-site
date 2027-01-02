@@ -162,6 +162,8 @@ export const GUIDE: CompanyGuideCopy = {
     left: 'mai sunt {n}',
     progress: '{done}/{total}',
     retry: 'Refă capitolul ăsta',
+    previousQuestion: 'Întrebarea anterioară',
+    nextQuestion: 'Întrebarea următoare',
     reset: 'Ia toate quizurile de la capăt',
     yourScore: 'Scorul tău',
     scoreIntro: 'Capitol cu capitol. Păstrat doar în browserul ăsta, nu e trimis nicăieri.',
