@@ -411,11 +411,19 @@ html.app-locked body > :not([data-app-lock]) {
 }
 
 /* 6 Angels on a phone: what the row at the top (components/club-site/angels/app-shell.tsx) and the phone's home bar take.
-   Registered, so a script can read them in px (houses-studio.tsx).
+   Registered, so a script can read them in px (houses-studio.tsx, install/whole-screen.ts).
+   --safe-top: above 0 in an iPhone app whose icon is from before 2027-01-02: its page reaches below the clock. Since then it
+   begins under the clock (app/layout.tsx, appleWebApp).
    --system-fade: opened from the home screen, iOS 26 and later blur the page for a few px below the status bar (WebKit
    bug 301994) and nothing on the page can switch that off, so the signs in that row start about where
    it ends (28px below the status bar in Matthew's screenshots, 2027-01-02, when he asked for the row to go higher). The
-   row's box reaches into it, so the menu button has no ring there (app.module.css). */
+   row's box reaches into it, so the menu button has no ring there (app.module.css). Where the page begins under the clock
+   it only keeps the signs clear of [data-top-band]. */
+@property --safe-top {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 @property --bar-top {
   syntax: '<length>';
   inherits: true;
@@ -432,15 +440,30 @@ html.app-locked body > :not([data-app-lock]) {
   initial-value: 0px;
 }
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --system-fade: 0px;
   --bar-top: calc(env(safe-area-inset-top, 0px) + 6px + var(--system-fade));
   --bar-room: calc(env(safe-area-inset-top, 0px) + 58px + var(--system-fade));
   --foot-room: max(12px, env(safe-area-inset-bottom, 0px));
 }
+[data-top-band] {
+  display: none;
+}
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
     :root {
-      --system-fade: 10px;
+      --system-fade: clamp(4px, env(safe-area-inset-top, 0px), 10px);
+    }
+    /* iOS leaves its blur out where a solid, fixed box of more than 10px stands at the page's top edge. In the colour of
+       the clock's bar (scheme-switch.tsx), so it reads as part of it. Gone where the page reaches below the clock */
+    [data-top-band] {
+      display: block;
+      position: fixed;
+      z-index: 2147483647;
+      inset: 0 0 auto;
+      height: max(0px, 12px - env(safe-area-inset-top, 0px));
+      background: var(--phone-bars, transparent);
+      pointer-events: none;
     }
   }
 }
