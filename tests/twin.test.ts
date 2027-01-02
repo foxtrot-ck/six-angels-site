@@ -121,6 +121,12 @@ describe('the twin’s pictures', () => {
     expect(drawingFor('looks/cone-dress')).toMatch(/^<svg [^>]*width="810" height="2490"/);
     expect(drawingFor('moving/cube')).toMatch(/^<svg [^>]*width="810" height="2490"/);
     expect(drawingFor('moving/cube-still')).toMatch(/^<svg [^>]*width="810" height="2490"/);
+    // the home's stage: every layer has the picture's own shape, or they would not lie on each other
+    for (const layer of ['curtain', 'floor', 'women']) {
+      expect(drawingFor(`hero-${layer}-2576`)).toMatch(/^<svg [^>]*width="1288" height="904"/);
+      expect(drawingFor(`hero-${layer}-tall-720`)).toMatch(/^<svg [^>]*width="720" height="1280"/);
+    }
+    expect(drawingFor('hero-women-1288')).not.toBe(drawingFor('hero-floor-1288'));
     expect(drawingFor('no/such-thing')).toMatch(/^<svg /);
   });
 

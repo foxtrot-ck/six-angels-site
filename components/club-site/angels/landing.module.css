@@ -18,7 +18,8 @@
   align-items: stretch;
   padding: calc(var(--bar-room) + 4px) var(--edge) calc(var(--foot-room) + 20px);
   /* the type is at the top, over the curtain; the buttons at the foot of a phone, over the stage's floor */
-  --scrim: linear-gradient(180deg, rgb(0 0 0 / .5) 0%, rgb(0 0 0 / 0) 38%, rgb(0 0 0 / 0) 76%, rgb(0 0 0 / .5) 100%);
+  --scrim: linear-gradient(180deg, rgb(0 0 0 / .5) 0%, rgb(0 0 0 / 0) 36%);
+  --scrim-foot: linear-gradient(180deg, rgb(0 0 0 / 0) 76%, rgb(0 0 0 / .5) 100%);
   background: #0b0a09;
   color: #fff;
 }
@@ -26,9 +27,9 @@
 @media (min-width: 768px) {
   /* twice the name: the other screens keep the content column of app.module.css, this one has no margins */
   .landing.landing { max-width: none; margin: -64px 0 0; padding: 0; }
-  .hero { padding: calc(64px + clamp(16px, 4vh, 40px)) var(--edge) 24px; --scrim: linear-gradient(180deg, rgb(0 0 0 / .55) 0%, rgb(0 0 0 / .4) 64px, rgb(0 0 0 / 0) 44%); }
+  .hero { padding: calc(64px + clamp(16px, 4vh, 40px)) var(--edge) 24px; --scrim: linear-gradient(180deg, rgb(0 0 0 / .55) 0%, rgb(0 0 0 / .4) 64px, rgb(0 0 0 / 0) 44%); --scrim-foot: none; }
 }
-.heroPhoto { position: absolute; inset: 0; z-index: -1; }
+.heroPhoto { position: absolute; inset: 0; }
 /* on a phone the text keeps to what shows while the browser's bars are out (svh); the photo is as tall as the screen
    gets without them (lvh), fixed, so it runs behind the browser's bar and still gives the page nothing to scroll. At least the whole window: in
    an app opened from the home screen iOS can count lvh too short (WebKit bug 316008) */
@@ -42,22 +43,80 @@
   :global(html:not(.club-intro-wait, .app-locked, .disguised):not(:has([data-club-intro]))):has(.landing),
   :global(html:not(.club-intro-wait, .app-locked, .disguised):not(:has([data-club-intro]))):has(.landing) :global(body) { background-color: #0b0a09; }
 }
-.heroPhoto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block; transform-origin: 50% 70%; animation: drift 40s ease-in-out infinite alternate; }
+/* The layers, from the back to the front: the cloth, the headline, the floor and the women, the buttons, the opening curtain.
+   Each shifts a little with the pointer (--px and --py, -1 to 1, from stage.tsx), the near ones more: --near, in the
+   window's widths. All stand at 1.02 or more, which hides the floor's edges when it shifts. The floor and the women stay
+   close to each other, because they sit on it. */
+.back { z-index: 0; }
+.line { z-index: 1; }
+.front { z-index: 2; pointer-events: none; }
+.heroCtas { z-index: 3; }
+.opening { z-index: 4; pointer-events: none; }
+.curtain { --near: .25vw; --grown: 1.03; }
+.line { --near: .5vw; }
+.floor { --near: .85vw; --grown: 1.045; }
+.women { --near: 1vw; --grown: 1.05; }
+.heroPhoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block; transform-origin: 50% 70%; }
+.curtain, .line, .floor, .women {
+  translate: calc(var(--px, 0) * var(--near) * -1) calc(var(--py, 0) * var(--near) * -.5);
+  transition: translate .9s cubic-bezier(.2, .8, .2, 1);
+}
+.curtain, .floor, .women { scale: 1.02; animation: drift 40s ease-in-out infinite alternate; }
 @keyframes drift {
   /* small: the women reach both edges of the picture */
-  from { transform: scale(1); }
-  to { transform: scale(1.04); }
+  from { scale: 1.02; }
+  to { scale: var(--grown); }
 }
+/* no pointer to follow: the layers sway past each other by themselves, slowly */
+@media (hover: none) {
+  .curtain, .floor, .women { animation: drift 40s ease-in-out infinite alternate, sway 9s ease-in-out infinite alternate; }
+}
+@keyframes sway {
+  from { translate: calc(var(--near) * 1.2) 0; }
+  to { translate: calc(var(--near) * -1.2) 0; }
+}
+
+/* The opening: two halves of the cloth, lit from the front, gathered to the sides; the headline rises from behind the women
+   and its neon strikes last. Paused (--stage-play) while the pictures are still on their way. */
+.opening { overflow: hidden; }
+.opening::before { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; animation: lights 1.9s ease-out .5s backwards; animation-play-state: var(--stage-play, running); }
+.half { position: absolute; inset: 0 auto 0 0; width: 50.5%; overflow: hidden; transform-origin: 0 0; box-shadow: 0 0 60px rgb(0 0 0 / .7); animation: part-left 1.7s cubic-bezier(.66, 0, .2, 1) .4s forwards; animation-play-state: var(--stage-play, running); }
+.half + .half { inset: 0 0 0 auto; transform-origin: 100% 0; animation-name: part-right; }
+.heroPhoto .half img { inset: 0 auto auto 0; width: 198.02%; max-width: none; filter: brightness(1.45) saturate(1.1); }
+.heroPhoto .half + .half img { inset: 0 0 auto auto; }
+/* the hem in the middle, in shadow */
+.half::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 82%, rgb(0 0 0 / .5) 96%, rgb(255 120 110 / .16) 98%, rgb(0 0 0 / .55)); }
+.half + .half::after { transform: scaleX(-1); }
+@keyframes part-left { 99% { visibility: visible; } 100% { transform: translateX(-36%) scaleX(.3); visibility: hidden; } }
+@keyframes part-right { 99% { visibility: visible; } 100% { transform: translateX(36%) scaleX(.3); visibility: hidden; } }
+@keyframes lights { from { opacity: .7; } }
+.hero { --strike-at: 2.2s; }
+.line { animation: rise 1.9s cubic-bezier(.3, .6, .2, 1) .9s backwards; animation-play-state: var(--stage-play, running); }
+/* after the headline has passed its place */
+.heroCtas { animation: appear .5s ease-out 2.1s backwards; animation-play-state: var(--stage-play, running); }
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(30svh); } }
+/* closed while the entry screen, the PIN or the disguise is in front; it opens when they are gone */
+:global(html:is(.club-intro-wait, .app-locked, .disguised)) :is(.half, .line, .heroCtas),
+:global(html:is(.club-intro-wait, .app-locked, .disguised)) .opening::before,
+:global(html:has([data-club-intro])) :is(.half, .line, .heroCtas),
+:global(html:has([data-club-intro])) .opening::before { animation: none; }
+/* seen once: coming back from another page finds it open */
+.opened { --strike-at: .25s; }
+.opened .opening { display: none; }
+.opened :is(.line, .heroCtas) { animation: none; }
+
 /* on an upright phone the picture sits a little higher and runs out into the black under the stage, so the buttons
    stand below the women */
 @media (max-width: 767.98px) and (max-aspect-ratio: 4/5) {
-  .heroPhoto img { position: relative; top: -6%; }
-  .hero { --scrim: linear-gradient(180deg, rgb(0 0 0 / .5) 0%, rgb(0 0 0 / 0) 34%, rgb(11 10 9 / 0) 82%, #0b0a09 94%); }
+  .heroPhoto > picture img { top: -6%; }
+  .hero { --scrim-foot: linear-gradient(180deg, rgb(11 10 9 / 0) 82%, #0b0a09 94%); }
 }
-.heroPhoto::after { content: ''; position: absolute; inset: 0; background: var(--scrim); }
+.back::after, .front::after { content: ''; position: absolute; inset: 0; background: var(--scrim); }
+.front::after { background: var(--scrim-foot); }
 /* the status bar's height again at the foot, solid: where 100lvh is the whole screen, that much of the photo is cut off */
 @media (max-width: 767.98px) {
-  .heroPhoto::after { background: linear-gradient(0deg, #0b0a09 env(safe-area-inset-top, 0px), rgb(11 10 9 / 0) calc(env(safe-area-inset-top, 0px) + 96px)), var(--scrim); }
+  .front::after { background: linear-gradient(0deg, #0b0a09 env(safe-area-inset-top, 0px), rgb(11 10 9 / 0) calc(env(safe-area-inset-top, 0px) + 96px)), var(--scrim-foot); }
 }
 /* in the iPhone app the page is a frame pinned to the window (globals.css, [data-screen-frame]): the hero fills it and
    the photo stays inside it */
@@ -69,7 +128,7 @@
 }
 .heroText { width: 100%; max-width: var(--wide); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 /* heavy, set tight, no capitals throughout (Matthew, 2026-12-24). Sized by the window's height too: it ends above their heads */
-.line { isolation: isolate; margin: 0; font-size: clamp(32px, min(9.6vw, 5.2svh), 44px); line-height: 1; font-weight: 800; letter-spacing: -.045em; text-wrap: balance; }
+.line { position: relative; isolation: isolate; margin: 0; font-size: clamp(32px, min(9.6vw, 5.2svh), 44px); line-height: 1; font-weight: 800; letter-spacing: -.045em; text-wrap: balance; }
 .line > span { display: block; }
 .heroCtas { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 767.98px) { .heroCtas { width: 100%; margin-top: auto; } }
@@ -101,5 +160,6 @@
 .orb { --size: 20px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroPhoto img { animation: none; }
+  .curtain, .floor, .women, .line, .heroCtas { animation: none; transition: none; }
+  .opening { display: none; }
 }

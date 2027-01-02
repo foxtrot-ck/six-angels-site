@@ -14,7 +14,9 @@
   inset: -.7em -.9em;
   background: radial-gradient(closest-side, rgb(255 45 115 / .42), rgb(255 45 115 / .14) 55%, transparent);
   pointer-events: none;
-  animation: light 1.5s linear both;
+  /* --strike-at and --stage-play: the home's curtain opens first (landing.module.css) */
+  animation: light 1.5s linear calc(var(--strike-at, .25s) - .25s) both;
+  animation-play-state: var(--stage-play, running);
 }
 .word {
   display: inline-block;
@@ -28,7 +30,8 @@
     0 0 .14em var(--gas),
     0 0 .34em rgb(255 45 115 / .9),
     0 0 .8em rgb(255 45 115 / .65);
-  animation: strike 1.3s linear calc(.25s + var(--nth) * .28s) both;
+  animation: strike 1.3s linear calc(var(--strike-at, .25s) + var(--nth) * .28s) both;
+  animation-play-state: var(--stage-play, running);
 }
 
 /* the gas catches at the second try. Two dips in over a second: well under the three flashes a second that can harm */
